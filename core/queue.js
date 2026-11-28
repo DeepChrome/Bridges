@@ -422,12 +422,23 @@ export const goalBadge = (goal, now, opts) => {
  * Efraimidis–Spirakis sampling without replacement (key = u^(1/weight)), with
  * weight = priority^FILL_SHARPEN so a word long unseen is several times as
  * likely as a word seen the day before yesterday, and a mastered word still
- * turns up — bouncing around to old material is the point. A card the learner
- * set aside as low priority (`rare`) is in the draw at RARE_WEIGHT of its
- * weight: *"low prio shouldn't eliminate a card completely but it should be
- * extremely rare relative to others."* Due cards are the schedule's and are
- * dealt before any of this, as always; low-priority cards' due dates are
- * ignored — they come only through this draw.
+ * turns up — bouncing around to old material is the point. Due cards are the
+ * schedule's and are dealt before any of this, as always.
+ *
+ * **A card set aside as low priority (`rare`) is not in the draw at all**:
+ * *"low prio shouldn't eliminate a card completely but it should be
+ * extremely rare relative to others."* It was in the draw at a twentieth of
+ * its weight, and measured over thirty days that dealt low-priority cards as
+ * 13–38 % of a 300-card review (the owner, 2026-11-28: "still tripping up a
+ * bit too much on low priority words… my guess is the app is identifying
+ * words that I used to confront in the past as words I'm struggling with" —
+ * which is what it was doing). Three causes: a card left alone for weeks has
+ * the highest `since` and `fade` there are, which cancelled the twentieth; a
+ * chunk the ordinary pool could not fill took every low-priority card to
+ * make up the number; and one answered Again was back two days later. So:
+ * at most one a chunk, and that one only on a roll of RARE_CHANCE; never to
+ * fill a shortfall; and none answered in the last RARE_HOLD_DAYS, whatever
+ * the grade. Their due dates are ignored — they come only this way.
  *
  * With the caller's `rng` constant (a test's `() => 0.5`) the draw is a plain
  * sort by priority, which is what makes it checkable. */
@@ -445,7 +456,8 @@ export const commonness = (rank) => (Number.isFinite(rank) && rank > 0
   ? Math.max(0, 1 - Math.log10(1 + rank) / Math.log10(1 + COMMON_HORIZON)) : 0.3);
 export const SINCE_HORIZON_DAYS = 30;
 export const FILL_SHARPEN = 3;
-export const RARE_WEIGHT = 0.05;
+export const RARE_CHANCE = 0.12;
+export const RARE_HOLD_DAYS = 30;
 /* **A card held well is left alone for a while** (the owner, 2026-11-17: *"a
  * ton of excessive repetition on words that have not been problematic to
  * me… if a word has easily been mastered, and I flag it easy, I'd rather not
@@ -585,7 +597,7 @@ export function goalSession({ seen, words, dirs, now, daily, opts, rng, owed, be
     if (!fronts.length) fronts.push(DEFAULT_FRONTS[0]);
     const have = new Set(items.map((x) => x.word));
     const score = familiar || (() => 0);
-    const pool = [];
+    const pool = [], set = [];
     const consider = (w, isRare) => {
       if (have.has(w)) return;
       have.add(w);
@@ -595,10 +607,11 @@ export function goalSession({ seen, words, dirs, now, daily, opts, rng, owed, be
       // Answered today or yesterday, or still inside its hold (fillHoldDays):
       // not dealt again — never two days running, and a card held well rests.
       if (!fillReady(card, now)) return;
+      if (isRare && card.lastAt > 0 && (now - card.lastAt) / DAY < RARE_HOLD_DAYS) return;
       const r = retrievability(card, now, o.scheduler);
       const fam = score(w, card);
       const { p, parts, days } = fillPriorityParts({ card, entry, r, score: fam, now, rank: rank ? rank(w) : undefined });
-      pool.push({ w, entry, card, rare: !!isRare, p,
+      (isRare ? set : pool).push({ w, entry, card, rare: !!isRare, p,
                   why: { source: isRare ? "rare" : "fill", p, parts, weights: FILL_WEIGHTS, r, days, score: fam,
                          hold: fillHoldDays(card) } });
     };
@@ -611,8 +624,15 @@ export function goalSession({ seen, words, dirs, now, daily, opts, rng, owed, be
     const drawn = typeof order === "function"
       ? pool.slice().sort((a, b) => (order(a.w) - order(b.w)) || (b.p - a.p))
           .map((x) => ({ x, w: null, key: order(x.w) }))
-      : drawKeys(shuffled(pool, random), (x) => Math.pow(x.p, FILL_SHARPEN) * (x.rare ? RARE_WEIGHT : 1)
+      : drawKeys(shuffled(pool, random), (x) => Math.pow(x.p, FILL_SHARPEN)
           * (focus === "common" ? Math.pow(0.05 + x.why.parts.common, COMMON_FOCUS_POWER) : 1), random);
+    /* One low-priority card, now and then, and only in a chunk the ordinary
+       cards fill by themselves: any of them alike, not the "most forgotten". */
+    const room = want - items.length;
+    if (set.length && drawn.length >= room && room > 1 && random() < RARE_CHANCE) {
+      const x = set[Math.floor(random() * set.length) % set.length];
+      drawn.splice(Math.min(room - 1, Math.floor(random() * room)), 0, { x, w: null, key: null });
+    }
     drawn.forEach(({ x, w: weight, key }, place) => {
       if (items.length >= want) return;
       items.push({ word: x.w, direction: frontFor(x.card, fronts, x.entry), card: x.card, kind: kindOf(x.card), extra: true,

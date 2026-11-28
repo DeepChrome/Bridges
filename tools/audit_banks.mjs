@@ -59,7 +59,7 @@ const stageIndex = (u) => Math.max(0, STAGES.findIndex(
 const sizeOf = (u) => lessonSize(stageIndex(u));
 
 const Q = makeQuestions({
-  L, IX: data.index, UN: data.units, STAGES, PAIRS: data.pairs || {},
+  L, IX: data.index, UN: data.units, STAGES, FF: data.ff, PAIRS: data.pairs || {},
   lessonWords: (u, i) => lessonWordsOf(u, i, sizeOf(u)),
   lessonCount: (u) => lessonCountOf(u, sizeOf(u)),
   SPEECH: data.speech, SCRIPTS: data.scripts || {}, hasVoice: () => true,

@@ -3,7 +3,13 @@
 import React from "react";
 import { StackActions } from "@react-navigation/native";
 import { useSession } from "../session";
-import { Screen, Btn, Title } from "../ui";
+import { View } from "react-native";
+import Svg, { Path } from "react-native-svg";
+import { Screen, Btn, Title, Muted, List, Row, SectionLabel, Text, IconButton } from "../ui";
+import { useTheme } from "../theme";
+import { Linked } from "../words";
+import { filmOf } from "../films";
+import { clock } from "../video";
 import { unitById, videoLines, nextRoute } from "../data";
 import { PrepList } from "../prep";
 import { short } from "../video";
@@ -28,7 +34,11 @@ export function VideoSummary({ route, navigation }) {
   useAbout(v ? { kind: "video summary", title: v.title,
                  text: linesText(words.map((w) => { const i = idxOfWord(w); return i >= 0 ? { ru: L[i].w, en: firstSense(L[i]) } : { ru: w }; })
                    .concat(lines.map((l) => ({ ru: l.ru, en: l.en })))) } : null);
+  const t = useTheme();
   if (!v) return null;
+  /* A film's part (films.js): its place in the film, what to listen for, and
+     the lines the player will stop on — each opens the video at that line. */
+  const film = filmOf(v.id);
   const go = () => navigation.navigate("Video",
     { videoId: v.id, unitId: params.unitId, index: params.index, viaSummary: true });
   /* Opened again from the end of the video's questions (`onward`), its
@@ -44,7 +54,32 @@ export function VideoSummary({ route, navigation }) {
     <Screen footer={next
       ? <Btn block kind="pri" testID="summary-continue" label="Continue" onPress={goOn} />
       : <Btn block kind="pri" testID="summary-continue" label="Watch video" onPress={go} />}>
-      <Title sub={[v.ch, unit ? unit.name : null].filter(Boolean).join(" · ")}>{short(v.title)}</Title>
+      {film ? (
+        <>
+          <Title sub={`${film.film.title} · Part ${film.part.n} of ${film.film.parts.length}`}>{film.part.title}</Title>
+          {film.part.before ? <Muted testID="film-before" style={{ marginTop: 4 }}>{film.part.before}</Muted> : null}
+          {(film.part.moments || []).length ? (
+            <>
+              <SectionLabel gap>Lines to catch</SectionLabel>
+              <List>
+                {film.part.moments.map((m, k) => (
+                  <Row key={k} testID={`film-moment-${k}`}>
+                    <View style={{ flex: 1 }}>
+                      <Linked text={m.ru} />
+                      <Muted size={13} style={{ marginTop: 2 }}>{m.en}</Muted>
+                      {m.point ? <Text style={{ color: t.ink2, fontSize: 13, marginTop: 4 }}>{m.point}</Text> : null}
+                    </View>
+                    <IconButton testID={`film-moment-play-${k}`} label={`Play from ${clock(m.t)}`}
+                                onPress={() => navigation.navigate("Video", { videoId: v.id, at: m.t, viaSummary: true })}>
+                      <Svg width={18} height={18} viewBox="0 0 24 24"><Path d="M8 5v14l11-7z" fill={t.ink} /></Svg>
+                    </IconButton>
+                  </Row>
+                ))}
+              </List>
+            </>
+          ) : null}
+        </>
+      ) : <Title sub={[v.ch, unit ? unit.name : null].filter(Boolean).join(" · ")}>{short(v.title)}</Title>}
       <PrepList words={words} seen={st.seen || {}} unit={unit} lines={lines} label="In the video"
                 onCards={(list) => navigation.navigate("ListCards",
                   { round: "list", words: list.concat(lines.map((l) => l.ru)), title: short(v.title),

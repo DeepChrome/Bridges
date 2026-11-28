@@ -49,7 +49,7 @@
  * changelog. */
 
 import React, { useState, useEffect } from "react";
-import { View, Linking } from "react-native";
+import { View, Linking, AppState, Pressable } from "react-native";
 import * as Application from "expo-application";
 import * as FS from "expo-file-system/legacy";
 import * as IntentLauncher from "expo-intent-launcher";
@@ -215,10 +215,19 @@ export function downloadUpdate(update, { onProgress, fs = FS } = {}) {
 /* Hand the file to Android's package installer. Rejects when the phone will
    not — no installer answers, or the permission is missing — so the caller
    can offer the browser instead. */
-export async function installUpdate(fileUri, { fs = FS, intents = IntentLauncher } = {}) {
+export async function installUpdate(fileUri, { fs = FS, intents = IntentLauncher, wanted } = {}) {
   const data = await fs.getContentUriAsync(fileUri);
+  // Cancelled while the content URI was being made: the installer stays shut.
+  if (wanted && !wanted()) return;
   await intents.startActivityAsync(INSTALL_ACTION, { data, type: APK_TYPE, flags: FLAG_GRANT_READ_URI_PERMISSION });
 }
+
+/* Whether the app is in front. Android may refuse, without a word, an
+   activity started from the background, and the installer is one: a download
+   that finished while the learner was elsewhere sat on "Opening the installer"
+   with nothing opening. Only a stated background counts — a platform that
+   says nothing is taken to be in front. */
+const inFront = () => AppState.currentState !== "background" && AppState.currentState !== "inactive";
 
 const mb = (bytes) => (bytes > 0 ? `${Math.max(1, Math.round(bytes / 1048576))} MB` : "");
 const dayOf = (at) => {
@@ -296,10 +305,16 @@ export async function startInstall(update, deps = {}) {
   const mine = { update, phase: "downloading", written: 0, total: update.size, task: null };
   job = mine;
   tell();
+  /* Cancel (or a newer job) can land inside any await below, and what follows
+     an await must not act for a job that is gone: the prune and the look in
+     the cache used to run straight on into the download or the installer. */
+  const gone = () => job !== mine;
   try {
     // Every other build's file goes before this one is fetched: one at a time.
     await pruneDownloads({ keep: update.code, ...deps }).catch(() => {});
+    if (gone()) return;
     let uri = await downloadedUpdate(update, deps.fs);
+    if (gone()) return;
     if (!uri) {
       let shown = -1;
       mine.task = downloadUpdate(update, {
@@ -314,13 +329,17 @@ export async function startInstall(update, deps = {}) {
         },
       });
       uri = await mine.task.promise;
-      if (job !== mine) return;                                   // cancelled meanwhile
+      if (gone()) return;                                         // cancelled meanwhile
       mine.task = null;
     }
-    mine.phase = "installing"; mine.written = Math.round((mine.total || update.size) / 1048576); tell();
-    await installUpdate(uri, deps);
+    mine.written = Math.round((mine.total || update.size) / 1048576);
+    /* Finished while the app was behind another: the file waits, and Install
+       is offered on the sheet and the banner when the learner is back. */
+    if (!inFront()) { mine.phase = "ready"; tell(); return; }
+    mine.phase = "installing"; tell();
+    await installUpdate(uri, { ...deps, wanted: () => !gone() });
     // Still running, so the installer closed without installing: ready again.
-    if (job === mine) { mine.phase = "ready"; tell(); }
+    if (!gone()) { mine.phase = "ready"; tell(); }
   } catch (e) {
     /* Said under the failure, so a report from a phone names the step that
        broke rather than "it didn't work". */
@@ -351,6 +370,8 @@ export async function recheckUpdate(deps) {
 /* Where an install stands, on the path (and anywhere else that shows it):
    the percentage while it downloads, a word while the installer opens, and a
    failure with Retry and a dismissal. Pressing it reopens the sheet. */
+const BANNER_TARGET = { minWidth: 44, minHeight: 44, marginVertical: -10, paddingHorizontal: 6,
+                        alignItems: "center", justifyContent: "center" };
 export function UpdateBanner({ onPress }) {
   const t = useTheme();
   const s = useInstall();
@@ -371,13 +392,20 @@ export function UpdateBanner({ onPress }) {
       {s.phase === "downloading" ? (
         <View style={{ width: 90 }}><Bar value={frac} /></View>
       ) : s.phase === "failed" || s.phase === "ready" ? (
+        /* Each a 44 dp target (rule 20.12): bare text was a word and a cross
+           a few millimetres across. The negative margin lets the target fill
+           the banner's own padding instead of making the banner taller. */
         <>
-          <Text testID="update-banner-retry" accessibilityRole="button" onPress={() => startInstall(s.update)}
-                style={{ color: t.brandInk, fontSize: T.body, fontWeight: "600", paddingHorizontal: 6 }}>
-            {s.phase === "ready" ? "Install" : "Retry"}
-          </Text>
-          <Text testID="update-banner-dismiss" accessibilityRole="button" accessibilityLabel="Dismiss"
-                onPress={clearInstall} style={{ color: t.ink3, fontSize: T.body, paddingHorizontal: 6 }}>✕</Text>
+          <Pressable testID="update-banner-retry" accessibilityRole="button"
+                     onPress={() => startInstall(s.update)} style={BANNER_TARGET}>
+            <Text style={{ color: t.brandInk, fontSize: T.body, fontWeight: "600" }}>
+              {s.phase === "ready" ? "Install" : "Retry"}
+            </Text>
+          </Pressable>
+          <Pressable testID="update-banner-dismiss" accessibilityRole="button" accessibilityLabel="Dismiss"
+                     onPress={clearInstall} style={BANNER_TARGET}>
+            <Text style={{ color: t.ink3, fontSize: T.body }}>✕</Text>
+          </Pressable>
         </>
       ) : null}
     </View>

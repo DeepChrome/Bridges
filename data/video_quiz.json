@@ -17324,6 +17324,446 @@
      "at": 819320
     }
    ]
+  },
+  "Nrzbk9-tumU": {
+   "hash": "bda89165cfdd5e27",
+   "questions": [
+    {
+     "q": "According to Viktor, what does the market boss like to do in the daytime?",
+     "options": [
+      "Walk around the market inspecting it",
+      "Sit in a car outside the market",
+      "Count money in his office",
+      "Eat lunch with the traders"
+     ],
+     "at": 48360
+    },
+    {
+     "q": "He says «Если что, звони на трубку». What is the «трубка» here?",
+     "options": [
+      "A mobile phone",
+      "A smoking pipe",
+      "A cable",
+      "A walkie-talkie"
+     ],
+     "at": 76880
+    },
+    {
+     "q": "What does Danila ask Nemets to find for him?",
+     "options": [
+      "A small, quiet room in the center",
+      "A cheap job at the market",
+      "A car for the weekend",
+      "A big flat near the river"
+     ],
+     "at": 233560
+    },
+    {
+     "q": "At the door, Nemets says he has brought a «жильца». What does this word mean?",
+     "options": [
+      "A tenant",
+      "A doctor",
+      "A neighbor",
+      "A thief"
+     ],
+     "at": 294320
+    },
+    {
+     "q": "At the market stall, what is the seller offering as «просто чудо» (just a miracle)?",
+     "options": [
+      "Watermelons",
+      "Melons",
+      "Tomatoes",
+      "Peaches"
+     ],
+     "at": 476720
+    }
+   ]
+  },
+  "4oTfFiPZCGM": {
+   "hash": "29ec5ce5be19ab18",
+   "questions": [
+    {
+     "q": "What does Viktor propose that he and Danila do as the Bagrov brothers?",
+     "options": [
+      "To open a company together",
+      "To start a music band",
+      "To sell music players",
+      "To move to Germany"
+     ],
+     "at": 133359
+    },
+    {
+     "q": "Viktor says there is one main problem. What is it?",
+     "options": [
+      "A competitor in business",
+      "A lack of money",
+      "A broken contract",
+      "A police check"
+     ],
+     "at": 155400
+    },
+    {
+     "q": "Danila plays Sveta a rare anniversary concert. Which two singers does he name first?",
+     "options": [
+      "Shevchuk and Kinchev",
+      "Tsoi and Grebenshchikov",
+      "Makarevich and Butusov",
+      "Vysotsky and Okudzhava"
+     ],
+     "at": 224960
+    },
+    {
+     "q": "In the flat, what does Danila order Sveta's husband to hand over?",
+     "options": [
+      "The keys",
+      "His phone",
+      "His money",
+      "His jacket"
+     ],
+     "at": 404880
+    },
+    {
+     "q": "When Danila talks to Kat about the concert, what does the slang word «бабки» mean?",
+     "options": [
+      "Money",
+      "Tickets",
+      "Records",
+      "Friends"
+     ],
+     "at": 455880
+    }
+   ]
+  },
+  "36xOOiKcb8c": {
+   "hash": "88dd0ca08d6de723",
+   "questions": [
+    {
+     "q": "How did the man the gang could not catch get away?",
+     "options": [
+      "He got on a yellow tram",
+      "He jumped into a taxi",
+      "He ran off through a courtyard",
+      "He took a night train"
+     ],
+     "at": 24359
+    },
+    {
+     "q": "Danila sends someone to the pharmacy. What should they buy there?",
+     "options": [
+      "Bandages, streptocide and antibiotics",
+      "Iodine, aspirin and vitamins",
+      "Plasters, cough syrup and drops",
+      "Painkillers, cotton wool and tea"
+     ],
+     "at": 125079
+    },
+    {
+     "q": "When Danila asks Nemets why we live, how does Nemets answer?",
+     "options": [
+      "Everyone decides that for himself",
+      "You live to work and earn",
+      "You live for your family",
+      "Nobody can know the answer"
+     ],
+     "at": 167440
+    },
+    {
+     "q": "In the music shop, the woman says a new disc has come out. What is it called?",
+     "options": [
+      "Яблокитай",
+      "Золотой век",
+      "Ночной город",
+      "Красный день"
+     ],
+     "at": 396759
+    },
+    {
+     "q": "On the phone he is told «бери тачку». What does тачка mean here?",
+     "options": [
+      "A car",
+      "A gun",
+      "Some money",
+      "A tram ticket"
+     ],
+     "at": 715040
+    }
+   ]
+  },
+  "PyG_xypLe4U": {
+   "hash": "b376bda9e3ca3f32",
+   "questions": [
+    {
+     "q": "Sveta's husband calls Danila \"brother\". How does Danila answer?",
+     "options": [
+      "You are no brother to me",
+      "Brothers share everything",
+      "My brother is in Moscow",
+      "Call me by my own name"
+     ],
+     "at": 32800
+    },
+    {
+     "q": "When Sveta tells Danila to leave, what does she say about her feelings?",
+     "options": [
+      "She does not love him",
+      "She is afraid of him",
+      "She will wait for him",
+      "She misses her husband"
+     ],
+     "at": 100799
+    },
+    {
+     "q": "According to Nemets, why do strong people become weak in the city?",
+     "options": [
+      "The city takes their strength",
+      "The city has too many bars",
+      "The city makes people lazy",
+      "The city gives them easy money"
+     ],
+     "at": 234760
+    },
+    {
+     "q": "Why has Danila come to find Kat?",
+     "options": [
+      "To say goodbye",
+      "To borrow money",
+      "To buy a ticket",
+      "To meet her friends"
+     ],
+     "at": 400440
+    },
+    {
+     "q": "The driver asks where he served. What does Danila say about his army service?",
+     "options": [
+      "He sat at headquarters",
+      "He served on a ship",
+      "He worked as a driver",
+      "He guarded the border"
+     ],
+     "at": 474560
+    }
+   ]
+  },
+  "wJ2yhlK6hG0": {
+   "hash": "6cbebf356878aeca",
+   "questions": [
+    {
+     "q": "When the gang questions Sveta, what does she say she did to Danila?",
+     "options": [
+      "She sent him away",
+      "She called the police",
+      "She hid him upstairs",
+      "She gave him money"
+     ],
+     "at": 236439
+    },
+    {
+     "q": "What does he mean when he says «У меня слуха нет»?",
+     "options": [
+      "He has no ear for music",
+      "He cannot hear very well",
+      "He did not catch the question",
+      "He has no phone signal"
+     ],
+     "at": 405240
+    },
+    {
+     "q": "After the money is handed over, what does Danila tell the old man to bring?",
+     "options": [
+      "All the ammunition",
+      "All the guns",
+      "All the maps",
+      "All the vodka"
+     ],
+     "at": 508639
+    },
+    {
+     "q": "What does Danila remind Viktor he used to call him as a child?",
+     "options": [
+      "Dad",
+      "Boss",
+      "Teacher",
+      "Hero"
+     ],
+     "at": 799320
+    },
+    {
+     "q": "Where does Danila say his brother could get a job, through their father's classmate?",
+     "options": [
+      "The police",
+      "The army",
+      "A factory",
+      "A shop"
+     ],
+     "at": 885360
+    }
+   ]
+  },
+  "SMH7J3YUhBA": {
+   "hash": "6db1918527523db3",
+   "questions": [
+    {
+     "q": "Why does Viktor ask Danila to go in his place?",
+     "options": [
+      "He has fallen ill",
+      "He is away in another city",
+      "He has no money for the trip",
+      "He has to meet someone else"
+     ],
+     "at": 16640
+    },
+    {
+     "q": "Where will the two guys be standing?",
+     "options": [
+      "Right behind the hotel Pribaltiyskaya",
+      "Next to the metro station",
+      "In front of the railway station",
+      "Near the market on Nevsky"
+     ],
+     "at": 23439
+    },
+    {
+     "q": "Danila answers «башка болит». What does «башка» mean here?",
+     "options": [
+      "Head",
+      "Back",
+      "Throat",
+      "Stomach"
+     ],
+     "at": 38600
+    },
+    {
+     "q": "A guest rings at the wrong door. Where had he been told the party was?",
+     "options": [
+      "At the very top, on the left",
+      "Down in the basement, straight on",
+      "On the second floor, on the right",
+      "Across the yard, next door"
+     ],
+     "at": 420039
+    },
+    {
+     "q": "At the end, what does Danila ask the radio director to let him do with the new album?",
+     "options": [
+      "Copy it",
+      "Buy it",
+      "Listen to it with him",
+      "Give it to his brother"
+     ],
+     "at": 725320
+    }
+   ]
+  },
+  "iw6cDYEd8Dw": {
+   "hash": "610adb7783d8c058",
+   "questions": [
+    {
+     "q": "What does Danila want to know when he walks onto the film set?",
+     "options": [
+      "What song is playing",
+      "Where the director is",
+      "Who the actress is",
+      "When filming ends"
+     ],
+     "at": 94720
+    },
+    {
+     "q": "What will the policeman do if Danila has no job within a week?",
+     "options": [
+      "Put him on the police register",
+      "Send him back to the army",
+      "Lock him up for a month",
+      "Fine him and his mother"
+     ],
+     "at": 170960
+    },
+    {
+     "q": "Where does Danila's mother want him to go?",
+     "options": [
+      "To his brother in Leningrad",
+      "Back to his army unit",
+      "To an uncle in Moscow",
+      "To the factory in town"
+     ],
+     "at": 352959
+    },
+    {
+     "q": "His mother says the brother was «заместо отца» to him. What does «заместо отца» mean?",
+     "options": [
+      "In place of a father",
+      "Against his father",
+      "Like his father's friend",
+      "Because of his father"
+     ],
+     "at": 358480
+    },
+    {
+     "q": "The men ask Viktor to deal with a rival. What has that rival taken over?",
+     "options": [
+      "The whole market",
+      "The railway station",
+      "A music shop",
+      "The city port"
+     ],
+     "at": 394880
+    }
+   ]
+  },
+  "pbR2nGphkZM": {
+   "hash": "73860cc09a27b6f5",
+   "questions": [
+    {
+     "q": "At the market, why does the thug say the old seller must pay him?",
+     "options": [
+      "It is a \"tax\" for trading",
+      "He broke one of the watches",
+      "He lost a game of cards",
+      "It is rent for his room"
+     ],
+     "at": 64250
+    },
+    {
+     "q": "Why does Nemets call the place he takes Danila to his homeland?",
+     "options": [
+      "His ancestors lie there",
+      "He was born nearby",
+      "His friends live there",
+      "He once worked there"
+     ],
+     "at": 147889
+    },
+    {
+     "q": "On the tram, what must a passenger with no ticket do?",
+     "options": [
+      "Pay a fine",
+      "Get off at once",
+      "Show a passport",
+      "Buy two tickets"
+     ],
+     "at": 240690
+    },
+    {
+     "q": "What does the girl in the street admire and ask to try?",
+     "options": [
+      "Danila's music player",
+      "Danila's new watch",
+      "Danila's army jacket",
+      "Danila's leather bag"
+     ],
+     "at": 345089
+    },
+    {
+     "q": "Viktor says to rent a room «не дороже сотки». How much is a «сотка»?",
+     "options": [
+      "A hundred",
+      "A thousand",
+      "Fifty",
+      "A million"
+     ],
+     "at": 489290
+    }
+   ]
   }
  }
 }

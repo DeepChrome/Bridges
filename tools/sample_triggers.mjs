@@ -33,7 +33,7 @@ data.path.forEach((p) => {
 const stageIndex = (u) => Math.max(0, STAGES.findIndex((s) => s.core.id === u.id || s.branches.some((b) => b.id === u.id)));
 const sizeOf = (u) => lessonSize(stageIndex(u));
 const Q = makeQuestions({
-  L, IX: data.index, UN: data.units, STAGES, PAIRS: data.pairs || {}, hasVoice: () => true,
+  L, IX: data.index, UN: data.units, STAGES, FF: data.ff, PAIRS: data.pairs || {}, hasVoice: () => true,
   lessonWords: (u, i) => lessonWordsOf(u, i, sizeOf(u)),
   lessonCount: (u) => lessonCountOf(u, sizeOf(u)),
   SPEECH: data.speech, SCRIPTS: data.scripts || {},

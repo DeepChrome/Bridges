@@ -14,6 +14,10 @@
     { "handle": "RussianProgress",      "name": "Russian Progress",      "max": 40,  "min_sec": 120, "max_sec": 1800,
       "patreon": "https://www.patreon.com/russianprogress", "site": "https://russianprogress.com" },
     { "handle": "RussianWithMax",       "name": "Russian With Max",      "max": 40,  "min_sec": 120, "max_sec": 1800,
-      "patreon": "https://www.patreon.com/russianwithmax", "site": "https://www.russianwithmax.com" }
+      "patreon": "https://www.patreon.com/russianwithmax", "site": "https://www.russianwithmax.com" },
+    { "_": "The film «Брат» (1997), which the studio itself has on YouTube in eight embeddable parts. `videos` names exactly those, in order: the channel is never listed. `film` keeps a part from ever being a unit's goal video and out of the frequency ranks the course is cut from; `cefr` is its level. Captions: parts 1 and 2 are cut from the full film's Russian track (aDaaCGZz-Ok, not embeddable; offsets 3.24 s and 621.31 s) because their own recognition is poor, and part 5's own track was detected as Ukrainian, so it is cut from the full film too (2699.16 s). A re-harvest with yt-dlp would not reproduce those three files; data/curated/films.json is the teaching content.",
+      "handle": "CTBFilm", "name": "Кинокомпания СТВ", "site": "https://ctb.ru",
+      "film": "brat", "cefr": "B2",
+      "videos": ["iw6cDYEd8Dw", "pbR2nGphkZM", "Nrzbk9-tumU", "36xOOiKcb8c", "4oTfFiPZCGM", "SMH7J3YUhBA", "wJ2yhlK6hG0", "PyG_xypLe4U"] }
   ]
 }

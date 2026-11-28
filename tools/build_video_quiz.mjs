@@ -9,6 +9,8 @@
  *   node tools/build_video_quiz.mjs --units         only the units' goal videos
  *   node tools/build_video_quiz.mjs --limit 20      at most this many
  *   node tools/build_video_quiz.mjs --again ID,ID   ask for these again
+ *   node tools/build_video_quiz.mjs --only ID,ID    these videos and no others (with --assets DIR
+ *                                                   when build_site has not shipped them yet)
  *   node tools/build_video_quiz.mjs --refix         ask again for stored sets the wording rules refuse
  *   node tools/audit_video_quiz.mjs --sample 8      read them (do, after every run)
  *   node tools/build_video_quiz.mjs --dry-run       say what would be asked and what it costs
@@ -71,11 +73,16 @@ function apiKey() {
   return m[1].trim();
 }
 
-const read = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, f), "utf8"));
-const transcripts = read("native/assets/transcripts.json");
-const english = read("native/assets/transcripts_en.json");
+const read = (f) => JSON.parse(fs.readFileSync(path.isAbsolute(f) ? f : path.join(ROOT, f), "utf8"));
+/* --assets DIR: read transcripts.json, transcripts_en.json and videos.json
+   from DIR rather than native/assets — for videos added to the library
+   before build_site has shipped them. Same shapes; the hash is of the lines,
+   so the questions hold once build_site writes the same lines. */
+const assets = arg("--assets") || "native/assets";
+const transcripts = read(path.join(assets, "transcripts.json"));
+const english = read(path.join(assets, "transcripts_en.json"));
 const data = read("native/assets/data.json");
-const videos = read("native/assets/videos.json");
+const videos = read(path.join(assets, "videos.json"));
 const store = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, "utf8")) : { videos: {} };
 
 const hashOf = (lines) => createHash("sha1").update(lines.map((l) => `${l[0]}|${l[1]}`).join("\n")).digest("hex").slice(0, 16);
@@ -162,8 +169,11 @@ if (has("--refix")) {
   for (const [id, v] of Object.entries(store.videos)) if (wording(v.questions)) again.add(id);
   console.log(`${again.size} stored sets break the wording rules and will be asked again`);
 }
+/* --only ID,ID: these videos and no others. */
+const only = new Set((arg("--only") || "").split(",").filter(Boolean));
 const order = [...new Set(unitVideos.concat(has("--units") ? [] : videos.map((v) => v.id)))]
-  .filter((id) => transcripts[id] && transcripts[id].length >= 20);
+  .filter((id) => transcripts[id] && transcripts[id].length >= 20)
+  .filter((id) => !only.size || only.has(id));
 const todo = order.filter((id) => {
   const lines = transcripts[id].slice(0, MAX_LINES);
   const held = store.videos[id];

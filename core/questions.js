@@ -15,9 +15,10 @@ import { charDistance } from "./compare.js";
 import { describeForm, GENERIC_COLUMN } from "./forms.js";
 import { buildupDrill, worthBuilding } from "./buildup.js";
 import { CASES, caseById, AS_VERBS, PREPOSITIONS, SET_PHRASES, TIME_NOUNS } from "./cases.js";
-import { TRIGGERS, TIME_WORDS } from "./triggers.js";
+import { TRIGGERS, TIME_WORDS, TIME_IN_CASE, TIME_EDGES, GOVERNED, NOT_A_USE } from "./triggers.js";
 import { irregularities, stemChange, conjugation } from "./facts.js";
 import { cardFor, weakestSkill, skillOfKind } from "./scheduler.js";
+import { makeFormFreq } from "./formfreq.js";
 
 /* Ten since 2026-10-05: a lesson's quiz now reaches back over the chapter so
    far (quizSteps), and eight left no room for it beside the lesson's own. */
@@ -89,6 +90,16 @@ export const GRAMMAR_IN_LESSON = 2;
 /* The mixed round that closes a lesson's words (vocabSteps): one of the
    lesson's, the rest from the chapter so far. */
 export const VOCAB_MIXED = 3;
+/* Grammar drills spliced into a lesson's walk, between its words — one after
+   every WALK_DRILL_EVERY words, WALK_DRILLS at most (the owner, 2026-11-28:
+   "bake more grammar exercises and drills into the lessons to shake up the
+   lessons themselves"). The walk was cards and meaning questions from its
+   first word to its last, with the grammar held back to two questions at the
+   end; now a conjugation, an agreement, a case form or an aspect pair — the
+   drills the route has opened — turns up in the middle, on a word already
+   met, alternately written and chosen. */
+export const WALK_DRILLS = 2;
+export const WALK_DRILL_EVERY = 4;
 /* Words from earlier in the route asked in every lesson quiz, on top of
    QUIZ_N — the due and the weakest first (the owner, 2026-10-04: "embedding
    some questions using words from previous chapters… to create spaced
@@ -270,6 +281,16 @@ export const DRILL_TYPES = [
     blurb: "Put a verb with the right person" },
   { id: "stress", name: "Stress", icon: "stress",
     blurb: "Hear where the emphasis falls" },
+  /* One word through every form it has, in the table's own order (the owner,
+     2026-11-28: "for the most important words… drill the complete word in all
+     of its cases potentially top to bottom"). */
+  { id: "whole", name: "Top to bottom", icon: "whole",
+    blurb: "One word through every form" },
+  /* Everything at once (the owner, 2026-11-28: "a wide scoping exercise that
+     can sort of test anything… all the drills combined"): meanings, gaps and
+     every form drill, on the same words and with the same weighting. */
+  { id: "mixed", name: "Mixed", icon: "mixed",
+    blurb: "Every kind of question" },
   /* There was a sixth, "Grammar rules" — choose the rule a sentence shows —
      until 2026-09-18. The owner: *"Grammar rules doesn't really feel effective
      as a quiz."* He is right: naming a rule's title from a list tests
@@ -296,7 +317,7 @@ export const DRILL_TYPES = [
 export const WORD_DRILLS = [
   { id: "meaning", name: "Meaning", icon: "quiz", skills: ["ru2en", "en2ru"] },
   { id: "sentence", name: "In a sentence", icon: "listen", skills: ["usage"] },
-  ...DRILL_TYPES.filter((d) => d.id !== "stress")
+  ...DRILL_TYPES.filter((d) => d.id !== "stress" && d.id !== "mixed")
     .map((d) => ({ id: d.id, name: d.name, icon: d.icon, skills: ["forms"] })),
   { id: "say", name: "Say it", icon: "buildup", skills: [] },
 ];
@@ -333,6 +354,11 @@ export function makeQuestions(env) {
   const { L, IX, UN, STAGES, lessonWords, lessonCount, hasVoice, SPEECH } = env;
   // Adjective → nouns the corpus says after it, by lemma index (payload.pairs).
   const PAIRS = env.PAIRS || {};
+  /* How often each form is said (core/formfreq.js): every generator that asks
+     a word for a form draws the cell in proportion to it, so the common forms
+     are asked most and a fringe one seldom (the owner, 2026-11-28). */
+  const FREQ = makeFormFreq({ L, FF: env.FF });
+  const pickCell = (i, cells) => FREQ.draw(cells, (c) => FREQ.cellWeight(i, c.table, c.ri, c.ci));
   // The written lesson passages (§30l), keyed "unitId:lessonIndex". Absent on a
   // platform that does not ship them, in which case the scene falls back to the
   // corpus pools as it did before.
@@ -1310,7 +1336,7 @@ export function makeQuestions(env) {
     const typed = stageOf(unit) >= FORM_MIX.typedFromStage;
     if (only !== undefined) {
       const cells = formCells(L[only], spec);
-      return cells.length ? withNote(formQuestion(only, pickOne(cells), typed)) : null;
+      return cells.length ? withNote(formQuestion(only, pickCell(only, cells), typed)) : null;
     }
 
     /* The tiers used to be a fallback chain: the lesson's words, and only if
@@ -1360,8 +1386,17 @@ export function makeQuestions(env) {
     // build a question costs range rather than the whole question.
     const order = [pools[chosen]].concat(pools.filter((_, k) => k !== chosen));
     for (const p of order) {
-      for (const i of shuffle(p.words.slice()).slice(0, 12)) {
-        const q = formQuestion(i, pickOne(formCells(L[i], spec)), typed);
+      /* Each candidate with the cell it would be asked, and the commoner
+         pairing first: where the card names one case, the words said in that
+         case are asked before the words that almost never are. */
+      const cands = shuffle(p.words.slice()).slice(0, 12).map((i) => {
+        const cell = pickCell(i, formCells(L[i], spec));
+        return { i, cell, wt: FREQ.cellWeight(i, cell.table, cell.ri, cell.ci) };
+      });
+      while (cands.length) {
+        const c = FREQ.draw(cands, (x) => x.wt);
+        cands.splice(cands.indexOf(c), 1);
+        const q = formQuestion(c.i, c.cell, typed);
         if (q) return withNote(q);
       }
     }
@@ -1545,17 +1580,38 @@ export function makeQuestions(env) {
      like once the digits and the comma are gone (`gap`). */
   function governorAt(tokens, k, gap, pronoun) {
     let j = k - 1;
+    /* A word the dictionary does not know is walked over too, since it is
+       most often a describing word («к глади́льной доске́»), but only a
+       preposition may then claim the noun: stopping at it handed «доске́» to
+       the verb before «к». */
+    let unknown = false;
     while (j >= 0 && j >= k - 3) {
       const f = fold(tokens[j]);
       if (PREP_SET.has(f) || TRIGGER_WORDS.has(f) || pronoun) break;
       const ids = IX[f];
       const w = ids && L[ids[0]];
       const p = w ? w.p : null;
-      if (!p || !SKIP_BEFORE.has(p)) break;
+      // …but never a name, which is a noun of its own: «у То́ма до́ма».
+      if (!p && j > 0 && tokens[j][0] !== tokens[j][0].toLowerCase()) return -2;
+      if (!p) { unknown = true; j--; continue; }
+      if (!SKIP_BEFORE.has(p)) break;
       if (CASE_PRONOUNS.has(fold(w.b)) && !POSSESSIVE_TOO.has(f)) break;
       j--;
     }
+    if (unknown && !(j >= 0 && (PREP_SET.has(fold(tokens[j])) || TRIGGER_WORDS.has(fold(tokens[j]))))) return -2;
     return j >= 0 && !gap(j, k) ? -2 : j;
+  }
+  /* Alive, as the noun's own table shows it: its accusative is its genitive. */
+  function animateNoun(n) {
+    if (n.w.p === "pronoun") return true;
+    const row = (name) => n.t.rows.find((r) => r[0] === name);
+    const acc = row("Accusative"), gen = row("Genitive"), nom = row("Nominative");
+    if (!acc || !gen || !nom) return false;
+    for (let ci = 1; ci < acc.length; ci++) {
+      const a = (acc[ci] || [])[0], g = (gen[ci] || [])[0], m = (nom[ci] || [])[0];
+      if (a && g && m && fold(a) === fold(g) && fold(a) !== fold(m)) return true;
+    }
+    return false;
   }
   /* A verb (or a word like «на́до») of case `c` near the noun, nearest first,
      the word after the noun before the word before it, when no preposition
@@ -1564,16 +1620,31 @@ export function makeQuestions(env) {
      between — «Ма́ме нра́вится фильм», «Мне на́до». Only for the dative and
      the instrumental, which with no preposition are almost always a verb's;
      a genitive with no preposition is far more often a noun's («кни́га
-     бра́та»). Never across a comma. */
+     бра́та»). Never across a comma — nor across another verb, a preposition
+     or a word the dictionary does not know, any of which may be what the noun
+     really belongs to: «Тебе́ на́до смотре́ть фа́ктам в лицо́» is not «на́до»'s
+     «фа́ктам», and «была́ залита со́лнечным све́том» not «быть»'s «све́том».
+     A word like «на́до» is about somebody: a pronoun or a living thing. */
   const VERB_REACH = 4;
-  function verbTriggerNear(tokens, k, c, gap) {
+  function standsBetween(tokens, a, b) {
+    for (let m = a + 1; m < b; m++) {
+      const f = fold(tokens[m]);
+      if (PREP_SET.has(f)) return true;
+      const ids = IX[f];
+      const w = ids && L[ids[0]];
+      if (!w || w.p === "verb") return true;
+    }
+    return false;
+  }
+  function verbTriggerNear(tokens, k, c, gap, n) {
     if (c.id !== "dative" && c.id !== "instrumental") return null;
     for (let d = 1; d <= VERB_REACH; d++) {
       for (const j of [k + d, k - d]) {
         if (j < 0 || j >= tokens.length || !gap(Math.min(j, k), Math.max(j, k))) continue;
+        if (standsBetween(tokens, Math.min(j, k), Math.max(j, k))) continue;
         const f = fold(tokens[j]);
         const pred = TRIGGERS.find((y) => y.case === c.id && (y.preds || []).includes(f));
-        if (pred) return { x: pred, j };
+        if (pred) { if (n && !animateNoun(n)) continue; return { x: pred, j }; }
         const ids = IX[f];
         const g = ids && L[ids[0]];
         if (!g || g.p !== "verb") continue;
@@ -1592,6 +1663,13 @@ export function makeQuestions(env) {
      noun could be a subject, and it is left out. */
   const caseOfRow = (row) => CASES.find((x) => x.row === row) || null;
   const rowOfCase = (id) => (caseById(id) || {}).row;
+  // A token as the trigger lists may name it: as written, and as its lemma.
+  const lemmaKeys = (tok) => {
+    const f = fold(tok);
+    const ids = IX[f];
+    const w = ids && L[ids[0]];
+    return w && fold(w.b) !== f ? [f, fold(w.b)] : [f];
+  };
   function triggerOf(tokens, k, n, gap) {
     const j = governorAt(tokens, k, gap, n.w.p === "pronoun");
     if (j === -2) return null;
@@ -1599,18 +1677,43 @@ export function makeQuestions(env) {
     if (TRIGGER_WORDS.has(f)) {
       // «Что э́то за суп?» is "what kind of", not «за» meaning for.
       if (f === "за" && tokens.slice(Math.max(0, j - 2), j).some((x) => fold(x) === "что")) return null;
-      const time = WHEN_TIME.has(fold(n.w.b)) ? "time" : "place";
-      const found = TRIGGERS.filter((x) => (x.words || []).includes(f) && n.hits.has(rowOfCase(x.case))
-        && (!x.when || x.when === time));
+      const lemma = fold(n.w.b);
+      /* A time or a place, which for three nouns turns on the case and on
+         what follows (triggers.js TIME_IN_CASE, TIME_EDGES). */
+      const whenIn = (caseId) => {
+        if (TIME_IN_CASE[lemma]) return TIME_IN_CASE[lemma].includes(caseId) ? "time" : "place";
+        if (TIME_EDGES.includes(lemma)) {
+          const next = k + 1 < tokens.length && gap(k, k + 1) ? lemmaKeys(tokens[k + 1]) : [];
+          return caseId === "prepositional" && next.some((b) => WHEN_TIME.has(b)) ? "time" : "place";
+        }
+        return WHEN_TIME.has(lemma) ? "time" : "place";
+      };
+      // The word in front of the preposition, as written and as its lemma, and
+      // the one before that unless a noun stands between («одну́ стро́чку из
+      // стихотворе́ния» is a line from a poem, not one of the poems).
+      const nounAt = (m) => { const ids = IX[fold(tokens[m])]; return !!(ids && L[ids[0]] && L[ids[0]].p === "noun"); };
+      const before = [j - 1, j - 2].filter((m) => m >= 0 && gap(m, j) && (m === j - 1 || !nounAt(j - 1)))
+        .flatMap((m) => lemmaKeys(tokens[m]));
+      const all = TRIGGERS.filter((x) => (x.words || []).includes(f) && n.hits.has(rowOfCase(x.case))
+        && (!x.when || x.when === whenIn(x.case)));
+      /* A pair with a meaning of its own («игра́ть в», «оди́н из», «от
+         сме́ха») wins; otherwise the preposition's plain meanings, unless the
+         word in front governs it («отве́т на вопро́с» is not "onto"). */
+      const narrow = all.filter((x) => (x.after && x.after.some((a) => before.includes(a)))
+        || (x.nouns && x.nouns.includes(lemma)));
+      const found = narrow.length ? narrow : all.filter((x) => !x.after && !x.nouns);
       if (found.length !== 1) return null;
+      if (!narrow.some((x) => x.after) && (GOVERNED[f] || []).some((g) => before.includes(g))) return null;
       const x = found[0];
       const cell = n.hits.get(rowOfCase(x.case));
       // Two to four count a singular, five and up a plural.
       if (x.id === "two-four" && cell.plural) return null;
       if (x.id === "five-up" && !cell.plural) return null;
-      // A set phrase is not the preposition's ordinary meaning (cases.js).
+      // A set phrase is not the preposition's ordinary meaning (cases.js), nor
+      // is an idiom or slang (triggers.js NOT_A_USE).
       const around = " " + tokens.slice(j, k + 2).map(fold).join(" ") + " ";
       if (SET_PHRASES.some((p) => around.includes(" " + p + " "))) return null;
+      if (NOT_A_USE.some((p) => around.includes(" " + p + " "))) return null;
       return { x, j, cell };
     }
     if (PREP_SET.has(f)) return null;
@@ -1618,7 +1721,7 @@ export function makeQuestions(env) {
     const rows = [...n.hits.keys()].filter((r) => r !== "Prepositional");
     if (rows.length === 1) {
       const c = caseOfRow(rows[0]);
-      const hit = c && triggerAfter(tokens, k, j, f, c, gap);
+      const hit = c && triggerAfter(tokens, k, j, f, c, gap, n);
       return hit ? { ...hit, cell: n.hits.get(rows[0]) } : null;
     }
     /* Still two cases («ей» is dative and instrumental): a verb that names one
@@ -1628,13 +1731,13 @@ export function makeQuestions(env) {
       if (!c) return null;
       const g = j >= 0 && IX[f] && L[IX[f][0]];
       const x = g && g.p === "verb" && TRIGGERS.find((y) => y.case === c.id && (y.verbs || []).includes(fold(g.b)));
-      const hit = x ? { x, j } : verbTriggerNear(tokens, k, c, gap);
+      const hit = x ? { x, j } : verbTriggerNear(tokens, k, c, gap, n);
       return hit ? { ...hit, cell: n.hits.get(r) } : null;
     }).filter(Boolean);
     return named.length === 1 ? named[0] : null;
   }
-  function triggerAfter(tokens, k, j, f, c, gap) {
-    if (j < 0) return verbTriggerNear(tokens, k, c, gap);
+  function triggerAfter(tokens, k, j, f, c, gap, n) {
+    if (j < 0) return verbTriggerNear(tokens, k, c, gap, n);
     const ids = IX[f];
     const g = ids && L[ids[0]];
     if (g && g.p === "verb") {
@@ -1648,7 +1751,7 @@ export function makeQuestions(env) {
       const x = TRIGGERS.find((y) => y.case === c.id && y.gov === "noun");
       if (x) return { x, j };
     }
-    return verbTriggerNear(tokens, k, c, gap);
+    return verbTriggerNear(tokens, k, c, gap, n);
   }
   // Between two words: one clause, no figures.
   const GAP_BREAK = /[\d,;:!?.()«»"—–]/;
@@ -1670,6 +1773,7 @@ export function makeQuestions(env) {
         triggerIndex[hit.x.id].push({ ru: ex.ru, en: ex.en, token: tok, i: n.i, table: n.t, at: hit.cell.at,
                                       form: hit.cell.form, said, plural: hit.cell.plural, ease,
                                       trigger: hit.x.id, gov: tokens[hit.j], k, j: hit.j,
+                                      gi: (IX[fold(tokens[hit.j])] || [])[0],
                                       pronoun: n.w.p === "pronoun" });
       });
     }
@@ -1880,7 +1984,7 @@ export function makeQuestions(env) {
     const out = [], asked = new Set();
     for (let k = 0; out.length < n && k < n * 20; k++) {
       const i = walk[k % walk.length];
-      const cell = pickOne(formCells(L[i], spec));
+      const cell = pickCell(i, formCells(L[i], spec));
       const key = `${i}:${cell.ri}:${cell.ci}`;
       if (asked.has(key)) continue;
       const q = formQuestion(i, cell, out.length >= choose);
@@ -2203,6 +2307,27 @@ export function makeQuestions(env) {
       const q = present(pickShape(candidates(pick, pool, null, readable, cloze)));
       if (q) steps.push({ ...q, review: true });
     };
+    /* The route's drills, mixed in (WALK_DRILLS). Which drill rotates with
+       the lesson, so two lessons running do not open on the same one; the word
+       is one met before this point, never one further down this lesson's list;
+       and only what the cards so far have taught (`routeDrill`), as in the quiz. */
+    const reachedHere = unitsUpTo(unit);
+    const walkTypes = [...drillsIntroduced(reachedHere)].filter((x) => x !== "stress").sort();
+    let mixed = 0;
+    const mixDrill = (n) => {
+      if (!walkTypes.length || mixed >= WALK_DRILLS) return;
+      const type = walkTypes[(index + mixed) % walkTypes.length];
+      const later = new Set(words.slice(n + 1));
+      const pool = metBy(unit, index).filter((i) => !later.has(i));
+      const { cells, only } = routeDrill(type, reachedHere);
+      // Not a word the closing practice asks: one word's form, once a lesson.
+      const closing = new Set(practice.map((p) => p.i));
+      const q = drillQuestions(type, 3, pool, cells, mixed % 2 === 0, only).find((x) => !closing.has(x.i));
+      if (!q) return;
+      steps.push({ ...q, drill: true, mixed: true });
+      mixed++;
+      lastKind = q.kind;
+    };
     let lastPair = [];
     words.forEach((w, n) => {
       steps.push({ t: "word", i: w });
@@ -2232,6 +2357,7 @@ export function makeQuestions(env) {
         if (between) goBack(start);
         qs.slice(1).forEach((q) => steps.push(q));
         if (!between) goBack(start);
+        if ((n + 1) % WALK_DRILL_EVERY === 0 && n < words.length - 1) mixDrill(n);
       }
     });
     /* The closing round: a lesson word and the chapter's, mixed — and not the
@@ -2995,8 +3121,22 @@ export function makeQuestions(env) {
      for to the cases the route has taught; the wrong answers still come from
      the whole table. `only` narrows it further, to the cases the learner ticked. */
   function qCases(cells, typed, only) {
-    const w = pickWhere((x) => x.p === "noun" && tableTitled(x, /Declension/));
-    if (!w) return null;
+    /* A few nouns, each with the cell it would be asked, and one of them in
+       proportion to how often that form is said: «в го́роде» far more than
+       «апте́ками», and under a single ticked case the nouns really used in it. */
+    const tried = [];
+    for (let k = 0; k < CASE_CANDIDATES; k++) {
+      const w = pickWhere((x) => x.p === "noun" && tableTitled(x, /Declension/));
+      if (!w) break;
+      if (tried.some((c) => c.w === w)) continue;
+      const c = caseTarget(w, cells, typed, only);
+      if (c) tried.push(c);
+    }
+    const chosen = FREQ.draw(tried, (c) => c.wt);
+    return chosen ? caseQuestion(chosen, typed) : null;
+  }
+  const CASE_CANDIDATES = 4;
+  function caseTarget(w, cells, typed, only) {
     const t = tableTitled(w, /Declension/);
     const opts = [];
     t.rows.forEach((r, ri) => cellsOf(r).forEach((c, ci) => {
@@ -3012,7 +3152,11 @@ export function makeQuestions(env) {
       && (!cells || cells.some((c) => c.row === t.rows[o.ri][0] && c.col === t.columns[o.ci + 1]))
       && allows(only, t.rows[o.ri][0]));
     if (!askable.length) return null;
-    const target = askable[Math.floor(Math.random() * askable.length)];
+    const i = L.indexOf(w);
+    const target = FREQ.draw(askable, (o) => FREQ.cellWeight(i, t, o.ri, o.ci + 1));
+    return { w, t, opts, target, wt: FREQ.cellWeight(i, t, target.ri, target.ci + 1) };
+  }
+  function caseQuestion({ w, t, opts, target }, typed) {
     const what = `${t.rows[target.ri][0].toLowerCase()} ${t.columns[target.ci + 1].toLowerCase()}`;
     const base = { kind: "cases", i: L.indexOf(w), cyr: true,
                    prompt: w.w, sub: firstSense(w) || "", table: t, at: [target.ri, target.ci + 1] };
@@ -3112,8 +3256,33 @@ export function makeQuestions(env) {
     if (!taughtKeys) taughtKeys = new Set(UN.flatMap((u) => u.w).map((i) => L[i] && fold(L[i].b)));
     return ps.slice().sort((a, b) => (taughtKeys.has(fold(a)) ? 0 : 1) - (taughtKeys.has(fold(b)) ? 0 : 1));
   };
+  /* **The common pairs most** (the owner, 2026-11-28: "don't force obscure
+     aspect pairs but focus most on the most common aspect pairs… Focus the
+     most on utility"). A few verbs are drawn and one taken by how often the
+     pair is said in the videos — both partners counted, since «сказа́ть» is
+     what makes «говори́ть» a pair worth knowing. The square root keeps the
+     top dozen from being the whole drill. */
+  const pairSaid = (x) => {
+    const said = (b) => { const ids = IX[fold(b)]; return ids ? FREQ.said(ids[0]) : 0; };
+    return FREQ.said(L.indexOf(x)) + Math.max(0, ...partnersOf(x).map(said));
+  };
+  const COMMON_CANDIDATES = 6;
+  /* A word of the pool that passes `fn`, the commoner the likelier: a few are
+     drawn (the pool's own weighting still decides which) and one taken in
+     proportion to `weight`. */
+  function commonPick(fn, weight) {
+    const tried = [];
+    for (let k = 0; k < COMMON_CANDIDATES; k++) {
+      const x = pickWhere(fn);
+      if (!x) break;
+      if (!tried.includes(x)) tried.push(x);
+    }
+    return FREQ.draw(tried, (x) => 1 + weight(x));
+  }
+  const saidOf = (x) => FREQ.said(L.indexOf(x));
+  const commonVerb = (fn) => commonPick(fn, pairSaid);
   function qAspectPartner(_cells, typed) {
-    const w = pickWhere((x) => x.p === "verb" && partnersOf(x).length && x.a);
+    const w = commonVerb((x) => x.p === "verb" && partnersOf(x).length && x.a);
     if (!w) return null;
     const want = w.a === "imperfective" ? "perfective" : "imperfective";
     const partners = taughtFirst(partnersOf(w));
@@ -3321,7 +3490,7 @@ export function makeQuestions(env) {
   function qAspectWhich() {
     const want = Math.random() < 0.5 ? "perfective" : "imperfective";
     const other = want === "perfective" ? "imperfective" : "perfective";
-    const w = pickWhere((x) => x.p === "verb" && x.a === want);
+    const w = commonVerb((x) => x.p === "verb" && x.a === want);
     if (!w) return null;
     const wrong = threeWrong(w.w, [], () => {
       const o = pickWhere((x) => x.p === "verb" && x.a === other, 60, true);
@@ -3403,12 +3572,14 @@ export function makeQuestions(env) {
     if (col < 1) return null;
     // A case both tables fill: the adjective's form is the answer, the noun's is
     // the prompt.
-    const rows = shuffle(t.rows.filter((r) => {
+    const rows = t.rows.filter((r) => {
       const nr = nt.rows.find((x) => x[0] === r[0]);
       return r[col] && r[col].length && nr && nr[1] && nr[1].length && allows(only, r[0]);
-    }));
+    });
     if (!rows.length) return null;
-    const row = rows[0];
+    // The case by how often the noun is said in it.
+    const ni = L.indexOf(noun);
+    const row = FREQ.draw(rows, (r) => FREQ.cellWeight(ni, nt, nt.rows.findIndex((x) => x[0] === r[0]), 1));
     const nounForm = nt.rows.find((x) => x[0] === row[0])[1][0];
     /* The masculine accusative cell holds two forms — «твой» for a thing,
        «твоего́» for a person or an animal — and the first was always taken, so
@@ -3488,13 +3659,15 @@ export function makeQuestions(env) {
      question already says which it is asking for. */
   const VERB_TABLES = [{ id: "present", re: /^Present/ }, { id: "past", re: /^Past/ },
                        { id: "imperative", re: /^Imperative/ }];
+  const TENSE_SHARE = { present: 0.5, past: 0.38, imperative: 0.12 };
   function verbTable(only) {
     /* Narrowed to a tense, that is the tense. Narrowed to *only* "whose form is
        this?" — which is a shape, not a tense — every table is fair game again:
        the learner asked for the reading question, not for no questions. */
     const able = VERB_TABLES.filter((x) => allows(only, x.id));
     const from = able.length ? able : VERB_TABLES;
-    const re = from[Math.floor(Math.random() * from.length)].re;
+    // The tenses as they are used: the present most, the imperative least.
+    const re = FREQ.draw(from, (x) => TENSE_SHARE[x.id] || 0.2).re;
     // In a lesson, a tense the route has taught and a verb that keeps its
     // pattern: no "write the future" of «найти́» in chapter 4 (verbTableTaught).
     const w = pickWhere((x) => x.p === "verb" && tableTitled(x, re)
@@ -3522,7 +3695,8 @@ export function makeQuestions(env) {
     const rows = t.rows.filter((r) => r[1] && r[1].length && fold(r[1][0]) !== fold(w.w)
       && personRow(w, r));
     if (!rows.length) return null;
-    const target = rows[Math.floor(Math.random() * rows.length)];
+    const wi = L.indexOf(w);
+    const target = FREQ.draw(rows, (r) => FREQ.cellWeight(wi, t, t.rows.indexOf(r), 1));
     const right = target[1][0];
     const note = conjugationNote(w, t, target);
     const at = [t.rows.indexOf(target), 1];
@@ -3671,7 +3845,7 @@ export function makeQuestions(env) {
   /* Move the stress to each other vowel to build the wrong answers. Any accented
      form counts, not only the headword: «рука́» and «ру́ки» shift, and that shift
      is the thing being drilled. */
-  function stressQuestion(w, accented) {
+  function stressQuestion(w, accented, min = 2) {
     const plain = accented.normalize("NFD").replace(/[̀́]/g, "").normalize("NFC");
     const positions = [];
     for (let k = 0; k < plain.length; k++) {
@@ -3689,7 +3863,7 @@ export function makeQuestions(env) {
       .filter((v) => fold(v) === fold(accented) && v !== accented.normalize("NFC") && !real.has(v));
     // Two options is a coin flip, not a drill — a word needs enough vowels to
     // place the stress somewhere genuinely wrong at least twice.
-    if (variants.length < 2) return null;
+    if (variants.length < min) return null;
     return {
       kind: "stress", i: L.indexOf(w), cyr: true,
       ask: "Choose where the stress falls", prompt: plain, sub: firstSense(w) || "", say: plain,
@@ -3698,8 +3872,71 @@ export function makeQuestions(env) {
     };
   }
 
+  /* **Stress that moves** (the owner, 2026-11-28: "the stress can move in
+     different cases. The stress exercise should really have a good amount of
+     portions dedicated to that… in pairs where maybe you have the nominative
+     first and then the other form soon after (or vice versa)… pragmatic
+     exposure"). A word whose stress falls on a different syllable in one of
+     its forms than in its dictionary form — «рука́ · ру́ки», «го́род ·
+     города́», «пишу́ · пи́шешь» — is asked twice running, the dictionary form
+     and that form, in either order. Which form: by how often it is said
+     (formfreq), so «ру́ки» long before «рука́м». Two-syllable forms count
+     here though they offer only two places for the mark: "the stem or the
+     ending?" is the whole question of a moving stress. */
+  const STRESS_SHIFT_SHARE = 0.5;
+  const SHIFT_POS = new Set(["noun", "verb", "adjective"]);
+  const stressedAt = (f) => {
+    const s = String(f).normalize("NFD");
+    let n = 0;
+    for (let k = 0; k < s.length; k++) {
+      if (VOWELS_RU.indexOf(s[k]) >= 0) n++;
+      else if (s[k] === "́") return n;
+    }
+    // «ё» is always stressed; a word of one vowel has nowhere else to put it.
+    const yo = [...String(f).normalize("NFC")].filter((c) => VOWELS_RU.indexOf(c) >= 0).findIndex((c) => c === "ё" || c === "Ё");
+    return yo >= 0 ? yo + 1 : n === 1 ? 1 : 0;
+  };
+  function shiftedCells(w) {
+    const home = stressedAt(w.w);
+    if (!home) return [];
+    const i = L.indexOf(w), out = [];
+    for (const t of w.t || []) {
+      if (!/Declension|Present|Past|Imperative/.test(t.title)) continue;
+      t.rows.forEach((row, ri) => {
+        for (let ci = 1; ci < row.length; ci++) {
+          const f = (Array.isArray(row[ci]) ? row[ci] : [row[ci]]).filter(Boolean)[0];
+          if (!f || !/́/.test(f) || fold(f) === fold(w.w)) continue;
+          if (fold(f).length > 4 && /(ою|ею)$/.test(fold(f))) continue;
+          const at = stressedAt(f);
+          if (at && at !== home && formTaught(i, f)) out.push({ table: t, ri, ci, form: f });
+        }
+      });
+    }
+    return out;
+  }
+  function qStressShift() {
+    const w = commonPick((x) => SHIFT_POS.has(x.p) && (/́/.test(x.w) || stressedAt(x.w) === 1) && shiftedCells(x).length > 0, saidOf);
+    if (!w) return null;
+    const cells = shiftedCells(w);
+    if (!cells.length) return null;
+    const i = L.indexOf(w);
+    const cell = FREQ.draw(cells, (c) => FREQ.cellWeight(i, c.table, c.ri, c.ci));
+    const label = formName(cell.table, cell.ri, cell.ci, w).replace(/^the /, "");
+    const there = stressQuestion(w, cell.form, 1);
+    if (!there) return null;
+    const moved = { ...there, sub: [firstSense(w), label].filter(Boolean).join(" · "), shift: true };
+    const home = stressQuestion(w, w.w, 1);
+    // A one-syllable dictionary form has no stress to ask: the form alone, with
+    // the word it comes from named beside it.
+    if (!home) return { ...moved, sub: [w.w, moved.sub].filter(Boolean).join(" · ") };
+    return Math.random() < 0.5 ? [{ ...home, shift: true }, moved] : [moved, { ...home, shift: true }];
+  }
+
   function qStress() {
-    const w = pickWhere((x) => /́/.test(x.w) && x.b.length > 3);
+    if (Math.random() < STRESS_SHIFT_SHARE) {
+      for (let k = 0; k < 6; k++) { const q = qStressShift(); if (q) return q; }
+    }
+    const w = commonPick((x) => /́/.test(x.w) && x.b.length > 3, saidOf);
     if (!w) return null;
     // The headword about half the time, else one of its inflected forms — in
     // a lesson only a form the route has taught, and never the bookish -ою/-ею
@@ -3754,8 +3991,64 @@ export function makeQuestions(env) {
     return null;
   }
 
+  /* One word, every form, in the table's order: a noun down its singular and
+     then its plural, a verb through its present (or future) and its past. The
+     form that is the dictionary form is not asked — it is on the screen. */
+  function wholeRun(w, typed) {
+    const i = L.indexOf(w), out = [];
+    if (w.p === "noun") {
+      const t = tableTitled(w, /Declension/);
+      if (!t) return [];
+      const opts = [];
+      t.rows.forEach((r, ri) => cellsOf(r).forEach((c, ci) => {
+        if (c && c.length) opts.push({ label: c[0], ri, ci, alts: c.slice(1) });
+      }));
+      for (let ci = 0; ci < t.columns.length - 1; ci++) {
+        for (const target of opts.filter((o) => o.ci === ci)) {
+          if (fold(target.label) === fold(w.w)) continue;
+          const q = caseQuestion({ w, t, opts, target }, typed) || caseQuestion({ w, t, opts, target }, true);
+          if (q) out.push({ ...q, whole: true });
+        }
+      }
+    } else if (w.p === "verb") {
+      for (const re of [/^Present/, /^Past/]) {
+        const t = tableTitled(w, re);
+        if (!t || !verbTableTaught(w, t.title)) continue;
+        const label = t.title === "Past" ? "past" : (w.a === "perfective" ? "future" : "present");
+        t.rows.forEach((r, ri) => {
+          if (!r[1] || !r[1].length || fold(r[1][0]) === fold(w.w) || !personRow(w, r)) return;
+          out.push({ ...written({ kind: "conjugation", i, cyr: true, prompt: w.w, sub: firstSense(w) || "",
+                                  table: t, at: [ri, 1] },
+                                `Write the ${label} for “${r[0]}”`, r[1][0], r[1].slice(1)), whole: true });
+        });
+      }
+    }
+    return out;
+  }
+  const wholeAble = (x) => (x.p === "noun" && !!tableTitled(x, /Declension/) && !x.pl)
+    || (x.p === "verb" && !!tableTitled(x, /^Present/));
+  function qWhole(_cells, typed) {
+    const w = commonPick(wholeAble, saidOf);
+    const run = w ? wholeRun(w, typed) : [];
+    return run.length >= 3 ? run : null;
+  }
+
+  /* Everything: a meaning or a gap about a third of the time, otherwise one of
+     the form drills in rough proportion to how much of the language it is. */
+  const MIXED = [["word", 0.3], ["cases", 0.2], ["conjugation", 0.2], ["agreement", 0.12], ["aspect", 0.1], ["stress", 0.08]];
+  function qMixed(cells, typed) {
+    const id = FREQ.draw(MIXED, (x) => x[1])[0];
+    if (id !== "word") return GEN[id](cells, typed, null);
+    const w = commonPick((x) => !!x.e, saidOf);
+    if (!w) return null;
+    const i = L.indexOf(w);
+    const unit = (w.u && UN.find((u) => u.id === w.u)) || null;
+    const shapes = candidates(i, poolFor(unit || { w: [] })).filter((e) => e && (e.t !== "listen" || voice()));
+    return shapes.length ? present(pickOne(shapes)) : null;
+  }
+
   const GEN = { cases: qCases, aspect: qAspect, agreement: qAgreement,
-                conjugation: qConjugation, stress: qStress };
+                conjugation: qConjugation, stress: qStress, whole: qWhole, mixed: qMixed };
 
   /* What makes two drill questions the same question: what is shown, what is
      asked, and what the answer is. The answer has to be in it — a shape whose
@@ -3792,15 +4085,20 @@ export function makeQuestions(env) {
     const note = noteForDrill(type);
     withPool(pool, () => {
       for (let k = 0; k < want * 25 && out.length < want; k++) {
-        const q = GEN[type] && GEN[type](cells, typed, set);
-        if (!q) continue;
-        const key = drillKey(q);
-        if (seen.has(key)) continue;
-        seen.add(key);
-        out.push(!q.note && note ? { ...q, note } : q);
+        const made = GEN[type] && GEN[type](cells, typed, set);
+        if (!made) continue;
+        // A generator may answer with a pair to be asked one after the other
+        // (a moving stress: the dictionary form, then the form it moves in).
+        const group = Array.isArray(made) ? made : [made];
+        if (group.some((q) => seen.has(drillKey(q)))) continue;
+        for (const q of group) {
+          seen.add(drillKey(q));
+          out.push(!q.note && note ? { ...q, note } : q);
+        }
       }
     }, weight);
-    return out;
+    // A pair may overrun the count by one; a whole word's table is never cut.
+    return type === "whole" ? out : out.slice(0, want);
   }
 
   /* ------------------------------------------------- drills for one word */
@@ -3863,6 +4161,7 @@ export function makeQuestions(env) {
         : nounOk(w) && adjectivesWith(i).length > 0;
       case "aspect": return w.p === "verb" && !!w.a && partnersOf(w).length > 0;
       case "stress": return /́/.test(w.w) && w.b.length > 3;
+      case "whole": return wholeAble(w);
       case "say": return worthBuilding(w.w);
       default: return false;
     }
@@ -3936,6 +4235,9 @@ export function makeQuestions(env) {
         return drillQuestions("agreement", n, w.p === "noun" ? adjectivesWith(i).concat([i]) : [i], null, typed, null);
       case "cases": case "conjugation": case "aspect": case "stress":
         return drillQuestions(id, n, [i], null, typed, null);
+      // Every form, in order: as long as the table is, not cut at a sitting's ten.
+      case "whole":
+        return wholeAble(w) ? wholeRun(w, typed) : [];
       /* Built from its end and then said whole into the microphone, as the
          quiz's pronunciation step is (quizStepsIn): assessed, never graded. */
       case "say": {
@@ -3967,6 +4269,6 @@ export function makeQuestions(env) {
     sceneFor, lessonPassage, scriptScene, writtenPassage, shadowDrill,
     customQuiz, finalExam, recapQuestions, formPrompt, formSpec, formsIntroduced, drillFocus, defaultFocus, routeFocus, grammarRun,
     drillsIntroduced, withTaught, caseLesson, caseDrill, caseCounts, casePoolSize, metBy,
-    wordDrills, wordDrill, triggerSightings, triggerCounts,
+    wordDrills, wordDrill, triggerSightings, triggerCounts, formWeight: FREQ.cellWeight, formSaid: FREQ.said,
   };
 }

@@ -109,14 +109,33 @@ function nudge(id) {
   if (!kick) kick = setTimeout(() => { kick = null; drain(); }, 50);
 }
 
-/* The default fetch: the zip into the cache, read whole, deleted. */
+/* The default fetch: the zip into the cache, read whole, deleted.
+
+   The download streams into cache/audio-packs/<id>.zip, and one that is cut
+   off (the app killed, the connection dropped) leaves its part of a file
+   there. `downloadFileAsync` refuses a destination that already holds a file
+   (DestinationAlreadyExists) unless `idempotent` is set, so every retry after
+   that failed the same way and the chapter stayed on the device voice for
+   ever. The leftover goes before the fetch, the fetch overwrites, and a fetch
+   that fails takes its own part of a file with it. */
 async function fetchZip(url) {
   const tmp = new Directory(Paths.cache, "audio-packs");
   if (!tmp.exists) tmp.create({ intermediates: true, idempotent: true });
-  const f = await File.downloadFileAsync(url, tmp);
+  const part = new File(tmp, url.split("/").pop());
+  const clear = () => { try { if (part.exists) part.delete(); } catch (e) { /* overwritten instead */ } };
+  clear();
+  let f;
+  try { f = await File.downloadFileAsync(url, tmp, { idempotent: true }); }
+  catch (e) { clear(); throw e; }
   try { return await f.bytes(); }
   finally { try { f.delete(); } catch (e) { /* already gone */ } }
 }
+
+/* Unpacking is hundreds of synchronous writes, and it happens while the
+   learner is in a lesson: every WRITE_BATCH files the loop lets the event loop
+   run, so a press or a frame is not held for the whole pack. */
+export const WRITE_BATCH = 40;
+const breathe = () => new Promise((res) => setTimeout(res, 0));
 
 /* One pack: fetched, unpacked file by file into its own directory, marked. */
 export async function installPack(id, deps = {}) {
@@ -137,6 +156,7 @@ export async function installPack(id, deps = {}) {
       f.create({ overwrite: true, intermediates: true });
       f.write(data);
       n++;
+      if (n % WRITE_BATCH === 0) await breathe();
     }
     if (!n) throw new Error("empty pack");
     const mark = new File(target, OK);
@@ -155,17 +175,27 @@ export async function installPack(id, deps = {}) {
 /* Work the queue, one pack at a time. */
 let deps = {};
 export function setPackDeps(d) { deps = d || {}; }
+/* `draining` is taken before the first await: checked only after
+   `await bootPacks()`, two callers (the launch's ensurePacks and a speaker's
+   nudge) both passed the check and fetched packs side by side. */
+let draining = false;
 async function drain() {
-  if (fetching) return;
-  await bootPacks();
-  while (queue.length) {
-    const id = queue.shift();
-    if (installed.has(id)) continue;
-    const failed = failedAt.get(id);
-    if (failed && Date.now() - failed < RETRY_MS && !deps.now) continue;
-    fetching = id; tell();
-    await installPack(id, deps);
-    fetching = null; tell();
+  if (draining) return;
+  draining = true;
+  try {
+    await bootPacks();
+    while (queue.length) {
+      const id = queue.shift();
+      if (installed.has(id)) continue;
+      const failed = failedAt.get(id);
+      if (failed && Date.now() - failed < RETRY_MS && !deps.now) continue;
+      fetching = id; tell();
+      await installPack(id, deps);
+      fetching = null; tell();
+    }
+  } finally {
+    fetching = null;
+    draining = false;
   }
 }
 
@@ -190,7 +220,7 @@ export async function removeAllPacks() { for (const p of PACKS) await removePack
 
 /* Tests start each case with nothing on the phone. */
 export function resetPacks() {
-  installed.clear(); failedAt.clear(); queue = []; fetching = null; booted = null; deps = {};
+  installed.clear(); failedAt.clear(); queue = []; fetching = null; draining = false; booted = null; deps = {};
   if (kick) { clearTimeout(kick); kick = null; }
 }
 

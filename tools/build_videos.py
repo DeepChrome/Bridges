@@ -127,6 +127,7 @@ def first_hits(text, table):
 CEFR_RE = re.compile(r"\b([ABC][12])(\+?)\b")
 LEVEL_CEFR = {"beginner": "A1", "elementary": "A2", "intermediate": "B1",
               "upper-intermediate": "B2", "advanced": "C1"}
+CEFR_LEVEL = {code: level for level, code in LEVEL_CEFR.items()}
 
 
 def cefr_of(title, level, ease):
@@ -246,7 +247,13 @@ def main():
         v["level"] = lv[0] if lv else None
         st = tstats.get(v["id"])
         v["ease"] = st["ease"] if st else None
-        v["cefr"] = cefr_of(v["title"], v["level"], v["ease"])
+        # A level the catalogue states (channels.json `cefr`, for a film's
+        # parts) is the level: a title like "Brat (Brother with subtitles
+        # 1/8)" names none, and uncoded it would sort among the unrated.
+        stated = v.get("cefr")
+        if stated:
+            v["level"] = CEFR_LEVEL.get(stated[:2], v["level"])
+        v["cefr"] = stated or cefr_of(v["title"], v["level"], v["ease"])
         v["kw"] = keywords(v, v["topics"], unit_name,
                            chapter_of.get(v["topics"][0]) if v["topics"] else None)
 
@@ -290,6 +297,14 @@ def main():
             lesson[f"core{k + 1}"] = ch["lesson"]
         goal.update(ch["quests"])
     taken |= set(goal.values()) | set(lesson.values())
+    # A film's part is in the library and is never a unit's video: a unit works
+    # towards an episode made to be followed at its level, and the film has a
+    # module of its own (data/curated/films.json).
+    films = {v["id"] for v in rows if v.get("film")}
+    named = sorted(films & (set(goal.values()) | set(lesson.values())))
+    if named:
+        sys.exit(f"skeleton.json names a film part as a unit's video: {', '.join(named)}")
+    taken |= films
 
     def pick(tid, words, min_hit):
         best = None
@@ -340,11 +355,12 @@ def main():
     out = {
         "channels": catalogue["channels"],
         "units": {tid: {k: v[k] for k in keep if k in v} for tid, v in assigned.items()},
-        "videos": [{"id": v["id"], "title": v["title"], "ch": v.get("channel"),
-                    "dur": v.get("dur"), "kw": v["kw"], "topics": v["topics"],
-                    "level": v["level"], "ease": v["ease"], "cefr": v.get("cefr"),
-                    "upload": v.get("upload"),
-                    "chapters": (v.get("chapters") or [])[:12]}
+        "videos": [dict({"id": v["id"], "title": v["title"], "ch": v.get("channel"),
+                         "dur": v.get("dur"), "kw": v["kw"], "topics": v["topics"],
+                         "level": v["level"], "ease": v["ease"], "cefr": v.get("cefr"),
+                         "upload": v.get("upload"),
+                         "chapters": (v.get("chapters") or [])[:12]},
+                        **({"film": v["film"]} if v.get("film") else {}))
                    for v in rows if heard.get(v["id"])],
     }
     args.out.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")

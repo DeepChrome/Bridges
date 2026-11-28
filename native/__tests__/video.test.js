@@ -135,7 +135,8 @@ describe("Immerse", () => {
      one without does not. */
   it("names the creators the first time the library opens, and again on request", async () => {
     const { CHANNELS } = require("../src/data");
-    expect(CHANNELS.length).toBe(7);
+    // Seven channels and the film studio whose Брат is the Films tab (2026-11-28).
+    expect(CHANNELS.length).toBe(8);
     expect(CHANNELS.filter((c) => c.patreon).length).toBeGreaterThanOrEqual(5);
     await withProfile(<Immerse navigation={nav} />);
     expect(await screen.findByTestId("creators-note")).toBeTruthy();
@@ -199,10 +200,12 @@ describe("Immerse", () => {
      credits file — a channel harvested but not credited, or credited but not
      harvested, would otherwise put a row on the sheet that matches nothing. */
   it("filters by channel, listing every channel the library holds", async () => {
-    const real = channelsOf(VIDEOS);
+    // A film's parts are the Films tab's, so its studio is not a library channel.
+    const { isFilmPart } = require("../src/films");
+    const real = channelsOf(VIDEOS.filter((v) => !isFilmPart(v)));
     expect(real.length).toBeGreaterThan(1);
     // Every channel in the data is offered, and the counts add up to the library.
-    expect(real.reduce((n, c) => n + c.count, 0)).toBe(VIDEOS.filter((v) => v.ch).length);
+    expect(real.reduce((n, c) => n + c.count, 0)).toBe(VIDEOS.filter((v) => v.ch && !isFilmPart(v)).length);
 
     await withProfile(<Immerse navigation={nav} />, { notices: { immerse: 1 } });
     await act(async () => { fireEvent.press(await screen.findByTestId("video-channel")); });

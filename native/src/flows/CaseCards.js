@@ -9,9 +9,10 @@
  *     position gives nothing away;
  *   - "choice": four options, one right;
  *   - "self": Show, then the learner's own grade, as every flashcard.
- * The front of a card is plain text, never word-linked — a tapped word's sheet
- * names its form, which is the answer. The back is linked like every other
- * Russian sentence.
+ * The front of a card is plain text until it is answered, never word-linked —
+ * a tapped word's sheet names its form, which is the answer; a tap on the
+ * word then shows only its meaning and kind (`front.info`). Answered, every
+ * Russian word on the card is a link like any other.
  *
  * Every answer grades at once: the thing the card is about (a trigger, a rule)
  * in `st.caseCards`, and — for a card on one word's forms — the word's "Cases
@@ -27,7 +28,7 @@ import Svg, { Path } from "react-native-svg";
 import { useSession } from "../session";
 import { useTheme, radius, type as T } from "../theme";
 import { Screen, Btn, List, Row, RowText, Text, Muted, Sheet, Loading, Lift, toneOf, Speaker, Pill,
-         OptionRow, Familiarity, Marked } from "../ui";
+         OptionRow, Familiarity, Marked, Bubble } from "../ui";
 import { Linked, navRef } from "../words";
 import { useHeaderOptions } from "../headermenu";
 import { useAbout } from "../about";
@@ -64,7 +65,9 @@ const stressed = (bare) => {
 };
 /* What the deck may ask of the lexicon; `meaning` is the English a card puts
    beside every Russian word it shows. */
-const LEX = { word: (i) => L[i], lemma: stressed, stress: stressed, meaning: (i) => (L[i] ? firstSense(L[i]) : null) };
+const LEX = { word: (i) => L[i], lemma: stressed, stress: stressed, meaning: (i) => (L[i] ? firstSense(L[i]) : null),
+              // How often a form is said (core/formfreq.js): ci counts the label column.
+              weight: (i, table, ri, ci) => Q.formWeight(i, table, ri, ci), said: (i) => Q.formSaid(i) };
 
 /* How a trigger is named in the options and the end list. */
 function triggerTitle(x) {
@@ -199,8 +202,19 @@ function OptionChoices({ options, picked, onPick }) {
    own page of the grammar reference — the same section, drawn by the same
    component, so the card and the reference cannot disagree — and under it
    the words that take the case, from the trigger catalogue. */
-function CaseReference({ caseId, line, onClose }) {
+/* Two levels, one sheet (the owner, 2026-11-28, of a card back that printed
+   all of this: "way too much word salad… leave the notes hidden in a submenu
+   under the icon that indicates the case… if they want more detail they can
+   click another button to see all the rules for the case in general"). It
+   opens on the card's own note — why this case here, and an example — and
+   "All the rules" turns it to the case's page. A card with no note of its own
+   opens on the rules. */
+function CaseReference({ caseId, note, onClose }) {
   const t = useTheme();
+  const why = ((note && note.why) || []).filter(Boolean);
+  const ex = note && note.example;
+  const hasNote = why.length > 0 || !!ex;
+  const [full, setFull] = useState(!hasNote);
   const topic = topicById("cases");
   const section = topic ? topic.sections.find((s) => s.heading === caseName(caseId)) : null;
   const takes = TRIGGERS.filter((x) => x.case === caseId && !x.gov);
@@ -208,19 +222,29 @@ function CaseReference({ caseId, line, onClose }) {
     onClose();
     if (navRef.isReady()) navRef.navigate("Grammar", { topic: "cases", section: caseName(caseId), only: true });
   };
-  /* Why it is this case here first, when the card knows (a trigger put it
-     there); the case in general under it. */
-  const here = line && line.why;
+  if (!full) {
+    return (
+      <Sheet key="note" testID="casecard-note" title={caseId ? `Why the ${caseName(caseId).toLowerCase()}` : "Why"} onClose={onClose}
+             maxHeight="88%"
+             footer={caseId ? <Btn block kind="plain" testID="casecard-note-rules" label="All the rules" onPress={() => setFull(true)} /> : null}>
+        {why.map((line, k) => (
+          <Marked key={k} testID={`casecard-rule-${k}`} text={line} size={T.body} color={t.ink} style={{ marginBottom: 8 }} />
+        ))}
+        {ex ? (
+          <View style={{ marginTop: 6 }}>
+            {ex.hl && ex.hl.length
+              ? <Linked text={ex.ru} hl={new Set(ex.hl.map(fold))} size={T.body} testID="casecard-example" />
+              : <Text testID="casecard-example" style={{ color: t.ink, fontSize: T.body }}>{ex.ru}</Text>}
+            {ex.en ? <Muted size={T.small} style={{ marginTop: 4 }}>{ex.en}</Muted> : null}
+          </View>
+        ) : null}
+      </Sheet>
+    );
+  }
   return (
-    <Sheet testID="casecard-reference" title={here ? `Why the ${caseName(caseId).toLowerCase()}` : caseName(caseId)}
+    <Sheet key="rules" testID="casecard-reference" title={caseName(caseId)}
            onClose={onClose} maxHeight="88%"
            footer={<Btn block kind="plain" testID="casecard-reference-page" label="Open the full page" onPress={open} />}>
-      {here ? (
-        <View testID="casecard-reference-why" style={{ marginBottom: 14 }}>
-          <Marked text={line.why} size={T.body} color={t.ink} />
-          {line.use ? <Muted size={T.small} style={{ marginTop: 6 }}>{`Here: ${line.use}`}</Muted> : null}
-        </View>
-      ) : null}
       {section ? <TopicSection section={{ ...section, heading: "" }} cards={cardsFor(section)} testID="casecard-reference-section" /> : null}
       {takes.length ? (
         <View style={{ marginTop: 12 }}>
@@ -243,25 +267,28 @@ function CaseReference({ caseId, line, onClose }) {
    picked (the red is on the wrong button already). Beside it, what the case
    is doing in this sentence and what put it there — "where · after «в»" —
    where a trigger did. A tap says why, then the case for reference. */
-function CaseLine({ line }) {
+function CaseLine({ line, note }) {
   const t = useTheme();
   const [open, setOpen] = useState(false);
-  const role = line.use ? (line.by ? `${line.use} · after «${line.by}»` : line.use) : null;
+  /* The shortest thing that says why: the word that put the case there, or,
+     with no such word, what the case is doing. The rest is behind the tap. */
+  const role = line && (line.by ? `after «${line.by}»` : line.use && line.use.length <= 28 ? line.use : null);
+  const caseId = line ? line.case : null;
   return (
-    <View testID="casecard-why" style={{ flexDirection: "row", marginBottom: 8 }}>
-      <Pressable testID="casecard-case-open" accessibilityRole="button" hitSlop={8}
-                 accessibilityLabel={`${caseName(line.case)}${line.use ? `, ${line.use}` : ""}: why, and the table`}
+    <View testID="casecard-why" style={{ flexDirection: "row", marginBottom: 4 }}>
+      <Pressable testID="casecard-case-open" accessibilityRole="button" hitSlop={10}
+                 accessibilityLabel={caseId ? `${caseName(caseId)}: why` : "Why"}
                  onPress={() => setOpen(true)}
                  style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: 8, flexShrink: 1,
-                                            opacity: pressed ? 0.6 : 1 })}>
-        <Pill tone="good" testID="casecard-case">{caseName(line.case)}</Pill>
+                                            minHeight: 32, opacity: pressed ? 0.6 : 1 })}>
+        <Pill tone="brand" testID="casecard-case">{caseId ? caseName(caseId) : "Why"}</Pill>
         {role ? (
-          <Marked testID="casecard-role" text={role} size={T.small} color={t.ink} style={{ flexShrink: 1 }} />
+          <Marked testID="casecard-role" text={role} size={T.small} color={t.ink2} style={{ flexShrink: 1 }} />
         ) : null}
         <Svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke={t.ink3} strokeWidth={2}
              strokeLinecap="round" strokeLinejoin="round"><Path d="M9 6l6 6-6 6" /></Svg>
       </Pressable>
-      {open ? <CaseReference caseId={line.case} line={line} onClose={() => setOpen(false)} /> : null}
+      {open ? <CaseReference caseId={caseId} note={note} onClose={() => setOpen(false)} /> : null}
     </View>
   );
 }
@@ -280,34 +307,71 @@ function missOf(card, picked) {
   return o && !o.right ? card.misses[o.label] || null : null;
 }
 
+/* Whether a front's big line is Russian words, which link once the card is
+   answered: a case's name and a bare ending («-ах / -ях») are not. */
+const RUSSIAN = /[а-яё]/i;
+const linksWords = (card) => card.type !== "ending-case" && RUSSIAN.test(card.front.big || "");
+
 function CaseCard({ card, state, onPick, openTable = false }) {
   const t = useTheme();
   const f = card.front, b = card.back || {};
   const done = state.picked !== null || state.shown;
   const sent = f.sentence;
   const hl = useMemo(() => (sent ? new Set([fold(sent.s.token), fold(sent.s.gov || "")]) : null), [sent]);
-  const [table, setTable] = useState(!!(b.tableOpen || openTable));
+  const [table, setTable] = useState(!!openTable);
+  /* What else is true of the word — its meaning, its kind — is behind a tap
+     on it, not printed on the front (the owner, 2026-11-28: "why so many
+     words. You can hide that information under the word itself… if the user
+     clicks the word"). */
+  const [info, setInfo] = useState(false);
   const miss = missOf(card, state.picked);
   const why = (b.why || []).filter(Boolean);
+  const example = b.example && !(sent && fold(sent.s.ru) === fold(b.example.ru)) ? b.example : null;
+  const bigSize = f.big && f.big.length > 22 ? T.title : T.display;
+  const pills = f.pills && f.pills.length ? (
+    <View style={{ flexDirection: "row", gap: 6, flexWrap: "wrap" }}>
+      {f.pills.map((p, k) => <Pill key={k} tone={k === 0 ? "brand" : undefined}>{p}</Pill>)}
+    </View>
+  ) : null;
+  const opensInfo = !!f.info && !done;
 
   return (
     <View testID={`casecard-${card.type}`} style={{ borderWidth: 1, borderColor: t.lineSoft, borderRadius: radius.xl,
                                                     backgroundColor: t.surface, padding: 20 }}>
       {f.ask ? <Muted testID="casecard-ask" size={T.small} style={{ marginBottom: 10 }}>{f.ask}</Muted> : null}
-      {f.big ? (
-        <Text testID="casecard-big" style={{ color: t.ink, fontSize: f.big.length > 22 ? T.title : T.display, fontWeight: "700" }}>
-          {f.big}
-        </Text>
-      ) : null}
-      {sent ? (done && b.linked
+      {/* Unanswered, the front is plain text: a word's sheet names its form,
+          which is the answer (§30de). Answered, every Russian word on the
+          card is a link to its entry (the owner, 2026-11-28, of «три + суп»:
+          "would be nice to be able to click soup or three and get the full
+          card. Meaning underline it"). */}
+      {f.big ? (done && linksWords(card) ? (
+        <Linked testID="casecard-big" text={f.big} size={bigSize} style={{ fontWeight: "700" }} />
+      ) : opensInfo ? (
+        <Pressable testID="casecard-big-open" accessibilityRole="button" accessibilityLabel={`${f.big}: about this word`}
+                   hitSlop={8} onPress={() => setInfo(true)}
+                   style={{ alignSelf: "flex-start", borderBottomWidth: 1, borderColor: t.line }}>
+          <Text testID="casecard-big" style={{ color: t.ink, fontSize: bigSize, fontWeight: "700" }}>{f.big}</Text>
+        </Pressable>
+      ) : (
+        <Text testID="casecard-big" style={{ color: t.ink, fontSize: bigSize, fontWeight: "700" }}>{f.big}</Text>
+      )) : null}
+      {sent ? (done
         ? <Linked text={sent.s.ru} hl={hl} size={T.title} testID="casecard-sentence" />
         : <SentenceMarks s={sent.s} gap={sent.gap} plain={sent.plain} testID="casecard-sentence" />) : null}
-      {f.pills && f.pills.length ? (
-        <View style={{ flexDirection: "row", gap: 6, marginTop: 10, flexWrap: "wrap" }}>
-          {f.pills.map((p, k) => <Pill key={k} tone={k === 0 ? "brand" : undefined}>{p}</Pill>)}
-        </View>
-      ) : null}
+      {sent && done && f.en ? <Muted testID="casecard-en" size={T.small} style={{ marginTop: 6 }}>{f.en}</Muted> : null}
+      {/* With no big word, the word given for the gap is the thing to tap. */}
+      {pills ? (opensInfo && !f.big ? (
+        <Pressable testID="casecard-big-open" accessibilityRole="button" accessibilityLabel={`${f.info.title}: about this word`}
+                   hitSlop={8} onPress={() => setInfo(true)} style={{ marginTop: 10, alignSelf: "flex-start" }}>{pills}</Pressable>
+      ) : <View style={{ marginTop: 10 }}>{pills}</View>) : null}
       {f.sub ? <Muted testID="casecard-sub" size={T.small} style={{ marginTop: 8 }}>{f.sub}</Muted> : null}
+      {info && f.info ? (
+        <Bubble testID="casecard-info" title={f.info.title} onClose={() => setInfo(false)}>
+          {f.info.lines.map((l, k) => (
+            <Text key={k} testID={`casecard-info-${k}`} style={{ color: k ? t.ink2 : t.ink, fontSize: T.body, marginTop: k ? 4 : 0 }}>{l}</Text>
+          ))}
+        </Bubble>
+      ) : null}
 
       {card.check === "case" ? <CaseChoices answer={card.answer} picked={state.picked} onPick={onPick} /> : null}
       {card.check === "choice" ? <OptionChoices options={card.options} picked={state.picked} onPick={onPick} /> : null}
@@ -316,32 +380,22 @@ function CaseCard({ card, state, onPick, openTable = false }) {
         <View testID="casecard-back" style={{ marginTop: 18, borderTopWidth: 1, borderTopColor: t.lineSoft, paddingTop: 16 }}>
           {b.answer ? (
             <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 8 }}>
-              <Text testID="casecard-answer" style={{ flex: 1, color: t.brandInk, fontSize: T.display, fontWeight: "700" }}>
-                {b.answer}
-              </Text>
+              <Linked testID="casecard-answer" text={b.answer} size={T.display} color={t.brandInk}
+                      style={{ flex: 1, fontWeight: "700" }} />
               {b.speak ? <Speaker text={b.speak} size={36} recordedOnly /> : null}
             </View>
           ) : null}
-          {b.line ? <CaseLine line={b.line} /> : null}
-          {miss ? <Marked testID="casecard-miss" text={miss} size={T.small} color={t.bad} style={{ marginBottom: 6 }} /> : null}
-          {why.map((line, k) => (
-            <Marked key={k} testID={`casecard-rule-${k}`} text={line} size={T.body} color={t.ink} style={{ marginBottom: 6 }} />
-          ))}
-          {b.example ? (
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginTop: 8 }}>
-              <View style={{ flex: 1 }}>
-                {b.example.hl && b.example.hl.length
-                  ? <Linked text={b.example.ru} hl={new Set(b.example.hl.map(fold))} size={T.body} testID="casecard-example" />
-                  : <Text testID="casecard-example" style={{ color: t.ink, fontSize: T.body }}>{b.example.ru}</Text>}
-                {b.example.en ? <Muted size={T.small} style={{ marginTop: 4 }}>{b.example.en}</Muted> : null}
-              </View>
-              {!b.answer && b.speak ? <Speaker text={b.speak} size={36} recordedOnly /> : null}
+          {/* The back is the answer, the case and one way to the reason — the
+              rule's sentences and the example are behind the pill (the owner,
+              2026-11-28: "way too much word salad"). An example that is the
+              sentence already on the front is not shown a second time. */}
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+            <View style={{ flex: 1 }}>
+              {b.line || why.length || example ? <CaseLine line={b.line} note={{ why, example }} /> : null}
             </View>
-          ) : !b.answer && b.speak ? (
-            <View style={{ flexDirection: "row", justifyContent: "flex-end", marginTop: 6 }}>
-              <Speaker text={b.speak} size={36} recordedOnly />
-            </View>
-          ) : null}
+            {!b.answer && b.speak ? <Speaker text={b.speak} size={36} recordedOnly /> : null}
+          </View>
+          {miss ? <Marked testID="casecard-miss" text={miss} size={T.small} color={t.bad} style={{ marginTop: 6 }} /> : null}
           {b.table ? (table ? (
             <View style={{ marginTop: 14 }}>
               <Table table={b.table} mark={b.at} narrow testID="casecard-table" headword={b.headword} />
@@ -477,8 +531,11 @@ export function CaseStack({ route, active = true }) {
     return () => sub.remove();
   }, [active, started, finished, back]);
 
-  const list = useMemo(() => (ready && (active || started) ? offered(Q.triggerSightings()) : []),
-    [ready, active, started]);
+  /* Only the options sheet lists the triggers, so only it pays for reading the
+     corpus. Read on the tab press, as this was, the scan held the press for a
+     second or more and the tab looked as if it had not taken (the owner,
+     2026-11-28: "it struggles to flip to that menu"). */
+  const list = useMemo(() => (ready && opts ? offered(Q.triggerSightings()) : []), [ready, opts]);
   const cards = st.caseCards || {};
   const now = Date.now();
   const dueN = Object.keys(cards).filter((k) => isDue(cards[k], now, 0)).length;

@@ -39,7 +39,7 @@ const sizeOf = (u) => lessonSize(stageIndex(u));
 const lessonWords = (u, i) => lessonWordsOf(u, i, sizeOf(u));
 const lessonCount = (u) => lessonCountOf(u, sizeOf(u));
 const Q = makeQuestions({
-  L, IX: data.index, UN: data.units, STAGES, PAIRS: data.pairs || {}, hasVoice: () => true,
+  L, IX: data.index, UN: data.units, STAGES, FF: data.ff, PAIRS: data.pairs || {}, hasVoice: () => true,
   lessonWords, lessonCount, SPEECH: data.speech, SCRIPTS: data.scripts || {},
 });
 

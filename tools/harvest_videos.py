@@ -7,6 +7,10 @@ taken, and for each of those two things are cached under data/raw/:
   youtube/meta/<id>.json   full yt-dlp metadata (title, tags, description, chapters…)
   subs/<id>.ru-orig.json3  the Russian auto-captions with per-word offsets
 
+A channel entry with `"videos": [ids]` is taken as exactly those videos, in that
+order, with no listing and no duration bounds; its `film` and `cefr` ride on
+each row (a film in parts: never a unit's goal video, and not beginner material).
+
 Everything is cached and the tool is re-runnable: a video already on disk costs no
 request. YouTube rate-limits, so requests are paused and a failure is counted, not
 retried in a loop. The result is data/raw/youtube/catalogue.json — every harvested
@@ -147,7 +151,28 @@ def main():
     catalogue = {"channels": [], "videos": []}
     tally = Counter()
     for ch in channels:
-        lst = None if args.no_fetch else listing(ch["handle"], args.pause)
+        # A channel that names its videos is not listed at all: a film studio's
+        # channel is hundreds of trailers and full films, and the library wants
+        # exactly the parts named (the film «Брат» in eight, 2026-11-28). Such
+        # rows carry the channel's `film` and `cefr` so the build can keep a
+        # film part out of the course and sort it at its level.
+        named = ch.get("videos")
+        lst = None
+        if named:
+            url = ""
+            for vid in named:
+                mp = META / f"{vid}.json"
+                if mp.exists():
+                    try:
+                        url = json.loads(mp.read_text(encoding="utf-8-sig")).get("channel_url") or ""
+                    except ValueError:
+                        pass
+                if url:
+                    break
+            lst = {"name": ch["name"], "url": url,
+                   "videos": [{"id": vid, "title": "", "dur": None} for vid in named]}
+        elif not args.no_fetch:
+            lst = listing(ch["handle"], args.pause)
         if lst is None:
             cache = YT / f"list_{ch['handle']}.json"
             if cache.exists():
@@ -160,8 +185,8 @@ def main():
         if ch["handle"] == "EasyRussianVideos":
             have = {v["id"] for v in vids}
             vids += [v for v in legacy.values() if v["id"] not in have]
-        picked = []
-        for v in vids:
+        picked = list(vids) if named else []
+        for v in ([] if named else vids):
             if SKIP_RE.search(v["title"]):
                 continue
             if v["dur"] is not None and not (ch["min_sec"] <= v["dur"] <= ch["max_sec"]):
@@ -194,6 +219,13 @@ def main():
                         row["title"] = html.unescape(meta["title"])
                 except ValueError:
                     pass
+            for k in ("film", "cefr"):
+                if named and ch.get(k):
+                    row[k] = ch[k]
+            if row.get("film"):
+                # YouTube's automatic chapters on a film part are lines of its
+                # dialogue, the ending's among them.
+                row["chapters"] = []
             row["subs"] = (SUBS / f"{v['id']}.ru-orig.json3").exists()
             catalogue["videos"].append(row)
 

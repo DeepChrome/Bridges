@@ -84,7 +84,9 @@ it("keeps a card set aside out of every round, and rare in the personal review",
   // Among twenty ordinary cards past the cooldown, it is drawn rarely, not never.
   // Past the cooldown and the hold (three days on a six-day interval), not due.
   const cooled = { dueAt: now + 3 * DAY, lastAt: now - 3 * DAY, s: 4, d: 5, state: REVIEW, steps: 0, reps: 4, lapses: 0 };
-  const seen = { [A]: { recognise: cooled } };
+  // The set-aside card was last answered six weeks ago: past its thirty-day
+  // hold (core/queue.js RARE_HOLD_DAYS). Inside the hold it is never dealt.
+  const seen = { [A]: { recognise: { ...cooled, lastAt: now - 42 * DAY } } };
   const twenty = L.slice(10, 30).map((x) => x.b);
   for (const w of twenty) seen[w] = { recognise: cooled };
   let s0 = 3;
@@ -93,7 +95,11 @@ it("keeps a card set aside out of every round, and rare in the personal review",
   const many = { ...base, seen, lowPriority: { [A]: now }, newPerDay: 0, goal: { day: dayOf(now), owed: 5, done: 0 } };
   for (let k = 0; k < 120; k++) if (words(sessionFor(many, { rng: lcg })).includes(A)) dealt++;
   expect(dealt).toBeGreaterThan(0);
-  expect(dealt).toBeLessThan(120 * 5 / 21 * 0.4);
+  expect(dealt).toBeLessThan(120 * 0.25);
+  let lately = 0;
+  const recent = { ...many, seen: { ...seen, [A]: { recognise: cooled } } };
+  for (let k = 0; k < 120; k++) if (words(sessionFor(recent, { rng: lcg })).includes(A)) lately++;
+  expect(lately).toBe(0);
   expect(troubleWords(st)).not.toContain(A);
   expect(knownWords({ ...st, lowPriority: { "кошка": now } })).not.toContain("кошка");
   expect(words(sessionFor(st, { round: "list", words: [A, B] }))).not.toContain(A);

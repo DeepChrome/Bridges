@@ -43,7 +43,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from panel import fold  # noqa: E402
 from build_transcripts import words_with_times, SUBS  # noqa: E402
-from build_skeleton import spoken_ranks  # noqa: E402
+from build_skeleton import spoken_ranks, course_index  # noqa: E402
 
 OUT = ROOT / "data" / "video_lines.json"
 MODEL = "claude-haiku-4-5-20251001"
@@ -124,7 +124,7 @@ def main():
     args = ap.parse_args()
 
     videos = json.loads((ROOT / "data" / "videos.json").read_text(encoding="utf-8"))["units"]
-    index = json.loads((ROOT / "data" / "transcripts.json").read_text(encoding="utf-8"))["index"]
+    index = course_index(json.loads((ROOT / "data" / "transcripts.json").read_text(encoding="utf-8")))
     ranks = spoken_ranks(index)
     words, order = unit_words(args.topics, args.lexicon)
     store = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}

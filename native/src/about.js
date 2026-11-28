@@ -9,26 +9,54 @@
  * reads `currentAbout()` at the moment it is pressed. Nothing is stored and
  * nothing leaves the phone except inside a report the tester sends. */
 
-import { useEffect } from "react";
+import { useContext, useEffect } from "react";
+import { NavigationRouteContext } from "@react-navigation/native";
 import { L, unitById, videoById } from "./data";
 import { navRef } from "./words";
 
-let current = null;
+/* What each screen has registered, by its route's key. There was one global
+   for the whole app, and a tab's screen stays mounted when the learner goes
+   elsewhere: the flag or the sparkle pressed on Settings attached the
+   flashcard still sitting on Study. Kept per route, a screen answers only for
+   itself, and a screen that registered nothing has nothing attached.
+
+   A route holds a list, newest last, because two things on one route can
+   both register (Study's two tabs are both mounted): when the newer one
+   withdraws, the older is what is on screen again. A screen with no route — a
+   test renders it alone, the tour draws an entry before there is a navigator
+   — registers under NO_ROUTE, which is read only when no route is current. */
+const NO_ROUTE = "";
+const registry = new Map();          // route key -> [{ ...about, seq }]
 let seq = 0;
 
-export const currentAbout = () => current;
+/* The key of the route on screen now, or NO_ROUTE before there is one. */
+function focusedKey() {
+  const r = navRef.isReady && navRef.isReady() && navRef.getCurrentRoute ? navRef.getCurrentRoute() : null;
+  return (r && r.key) || NO_ROUTE;
+}
+const newestAt = (key) => { const list = registry.get(key); return list && list.length ? list[list.length - 1] : null; };
 
-/* Register `about` while the calling screen shows it; the newest wins, and a
-   screen leaving clears only what it set. */
+/* What the screen in front has registered, or null. */
+export const currentAbout = () => newestAt(focusedKey());
+
+/* Register `about` while the calling screen shows it; on one route the newest
+   wins, and a screen leaving clears only what it set. */
 export function useAbout(about) {
+  /* The context, not `useRoute`: that hook throws outside a navigator, and a
+     test (or the tour) draws these screens with none. */
+  const route = useContext(NavigationRouteContext);
+  const at = (route && route.key) || NO_ROUTE;
   const key = about ? JSON.stringify(about) : "";
   useEffect(() => {
     if (!about) return undefined;
-    const mine = ++seq;
-    current = { ...about, seq: mine };
-    return () => { if (current && current.seq === mine) current = null; };
+    const entry = { ...about, seq: ++seq };
+    registry.set(at, (registry.get(at) || []).concat([entry]));
+    return () => {
+      const left = (registry.get(at) || []).filter((e) => e !== entry);
+      if (left.length) registry.set(at, left); else registry.delete(at);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
+  }, [key, at]);
 }
 
 const short = (s) => (typeof s === "string" ? s.slice(0, 300) : undefined);
@@ -40,8 +68,10 @@ const label = (o) => (o && typeof o === "object" ? o.label || o.ru || o.en || o.
    attaches to a report and the AI button sends with a question — one reading,
    so the two cannot describe the screen differently. */
 export function screenAbout() {
-  const r = navRef.isReady && navRef.isReady() && navRef.getCurrentRoute ? navRef.getCurrentRoute() : null;
-  const opts = navRef.getCurrentOptions ? navRef.getCurrentOptions() || {} : {};
+  // Asked only of a navigator that exists: before it does, the ref logs an error.
+  const ready = !!(navRef.isReady && navRef.isReady());
+  const r = ready && navRef.getCurrentRoute ? navRef.getCurrentRoute() : null;
+  const opts = ready && navRef.getCurrentOptions ? navRef.getCurrentOptions() || {} : {};
   const params = (r && r.params) || {};
   const keep = {};
   for (const k of ["unitId", "index", "videoId", "type", "round", "word", "key", "topic", "section", "title", "caseId", "mode"]) {
@@ -49,6 +79,7 @@ export function screenAbout() {
   }
   const unit = params.unitId ? unitById(params.unitId) : null;
   const vid = params.videoId ? videoById(params.videoId) : r && r.name === "Video" && unit && unit.v ? unit.v : null;
+  const current = newestAt((r && r.key) || NO_ROUTE);
   return {
     screen: r ? r.name : null,
     title: typeof opts.title === "string" ? opts.title : undefined,

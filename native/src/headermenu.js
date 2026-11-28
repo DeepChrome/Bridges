@@ -113,8 +113,13 @@ export function openFeedback(from) {
 }
 function FlagButton({ route }) {
   const t = useTheme();
+  /* Faint on the report itself: pressed there it would open a second report
+     about the form, in place of what the first one is about. Guarded in the
+     handler too, since a test's press reaches a wrapper's own prop (§23). */
+  const off = !!route && route.name === "Feedback";
   return (
-    <HeaderButton testID="report-button" label="Report a problem" onPress={() => openFeedback(route && route.name)}>
+    <HeaderButton testID="report-button" label="Report a problem" off={off}
+                  onPress={() => { if (!off) openFeedback(route && route.name); }}>
       <Glyph color={t.ink2}>
         <Path d="M5 21V4M5 4h11l-2 4 2 4H5" />
       </Glyph>

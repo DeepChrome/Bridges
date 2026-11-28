@@ -50,7 +50,7 @@ const sizeOf = (u) => lessonSize(stageIndex(u));
 const lessonWords = (u, i) => lessonWordsOf(u, i, sizeOf(u));
 const lessonCount = (u) => lessonCountOf(u, sizeOf(u));
 const Q = makeQuestions({
-  L, IX: data.index, UN: data.units, STAGES, PAIRS: data.pairs || {}, hasVoice: () => true,
+  L, IX: data.index, UN: data.units, STAGES, FF: data.ff, PAIRS: data.pairs || {}, hasVoice: () => true,
   lessonWords, lessonCount, SPEECH: data.speech, SCRIPTS: data.scripts || {},
 });
 
@@ -105,7 +105,7 @@ for (let s = from - 1; s < to && s < STAGES.length; s++) {
           }
         }
         // grammarTwice — the walk's practice and the quiz's form question on one word.
-        const practised = new Set(walk.filter((q) => q.drill && typeof q.i === "number").map((q) => q.i));
+        const practised = new Set(walk.filter((q) => q.drill && !q.mixed && typeof q.i === "number").map((q) => q.i));
         for (const q of quiz) {
           if (q.kind === "form" && practised.has(q.i)) { bump("grammarTwice"); note("grammarTwice", `${tag} ${L[q.i].w}`); }
         }

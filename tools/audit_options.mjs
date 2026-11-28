@@ -73,7 +73,7 @@ const lessonWords = (u, i) => lessonWordsOf(u, i, sizeOf(u));
 
 const Q = makeQuestions({
   L, IX: data.index, UN: data.units, STAGES, lessonWords, lessonCount,
-  SPEECH: data.speech, SCRIPTS: data.scripts || {}, PAIRS: data.pairs || {}, hasVoice: () => true,
+  SPEECH: data.speech, SCRIPTS: data.scripts || {}, FF: data.ff, PAIRS: data.pairs || {}, hasVoice: () => true,
 });
 
 const bare = (s) => fold(String(s || ""));

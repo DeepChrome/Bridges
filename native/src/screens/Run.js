@@ -179,6 +179,8 @@ function Option({ o, i, answered, picked, onPick, centred }) {
   );
 }
 
+const ENDING_LEN = 3;
+const ENDING_KINDS = new Set(["cases", "agreement", "conjugation", "form"]);
 function Typed({ q, answered, onAnswer }) {
   const t = useTheme();
   const [text, setText] = useState("");
@@ -205,7 +207,13 @@ function Typed({ q, answered, onAnswer }) {
     // A letter off on a word of four or more is half credit — the word is known,
     // the spelling is not — and the verdict says which letter.
     const d = charDistance(typed, want);
-    if (d === 1 && want.length >= 4) onAnswer(false, undefined, undefined, { credit: 0.5, note: "One letter off", said: text });
+    /* …but never where the ending is the question (the owner, 2026-11-27, of
+       «сыну» for «сы́на» scored as a letter off: "one letter off should never
+       matter for any exercise that is testing the end of the word… okay to
+       maintain this for spelling of the root"). In a form drill the slip has
+       to be in the stem: the last ENDING_LEN letters must be the answer's. */
+    const endingAsked = ENDING_KINDS.has(q.kind) && typed.slice(-ENDING_LEN) !== want.slice(-ENDING_LEN);
+    if (d === 1 && want.length >= 4 && !endingAsked) onAnswer(false, undefined, undefined, { credit: 0.5, note: "One letter off", said: text });
     else onAnswer(false, undefined, undefined, { said: text });
   };
   return (

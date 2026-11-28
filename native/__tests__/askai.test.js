@@ -140,6 +140,28 @@ it("starts a fresh thread on another question, and keeps it on the same one", as
   expect(result.current.thread).toHaveLength(0);
 });
 
+/* Enter twice before the next render: `busy` read from the render the press
+   came from was false both times, and the question went twice. */
+it("sends a question once however fast it is sent twice", async () => {
+  let answer;
+  fb.ask.mockImplementation(() => new Promise((res) => { answer = () => res({ ok: true, answer: "Accusative." }); }));
+  await open();
+  const { result } = await renderHook(() => useAskThread(), { wrapper: SessionProvider });
+  await act(async () => { result.current.open(); });
+  await act(async () => { result.current.setText("Why?"); });
+  let a, b;
+  await act(async () => {
+    const send = result.current.send;          // one render's closure, pressed twice
+    a = send(); b = send();
+  });
+  await act(async () => { answer(); await a; await b; });
+  expect(fb.ask).toHaveBeenCalledTimes(1);
+  expect(result.current.thread).toHaveLength(1);
+  // And the next question goes: the guard is let go when the answer lands.
+  await act(async () => { const p = result.current.sendText("And here?"); answer(); await p; });
+  expect(fb.ask).toHaveBeenCalledTimes(2);
+});
+
 it("keeps the words in the box when it fails", async () => {
   fb.ask.mockResolvedValueOnce({ ok: false, reason: "offline" });
   await open();
@@ -243,6 +265,22 @@ it("reports from the header with the card on screen attached", async () => {
   // The help sheet's own button sends the same.
   expect(require("fs").readFileSync(require("path").join(__dirname, "../src/help.js"), "utf8"))
     .toMatch(/navigate\("Feedback", \{ from: route, about: screenAbout\(\) \}\)/);
+  go.mockRestore(); ready.mockRestore();
+});
+
+/* On the report itself the flag would open a second report about the form,
+   in place of what the first is about. */
+it("draws the flag faint and inert on the Feedback screen", async () => {
+  await seed();
+  const { navRef } = require("../src/words");
+  const go = jest.spyOn(navRef, "navigate").mockImplementation(() => {});
+  const ready = jest.spyOn(navRef, "isReady").mockReturnValue(true);
+  await render(<SessionProvider>
+    <HeaderTools navigation={{}} route={{ key: "r4", name: "Feedback" }} AskButton={AskStub} HomeButton={HomeStub} /></SessionProvider>);
+  const flag = await screen.findByTestId("report-button");
+  expect(flag.props.accessibilityState.disabled).toBe(true);
+  await act(async () => { fireEvent.press(flag); });
+  expect(go).not.toHaveBeenCalled();
   go.mockRestore(); ready.mockRestore();
 });
 

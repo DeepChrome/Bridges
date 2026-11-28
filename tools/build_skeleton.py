@@ -115,10 +115,19 @@ NOT_A_GOAL = re.compile(r"alphabet|pronounc|rules of reading|how to read|shadowi
                         r"\blyrics|learn russian with songs|say ы|podcast trailer", re.I)
 
 
+def course_index(t):
+    """The transcript index without the videos the course is not built from —
+    a film's parts (`off_course`, build_transcripts.py). Every tool that ranks
+    words by the videos or chooses a goal video reads the index through this:
+    the film is in the library, and must not move the curriculum."""
+    off = set(t.get("off_course") or ())
+    return {vid: words for vid, words in t["index"].items() if vid not in off}
+
+
 def load():
     t = json.loads(TRANSCRIPTS.read_text(encoding="utf-8"))
-    lib = json.loads(VIDEOS.read_text(encoding="utf-8"))["videos"]
-    return t["index"], t["stats"], lib
+    lib = [v for v in json.loads(VIDEOS.read_text(encoding="utf-8"))["videos"] if not v.get("film")]
+    return course_index(t), t["stats"], lib
 
 
 def spoken_ranks(index):

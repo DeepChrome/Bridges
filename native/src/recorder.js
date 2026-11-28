@@ -69,14 +69,33 @@ export function useClips() {
     if (state === "recording" && ms >= CLIP_MAX_S * 1000) finish();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ms, state]);
+  /* A clip is a file in the cache, and nothing else ever deleted one: every
+     report with a recording left its .m4a behind. A clip goes when it is
+     removed, when the report carrying it has been sent (`clear`), and when
+     the screen is left with clips unsent — they cannot be reached again. */
+  const held = useRef(clips);
+  held.current = clips;
   useEffect(() => () => {
     if (tick.current) clearInterval(tick.current);
     try { if (rec.isRecording) rec.stop(); } catch (e) { /* gone */ }
+    discardClips(held.current);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const remove = (k) => setClips((c) => c.filter((_, j) => j !== k));
-  return { clips, state, ms, start, finish, remove };
+  const remove = (k) => {
+    discardClips(clips.filter((_, j) => j === k));
+    setClips((c) => c.filter((_, j) => j !== k));
+  };
+  const clear = () => { discardClips(held.current); setClips([]); };
+  return { clips, state, ms, start, finish, remove, clear };
+}
+
+/* Delete the clips' files. A file already gone, or one that will not go, is
+   left: the cache is the system's to clear in the end. */
+export function discardClips(clips) {
+  for (const c of clips || []) {
+    try { const f = new File(c.uri); if (f.exists) f.delete(); } catch (e) { /* gone already */ }
+  }
 }
 
 /* The clips as base64, for the report. A clip that cannot be read is left

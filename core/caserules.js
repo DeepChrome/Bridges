@@ -73,7 +73,7 @@ export const COUNT_CHOICES = [
    the card states it. */
 export const COUNT_RULES = [
   { id: "one", words: "оди́н, одна́, одно́", wants: "nom-sg", say: "оди́н", en: "one",
-    why: "After «оди́н», «одна́», «одно́» the noun stays in the nominative singular, and the number matches its gender." },
+    why: "After «оди́н», «одна́», «одно́»: nominative singular, the number in the noun's gender." },
   { id: "two-four", words: "два, три, четы́ре", wants: "gen-sg", say: "три", en: "three",
     why: "After «два», «три», «четы́ре» the noun is in the genitive singular." },
   { id: "five-up", words: "пять, шесть… два́дцать", wants: "gen-pl", say: "пять", en: "five",
@@ -85,6 +85,22 @@ export const COUNT_RULES = [
   { id: "twenty-two", words: "два́дцать два", wants: "gen-sg", say: "два́дцать два", en: "twenty-two",
     why: "A number that ends in «два», «три» or «четы́ре» counts like them: genitive singular." },
 ];
+
+/* The nouns a counting card counts (folded lemmas). A list, because nothing
+   in the lexicon says a noun can be counted: drawn from every noun, the cards
+   said «три здоро́вья», «мно́го приро́д» and «два́дцать одно́ молоко́», and
+   counted a noun that declines as an adjective wrongly («три рабо́чего» for
+   «три рабо́чих»). Common things and people only, and none whose counted form
+   is another word («пять лет», «пять челове́к», «пять дете́й»). */
+export const COUNTABLE = ["стол", "книга", "брат", "сестра", "день", "час", "минута", "рубль", "раз", "неделя",
+  "месяц", "машина", "дом", "окно", "дверь", "комната", "квартира", "город", "улица", "слово", "вопрос", "письмо",
+  "билет", "чашка", "стакан", "тарелка", "ложка", "вилка", "нож", "яблоко", "собака", "кошка", "друг", "подруга",
+  "студент", "учитель", "врач", "язык", "урок", "фильм", "песня", "страна", "река", "гора", "дерево", "стул",
+  "кровать", "сумка", "телефон", "компьютер", "магазин", "ресторан", "школа", "класс", "страница", "фотография",
+  "картина", "газета", "журнал", "ручка", "карандаш", "тетрадь", "девушка", "мальчик", "девочка", "женщина",
+  "мужчина", "сын", "дочь", "бутылка", "кружка", "станция", "остановка", "автобус", "поезд", "самолет", "номер",
+  "этаж", "шаг", "километр", "метр", "доллар", "ошибка", "задача", "игра", "место", "озеро", "здание", "яйцо",
+  "блюдо", "поле", "море", "ответ", "подарок", "фирма", "статья", "буква", "дорога", "вещь"];
 
 /* The question each case answers. A pair, because «кого́?» alone is the
    genitive and the accusative both. */

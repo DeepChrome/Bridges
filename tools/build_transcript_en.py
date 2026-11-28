@@ -23,6 +23,7 @@ lines that are new or changed.
     python tools/build_transcript_en.py            # needs ANTHROPIC_API_KEY
     python tools/build_transcript_en.py --dry-run  # what would be asked, no calls
     python tools/build_transcript_en.py --limit 3  # the first three videos only
+    python tools/build_transcript_en.py --only ID,ID [--src FILE]  # these videos only
 """
 
 import argparse
@@ -118,12 +119,21 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--limit", type=int, default=0, help="only the first N videos")
+    ap.add_argument("--only", default="", help="only these video ids, comma-separated")
+    ap.add_argument("--src", type=Path, default=SRC,
+                    help="the transcripts to read, in build_site's shape (default: the shipped file)")
     args = ap.parse_args()
 
-    transcripts = json.loads(SRC.read_text(encoding="utf-8"))
+    transcripts = json.loads(args.src.read_text(encoding="utf-8"))
     store = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
     lines_en = store.get("lines", {})
     vids = sorted(transcripts)
+    if args.only:
+        want = {x for x in args.only.split(",") if x}
+        missing = sorted(want - set(vids))
+        if missing:
+            sys.exit(f"no transcript for {', '.join(missing)}")
+        vids = [v for v in vids if v in want]
     if args.limit:
         vids = vids[:args.limit]
 

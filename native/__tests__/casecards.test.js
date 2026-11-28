@@ -108,6 +108,9 @@ describe("case cards", () => {
     expect(screen.queryByTestId("casecard-answer")).toBeNull();
     await act(async () => { fireEvent.press(screen.getByTestId("casecard-show")); });
     expect(screen.getByTestId("casecard-answer")).toBeTruthy();
+    // The table is one tap away, never open on arrival.
+    expect(screen.queryByTestId("casecard-table")).toBeNull();
+    await act(async () => { fireEvent.press(screen.getByTestId("casecard-show-table")); });
     expect(screen.getByTestId("casecard-table")).toBeTruthy();
     await act(async () => { fireEvent.press(screen.getByTestId("casecard-grade-3")); });
     const st = await saved();
@@ -116,6 +119,43 @@ describe("case cards", () => {
     if (forms[0] !== "книга") expect(st.seen[forms[0]].recognise).toBeUndefined();
     expect(st.seen["книга"].recognise.reps).toBe(seen["книга"].recognise.reps);
     expect(st.caseCards || {}).toEqual({});
+  });
+
+  /* The owner, 2026-11-28, of a front that printed the word's meaning and
+     kind under it: "why so many words. You can hide that information under
+     the word itself… if the user clicks the word." And of an answered card:
+     "would be nice to be able to click soup or three and get the full card.
+     Meaning underline it." */
+  it("a front is the question and the word: its meaning is behind a tap, and it links once answered", async () => {
+    const seen = { "книга": { recognise: review(null, 4, Date.now() - 9 * 86400000) } };
+    await stack({ seen, ...only(["make-case"]) });
+    await start();
+    const card = screen.getByTestId("casecard-make-case");
+    expect(screen.getByTestId("casecard-ask").props.children.split(" ").length).toBeLessThanOrEqual(6);
+    expect(screen.queryByTestId("casecard-sub")).toBeNull();
+    // Unanswered: nothing on the card is a word link (a sheet names the form).
+    expect(links(card)).toHaveLength(0);
+    expect(screen.queryByTestId("casecard-info")).toBeNull();
+    await act(async () => { fireEvent.press(screen.getByTestId("casecard-big-open")); });
+    expect(await screen.findByTestId("casecard-info")).toBeTruthy();
+    expect(screen.getByTestId("casecard-info-0")).toBeTruthy();
+    await act(async () => { fireEvent.press(screen.getByTestId("bubble-backdrop")); });
+    expect(screen.queryByTestId("casecard-info")).toBeNull();
+    await act(async () => { fireEvent.press(screen.getByTestId("casecard-show")); });
+    // Answered: the word and its form are both links, and nothing explains itself unasked.
+    expect(links(screen.getByTestId("casecard-big")).length + links(screen.getByTestId("casecard-answer")).length).toBeGreaterThanOrEqual(2);
+    expect(screen.queryByTestId("casecard-big-open")).toBeNull();
+    expect(screen.queryByTestId("casecard-rule-0")).toBeNull();
+    expect(screen.queryByTestId("casecard-table")).toBeNull();
+  });
+
+  it("a sentence's English waits for the answer, and then its words are links", async () => {
+    await stack(only(["sentence-case"], { focus: "v-where" }));
+    await start();
+    expect(screen.queryByTestId("casecard-en")).toBeNull();
+    await act(async () => { fireEvent.press(screen.getByTestId("casecard-pick-prepositional")); });
+    expect(screen.getByTestId("casecard-en")).toBeTruthy();
+    expect(links(screen.getByTestId("casecard-sentence")).length).toBeGreaterThan(0);
   });
 
   it("a choice card offers four and checks the one picked", async () => {
@@ -157,10 +197,15 @@ describe("case cards", () => {
   it("says what it asks, gives the rule and the wrong pick's meaning, and lists the misses at the end", async () => {
     await stack(only(["trigger-case"], { focus: "v-where" }));
     await start();
-    expect(screen.getByTestId("casecard-ask").props.children).toBe("Which case does it take?");
+    expect(screen.getByTestId("casecard-ask").props.children).toBe("Which case?");
+    // «в» takes two cases: the meaning that settles which is beside it.
+    expect(screen.getByTestId("casecard-sub").props.children).toBe("in (where)");
     await act(async () => { fireEvent.press(screen.getByTestId("casecard-pick-dative")); });
-    expect(screen.getByTestId("casecard-rule-0")).toBeTruthy();
+    // The back is short: the rule's sentences are behind the case pill.
+    expect(screen.queryByTestId("casecard-rule-0")).toBeNull();
     expect(screen.getByTestId("casecard-miss")).toBeTruthy();
+    await act(async () => { fireEvent.press(screen.getByTestId("casecard-case-open")); });
+    expect(within(await screen.findByTestId("casecard-note")).getByTestId("casecard-rule-0")).toBeTruthy();
     // The table, a tap away.
     await act(async () => { fireEvent.press(screen.getByTestId("casecard-show-table")); });
     expect(screen.getByTestId("casecard-table")).toBeTruthy();
@@ -179,6 +224,8 @@ describe("case cards", () => {
     await start();
     await act(async () => { fireEvent.press(screen.getByTestId("casecard-pick-prepositional")); });
     await act(async () => { fireEvent.press(screen.getByTestId("casecard-case-open")); });
+    // The card's own note first; the case in general one press on.
+    await act(async () => { fireEvent.press(within(await screen.findByTestId("casecard-note")).getByTestId("casecard-note-rules")); });
     const sheet = await screen.findByTestId("casecard-reference");
     expect(within(sheet).getByTestId("casecard-reference-section")).toBeTruthy();
     expect(within(sheet).getByTestId("casecard-reference-v-where")).toBeTruthy();

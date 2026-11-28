@@ -23,6 +23,8 @@ import { today } from "@core/util";
 import { newCard, cardFor } from "@core/scheduler";
 import { short, minutes, clock, isFave, toggleFave, skipMsOf, DEFAULT_SKIP } from "../video";
 import { Heart } from "./Immerse";
+import { filmOf, momentDue } from "../films";
+import { Linked } from "../words";
 
 /* The player's own controls (the owner, 2026-10-01: "skip back 5 seconds,
    forward 5, play/pause (same button)… simple speed controls so the person
@@ -233,18 +235,38 @@ export function VideoOverlay({ player, playing, rate, onRate, onTick, length = 0
 /* The cog's sheet (the owner, 2026-10-05: "just a little watch on YouTube
    button there and subtitle controls"). Resolution and audio-only are not
    here because the embedded player offers neither. */
-export function VideoSettings({ videoId, at, captions, onCaptions, onClose }) {
+export function VideoSettings({ videoId, at, captions, onCaptions, onClose, stops, onStops }) {
   const t = useTheme();
   return (
     <Sheet testID="video-settings" onClose={onClose}
            footer={<Btn block kind="pri" label="Done" style={{ marginTop: 14 }} onPress={onClose} />}>
       <List>
         <ToggleRow title="Subtitles" testID="video-captions" value={captions} onValueChange={onCaptions} />
+        {onStops ? <ToggleRow title="Pause at key lines" testID="video-stops" value={stops} onValueChange={onStops} /> : null}
         <Row testID="video-youtube"
              onPress={() => Linking.openURL(`https://www.youtube.com/watch?v=${videoId}&t=${Math.floor((at || 0) / 1000)}s`)}>
           <RowText title="Watch on YouTube" bold={false} />
         </Row>
       </List>
+    </Sheet>
+  );
+}
+
+/* A film's line the video has just stopped on: the Russian, word-linked, its
+   English, and the one thing it shows. A sheet rather than something drawn
+   over the picture: the picture is a WebView and full screen is its own. */
+function MomentCard({ m, onAgain, onContinue }) {
+  const t = useTheme();
+  return (
+    <Sheet testID="video-moment" onClose={onContinue}
+           footer={
+             <View style={{ flexDirection: "row", gap: 8, marginTop: 14 }}>
+               <Btn kind="plain" testID="video-moment-again" label="Hear it again" style={{ flex: 1 }} onPress={onAgain} />
+               <Btn kind="pri" testID="video-moment-continue" label="Continue" style={{ flex: 1 }} onPress={onContinue} />
+             </View>}>
+      <Linked text={m.ru} size={20} testID="video-moment-ru" />
+      <Muted style={{ marginTop: 6 }}>{m.en}</Muted>
+      {m.point ? <Text testID="video-moment-point" style={{ color: t.ink, marginTop: 12 }}>{m.point}</Text> : null}
     </Sheet>
   );
 }
@@ -337,8 +359,29 @@ export function Video({ route, navigation }) {
   const ticks = useRef(new Set());
   const onTick = useCallback((f) => { ticks.current.add(f); return () => ticks.current.delete(f); }, []);
   const lastAt = useRef(0);
+  /* A film's part stops on its moments (films.js; the owner, 2026-11-28:
+     "pause at parts if needed that illustrate a point"): just after the line
+     has been said the video pauses and the line is shown with its English and
+     the one thing it shows. Each moment once a viewing — "Hear it again"
+     plays it and stops on it once more — and off behind the cog for a
+     learner who wants the film straight through. */
+  const film = v ? filmOf(v.id) : null;
+  const moments = film ? film.part.moments || [] : [];
+  const [stops, setStops] = useState(() => libraryState().stops !== false);
+  const shownMoments = useRef(new Set());
+  const [moment, setMoment] = useState(-1);
+  const stopsOn = useRef(false);
+  stopsOn.current = stops && moments.length > 0;
   const onTime = (ms, len) => {
     lastAt.current = ms;
+    if (stopsOn.current) {
+      const k = momentDue(moments, ms, shownMoments.current);
+      if (k >= 0) {
+        shownMoments.current.add(k);
+        if (player.current) player.current.pause();
+        setMoment(k);
+      }
+    }
     if (v) setVideoPosition(v.id, ms, len || (v.dur ? v.dur * 1000 : 0));
     for (const f of ticks.current) f(ms, len);
     if (scriptOn.current) setPos(ms);
@@ -528,7 +571,17 @@ export function Video({ route, navigation }) {
         </View>
       ) : null}
       {cog ? <VideoSettings videoId={v.id} at={lastAt.current} captions={captions}
-                            onCaptions={setCc} onClose={() => setCog(false)} /> : null}
+                            onCaptions={setCc} onClose={() => setCog(false)}
+                            stops={stops} onStops={moments.length ? (on) => { setStops(on); setLibraryState({ stops: on }); } : null} /> : null}
+      {moment >= 0 && moments[moment] ? (
+        <MomentCard m={moments[moment]}
+                    onAgain={() => {
+                      shownMoments.current.delete(moment);
+                      setMoment(-1);
+                      if (player.current) player.current.seek(Math.max(0, moments[moment].t - 300), 0);
+                    }}
+                    onContinue={() => { setMoment(-1); if (player.current && !running) player.current.toggle(); }} />
+      ) : null}
     {/* The page is the player and the transcript rolling under it, and one
         way on (the owner, 2026-10-05: "video page just have the video player
         and the transcript rolling… at the bottom of the page, there will be a

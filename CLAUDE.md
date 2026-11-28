@@ -8228,6 +8228,83 @@ The owner's next look at the case cards, and a bug report on the sparkle.
   level, a line on why, and a search or the site's own address. Only what is
   well known and checkable.
 
+## 30dg. Common forms first, fewer words on a card, and a film in parts (2026-11-28)
+
+The owner, back from a week on the phone: *"weight the most common forms over
+extremely rare forms… be pragmatic and practical… Not test fringe use cases"*;
+of a case card's back, *"way too much word salad"*; and *"create a module that
+uses the video series Brat… watch those parts, answer questions, pause at
+parts if needed that illustrate a point."* Three review agents read the last
+two weeks' code first; what they found is fixed here too.
+
+- **A form is asked as often as it is said** (`core/formfreq.js`).
+  `build_site.py` ships `ff`: for every studied word, how many times each of
+  its forms is said across the videos (330,000 tokens, through §23's form
+  rule). A cell's weight is the word's own share pulled towards `PRIOR` — the
+  share each case × number (or person, or tense) takes across the whole
+  class, measured once and written down — by `PRIOR_K` observations; a form
+  several cells share has its count split in the priors' proportions; nothing
+  is weightless (`FLOOR`). The cases drill, the lesson's form question, the
+  grammar run, agreement (the case by the noun's use), conjugation (the
+  person, and the tense by `TENSE_SHARE`) and the case cards (`lex.weight`,
+  `lex.said`) all draw through it. The cases drill also draws a few nouns and
+  takes one by the weight of the cell it would ask, so under one ticked case
+  the nouns really said in it come first. Measured over 3,000 draws: dative
+  plural 0.6 %, instrumental plural 1.3 %, prepositional and genitive
+  singular about 19 % each. Re-measure `PRIOR` (a probe over `data.ff` and
+  the tables) only if the video library changes character.
+- **A card's back is the answer, a pill naming the case, and one way to the
+  reason** (CaseCards.js `CaseLine`, `CaseReference`). The rule's sentences
+  and the example are behind the pill; "All the rules" there turns the sheet
+  to the case's page. An example that is the front's own sentence is not
+  shown again. A front is one short question and the thing asked about; the
+  word's meaning and kind are behind a tap on the word. Reach for this shape —
+  label on the card, sentence behind a tap (§30bu) — before printing a
+  second line anywhere.
+- **The cases menu scores each case** (`core/casescore.js`): the mean
+  familiarity of everything the case is made of on the case cards — each
+  trigger the cards can deal, each ending rule, its counting rules, its
+  question words — an item never met counting as nothing. Not a tally
+  (§30ar). The green ticks and tiles went (*"Green doesn't mean anything"*).
+  The triggers offered are read off the corpus, which takes about a third of
+  a second in Node and far longer on a phone, so the hub works the scores out
+  after it has drawn.
+- **That scan is why the Cases tab "struggled to flip".** `CaseStack` read
+  `Q.triggerSightings()` in the render the tab press caused, for a list only
+  its options sheet shows. It is read when the sheet opens now. **A press
+  that seems not to take is usually a synchronous job behind it**: look for
+  what the new state computes before blaming the control.
+- **Low priority is one card now and then, never a share of the pile**
+  (`RARE_CHANCE`, `RARE_HOLD_DAYS` in core/queue.js). In the draw at a
+  twentieth of its weight, a set-aside card was 13–38 % of a 300-card review
+  over thirty simulated days: weeks unseen is the highest `since` and `fade`
+  there are, a chunk the ordinary pool could not fill took every one of
+  them, and one answered Again was back in two days. At most one a chunk, on
+  a roll; never to make up a shortfall; none answered in the last thirty
+  days.
+- **A letter off is not half credit where the ending is the question**
+  (Run.js `ENDING_KINDS`): «сыну» for «сы́на» is wrong; a slip in the stem of
+  a form still earns the half.
+- **Grammar inside the walk** (`WALK_DRILLS`, `WALK_DRILL_EVERY` in
+  core/questions.js): after every fourth word of a lesson, one of the route's
+  drills on a word already met, alternately written and chosen, the drill
+  rotating with the lesson, never a word the closing practice asks.
+- **A film is library videos in an authored order** (`data/curated/films.json`
+  → `payload.films`; native/src/films.js). Each part is the usual summary,
+  player and five questions (§30bv); the film adds a line on what to listen
+  for and its **moments** — lines worth stopping on, with their English and
+  the one thing each shows. The summary lists them, each playable; the player
+  pauses just after one is said (`momentDue`: once a viewing, not on a seek
+  far past it; "Pause at key lines" in the video's cog). Immerse → Films;
+  the parts are left out of the library list and its suggestions. In the
+  pipeline a channel may name its `videos` outright, a film's parts carry
+  `film` and a stated `cefr`, are never a unit's goal video and never move
+  the course's frequency ranks (`course_index` in build_skeleton.py).
+  **Брат's captions are speech recognition** and its moments were placed
+  from them and from knowledge of the film, not by ear.
+- **`wordScore` counts forms only for a word a drill can ask**: a noun, verb
+  or adjective with more than one form. «ко́фе» was held near 50 for ever.
+
 ## 31. Verification
 
 `node tools/smoke.js` loads the *built* `site/index.html` in jsdom and drives it: boots,

@@ -97,6 +97,7 @@ export const HELP = {
     ["Filters", "Watched, channel, order"],
     ["History", "What you opened, newest first"],
     ["Under a video", "The words it says, each playable"],
+    ["Films", "A film in parts, pausing on key lines"],
   ] },
   Words: { title: "Search", lines: [
     ["Any form", "«книгу» finds «книга»"],

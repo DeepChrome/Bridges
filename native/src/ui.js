@@ -1107,7 +1107,8 @@ export function SegmentTabs({ options, value, onPick, testID }) {
         return (
           <Pressable key={o.id} testID={testID ? `${testID}-${o.id}` : undefined} accessibilityRole="tab"
                      accessibilityState={{ selected: on }} onPress={() => onPick(o.id)}
-                     style={{ flex: 1, minHeight: 40, alignItems: "center", justifyContent: "center",
+                     hitSlop={{ top: 8, bottom: 8 }}
+                     style={{ flex: 1, minHeight: 44, alignItems: "center", justifyContent: "center",
                               borderRadius: radius.md - 2, backgroundColor: on ? t.surface : "transparent" }}>
             <Text selectable={false}
                   style={{ color: on ? t.ink : t.ink2, fontSize: type.body, fontWeight: on ? "600" : "500" }}>

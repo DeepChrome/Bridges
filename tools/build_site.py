@@ -1878,6 +1878,24 @@ def gather(lex_path, corpus_path, topics_path, n_lemmas, n_examples):
         m = said_as(rows[0], occ) if rows else []
         return (rows[0], m) if m else None
 
+    # How often each form of a studied word is said, over every video — what the
+    # form drills weigh a cell by, so «в апте́ке» is asked far more than
+    # «апте́кой» (the owner, 2026-11-28: "weight the most common forms over
+    # extremely rare forms… not test fringe use cases"). Folded form → count,
+    # under the row the app opens for that spelling; core/formfreq.js reads it.
+    form_freq = {}
+    for lem in heard.values():
+        for bare, occ in lem.items():
+            rows = rows_of_bare.get(bare)
+            if not rows:
+                continue
+            for o in said_as(rows[0], occ):
+                d = form_freq.setdefault(rows[0], {})
+                k = fold(o.get("w") or "")
+                d[k] = d.get(k, 0) + 1
+    stats["form_freq_words"] = len(form_freq)
+    stats["form_freq_tokens"] = sum(sum(d.values()) for d in form_freq.values())
+
     units = []
     uidx = {}
     for tid, name, kind, n, opt in db.execute(
@@ -2241,7 +2259,40 @@ def gather(lex_path, corpus_path, topics_path, n_lemmas, n_examples):
             "sent": sent_pool, "tsample": tsample, "speech": speech,
             "videos": video_list, "channels": creators,
             "scripts": scripts, "senses": senses,
-            "pairs": {str(k): v for k, v in pairs.items()}}
+            "pairs": {str(k): v for k, v in pairs.items()},
+            "ff": {str(i): d for i, d in sorted(form_freq.items())},
+            "films": load_films(video_list, stats)}
+
+
+def load_films(video_list, stats):
+    """The films watched in parts (data/curated/films.json; native/src/films.js):
+    hand-authored order, a line to listen for, and the lines the player stops
+    on. A part must be a video the library ships, and a moment must fall inside
+    it — a film whose part is missing is left out whole and said so, since a
+    film with a hole in it is not a course."""
+    path = ROOT / "data" / "curated" / "films.json"
+    if not path.exists():
+        return {}
+    films = json.loads(path.read_text(encoding="utf-8"))
+    by_id = {v["id"]: v for v in video_list}
+    out = {}
+    for fid, film in films.items():
+        if fid.startswith("_"):       # the file's own note
+            continue
+        missing = [p["id"] for p in film.get("parts", []) if p["id"] not in by_id]
+        if missing:
+            print(f"  !! film {fid}: {len(missing)} part(s) not in the library ({missing[0]}…); left out")
+            continue
+        for p in film["parts"]:
+            dur_ms = (by_id[p["id"]].get("dur") or 0) * 1000
+            late = [m for m in p.get("moments", []) if dur_ms and m["t"] >= dur_ms]
+            if late:
+                sys.exit(f"film {fid} part {p.get('n')}: a moment at {late[0]['t']} ms is past the end of the video")
+            p["moments"] = sorted(p.get("moments", []), key=lambda m: m["t"])
+        out[fid] = film
+    stats["films"] = len(out)
+    stats["film_moments"] = sum(len(p["moments"]) for f in out.values() for p in f["parts"])
+    return out
 
 
 # Our part-of-speech names against Wiktionary's. A closed-class word OpenRussian

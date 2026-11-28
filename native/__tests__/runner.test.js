@@ -151,6 +151,25 @@ describe("runner verdict", () => {
     expect(onFinish).toHaveBeenCalledWith(expect.objectContaining({ credit: 0.5, total: 1 }));
   });
 
+  /* The owner, 2026-11-27, of «сыну» for «сы́на»: "one letter off should never
+     matter for any exercise that is testing the end of the word". */
+  it("a wrong ending in a case drill is wrong, not a letter off; a slip in the stem still is", async () => {
+    const onFinish = jest.fn();
+    const q = { kind: "cases", ask: "Write accusative singular", prompt: "сын", cyr: true,
+                typed: true, answer: "сы́на", target: "сы́на" };
+    await withRunner({ steps: [q, { ...q, answer: "телеви́зору", target: "телеви́зору" }], onFinish, recycle: false });
+    fireEvent.changeText(await screen.findByTestId("type-input"), "сыну");
+    await waitFor(() => expect(screen.getByTestId("type-input").props.value).toBe("сыну"));
+    await act(async () => { fireEvent.press(screen.getByText("Check")); });
+    expect(screen.queryByText("One letter off")).toBeNull();
+    expect(screen.queryByText("Almost")).toBeNull();
+    await act(async () => { fireEvent.press(screen.getByText("Continue")); });
+    fireEvent.changeText(await screen.findByTestId("type-input"), "тилевизору");
+    await waitFor(() => expect(screen.getByTestId("type-input").props.value).toBe("тилевизору"));
+    await act(async () => { fireEvent.press(screen.getByText("Check")); });
+    expect(await screen.findByText("One letter off")).toBeTruthy();
+  });
+
   it("offers a hint that costs the grade, and waits for playing audio before autoplay", async () => {
     const heard = { kind: "listen", i: 0, ask: "What did you hear?", prompt: "", cyr: true,
                     autoplay: streamed, say: streamed, hint: "book",

@@ -3,7 +3,7 @@
  * that call for it and a drill on real sentences, and each also a step in
  * the chapter that brings it in. */
 import React from "react";
-import { render, screen, fireEvent, act } from "@testing-library/react-native";
+import { render, screen, fireEvent, act, within } from "@testing-library/react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import { SessionProvider } from "../src/session";
@@ -38,6 +38,27 @@ describe("the case hub", () => {
     // (the owner, 2026-10-08: "the exercise should just start").
     await act(async () => { fireEvent.press(screen.getByTestId("case-mixed")); });
     expect(nav.navigate).toHaveBeenCalledWith("Drill", { type: "cases", all: true });
+  });
+
+  /* The owner, 2026-11-27: "Green doesn't mean anything… let's have a score…
+     you don't get 100 by just doing it a few times and being right… broad
+     knowledge". One trigger held for a year is one of the prepositional's
+     many things, so the case is nowhere near 100; a case never practised is 0. */
+  it("scores each case by everything it is made of, not by a tick", async () => {
+    const { caseScore, caseItems } = require("@core/casescore");
+    const held = { state: 2, s: 400, d: 4, reps: 9, lapses: 0, lastAt: Date.now() - 86400000, dueAt: Date.now() + 9e9 };
+    await withProfile(<CaseHub navigation={nav} />,
+      { caseCards: { "v-where": held }, drills: { [caseLearnKey("prepositional")]: { best: 100, runs: 3 } } });
+    const ring = await screen.findByTestId("case-score-prepositional");
+    const n = caseItems("prepositional").length;
+    expect(n).toBeGreaterThan(4);
+    const shown = Number(within(ring).getByTestId("familiarity-score").props.children);
+    expect(shown).toBeGreaterThan(0);
+    expect(shown).toBeLessThan(40);
+    expect(Number(within(screen.getByTestId("case-score-dative")).getByTestId("familiarity-score").props.children)).toBe(0);
+    // Every item held is what a high score takes.
+    const all = Object.fromEntries(caseItems("prepositional").map((k) => [k, held]));
+    expect(caseScore(all, "prepositional").score).toBeGreaterThan(90);
   });
 });
 

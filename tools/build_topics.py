@@ -23,7 +23,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from panel import fold, Resolver, STUB_GLOSS  # noqa: E402  (fold: the fr lookup)
-from build_skeleton import spoken_ranks  # noqa: E402
+from build_skeleton import spoken_ranks, course_index  # noqa: E402
 
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
 ROOT = Path(__file__).resolve().parent.parent
@@ -967,7 +967,7 @@ def main():
         by_topic[tid].sort(key=lambda w: (w[2] != "verb", -w[1]))
 
     skeleton = json.loads(SKELETON.read_text(encoding="utf-8"))
-    index = json.loads(TRANSCRIPTS.read_text(encoding="utf-8"))["index"]
+    index = course_index(json.loads(TRANSCRIPTS.read_text(encoding="utf-8")))
     spoken = spoken_ranks(index)
     counts = {vid: {b: len(m) for b, m in words.items()} for vid, words in index.items()}
     rule_ids = [t for t, _, _ in rules]

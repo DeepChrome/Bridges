@@ -26,17 +26,45 @@
  *   check   "case" (a tap on one of the five), "choice" (`options`), or
  *           "self" (Show, then the learner's grade)
  *   answer  the case id, for a "case" card
- *   front   { big, sentence: { s, gap }, pills, sub }
- *   back    { answer, speak, line, table, at, headword, example }
+ *   front   { ask, big, sentence: { s, gap }, pills, sub, en, info }
+ *   back    { answer, speak, line, why, table, at, headword, example }
  *   word    the word whose forms score a grade moves, or null
  *   s       the real sentence it is built on, if any
  */
 
-import { TRIGGERS, TEACH_ORDER, triggerById, siblingsOf, triggerKind } from "./triggers.js";
+import { TRIGGERS, TEACH_ORDER, PRED_STRESS, triggerById, siblingsOf, triggerKind } from "./triggers.js";
 import { CASES, caseById } from "./cases.js";
-import { ENDING_RULES, COUNT_RULES, COUNT_CHOICES, CASE_QUESTIONS, CASE_QUESTIONS_EN, fits, cellOf, rowOfCase } from "./caserules.js";
+import { ENDING_RULES, COUNT_RULES, COUNT_CHOICES, COUNTABLE, CASE_QUESTIONS, CASE_QUESTIONS_EN, fits, cellOf, rowOfCase } from "./caserules.js";
 import { isDue, retrievability, review } from "./scheduler.js";
+import { PRIOR } from "./formfreq.js";
 import { fold, TOKEN } from "./util.js";
+
+/* How short a card is (the owner, 2026-11-28, of a front that asked "Which
+   ending does it take in the accusative singular?" over pills saying
+   Accusative and Singular, and a back answering "= genitive · молодца́":
+   "why so many words… Why is there an equal sign?"). A front is one question
+   of at most ASK_WORDS and the thing asked about; what else is true of the
+   word (its meaning, its kind) is `front.info`, behind a tap on it. A back's
+   answer is the thing itself, and the reason is `back.why`, behind the case
+   pill: WHY_LINES sentences of WHY_WORDS at most. core.test.mjs holds all
+   three over every type of card. */
+export const ASK_WORDS = 6, WHY_WORDS = 16, WHY_LINES = 2;
+const wordsIn = (s) => String(s || "").trim().split(/\s+/).filter(Boolean).length;
+/* The reasons that fit: each given as its fuller and its shorter wording, the
+   first that fits kept. */
+const whyOf = (...lines) => lines.map((l) => [].concat(l || []).find((v) => v && wordsIn(v) <= WHY_WORDS))
+  .filter(Boolean).slice(0, WHY_LINES);
+
+/* A word said fewer times than this in the videos' speech is not one to build
+   a card on while commoner ones are there (the owner, 2026-11-28: "pragmatic
+   and practical… Not test fringe use cases"). */
+const RARE_SAID = 3, RARE_FACTOR = 0.02;
+/* A noun whose plural takes less than this of its use is not asked for a
+   plural: «молоко́», «здоро́вье». */
+const MASS_PLURAL = 0.03;
+/* A trigger with this many sentences is as common as any; a rarer one comes
+   round later, by up to RARE_DAYS, and so does a rule about a rare cell. */
+const COMMON_SENTENCES = 60, RARE_DAYS = 6;
 
 /* A trigger is offered once it has this many sentences, so its cards range
    over many words rather than circling a few. */
@@ -83,23 +111,27 @@ export function offered(sightings) {
 /* The phrase a trigger and its noun make, in the sentence's own order, with
    whatever stood between them («без мое́й сестры́»). Lifted from the start of
    a sentence it keeps no capital. */
-function phraseOf(s) {
-  const spans = [...s.ru.matchAll(TOKEN)];
-  if (s.j < 0 || !spans[s.j] || !spans[s.k]) return s.said;
-  const [a, b] = s.j < s.k ? [s.j, s.k] : [s.k, s.j];
-  const phrase = s.ru.slice(spans[a].index, spans[b].index + spans[b][0].length);
-  return a === 0 ? phrase[0].toLowerCase() + phrase.slice(1) : phrase;
-}
+/* A form as a card shows it: the table marks the stress of a one-syllable
+   word too («па́рк»), which has nowhere else to fall. */
+const VOWELS = /[аеёиоуыэюя]/gi;
+const ACUTE = String.fromCharCode(0x301);
+const tidy = (form) => ((String(form).match(VOWELS) || []).length <= 1 ? String(form).split(ACUTE).join("") : form);
+/* Whether a sentence's noun is in a form that is not just its dictionary
+   form over again: «на за́втрак» asks nothing of someone told «за́втрак». */
+const changes = (s, w) => !w || fold(s.said) !== fold(w.w);
 
 /* One sentence from a trigger's list: never one used this deal, not one shown
    lately where there is another, the easier and the better-known words first,
-   shuffled a little so two deals differ. */
+   shuffled a little so two deals differ. A noun in a form it is seldom said
+   in, or a noun seldom said at all, costs as much as several hard words:
+   «в апте́ке» before «апте́ками». */
 function pickSighting(list, ctx, pred) {
   let best = null, bestScore = Infinity;
   for (const s of list) {
     if (ctx.usedRu.has(s.ru) || (pred && !pred(s))) continue;
     const score = s.ease - 4 * Math.min(1, ctx.known(s.i)) + (ctx.recent.has(s.ru) ? 50 : 0)
-      + (ctx.usedWords.has(s.i) ? 20 : 0) + ctx.rng() * 6;
+      + (ctx.usedWords.has(s.i) ? 20 : 0) + ctx.rng() * 6
+      + 8 * (1 - Math.min(1, ctx.fw(s.i, s.table, s.at) / 0.1)) + 6 * (1 - ctx.common(s.i));
     if (score < bestScore) { best = s; bestScore = score; }
   }
   return best;
@@ -122,41 +154,68 @@ const capital = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 const numName = (n) => (n === "pl" ? "plural" : n === "sg" ? "singular" : "");
 const meaningOf = (ctx, i) => (ctx.lex.meaning && i !== undefined && i !== null ? ctx.lex.meaning(i) || null : null);
 
+/* A word of the sentence as a card names it: lower case, and stressed as the
+   dictionary stresses it where the sentence was written without marks («надо»
+   → «на́до»). A form that is not the dictionary form stays as written. */
+const shownTok = (tok, lex) => {
+  const t = tok.toLowerCase(), l = lex.lemma(tok);
+  return l && fold(l) === fold(t) ? l : t;
+};
 const titleOf = (x, s, lex) => {
-  if (x.words) return x.words[0];
-  if (x.preds) return s ? s.gov.toLowerCase() : x.preds[0];
+  // The word the sentence used: «четы́ре» on a «четы́ре» sentence, not the
+  // first of the trigger's words.
+  if (x.words) return s ? shownTok(s.gov, lex) : x.words[0];
+  if (x.preds) return PRED_STRESS[fold(s ? s.gov : x.preds[0])] || (s ? shownTok(s.gov, lex) : x.preds[0]);
   if (x.verbs) return s ? lex.lemma(s.gov) : lex.stress(x.verbs[0]);
   return s ? `${lex.lemma(s.gov)} + …` : x.gov === "noun" ? "noun + …" : "verb + …";
 };
 
-/* The rule a trigger is, as a sentence. */
-function triggerWhy(x, s, lex) {
-  const c = lower(x.case);
-  if (x.words) return `«${x.words[0]}» meaning ${x.en} takes the ${c}. It answers «${x.ask}».`;
-  if (x.preds) return `With «${s ? s.gov.toLowerCase() : x.preds[0]}» (${x.en}), the person it is about is in the ${c}.`;
-  if (x.verbs) return `«${titleOf(x, s, lex)}» (${x.en}) takes the ${c}.`;
-  const g = s ? lex.lemma(s.gov) : null;
-  if (x.gov === "noun") return `A noun that belongs to another noun${g ? ` (here after «${g}»)` : ""} is in the genitive: 'of'.`;
-  return `A verb's direct object${g ? `, here of «${g}»,` : ""} is in the accusative.`;
+/* The rule a trigger is, as one sentence: the fuller wording, then a shorter
+   one for whyOf to fall back on. A verb is glossed as itself — «сказа́ть» is
+   "to say", not its whole group's "to tell, write, answer". */
+function triggerWhy(x, s, ctx) {
+  const c = lower(x.case), t = titleOf(x, s, ctx.lex);
+  // A number says the number too: «три го́да», «пять лет».
+  if (x.id === "two-four" || x.id === "five-up") {
+    return [`After «${t}» the noun is in the genitive ${x.id === "two-four" ? "singular" : "plural"}.`];
+  }
+  if (x.words) return [`«${t}» meaning ${x.en} takes the ${c}.`, `«${t}» here takes the ${c}.`];
+  if (x.preds) return [`With «${t}», the person it is about is in the ${c}.`];
+  if (x.verbs) {
+    const m = s ? meaningOf(ctx, s.gi) : null;
+    const g = m ? ` (${m})` : "";
+    // «дать» takes a thing as well, in another case: say whose case this is.
+    return x.also ? [`With «${t}»${g}, the person is in the ${c}.`, `With «${t}», the person is in the ${c}.`]
+      : [`«${t}»${g} takes the ${c}.`, `«${t}» takes the ${c}.`];
+  }
+  const g = s ? ctx.lex.lemma(s.gov) : null;
+  if (x.gov === "noun") return [`A noun that belongs to another${g ? ` (here «${g}»)` : ""} is genitive: 'of'.`];
+  return [`A verb's direct object${g ? ` (here of «${g}»)` : ""} is in the accusative.`];
 }
-/* What the marked noun is: «до́ме» is «дом» (house) in the prepositional
-   singular. */
+/* What the marked noun is: «до́ме»: «дом» (house), prepositional singular. */
+function formLine(form, w, m, caseId, num) {
+  const what = `${lower(caseId)}${num ? ` ${numName(num)}` : ""}`;
+  return [`«${tidy(form)}»: «${w.w}»${m ? ` (${m})` : ""}, ${what}.`, `«${tidy(form)}»: «${w.w}», ${what}.`];
+}
 function nounLine(s, ctx) {
   const w = ctx.lex.word(s.i);
-  if (!w) return null;
-  const m = meaningOf(ctx, s.i);
-  const num = s.pronoun ? "" : ` ${numName(s.plural ? "pl" : "sg")}`;
-  return `«${s.said}» is «${w.w}»${m ? ` (${m})` : ""} in the ${lower(s.trigger ? triggerById(s.trigger).case : "")}${num}.`;
+  if (!w || !s.trigger) return null;
+  return formLine(s.said, w, meaningOf(ctx, s.i), triggerById(s.trigger).case, s.pronoun ? null : s.plural ? "pl" : "sg");
 }
+/* What a tap on the word of a front says: its meaning, and its kind where
+   the card turns on it. Never its case or form. */
+const infoOf = (w, ...lines) => {
+  const ls = lines.filter(Boolean);
+  return w && ls.length ? { title: w.w, lines: ls } : null;
+};
 const exampleOf = (s) => ({ ru: s.ru, en: s.en, hl: [s.token, s.gov] });
 /* The case as it is working here: not "Prepositional" alone but what it does
    in this sentence and what put it there — "where · after «в»" (the owner,
    2026-11-27: "rather than saying accusative/dative… I'd much prefer it to say
    the specific way it's acting in that specific sentence… when the user
-   clicks the name of the case, it states why that case is used"). `why` is
-   what the tap on it says first. */
-const lineOf = (x, s, lex) => ({ case: x.case, use: x.en, by: x.gov ? null : titleOf(x, s, lex),
-                                 why: triggerWhy(x, s, lex) });
+   clicks the name of the case, it states why that case is used"). The why
+   is the back's own (`back.why`), which the tap opens. */
+const lineOf = (x, s, lex) => ({ case: x.case, use: x.en, by: x.gov ? null : titleOf(x, s, lex) });
 const sentenceNum = (s) => (s.pronoun ? null : s.plural ? "pl" : "sg");
 
 /* A wrong case, for a card with a noun: what the noun would have been in the
@@ -171,7 +230,7 @@ function caseMisses(t, at, answer) {
     const cell = row && row[at[1]];
     if (!cell || !cell.length) continue;
     out[c.id] = cell.some((f) => rightCell.some((g) => fold(f) === fold(g)))
-      ? `«${cell[0]}» looks the same in the ${c.name.toLowerCase()}; here the word in front decides it is the ${lower(answer)}.`
+      ? `«${cell[0]}» is the ${c.name.toLowerCase()} form too; the word in front decides.`
       : `In the ${c.name.toLowerCase()} it would be «${cell[0]}».`;
   }
   return out;
@@ -203,6 +262,8 @@ const ALSO = { "под": ["accusative"], "о": ["accusative"], "об": ["accusat
 /* Every trigger word and «на́до»-like word, so a "what makes it this case?"
    card never offers another governor as a wrong answer. */
 const GOVERNORS = new Set(TRIGGERS.flatMap((x) => (x.words || []).concat(x.preds || [])));
+/* Spelt with its stress, or needing none (one vowel, or ё). */
+const stressMarked = (w) => w.includes(ACUTE) || /ё/i.test(w) || (w.match(/[аеиоуыэюя]/gi) || []).length <= 1;
 /* The cases a word takes, for a wrong option on "which takes it?". */
 const casesOfWord = (w) => [...new Set(TRIGGERS.filter((y) => (y.words || y.verbs || y.preds || []).includes(fold(w)))
   .map((y) => lower(y.case)).concat((ALSO[fold(w)] || []).map(lower)))];
@@ -229,43 +290,54 @@ const TRIGGER_MAKERS = {
     const s = pickSighting(ctx.sightings[x.id], ctx);
     if (!s) return null;
     const w = ctx.lex.word(s.i);
+    /* A word that takes two cases is asked with what tells them apart: «на»
+       with "on, at (where)", and «дать», which takes a thing as well, as
+       "The person: which case?". */
     return { check: "case", answer: x.case, s,
-             front: { ask: x.gov ? "Which case is the noun after it?" : "Which case does it take?",
-                      big: titleOf(x, s, ctx.lex), sub: x.words ? x.en : null },
-             back: withTable({ line: lineOf(x, s, ctx.lex), why: [triggerWhy(x, s, ctx.lex), nounLine(s, ctx)],
+             front: { ask: x.gov ? "Which case follows?" : x.also || x.preds ? "The person: which case?" : "Which case?",
+                      big: titleOf(x, s, ctx.lex), sub: triggerKind(x) === "prep" ? x.en : null },
+             back: withTable({ line: lineOf(x, s, ctx.lex), why: whyOf(triggerWhy(x, s, ctx), nounLine(s, ctx)),
                                example: exampleOf(s), speak: s.ru }, s, w),
              misses: caseMisses(s.table, s.at, x.case) };
   },
   /* The case → which of four words takes it. The wrong ones never take it in
      any meaning, so «за» is right for the instrumental and never wrong for it. */
   "case-trigger": (x, ctx) => {
-    if (x.gov || !commonTrigger(x, ctx.sightings)) return null;
+    if (x.gov || x.after || x.nouns || !commonTrigger(x, ctx.sightings)) return null;
     const s = pickSighting(ctx.sightings[x.id], ctx);
     if (!s) return null;
-    const right = titleOf(x, s, ctx.lex);
+    // A preposition in its plain spelling («с», not this sentence's «со»),
+    // as the wrong ones are.
+    const right = triggerKind(x) === "prep" ? ctx.lex.stress(x.words[0]) : titleOf(x, s, ctx.lex);
     const takes = new Set(TRIGGERS.filter((y) => y.case === x.case).flatMap((y) => y.words || y.verbs || y.preds || [])
       .concat(Object.keys(ALSO).filter((w) => ALSO[w].includes(x.case))));
     const asVerb = !x.words;
-    const wrong = threeFrom(TRIGGERS.filter((y) => y.case !== x.case && (asVerb ? y.verbs : y.words && triggerKind(y) === triggerKind(x))
+    /* Every option is spelt as the right one is, with its stress: a word the
+       dictionary cannot stress is not offered, or the one bare spelling among
+       four marked ones stands out. A verb that takes a thing in this case as
+       well («дать кни́гу») is not a wrong answer for it. */
+    const wrong = threeFrom(TRIGGERS.filter((y) => y.case !== x.case && y.also !== x.case
+                                                 && (asVerb ? y.verbs : y.words && triggerKind(y) === triggerKind(x))
                                                  && !(x.case === "genitive" && y.id === "davat"))
       .flatMap((y) => (asVerb ? y.verbs : y.words).filter((w) => !takes.has(w)).slice(0, asVerb ? 2 : 1))
-      .map((w) => (asVerb ? ctx.lex.stress(w) : w)), [right], ctx.rng);
-    if (!wrong) return null;
+      .map((w) => ctx.lex.stress(w)).filter(stressMarked), [right], ctx.rng);
+    if (!wrong || !stressMarked(right)) return null;
     const misses = {};
     for (const w of wrong) {
       const cs = casesOfWord(w);
-      if (cs.length) misses[w] = `«${w}» takes the ${cs.join(" or ")}, not the ${lower(x.case)}.`;
+      misses[w] = cs.length ? `«${w}» takes the ${cs.join(" or ")}.` : `«${w}» does not take the ${lower(x.case)}.`;
     }
     return { check: "choice", options: optionsOf(right, wrong, ctx.rng), s, misses,
-             front: { ask: "Which of these takes this case?", big: caseName(x.case) },
-             back: withTable({ line: lineOf(x, s, ctx.lex), why: [triggerWhy(x, s, ctx.lex)], example: exampleOf(s), speak: s.ru },
+             front: { ask: "Which one takes it?", big: caseName(x.case) },
+             back: withTable({ line: lineOf(x, s, ctx.lex), why: whyOf(triggerWhy(x, s, ctx)), example: exampleOf(s), speak: s.ru },
                              s, ctx.lex.word(s.i)) };
   },
   /* A preposition and its case → what it means: «за» + instrumental is
      behind, + accusative for. The sibling's meaning is always among the
      wrong ones, since telling the two apart is the point. */
   "trigger-meaning": (x, ctx) => {
-    if (triggerKind(x) !== "prep" || !x.words) return null;
+    // «в» after «игра́ть» is the pair's meaning, not the preposition's.
+    if (triggerKind(x) !== "prep" || !x.words || x.after || x.nouns) return null;
     const s = pickSighting(ctx.sightings[x.id], ctx);
     if (!s) return null;
     const sibs = siblingsOf(x).map((y) => y.en);
@@ -282,8 +354,8 @@ const TRIGGER_MAKERS = {
       if (y) misses[m] = `'${m}' is «${y.words ? y.words[0] : ""}» with the ${lower(y.case)}.`;
     }
     return { check: "choice", options: optionsOf(x.en, wrong, ctx.rng), s, misses,
-             front: { ask: "What does it mean with this case?", big: x.words[0], pills: [caseName(x.case)] },
-             back: withTable({ line: lineOf(x, s, ctx.lex), why: [triggerWhy(x, s, ctx.lex)], example: exampleOf(s), speak: s.ru },
+             front: { ask: "What does it mean here?", big: ctx.lex.stress(x.words[0]), pills: [caseName(x.case)] },
+             back: withTable({ line: lineOf(x, s, ctx.lex), why: whyOf(triggerWhy(x, s, ctx)), example: exampleOf(s), speak: s.ru },
                              s, ctx.lex.word(s.i)) };
   },
   /* A real sentence, its noun marked → which case. */
@@ -291,9 +363,9 @@ const TRIGGER_MAKERS = {
     const s = pickSighting(ctx.sightings[x.id], ctx, ctx.numOk);
     if (!s) return null;
     return { check: "case", answer: x.case, s, word: null,
-             front: { ask: "Which case is the coloured word?", sentence: { s }, sub: s.en },
-             back: withTable({ line: lineOf(x, s, ctx.lex), why: [nounLine(s, ctx), triggerWhy(x, s, ctx.lex)],
-                               speak: s.ru, linked: true }, s, ctx.lex.word(s.i)),
+             front: { ask: "Which case is the coloured word?", sentence: { s }, en: s.en },
+             back: withTable({ line: lineOf(x, s, ctx.lex), why: whyOf(triggerWhy(x, s, ctx), nounLine(s, ctx)),
+                               speak: s.ru }, s, ctx.lex.word(s.i)),
              misses: caseMisses(s.table, s.at, x.case) };
   },
   /* The sentence and its case → which word makes it that case. The options
@@ -312,34 +384,43 @@ const TRIGGER_MAKERS = {
     if (!wrong) return null;
     const misses = Object.fromEntries(wrong.map((w) => [w, `«${w}» does not decide the case of «${s.token}»; «${right}» does.`]));
     return { check: "choice", options: optionsOf(right, wrong, ctx.rng), s, misses,
-             front: { ask: `Which word puts the coloured word in the ${lower(x.case)}?`, sentence: { s, plain: true }, sub: s.en },
-             back: withTable({ line: lineOf(x, s, ctx.lex), why: [triggerWhy(x, s, ctx.lex), nounLine(s, ctx)],
-                               speak: s.ru, linked: true }, s, ctx.lex.word(s.i)) };
+             front: { ask: "Which word sets its case?", sentence: { s, plain: true }, pills: [caseName(x.case)], en: s.en },
+             back: withTable({ line: lineOf(x, s, ctx.lex), why: whyOf(triggerWhy(x, s, ctx), nounLine(s, ctx)),
+                               speak: s.ru }, s, ctx.lex.word(s.i)) };
   },
   /* The sentence with a gap, the dictionary form given → the form in place. */
   "gap": (x, ctx) => {
-    const s = pickSighting(ctx.sightings[x.id], ctx, ctx.numOk);
+    const s = pickSighting(ctx.sightings[x.id], ctx, (t) => ctx.numOk(t) && changes(t, ctx.lex.word(t.i)));
     if (!s) return null;
     const w = ctx.lex.word(s.i);
     return { check: "self", s, word: w ? w.b : null,
-             front: { ask: "Put the word in the form the gap needs", sentence: { s, gap: true },
-                      pills: [w ? w.w : s.token].concat(s.plural ? ["plural"] : []), sub: s.en },
-             back: withTable({ answer: s.said, speak: s.ru, line: lineOf(x, s, ctx.lex),
-                               why: [triggerWhy(x, s, ctx.lex), nounLine(s, ctx)], example: exampleOf(s) }, s, w) };
+             front: { ask: "Fill the gap", sentence: { s, gap: true },
+                      pills: [w ? w.w : s.token].concat(s.plural ? ["Plural"] : []), en: s.en,
+                      info: infoOf(w, meaningOf(ctx, s.i)) },
+             back: withTable({ answer: tidy(s.said), speak: s.ru, line: lineOf(x, s, ctx.lex),
+                               why: whyOf(triggerWhy(x, s, ctx), nounLine(s, ctx)), example: exampleOf(s) }, s, w) };
   },
   /* The trigger + the dictionary form → the phrase. */
   "phrase": (x, ctx) => {
-    const s = pickSighting(ctx.sightings[x.id], ctx, (t) => t.j >= 0 && Math.abs(t.k - t.j) === 1 && ctx.numOk(t));
+    // A verb joins as its dictionary form would not: only the words that
+    // stand unchanged in front of the noun (prepositions, numbers, «нет»).
+    // …and not «ме́жду», whose phrase wants two nouns.
+    if (!x.words || x.id === "mezhdu") return null;
+    const s = pickSighting(ctx.sightings[x.id], ctx, (t) => t.j >= 0 && Math.abs(t.k - t.j) === 1 && ctx.numOk(t)
+                                                              && changes(t, ctx.lex.word(t.i)));
     if (!s) return null;
     const w = ctx.lex.word(s.i);
-    const parts = [s.gov.toLowerCase(), w ? w.w : s.token];
-    if (s.j > s.k) parts.reverse();
-    const m = meaningOf(ctx, s.i);
+    const parts = [shownTok(s.gov, ctx.lex), w ? w.w : s.token];
+    const made = [shownTok(s.gov, ctx.lex), tidy(s.said)];
+    if (s.j > s.k) { parts.reverse(); made.reverse(); }
+    // The meaning stays where the word takes two cases: «в + шко́ла» is «в
+    // шко́ле» or «в шко́лу», and only "in (where)" says which.
     return { check: "self", s, word: w ? w.b : null,
-             front: { ask: "Join them in the right form", big: parts.join(" + "),
-                      pills: (x.words ? [x.en] : []).concat(s.plural ? ["plural"] : []), sub: m },
-             back: withTable({ answer: phraseOf(s), speak: phraseOf(s), line: lineOf(x, s, ctx.lex),
-                               why: [triggerWhy(x, s, ctx.lex)], example: exampleOf(s), tableOpen: true }, s, w) };
+             front: { ask: "Join them", big: parts.join(" + "),
+                      pills: (x.words ? [x.en] : []).concat(s.plural ? ["Plural"] : []),
+                      info: infoOf(w, meaningOf(ctx, s.i)) },
+             back: withTable({ answer: made.join(" "), speak: made.join(" "), line: lineOf(x, s, ctx.lex),
+                               why: whyOf(triggerWhy(x, s, ctx)), example: exampleOf(s) }, s, w) };
   },
 };
 
@@ -351,7 +432,7 @@ const ruleFor = (w, t, caseId, num) => ENDING_RULES.find((r) => r.case === caseI
 function ruleSentence(r) {
   const what = `the ${lower(r.case)} ${numName(r.num)}`;
   const how = r.same ? `is the same as the ${r.same.toLowerCase()}`
-    : r.zero ? "has no ending: the word just loses its last vowel"
+    : r.zero ? "has no ending: the last vowel drops"
     : `ends in ${r.label.split("/").map((e) => `«${e.trim()}»`).join(" or ")}`;
   // "All nouns:" read as a label nobody asked for; the rule leads with the
   // case and says whom it covers after.
@@ -365,27 +446,62 @@ const isName = (w) => w.w[0] !== w.w[0].toLowerCase() || COUNTING.has(fold(w.b))
 const declension = (w) => (w && w.t ? w.t.find((t) => /Declension/.test(t.title)) : null);
 const cellNum = (t, at) => (/plural/i.test(t.columns[at[1]] || "") ? "pl" : /singular/i.test(t.columns[at[1]] || "") ? "sg" : null);
 
+/* One of `list`, in proportion to `weight(item)`. */
+function drawBy(list, weight, rng) {
+  const ws = list.map((x) => Math.max(0, weight(x)) || 1e-6);
+  let r = rng() * ws.reduce((a, b) => a + b, 0);
+  for (let k = 0; k < list.length; k++) { r -= ws[k]; if (r <= 0) return list[k]; }
+  return list[list.length - 1];
+}
+/* Whether a noun is said in the plural at all, as the videos' speech has it:
+   «молоко́» and «здоро́вье» are not, and are never asked for one. */
+function countsPlural(i, t, ctx) {
+  if (!ctx.weighted) return true;
+  const col = t.columns.findIndex((c) => /plural/i.test(c));
+  if (col < 1) return false;
+  let sum = 0;
+  t.rows.forEach((r, ri) => { if (r[col] && r[col].length) sum += ctx.fw(i, t, [ri, col]); });
+  return sum >= MASS_PLURAL;
+}
+/* Why a form follows no ending rule, where one true line says it: a pronoun's
+   forms are its own, and «рабо́чий» is an adjective used as a noun. For a
+   plain irregular («друзья́») nothing is said: the form is the lesson, and
+   "does not follow the usual pattern" was being said of all three alike. */
+function oddWhy(w, t) {
+  if (w.p === "pronoun") return `«${w.w}» is a pronoun: its forms are its own.`;
+  const nom = cellOf(t, "Nominative", "sg"), gen = cellOf(t, "Genitive", "sg");
+  if (nom && gen && /(ый|ий|ой|ая|яя|ое|ее)$/.test(fold(nom.cell[0])) && /(ого|его|ой|ей)$/.test(fold(gen.cell[0]))) {
+    return `«${w.w}» declines like an adjective.`;
+  }
+  return null;
+}
+
 const WORD_MAKERS = {
-  /* A word → its form in a case: «кни́га», instrumental → «кни́гой». */
+  /* A word → its form in a case: «кни́га», instrumental → «кни́гой». The case
+     and number are drawn as often as the word is really said in them (the
+     owner, 2026-11-28: "weight the most common forms over extremely rare
+     forms"), and a form that is the dictionary form over again («стол» in
+     the accusative) is not asked: there is nothing to produce. */
   "make-case": (i, ctx) => {
     const w = ctx.lex.word(i), t = declension(w);
     if (!t || isName(w)) return null;
+    const plural = countsPlural(i, t, ctx);
     const asks = [];
     for (const c of ctx.cases) for (const num of ctx.numbers) {
       const got = cellOf(t, rowOfCase(c), num);
-      if (got) asks.push({ c, num: cellNum(t, got.at), got });
+      if (!got || fold(got.cell[0]) === fold(w.w)) continue;
+      const n = cellNum(t, got.at);
+      if (n === "pl" && !plural) continue;
+      asks.push({ c, num: n, got });
     }
     if (!asks.length) return null;
-    const a = asks[Math.floor(ctx.rng() * asks.length)];
+    const a = drawBy(asks, (x) => ctx.fw(i, t, x.got.at), ctx.rng);
     const rule = a.num ? ruleFor(w, t, a.c, a.num) : null;
-    const m = meaningOf(ctx, i);
     return { check: "self", word: w.b, i,
-             front: { ask: "Put the word in this case", big: w.w, sub: m,
-                      pills: [caseName(a.c)].concat(a.num === "pl" ? ["plural"] : []) },
-             back: { answer: a.got.cell.join(" / "), speak: a.got.cell[0], table: t, at: a.got.at, headword: w.w, tableOpen: true,
-                     line: { case: a.c },
-                     why: [rule ? ruleSentence(rule)
-                       : `«${w.w}» does not follow the usual pattern here: learn «${a.got.cell[0]}» with it.`] } };
+             front: { ask: "Which form?", big: w.w, info: infoOf(w, meaningOf(ctx, i)),
+                      pills: [caseName(a.c)].concat(a.num ? [capital(numName(a.num))] : []) },
+             back: { answer: a.got.cell.map(tidy).join(" / "), speak: a.got.cell[0], table: t, at: a.got.at, headword: w.w,
+                     line: { case: a.c }, why: whyOf(rule ? ruleSentence(rule) : oddWhy(w, t)) } };
   },
   /* A form, out of a sentence → its case. Only a form that is one case in its
      own table: «кни́ге» is dative or prepositional and is never asked. */
@@ -401,16 +517,17 @@ const WORD_MAKERS = {
     const ok = [...rows.values()].filter((x) => x.cases.size === 1 && x.at && !x.cases.has("Nominative"))
       .map((x) => ({ ...x, c: CASES.find((c) => c.row === [...x.cases][0]) }))
       .filter((x) => x.c && ctx.cases.includes(x.c.id) && (!cellNum(t, x.at) || ctx.numbers.includes(cellNum(t, x.at))));
-    if (!ok.length) return null;
-    const x = ok[Math.floor(ctx.rng() * ok.length)];
+    const plural = countsPlural(i, t, ctx);
+    const said = ok.filter((x) => plural || cellNum(t, x.at) !== "pl");
+    if (!said.length) return null;
+    const x = drawBy(said, (y) => ctx.fw(i, t, y.at), ctx.rng);
     const num = cellNum(t, x.at);
     const m = meaningOf(ctx, i);
     const rule = num ? ruleFor(w, t, x.c.id, num) : null;
     return { check: "case", answer: x.c.id, word: w.b, i,
-             front: { ask: "Which case is this form?", big: x.f },
-             back: { speak: x.f, table: t, at: x.at, headword: w.w, tableOpen: true, line: { case: x.c.id },
-                     why: [`«${x.f}» is «${w.w}»${m ? ` (${m})` : ""} in the ${lower(x.c.id)}${num ? ` ${numName(num)}` : ""}.`,
-                           rule ? ruleSentence(rule) : null] },
+             front: { ask: "Which case?", big: tidy(x.f), info: infoOf(w, m) },
+             back: { speak: x.f, table: t, at: x.at, headword: w.w, line: { case: x.c.id },
+                     why: whyOf(formLine(x.f, w, m, x.c.id, num), rule ? ruleSentence(rule) : oddWhy(w, t)) },
              misses: caseMisses(t, x.at, x.c.id) };
   },
 };
@@ -424,15 +541,23 @@ function exampleFor(rule, ctx) {
     const got = fits(rule, w, t);
     return got ? { w, t, got } : null;
   };
-  const known = ctx.words.slice().sort((a, b) => b.weight - a.weight + (ctx.rng() - 0.5) * 0.6).map((x) => x.i);
-  for (const i of known.concat(ctx.nouns)) {
-    if (ctx.usedWords.has(i)) continue;
-    const e = tryOne(i);
-    if (e) return { ...e, i };
-  }
-  return null;
+  /* Of the learner's own words that follow the rule, one drawn towards those
+     they know, those said often, and those said often in this very form:
+     «молоде́ц» is a poor word to show the accusative on. */
+  const best = (ids, own) => {
+    let got = null, top = -1;
+    for (const i of ids) {
+      if (ctx.usedWords.has(i)) continue;
+      const e = tryOne(i);
+      if (!e) continue;
+      const score = (own ? own.get(i) : 1) * ctx.common(i) * Math.sqrt(ctx.fw(i, e.t, e.got.at)) * (0.5 + ctx.rng());
+      if (score > top) { top = score; got = { ...e, i }; }
+    }
+    return got;
+  };
+  return best(ctx.words.map((x) => x.i), new Map(ctx.words.map((x) => [x.i, x.weight]))) || best(ctx.nouns, null);
 }
-const wordExample = (e, ctx) => ({ ru: `${e.w.w} → ${e.got.cell[0]}`, en: meaningOf(ctx, e.i) || undefined, hl: [] });
+const wordExample = (e, ctx) => ({ ru: `${e.w.w} → ${tidy(e.got.cell[0])}`, en: meaningOf(ctx, e.i) || undefined, hl: [] });
 
 const RULE_MAKERS = {
   /* A case, a number and a kind of noun → the ending, with a word to show it. */
@@ -443,13 +568,15 @@ const RULE_MAKERS = {
        over "Prepositional singular" left it unclear which noun was meant, and
        the owner, picturing «стол», answered -е for a rule about «дверь»
        (2026-11-26: "the front side to me doesn't clearly articulate the
-       question"). The answer is the ending and the word made with it. */
-    const m = meaningOf(ctx, e.i);
+       question"). The back is the word in that form and nothing else; the
+       rule is the why, behind the case (2026-11-28, of "= genitive ·
+       молодца́": "Why is there an equal sign?"). */
+    const form = tidy(e.got.cell[0]);
     return { check: "self", i: e.i,
-             front: { ask: `Which ending does it take in the ${lower(r.case)} ${numName(r.num)}?`, big: e.w.w,
-                      pills: [caseName(r.case), capital(numName(r.num))], sub: [m, capital(r.who)].filter(Boolean).join(" · ") },
-             back: { answer: `${r.label} · ${e.got.cell[0]}`, speak: e.got.cell[0], line: { case: r.case }, why: [ruleSentence(r)],
-                     table: e.t, at: e.got.at, headword: e.w.w, tableOpen: true } };
+             front: { ask: "Which ending?", big: e.w.w, pills: [caseName(r.case), capital(numName(r.num))],
+                      info: infoOf(e.w, meaningOf(ctx, e.i), capital(r.who)) },
+             back: { answer: form, speak: e.got.cell[0],
+                     line: { case: r.case }, why: whyOf(ruleSentence(r)), table: e.t, at: e.got.at, headword: e.w.w } };
   },
   /* An ending → its case: only the endings no other case of a noun has. */
   "ending-case": (r, ctx) => {
@@ -470,8 +597,8 @@ const RULE_MAKERS = {
       misses[c.id] = `The ${c.name.toLowerCase()} ${numName(r.num)} ${parts.join(", or ") || "ends differently"}.`;
     }
     return { check: "case", answer: r.case, i: e.i, misses,
-             front: { ask: "Which case ends like this?", big: r.cue, sub: `A noun's ending, ${numName(r.num)}` },
-             back: { line: { case: r.case }, why: [ruleSentence(r)], example: wordExample(e, ctx), speak: e.got.cell[0],
+             front: { ask: "Which case ends like this?", big: r.cue, pills: [capital(numName(r.num))] },
+             back: { line: { case: r.case }, why: whyOf(ruleSentence(r)), example: wordExample(e, ctx), speak: e.got.cell[0],
                      table: e.t, at: e.got.at, headword: e.w.w } };
   },
 };
@@ -479,6 +606,7 @@ const RULE_MAKERS = {
 /* A counting rule, asked as which case and number, or as the phrase made from
    a known noun: «три + стол». The number agrees with the noun where it has
    a gender («одна́ ло́жка», «две ло́жки»). */
+const COUNT_NOUNS = new Set(COUNTABLE);
 const NUMBER_FORMS = { "один": { m: "оди́н", f: "одна́", n: "одно́" }, "два": { m: "два", f: "две", n: "два" } };
 function counted(word, g) {
   const parts = word.split(" ");
@@ -491,21 +619,29 @@ function countingCard(r, ctx) {
   const right = COUNT_CHOICES.find((c) => c.id === r.wants);
   const row = r.wants.startsWith("nom") ? "Nominative" : "Genitive";
   const num = r.wants.endsWith("pl") ? "pl" : "sg";
+  /* Only a noun on the list of things one counts (caserules.js COUNTABLE): the
+     learner's own first, the better known the likelier, then the course's. */
   let made = null;
-  for (const { i } of ctx.words.slice().sort((a, b) => b.weight - a.weight + (ctx.rng() - 0.5))) {
+  const tryOne = (i) => {
     const w = ctx.lex.word(i), t = declension(w);
-    if (!w || w.p !== "noun" || !t || isName(w) || ctx.usedWords.has(i) || !w.g || w.g === "pl") continue;
+    if (!w || w.p !== "noun" || !t || ctx.usedWords.has(i) || !w.g || w.g === "pl" || !COUNT_NOUNS.has(fold(w.b))) return null;
     const got = cellOf(t, row, num);
-    if (got && /singular/i.test(t.columns[1] || "")) { made = { w, t, got, i, n: counted(r.say, w.g) }; break; }
+    return got && /singular/i.test(t.columns[1] || "") ? { w, t, got, i, n: counted(r.say, w.g) } : null;
+  };
+  const own = ctx.words.map((x) => [x.weight * ctx.common(x.i) * (0.5 + ctx.rng()), x.i]).sort((a, b) => b[0] - a[0]);
+  for (const [, i] of own) { made = tryOne(i); if (made) break; }
+  if (!made) {
+    const rest = ctx.nouns.filter((i) => { const w = ctx.lex.word(i); return w && COUNT_NOUNS.has(fold(w.b)); });
+    for (let tries = 0; !made && rest.length && tries < 8; tries++) made = tryOne(rest[Math.floor(ctx.rng() * rest.length)]);
   }
-  const phrase = made ? `${made.n} ${made.got.cell[0]}` : null;
-  const back = { why: [r.why], speak: phrase || undefined, line: row === "Genitive" ? { case: "genitive" } : undefined,
-                 example: made ? { ru: phrase, en: `${r.en} + ${meaningOf(ctx, made.i) || ""}`.trim(), hl: [] } : undefined,
+  const phrase = made ? `${made.n} ${tidy(made.got.cell[0])}` : null;
+  const back = { why: whyOf(r.why), speak: phrase || undefined, line: row === "Genitive" ? { case: "genitive" } : undefined,
+                 example: made ? { ru: phrase, en: [r.en, meaningOf(ctx, made.i)].filter(Boolean).join(": "), hl: [] } : undefined,
                  table: made ? made.t : undefined, at: made ? made.got.at : undefined, headword: made ? made.w.w : undefined };
   if (made && ctx.rng() < 0.5) {
     return { check: "self", word: made.w.b, i: made.i,
-             front: { ask: "Say them together", big: `${made.n} + ${made.w.w}`, sub: meaningOf(ctx, made.i) },
-             back: { ...back, answer: phrase, example: undefined, tableOpen: true } };
+             front: { ask: "Say them together", big: `${made.n} + ${made.w.w}`, info: infoOf(made.w, meaningOf(ctx, made.i)) },
+             back: { ...back, answer: phrase, example: undefined } };
   }
   const misses = {};
   for (const c of COUNT_CHOICES) {
@@ -515,7 +651,7 @@ function countingCard(r, ctx) {
   }
   return { check: "choice", misses,
            options: optionsOf(right.label, COUNT_CHOICES.filter((c) => c !== right).map((c) => c.label), ctx.rng),
-           front: { ask: "What form does the noun take after these?", big: `${r.words} + …`, sub: r.note || null },
+           front: { ask: "Which form follows?", big: `${r.words} + …`, sub: r.note || null },
            back };
 }
 
@@ -530,10 +666,10 @@ function questionCard(caseId, ctx) {
   if (ctx.rng() < 0.5) {
     const misses = Object.fromEntries(CASES.filter((c) => c.id !== caseId)
       .map((c) => [c.id, `The ${c.name.toLowerCase()} asks «${CASE_QUESTIONS[c.id]}» (${CASE_QUESTIONS_EN[c.id]}).`]));
-    return { check: "case", answer: caseId, misses, front: { ask: "Which case answers this question?", big: q },
+    return { check: "case", answer: caseId, misses, front: { ask: "Which case answers it?", big: q },
              back: { speak: q, line: { case: caseId }, why, example } };
   }
-  return { check: "self", front: { ask: "Which question words ask for this case?", big: caseName(caseId) },
+  return { check: "self", front: { ask: "Which question words?", big: caseName(caseId) },
            back: { answer: q, speak: q, line: { case: caseId }, why, example } };
 }
 
@@ -542,15 +678,20 @@ function questionCard(caseId, ctx) {
 /* The things of one kind in the order to ask them: what is due, the most
    forgotten first; then new ones in the order given, up to the deal's share;
    then the rest, least recently answered first; and last what this sitting
-   has already met. */
-function ranked(keys, ctx) {
+   has already met. `share(key)` (0–1) says how common the thing is in real
+   Russian: among the new, the commoner first where `byShare`; among the rest,
+   a rare one counts as answered up to RARE_DAYS more recently than it was, so
+   «при» and the dative plural come round, but seldom. What is due is due. */
+function ranked(keys, ctx, share = null, byShare = false) {
   const { cards, now } = ctx;
   const met = (k) => ctx.lately.has(k);
+  const rare = (k) => (share ? (1 - Math.min(1, share(k))) * RARE_DAYS * 86400000 : 0);
   const due = keys.filter((k) => cards[k] && !met(k) && isDue(cards[k], now, 0))
     .sort((a, b) => retrievability(cards[a], now, ctx.schedOpts) - retrievability(cards[b], now, ctx.schedOpts));
   const fresh = keys.filter((k) => !cards[k] && !met(k));
+  if (share && byShare) fresh.sort((a, b) => share(b) - share(a));
   const rest = keys.filter((k) => cards[k] && !met(k) && !due.includes(k))
-    .map((k) => [(cards[k].lastAt || 0) - ctx.rng() * 3 * 86400000, k]).sort((a, b) => a[0] - b[0]).map((p) => p[1]);
+    .map((k) => [(cards[k].lastAt || 0) - ctx.rng() * 3 * 86400000 + rare(k), k]).sort((a, b) => a[0] - b[0]).map((p) => p[1]);
   const again = keys.filter(met);
   return { due, fresh, rest, again };
 }
@@ -561,7 +702,9 @@ function ranked(keys, ctx) {
      words      [{ i, weight }]: the words to ask about, weighted by the screen
                 (a word known well whose forms are not is weighted up)
      nouns      lemma indices to find a rule's example in when `words` has none
-     lex        { word(i), index(w), lemma(token), stress(bare) }
+     lex        { word(i), lemma(token), stress(bare), meaning(i), and — where
+                the platform has them — weight(i, table, ri, ci) and said(i),
+                how often a form and a word are said (core/formfreq.js) }
      types, cases, numbers, kinds, focus: the options
      recent     sentences shown lately; lately: keys met this sitting
    Returns up to `n` cards, no two on one thing, no type twice running. */
@@ -586,10 +729,27 @@ export function caseDeck({ sightings, cards = {}, words = [], nouns = [], lex, n
     lately: new Set(lately || []),
     usedRu: new Set(), usedWords: new Set(), usedKeys: new Set(),
     numOk: (s) => { const k = sentenceNum(s); return !k || nums.includes(k); },
+    /* How often the word is said in this cell of its table (0–1), and how
+       often it is said at all (0–1, a word hardly said next to nothing). A
+       lexicon that cannot say counts every form and word alike. */
+    weighted: !!lex.weight,
+    fw: (i, t, at) => (lex.weight && t && at ? lex.weight(i, t, at[0], at[1]) : 1),
+    common: (i) => {
+      if (!lex.said) return 1;
+      const said = lex.said(i);
+      return said < RARE_SAID ? RARE_FACTOR : Math.min(1, Math.log2(1 + said) / 6);
+    },
+  };
+  const sentencesOf = (id) => ((sightings && sightings[id]) || []).length;
+  // A rule is as common as its cell is across every noun (formfreq.js PRIOR).
+  const nounPrior = PRIOR["noun|Declension"];
+  const ruleShare = (key) => {
+    const r = ENDING_RULES.find((x) => `end:${x.id}` === key);
+    return r ? ((nounPrior[r.num === "pl" ? "Plural" : "Singular"] || {})[rowOfCase(r.case)] || 0) / 0.1 : 1;
   };
   const lists = {
-    trigger: ranked(triggers.map((x) => x.id), ctx),
-    end: ranked(rules.map((r) => `end:${r.id}`), ctx),
+    trigger: ranked(triggers.map((x) => x.id), ctx, (id) => sentencesOf(id) / COMMON_SENTENCES),
+    end: ranked(rules.map((r) => `end:${r.id}`), ctx, ruleShare, true),
     count: ranked(counts.map((r) => `count:${r.id}`), ctx),
     q: ranked(questions.map((c) => `q:${c}`), ctx),
   };
@@ -617,7 +777,8 @@ export function caseDeck({ sightings, cards = {}, words = [], nouns = [], lex, n
     return null;
   };
   const drawWord = (make) => {
-    const pool = words.filter((x) => !ctx.usedWords.has(x.i));
+    // The learner's own weighting, times how often the word is really said.
+    const pool = words.filter((x) => !ctx.usedWords.has(x.i)).map((x) => ({ i: x.i, weight: x.weight * ctx.common(x.i) }));
     for (let tries = 0; tries < 12 && pool.length; tries++) {
       const total = pool.reduce((a, x) => a + x.weight, 0);
       let r = rng() * total, k = 0;

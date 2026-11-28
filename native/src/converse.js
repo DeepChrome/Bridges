@@ -39,8 +39,21 @@ export function useConverse({ enabled = true, onTurn, asked } = {}) {
   const recRef = useRef(null);
   const turnRef = useRef(onTurn);
   turnRef.current = onTurn;
+  /* Everything put down at once: the loop off, the microphone cancelled, the
+     voice silenced, and — by the bumped `seq` — a turn still waiting on the
+     model disowned, so its reply is not read out when it lands. The sheet
+     calls it on closing: a reply in flight used to be read aloud over
+     whatever screen the learner had gone back to. */
+  const stop = () => {
+    seq.current += 1;
+    quiets.current = 0;
+    if (goingRef.current) setLoop(false);
+    setBusy(false);
+    if (recRef.current) recRef.current.cancel();
+    stopAudio();
+  };
   useEffect(() => () => {
-    alive.current = false; goingRef.current = false;
+    alive.current = false; goingRef.current = false; seq.current += 1;
     if (recRef.current) recRef.current.cancel();
     stopAudio();
   }, []);
@@ -88,7 +101,7 @@ export function useConverse({ enabled = true, onTurn, asked } = {}) {
   };
   const hold = () => { if (!busy) { stopAudio(); rec.hold({ lang }); } };
 
-  return { going, toggle, busy, rec, hold, release: rec.release, lang,
+  return { going, toggle, stop, busy, rec, hold, release: rec.release, lang,
            flipLang: () => setLang(lang === LANG ? LANG_EN : LANG),
            status: rec.phase === "listening" ? (rec.live || "Listening…") : going && busy ? "Thinking…" : going ? "Speaking…" : rec.note || "" };
 }

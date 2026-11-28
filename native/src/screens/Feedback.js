@@ -19,7 +19,7 @@ import Svg, { Circle, Path } from "react-native-svg";
 import { useSession } from "../session";
 import { useTheme, radius, type as T } from "../theme";
 import { Screen, Btn, Muted, Text, TextInput, Chip, SectionLabel, Bubble } from "../ui";
-import { report, plan as askPlan } from "../lib/feedback";
+import { report, plan as askPlan, isCap } from "../lib/feedback";
 import { shareFeedback } from "../backup";
 import { readCrashes } from "../crash";
 import { GuidePop } from "../guide";
@@ -65,6 +65,15 @@ export const KINDS = [
   { id: "display", label: "Looks wrong" },
   { id: "other", label: "Other" },
 ];
+
+/* Why a report did not go. Every failure used to read "No connection", so a
+   tester on good wifi who had sent the day's twenty reports (the Worker's
+   429) was told to check a connection that was fine. Exported for the test. */
+export function whyNotSent(r) {
+  if (isCap(r)) return "Today's reports are used up.";
+  if (r && (r.reason === "offline" || r.reason === "timeout")) return "No connection.";
+  return "The report could not be sent.";
+}
 
 const clock = (ms) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}`;
 
@@ -152,11 +161,12 @@ export default function Feedback({ route, navigation }) {
     const clips = await clipData(rec.clips);
     const body = { severity, kind, text: text.trim(), fix: fix.trim(), about, clips, facts };
     const r = await report(body).catch(() => ({ ok: false }));
-    if (r && r.ok) { setState("sent"); return; }
+    // Sent: the recordings have travelled, and their files go (recorder.js).
+    if (r && r.ok) { rec.clear(); setState("sent"); return; }
     setState("idle");
     const words = [severity, kind, text.trim(), fix.trim() ? `Should be: ${fix.trim()}` : "",
                    about ? JSON.stringify(about) : ""].filter(Boolean).join("\n");
-    Alert.alert("Not sent", "No connection. Share it instead?", [
+    Alert.alert("Not sent", `${whyNotSent(r)} Share it instead?`, [
       { text: "Cancel", style: "cancel" },
       { text: "Share", onPress: () => shareFeedback(facts, words).catch(() => {}) },
     ]);

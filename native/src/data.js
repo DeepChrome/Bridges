@@ -82,6 +82,8 @@ export const SCRIPTS = DATA.scripts || {};
 /* Adjective → nouns the corpus says after it (build_site.py), for the
    agreement drill: keyed by the adjective's lemma index. */
 export const PAIRS = DATA.pairs || {};
+// How often each form of a word is said in the videos (core/formfreq.js).
+export const FF = DATA.ff || {};
 /* The creators the library draws on — name, YouTube url, and where to support
    them (Patreon, a site) where that was found; data/curated/channels.json. */
 export const CHANNELS = DATA.channels || [];
@@ -849,14 +851,29 @@ export const recapKey = (day = dayOf(Date.now())) => `recap:${day}`;
  * headword, so the headword is the thing to look up. Undefined for a deck card
  * or a sentence, which have no rank and take the full horizon. */
 /* The score a word shows (core/scheduler.js overallScore): a word that
-   declines or conjugates counts its "Cases & forms" too. Read off the class,
-   not the tables, so a list of a thousand words does not rebuild a thousand
-   paradigms. */
-const INFLECTS = new Set(["noun", "verb", "adjective", "pronoun", "numeral"]);
+   declines or conjugates counts its "Cases & forms" too. */
+/* …and only a word a form drill can actually ask: nouns, verbs and
+   adjectives with more than one form. «ко́фе» and «метро́» never change, and no
+   drill asks a numeral for a form, so counting forms against them held their
+   score near 50 for ever (the review, 2026-11-28). The table is read once a
+   word and remembered. */
+const INFLECTS = new Set(["noun", "verb", "adjective"]);
+const changes = new Map();
+function hasForms(w) {
+  if (!INFLECTS.has(w.p)) return false;
+  if (!changes.has(w.b)) {
+    const forms = new Set();
+    for (const t of w.t || []) for (const row of t.rows) for (let c = 1; c < row.length; c++) {
+      for (const f of (Array.isArray(row[c]) ? row[c] : [row[c]])) if (f) forms.add(fold(f));
+    }
+    changes.set(w.b, forms.size > 1);
+  }
+  return changes.get(w.b);
+}
 export function wordScore(entry, word) {
   const rank = rankOf(word);
   const w = rank ? L[rank - 1] : null;
-  return overallScore(entry || null, rank, { inflects: !!(w && w.b === word && INFLECTS.has(w.p)) });
+  return overallScore(entry || null, rank, { inflects: !!(w && w.b === word && hasForms(w)) });
 }
 
 let rankByHeadword = null;
@@ -877,7 +894,7 @@ export function rankOf(w) {
    be extremely rare relative to others"): out of the trouble bank, the quiz's
    review top-up, the drills' "Your words" and every named Study round, and in
    the personal review's make-up draw at a fraction of the weight of any other
-   card (core/queue.js RARE_WEIGHT). Keyed on the card's Russian (rule 20.4);
+   card (core/queue.js RARE_CHANCE). Keyed on the card's Russian (rule 20.4);
    the card keeps its schedule, so taking it back off the list picks it up
    where it was. A lesson still teaches its own words — set aside is about
    review, not about the course. */

@@ -5,7 +5,8 @@ import { View, Image, Pressable, Linking } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { useSession } from "../session";
 import { useTheme, type as T } from "../theme";
-import { Screen, List, Row, Btn, Pill, Muted, SearchField, SectionLabel, Sheet, Dropdown, Text, SegmentTabs, RowText } from "../ui";
+import { Screen, List, Row, Btn, Pill, Muted, SearchField, SectionLabel, Sheet, Dropdown, Text, SegmentTabs, RowText, Thumb } from "../ui";
+import { FILMS, partsOf, isFilmPart } from "../films";
 import { MEDIA } from "@core/media";
 import { videos, videoById, videoWatched, unitById, CHANNELS, routePosition, rankOf, KNOWN_AT } from "../data";
 import { libraryState, setLibraryState, watchHistory } from "../immerse";
@@ -210,7 +211,57 @@ function Recommended() {
     </View>
   );
 }
-const IMMERSE_TABS = [{ id: "videos", name: "Videos" }, { id: "picks", name: "Recommended" }];
+/* A film in parts (films.js; the owner, 2026-11-28: "create a good exercise
+   out of the full movie"): its parts in order, the next one to watch in the
+   brand colour, each row saying what has been done with it — watched, and
+   the mark on its five questions. A part opens on its summary like any video
+   (lines to catch, its words), plays, pausing on those lines, and ends on
+   its questions. */
+function Films({ navigation, st }) {
+  const t = useTheme();
+  const ids = Object.keys(FILMS);
+  return (
+    <View testID="films">
+      {ids.map((id) => {
+        const film = FILMS[id];
+        const parts = partsOf(film);
+        const next = parts.find((p) => !videoWatched(st, p.video));
+        const open = (p) => navigation.navigate("VideoSummary", { videoId: p.id });
+        return (
+          <View key={id} testID={`film-${id}`}>
+            <Text style={{ color: t.ink, fontSize: T.display, fontWeight: "700" }}>{film.title}</Text>
+            <Muted style={{ marginTop: 2 }}>{[film.en, film.year, film.level].filter(Boolean).join(" · ")}</Muted>
+            {film.note ? <Muted size={T.small} style={{ marginTop: 8 }}>{film.note}</Muted> : null}
+            {next ? (
+              <Btn block kind="pri" testID={`film-${id}-continue`} style={{ marginTop: 14 }}
+                   label={`${next === parts[0] ? "Start" : "Continue"}: Part ${next.n}`} onPress={() => open(next)} />
+            ) : null}
+            <View style={{ height: 14 }} />
+            <List>
+              {parts.map((p) => {
+                const seen = videoWatched(st, p.video);
+                const quiz = (st.drills || {})[`vquiz:${p.id}`];
+                return (
+                  <Row key={p.id} testID={`film-part-${p.n}`} onPress={() => open(p)}>
+                    <Thumb n={p.n} tone={p === next ? "brand" : undefined} />
+                    <RowText title={p.title}
+                             sub={[minutes(p.video.dur), seen ? "watched" : null].filter(Boolean).join(" · ")} />
+                    {quiz && quiz.best !== undefined ? <Pill>{`${Math.round(quiz.best)}%`}</Pill> : null}
+                  </Row>
+                );
+              })}
+            </List>
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
+const HAS_FILMS = Object.keys(FILMS).length > 0;
+const IMMERSE_TABS = [{ id: "videos", name: "Videos" }]
+  .concat(HAS_FILMS ? [{ id: "films", name: "Films" }] : [])
+  .concat([{ id: "picks", name: "Recommended" }]);
 
 export function Immerse({ navigation }) {
   const { st, update } = useSession();
@@ -228,10 +279,12 @@ export function Immerse({ navigation }) {
   const setFilter = keep(setFilterRaw, "filter");
   const setSort = keep(setSortRaw, "sort");
   const setChannel = keep(setChannelRaw, "channel");
-  const [tab, setTabRaw] = useState(kept.tab === "picks" ? "picks" : "videos");
+  const [tab, setTabRaw] = useState(IMMERSE_TABS.some((x) => x.id === kept.tab) ? kept.tab : "videos");
   const setTab = keep(setTabRaw, "tab");
   const [credits, setCredits] = useState(false);
-  const all = videos();
+  // A film's parts are the Films tab's: scene four of a B2 film is not a
+  // video to come across between two beginner episodes.
+  const all = useMemo(() => videos().filter((v) => !isFilmPart(v)), []);
   const channels = useMemo(() => [{ id: ALL_CHANNELS, name: "All channels", note: all.length }]
     .concat(channelsOf(all).map((c) => ({ id: c.name, name: c.name, note: c.count }))), [all.length]);
   const shown = useMemo(() => {
@@ -260,6 +313,14 @@ export function Immerse({ navigation }) {
      same thing when it is wanted, and a tally at the top of the library read
      as a score for not having watched enough. */
   const tabs = <SegmentTabs testID="immerse-tabs" options={IMMERSE_TABS} value={tab} onPick={setTab} />;
+  if (tab === "films") {
+    return (
+      <Screen>
+        <View style={{ marginBottom: 16 }}>{tabs}</View>
+        <Films navigation={navigation} st={st} />
+      </Screen>
+    );
+  }
   if (tab === "picks") {
     return (
       <Screen>

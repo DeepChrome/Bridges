@@ -30,6 +30,11 @@ import { currentGrammarUnit } from "../data";
 /* The activity tiles, in the order the skills arrive: a quiz on what you
    know, listening, speaking, talking. `kind` is the one word under the name. */
 const ACTIVITIES = [
+  /* Everything at once, first: the one tile for a learner who wants to be
+     asked anything (the owner, 2026-11-28). The same Drill screen as the
+     grammar drills, so its words and written-or-chosen are on its options. */
+  { id: "mixed", testID: "practice-mixed", name: "Mixed", kind: "Everything", tone: "good", route: "Drill",
+    params: { type: "mixed" } },
   { id: "quiz", testID: "practice-quiz", name: "Build a quiz", kind: "Quiz", tone: "good", route: "QuizSetup" },
   { id: "listen", testID: "practice-listen", name: "At your level", kind: "Listening", tone: "info", route: "SceneList" },
   { id: "drive", testID: "practice-drive", name: "Drive mode", kind: "Listening", tone: "info", route: "Drive" },
@@ -49,7 +54,7 @@ const GRAMMAR = [
   { id: "casecards", testID: "drill-casecards", name: "Case cards", kind: "Flashcards", route: "Study",
     params: { screen: "Cards", params: { tab: "cases" } } },
   { id: "formcards", testID: "drill-formcards", name: "Form cards", kind: "Flashcards", route: "FormCards" },
-].concat(DRILL_TYPES.filter((d) => d.id !== "cases").map((d) => (
+].concat(DRILL_TYPES.filter((d) => d.id !== "cases" && d.id !== "mixed").map((d) => (
   { id: d.icon, testID: `drill-${d.id}`, name: d.name, kind: "Drill", route: "Drill", params: { type: d.id } })));
 
 const REFERENCE = [

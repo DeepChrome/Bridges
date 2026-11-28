@@ -364,7 +364,7 @@ export function sessionFor(st, { ahead, beyond, rng, round, words: list, title }
     .filter((w) => !have.has(w) && kinds.includes(cardKind(w)) && !outOfRotation(st, w)) : [];
   /* A card set aside as low priority is not gone from the personal review: it
      is in the make-up draw at a fraction of its weight (core/queue.js
-     RARE_WEIGHT; the owner, 2026-11-12: *"low prio shouldn't eliminate a card
+     RARE_CHANCE; the owner, 2026-11-12: *"low prio shouldn't eliminate a card
      completely but it should be extremely rare relative to others"*). Its due
      date is ignored — it comes only through the draw. A resting word is out
      until its days are up, as before. */

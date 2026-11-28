@@ -61,6 +61,10 @@ export const ACTIVITY_ICONS = {
   // deciding the case of what follows.
   casecards: "M3 6h18v13H3zM6 12h3M10.5 12h4M12.5 10l2 2-2 2M16.5 12h1.5",
   stress: "M8 8l4-4 4 4M5 14h14M5 14v4M19 14v4",
+  // One word down every row of its table: a column of lines and the arrow down it.
+  whole: "M9 5h11M9 10h11M9 15h11M9 20h11M4 4v15M2 17l2 2 2-2",
+  // Every drill at once: four different marks in a square.
+  mixed: "M4 4h6v6H4zM17 4a3 3 0 1 0 0 6a3 3 0 1 0 0-6zM4 17l3-3 3 3-3 3zM14 14l6 6M20 14l-6 6",
   rules: "M5 4h10a2 2 0 0 1 2 2v6M5 4a2 2 0 0 0 0 4h10M5 4v14a2 2 0 0 0 2 2h5M15 18l2 2 4-4",
   /* Translate: one script's glyph on the left, the letter A on the right — the
      mark the world already reads as "this language into that one". It says

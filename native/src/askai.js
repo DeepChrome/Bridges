@@ -77,6 +77,7 @@ export function useAskThread({ mode = "russian", guide } = {}) {
   const about = useRef(null);
   const threadRef = useRef(thread);
   threadRef.current = thread;
+  const sending = useRef(false);
 
   const open = () => {
     const a = screenAbout();
@@ -93,9 +94,17 @@ export function useAskThread({ mode = "russian", guide } = {}) {
      `sendText(question, { converse })` is a spoken question (converse.js):
      the words were never in the box, so a failure puts them there; the
      answer comes back to the caller to be read aloud. */
+  /* `sending` is a ref because `busy` is read from the render the press came
+     from: Enter twice before the next render found it false both times and
+     the question went twice. */
   const sendText = async (question, { converse = false } = {}) => {
     question = String(question || "").trim();
-    if (!question || busy) return null;
+    if (!question || sending.current) return null;
+    sending.current = true;
+    try { return await deliver(question, converse); }
+    finally { sending.current = false; }
+  };
+  const deliver = async (question, converse) => {
     setBusy(true); setFailed(null); setText("");
     const history = threadRef.current.map(({ q, a }) => ({ q, a }));
     setThread((h) => [...h, { q: question, a: null }]);
@@ -264,7 +273,10 @@ export function AskButton() {
         /* Tall: a conversation, not a glance. It opened at the height of its
            first line and the owner read it as "subtle on the bottom fifth of
            the screen" (2026-10-13). */
-        <Sheet testID="ask-sheet" onClose={() => { if (voice.going) voice.toggle(); setOpen(false); }} tall
+        /* Closing puts the voice down whole (converse.js stop): the loop, the
+           microphone, what is being read, and a spoken turn still waiting on
+           its answer, which would otherwise be read out after the sheet. */
+        <Sheet testID="ask-sheet" onClose={() => { voice.stop(); setOpen(false); }} tall
                header={(
                  <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 12 }}>
                    <GuidePop pose="wave" size={64} />

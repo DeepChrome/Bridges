@@ -19,6 +19,7 @@ the transcript.
 
     python tools/build_transcripts.py            # index every video in the catalogue
     python tools/build_transcripts.py --audit    # also print how ambiguous forms went
+    python tools/build_transcripts.py --new-only # add videos; leave the indexed ones untouched
 
 The captions themselves are fetched by tools/harvest_videos.py.
 """
@@ -124,6 +125,8 @@ def main():
     ap.add_argument("--catalogue", type=Path, default=CATALOGUE)
     ap.add_argument("--out", type=Path, default=ROOT / "data" / "transcripts.json")
     ap.add_argument("--audit", action="store_true", help="print how the commonest ambiguous forms resolved")
+    ap.add_argument("--new-only", action="store_true",
+                    help="index only videos the output does not hold yet; the rest stay exactly as they are")
     args = ap.parse_args()
 
     if not args.catalogue.exists():
@@ -136,10 +139,30 @@ def main():
     owners = resolver.cands
     print(f"  lexicon index: {len(owners):,} forms")
 
+    # Videos the course is not built from: a film's parts (harvest_videos.py,
+    # a channel's `film`). They are indexed like any video, so their words can
+    # be listed and found, and named here so the tools that rank words by the
+    # videos or choose goal videos (build_skeleton.course_index) leave them out
+    # — eight parts of one film would otherwise move the frequency ranks the
+    # curriculum is cut from.
+    off_course = [v["id"] for v in catalogue["videos"] if v.get("film")]
+
+    # --new-only: the lexicon moves, and a full re-index re-resolves every
+    # video with today's — which shifts the ranks build_topics reads. Adding
+    # videos should not do that as a side effect.
+    held = {"index": {}, "stats": {}}
+    if args.new_only and args.out.exists():
+        held = json.loads(args.out.read_text(encoding="utf-8"))
+
     index, stats, per_video = {}, Counter(), {}
     decided, dropped = Counter(), Counter()
     cache = {}
     for vid in videos:
+        if vid in held["index"]:
+            index[vid] = held["index"][vid]
+            per_video[vid] = held["stats"][vid]
+            stats["kept"] += 1
+            continue
         path = SUBS / f"{vid}.ru-orig.json3"
         if not path.exists():
             stats["no transcript"] += 1
@@ -191,13 +214,18 @@ def main():
         stats["words"] += len(pairs)
         stats["lemmas"] += len(hits)
 
-    args.out.write_text(json.dumps({"index": index, "stats": per_video},
-                                   ensure_ascii=False, separators=(",", ":")),
+    doc = {"index": index, "stats": per_video}
+    if off_course:
+        doc["off_course"] = [v for v in off_course if v in index]
+    args.out.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")),
                         encoding="utf-8")
 
     n_decided, n_dropped = sum(decided.values()), sum(dropped.values())
     print(f"\nwrote {args.out}")
-    print(f"  videos indexed   : {stats['indexed']}/{len(videos)}")
+    print(f"  videos indexed   : {stats['indexed']}/{len(videos)}"
+          + (f" ({stats['kept']} more kept as they were)" if stats["kept"] else ""))
+    if off_course:
+        print(f"  off the course   : {len(doc['off_course'])} (film parts)")
     if stats["no transcript"]:
         print(f"  no transcript    : {stats['no transcript']}")
     print(f"  words heard      : {stats['words']:,}")

@@ -5,7 +5,7 @@
 
 import React from "react";
 import { render, screen, fireEvent, act, waitFor } from "@testing-library/react-native";
-import { Linking } from "react-native";
+import { Linking, AppState } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import { SessionProvider } from "../src/session";
@@ -13,7 +13,7 @@ import { flushState } from "../src/store";
 import Learn from "../src/screens/Learn";
 import { RefreshControl } from "react-native";
 import { installedBuild, newerBuild, checkForUpdate, launchUpdate, resetUpdate, pruneDownloads, startInstall,
-         downloadedUpdate, apkPath, APK_TYPE, INSTALL_ACTION, CHECK_TIMEOUT_MS, LATEST_URL } from "../src/update";
+         cancelInstall, installState, downloadedUpdate, apkPath, APK_TYPE, INSTALL_ACTION, CHECK_TIMEOUT_MS, LATEST_URL } from "../src/update";
 import { feedbackFacts } from "../src/screens/Feedback";
 
 const nav = { navigate: jest.fn(), goBack: jest.fn(), setParams: jest.fn(), addListener: () => () => {} };
@@ -256,6 +256,74 @@ describe("installing in the app", () => {
     await act(async () => { await startInstall(LATEST); });
     await act(async () => { fireEvent.press(screen.getByTestId("update-banner-dismiss")); });
     expect(screen.queryByTestId("update-banner")).toBeNull();
+  });
+
+  /* Cancel lands inside an await — the prune, the look in the cache, the
+     content URI — and nothing after that await may act for a job that is
+     gone. It used to run on into the download, or the installer. */
+  it("Cancel before the download starts fetches nothing and opens nothing", async () => {
+    const p = startInstall(LATEST);
+    cancelInstall();
+    await p;
+    expect(global.__downloads).toEqual([]);
+    expect(global.__intents).toEqual([]);
+    expect(installState()).toBeNull();
+    // The same with the file already whole: no installer for a cancelled job.
+    global.__fs.files.set(cached, LATEST.size);
+    const q = startInstall(LATEST);
+    cancelInstall();
+    await q;
+    expect(global.__intents).toEqual([]);
+  });
+
+  it("Cancel while the installer is being opened leaves it shut", async () => {
+    global.__fs.files.set(cached, LATEST.size);
+    const legacy = jest.requireMock("expo-file-system/legacy");
+    let hand;
+    const fs = { ...legacy, getContentUriAsync: (uri) => new Promise((res) => { hand = () => res("content://x/" + uri.split("/").pop()); }) };
+    const p = startInstall(LATEST, { fs });
+    await waitFor(() => expect(installState().phase).toBe("installing"));
+    cancelInstall();
+    hand();
+    await p;
+    expect(global.__intents).toEqual([]);
+    expect(installState()).toBeNull();
+  });
+
+  /* Android may refuse an activity started from the background without a
+     word, and the banner sat on "Opening the installer". The file waits. */
+  it("a download that ends with the app in the background waits as ready, not in the installer", async () => {
+    const was = Object.getOwnPropertyDescriptor(AppState, "currentState");
+    Object.defineProperty(AppState, "currentState", { value: "background", configurable: true, writable: true });
+    try {
+      await startInstall(LATEST);
+      expect(global.__downloads).toHaveLength(1);
+      expect(global.__intents).toEqual([]);
+      expect(installState().phase).toBe("ready");
+    } finally {
+      if (was) Object.defineProperty(AppState, "currentState", was); else delete AppState.currentState;
+    }
+    // Back in front, Install opens the installer on the file already there.
+    await startInstall(LATEST);
+    expect(global.__downloads).toHaveLength(1);
+    expect(global.__intents).toHaveLength(1);
+  });
+
+  /* The banner's two controls are buttons a finger can find (rule 20.12). */
+  it("the banner's Retry and dismissal are 44 dp buttons, the cross named", async () => {
+    global.__downloadFail = () => true;
+    global.fetch = jest.fn(okJson({ ...LATEST, code: INSTALLED.code }));
+    await path();
+    await screen.findByTestId("screen-root");
+    await act(async () => { await startInstall(LATEST); });
+    for (const id of ["update-banner-retry", "update-banner-dismiss"]) {
+      const b = screen.getByTestId(id);
+      const s = [].concat(b.props.style).reduce((a, x) => ({ ...a, ...x }), {});
+      expect(s.minWidth).toBeGreaterThanOrEqual(44);
+      expect(s.minHeight).toBeGreaterThanOrEqual(44);
+      expect(b.props.accessibilityRole || b.props.role).toBe("button");
+    }
+    expect(screen.getByTestId("update-banner-dismiss").props.accessibilityLabel).toBe("Dismiss");
   });
 
   /* A pull down the path asks the host again; nothing newer says so briefly. */

@@ -23,7 +23,7 @@ import * as SK from "../core/skills.js";
 import { buildSession, requeue, interleave, dailyFor, QUEUE_DEFAULTS, frontFor, stepToday,
          cardKind, kindsOf, mixNew, practiceSession, rollGoal, spendGoal, goalBadge, goalSession, goalPerDay,
          weekdayOf, isStudyDay, GOAL_REVIEWS, GOAL_CAP_DAYS, fillPriority, meaningHole, cooledDown,
-         FILL_COOLDOWN_DAYS, RARE_WEIGHT, fillHoldDays, fillReady, FILL_HOLD_MAX_DAYS,
+         FILL_COOLDOWN_DAYS, RARE_CHANCE, RARE_HOLD_DAYS, fillHoldDays, fillReady, FILL_HOLD_MAX_DAYS,
          STUCK_AT, REST_DAYS, noteAnswer, isResting, againGap } from "../core/queue.js";
 import { SCENARIOS } from "../core/scenarios.js";
 import { quizPassed, PASS_MARK, RELIEF_MARK, RELIEF_AFTER } from "../core/state.js";
@@ -2296,7 +2296,7 @@ group("a lesson does not ask the same thing twice");
       for (let k = 1; k < quiz.length; k++) {
         if (WORD_KINDS.has(quiz[k].kind) && quiz[k].kind === quiz[k - 1].kind) adjacent++;
       }
-      const practised = new Set(walk.filter((q) => q.drill && typeof q.i === "number").map((q) => q.i));
+      const practised = new Set(walk.filter((q) => q.drill && !q.mixed && typeof q.i === "number").map((q) => q.i));
       for (const q of quiz) if (q.kind === "form" && practised.has(q.i)) grammarTwice++;
       const reviewed = new Set(walk.filter((q) => q.review && typeof q.i === "number" && !words.has(q.i)).map((q) => q.i));
       for (const i of reviewed) if (prevReview.has(i)) reviewAgain++;
@@ -2565,7 +2565,12 @@ group("a chapter's grammar run");
     const rng = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
     const lemmaOf = (tok) => { const h = IX[fold(tok)]; return h && L[h[0]] ? L[h[0]].w : tok; };
     const { firstSense: senseOf } = await import("../core/util.js");
-    const lex = { word: (i) => L[i], lemma: lemmaOf, stress: lemmaOf, meaning: (i) => (L[i] ? senseOf(L[i]) : null) };
+    // `bare` is a lexicon that cannot say how often a form is said: the deck
+    // must still deal with it (every form and word then counts alike).
+    const bare = { word: (i) => L[i], lemma: lemmaOf, stress: lemmaOf, meaning: (i) => (L[i] ? senseOf(L[i]) : null) };
+    const { makeFormFreq } = await import("../core/formfreq.js");
+    const FQ = makeFormFreq({ L, FF: DATA.ff });
+    const lex = DATA.ff ? { ...bare, weight: FQ.cellWeight, said: FQ.said } : bare;
     const nouns = [...new Set(UN.flatMap((u) => u.w))].filter((i) => L[i] && L[i].p === "noun");
     const words = nouns.slice(0, 150).map((i, k) => ({ i, weight: 0.2 + (k % 9) / 3 }));
     // Every ending rule has a course noun that follows it, checked against its own form.
@@ -2625,11 +2630,13 @@ group("a chapter's grammar run");
         }
         if (c.type === "make-case") {
           const cell = c.back.table.rows[c.back.at[0]][c.back.at[1]];
-          if (c.back.answer !== cell.join(" / ")) bad.push(`make-case ${c.front.big}: ${c.back.answer}`);
+          if (fold(c.back.answer) !== fold(cell.join(" / "))) bad.push(`make-case ${c.front.big}: ${c.back.answer}`);
         }
         if (c.type === "ending") {
           const r = R.ENDING_RULES.find((y) => `end:${y.id}` === c.key);
-          if (!r || !c.back.answer.startsWith(`${r.label} · `)) bad.push(`ending ${c.key}`);
+          // The answer is the word in that form, and nothing else.
+          const cell = c.back.table.rows[c.back.at[0]][c.back.at[1]];
+          if (!r || fold(c.back.answer) !== fold(cell[0])) bad.push(`ending ${c.key}: ${c.back.answer}`);
           // The word is the question (2026-11-26: "doesn't clearly articulate
           // the question"): a real noun on the front, the case in the pills.
           if (!L.some((w) => w.w === c.front.big) || !c.front.pills.length) bad.push(`ending ${c.key}: no word on the front`);
@@ -2643,15 +2650,16 @@ group("a chapter's grammar run");
         // the word before the noun (2026-11-27: "stupidly obvious").
         if (c.type === "sentence-why" && x && T.triggerKind(x) === "prep") bad.push(`sentence-why on a preposition ${x.id}`);
         // The case's job in this sentence rides with every trigger card.
-        if (x && c.back.line && !(c.back.line.use && c.back.line.why)) bad.push(`${c.type} ${c.key}: case line says no use`);
+        if (x && !(c.back.line && c.back.line.use)) bad.push(`${c.type} ${c.key}: case line says no use`);
         if (c.type === "question" && !(c.back.example && c.back.example.en)) bad.push("question words with no English");
         if ((c.type === "gap" || c.type === "sentence-case") && c.s.trigger !== c.key) bad.push(`${c.type}: a ${c.s.trigger} sentence on ${c.key}`);
         // The owner, 2026-11-23: "confusing what's even being asked… we don't
         // know the rule that makes the answer correct"; "a lot of sentences
         // that don't get translated".
         if (!c.front.ask) bad.push(`${c.type}: no question`);
-        if (!(c.back.why || []).filter(Boolean).length) bad.push(`${c.type}: no rule on the back`);
-        if (c.front.sentence && !c.front.sub) bad.push(`${c.type}: a sentence with no English`);
+        // A plain irregular («друзья́») has no one-line rule, and is given none.
+        if (c.type !== "make-case" && !(c.back.why || []).filter(Boolean).length) bad.push(`${c.type}: no rule on the back`);
+        if (c.front.sentence && !c.front.en) bad.push(`${c.type}: a sentence with no English`);
         if (c.back.example && c.back.example.hl && c.back.example.hl.length && !c.back.example.en) bad.push(`${c.type}: an example with no English`);
         if (c.check === "case" && c.back.table && Object.keys(c.misses || {}).length < 3) bad.push(`${c.type}: wrong picks unexplained`);
         if (c.check === "choice" && c.options.some((o) => !o.right && !(c.misses || {})[o.label])) bad.push(`${c.type}: a wrong option unexplained`);
@@ -2672,7 +2680,7 @@ group("a chapter's grammar run");
     ok(dat.length && dat.every((c) => caseOfCard(c) === "dative"), "a deck narrowed to the dative is the dative",
        dat.map((c) => `${c.type}:${caseOfCard(c)}`).filter((s) => !s.endsWith("dative")).join(", "));
     const plural = CC.caseDeck({ sightings: sight, cards, words, nouns, lex, rng, now, numbers: ["pl"], types: ["make-case", "ending"] });
-    ok(plural.length && plural.every((c) => (c.type === "ending" ? c.front.pills.includes("Plural") : c.front.pills.includes("plural")
+    ok(plural.length && plural.every((c) => (c.type === "ending" ? c.front.pills.includes("Plural") : c.front.pills.includes("Plural")
                                                                   || !c.back.table.columns.some((x) => /plural/i.test(x)))),
        "a deck narrowed to the plural asks plurals");
     const focused = CC.caseDeck({ sightings: sight, cards, words, nouns, lex, rng, now, focus: "za-instr" });
@@ -2703,6 +2711,123 @@ group("a chapter's grammar run");
     const next = CC.caseDeck({ sightings: sight, words, nouns, lex, rng, now, recent: shown, types: ["sentence-case", "gap"] });
     const again = next.filter((c) => c.s && shown.includes(c.s.ru)).map((c) => c.s.ru);
     ok(!again.length, "the next deal draws sentences not just shown", again.slice(0, 3).join(" | "));
+
+    /* Short, practical, and right (the owner, 2026-11-28: "why so many
+       words… Why is there an equal sign?"; "weight the most common forms over
+       extremely rare forms"). A few hundred cards of every type, every
+       trigger and rule already met so that every type can be dealt. */
+    const metAll = {};
+    for (const x of T.TRIGGERS) metAll[x.id] = S.review(null, 3, now - 5 * 86400000);
+    for (const r of R.ENDING_RULES) metAll[`end:${r.id}`] = S.review(null, 3, now - 5 * 86400000);
+    const many = [];
+    for (const type of CC.CARD_TYPES) {
+      let seen = [];
+      for (let d = 0; d < 25; d++) {
+        const deck = CC.caseDeck({ sightings: sight, cards: metAll, words, nouns, lex, rng, now, types: [type.id], first: false,
+                                   lately: seen.slice(-20).map((c) => c.key) });
+        seen = seen.concat(deck);
+      }
+      many.push(...seen);
+    }
+    const count = (s) => String(s || "").trim().split(/\s+/).filter(Boolean).length;
+    const long = [];
+    for (const c of many) {
+      const f = c.front, b = c.back;
+      if (count(f.ask) > CC.ASK_WORDS) long.push(`${c.type}: ask "${f.ask}"`);
+      for (const p of f.pills || []) if (f.ask.toLowerCase().includes(String(p).toLowerCase())) long.push(`${c.type}: pill "${p}" repeats the question`);
+      if (b.answer && /[=·]/.test(b.answer)) long.push(`${c.type}: answer "${b.answer}"`);
+      const why = (b.why || []).filter(Boolean);
+      if (why.length > CC.WHY_LINES) long.push(`${c.type}: ${why.length} reasons`);
+      for (const w of why) if (count(w) > CC.WHY_WORDS) long.push(`${c.type}: reason of ${count(w)} words`);
+      if (b.tableOpen) long.push(`${c.type}: table open`);
+      // A word's meaning and kind are behind a tap on it, not on the front.
+      if (c.i !== undefined && f.sub && f.sub === lex.meaning(c.i)) long.push(`${c.type}: meaning printed on the front`);
+      if (f.sentence && f.sub) long.push(`${c.type}: English on a sentence front`);
+    }
+    ok(many.length > 1500 && !long.length, `a front is one short question, a back the answer alone (${many.length} cards)`,
+       [...new Set(long)].slice(0, 5).join("; "));
+    const ofType = (id) => many.filter((c) => c.type === id);
+    ok(ofType("ending").every((c) => c.front.info && c.front.info.lines.length === 2)
+       && ofType("make-case").every((c) => c.front.info), "the word's meaning and kind are its `info`, for a tap");
+    // Common forms of common words.
+    const shareOf = (list, pred) => list.filter(pred).length / Math.max(1, list.length);
+    const isPl = (c) => /plural/i.test(c.back.table.columns[c.back.at[1]] || "");
+    const rowOfCard = (c) => c.back.table.rows[c.back.at[0]][0];
+    const made = ofType("make-case").filter((c) => L[c.i].p === "noun");
+    if (lex.weight) {
+      ok(shareOf(made, isPl) < 0.4, `a word card asks the singular far more than the plural (${Math.round(100 * shareOf(made, isPl))}% plural)`);
+      ok(shareOf(made, (c) => isPl(c) && /Dative|Instrumental|Prepositional/.test(rowOfCard(c))) < 0.15,
+         "the rare plural cases are rare on the cards");
+      const rare = ofType("make-case").concat(ofType("form-case"), ofType("ending")).filter((c) => lex.said(c.i) < 3);
+      ok(rare.length <= 0.03 * (made.length + ofType("form-case").length + ofType("ending").length),
+         `a word hardly ever said is hardly ever the subject (${rare.length})`, rare.slice(0, 4).map((c) => L[c.i].w).join(", "));
+    }
+    const plain = CC.caseDeck({ sightings: sight, cards: metAll, words, nouns, lex: bare, rng, now, first: false });
+    ok(plain.length === CC.DEAL, "a lexicon with no frequencies still deals a full hand");
+    // C1: only things one counts are counted, and each is a real, regular noun.
+    const countable = new Set(R.COUNTABLE);
+    const notNoun = R.COUNTABLE.filter((b) => { const w = IX[b] && L[IX[b][0]]; return !w || w.p !== "noun" || fold(w.b) !== b || !w.g; });
+    ok(!notNoun.length, "every countable noun is a noun in the dictionary", notNoun.join(", "));
+    const counted = ofType("counting").filter((c) => c.i !== undefined);
+    ok(counted.length > 20 && counted.every((c) => countable.has(fold(L[c.i].b))), "a counting card counts only a thing one counts",
+       counted.filter((c) => !countable.has(fold(L[c.i].b))).slice(0, 4).map((c) => c.back.answer).join(", "));
+    // C2: a verb is credited only with a noun nothing stands in the way of.
+    const { PREPOSITIONS } = await import("../core/cases.js");
+    const preps = new Set(PREPOSITIONS);
+    const blocked = [];
+    for (const x of T.TRIGGERS.filter((y) => y.verbs || y.preds)) for (const s of sight[x.id]) {
+      const toks = toksOf(s);
+      const [a, b] = s.j < s.k ? [s.j, s.k] : [s.k, s.j];
+      for (let m = a + 1; m < b; m++) {
+        const h = IX[fold(toks[m])];
+        if (preps.has(fold(toks[m])) || !h || L[h[0]].p === "verb") { blocked.push(`${x.id}: ${s.ru}`); break; }
+      }
+    }
+    ok(!blocked.length, "no verb reaches its noun across a preposition, another verb or an unknown word", blocked.slice(0, 3).join(" | "));
+    ok(sight.nado.every((s) => s.pronoun || L[s.i].t.some((t) => t.rows.some((r) => r[0] === "Accusative"
+         && r.slice(1).some((cell, ci) => cell && cell[0] && fold(cell[0]) === fold(((t.rows.find((q) => q[0] === "Genitive") || [])[ci + 1] || [])[0] || ""))))),
+       "«на́до» is about somebody: a pronoun or a living thing");
+    // C3: a verb that takes a thing as well is asked about the person, and glossed as itself.
+    // Aimed, not sampled (§23): one trigger on its own, so every card is about it.
+    const aimed = (ids, type) => ids.flatMap((id) => CC.caseDeck({ sightings: sight, cards: metAll, words, nouns, lex, rng, now,
+                                                                     focus: id, types: [type], first: false }));
+    const two = aimed(T.TRIGGERS.filter((y) => y.also).map((y) => y.id), "trigger-case");
+    const twoBad = two.filter((c) => !/^The person/.test(c.front.ask) || !c.back.why[0].includes(`«${c.front.big}»`));
+    ok(two.length > 0 && !twoBad.length, `«дать» is asked "The person: which case?", and the reason names the verb shown (${two.length})`,
+       twoBad.slice(0, 3).map((c) => `${c.front.ask} ${c.front.big}: ${c.back.why[0]}`).join(" | "));
+    // C4: a preposition governed by the word before it is not a meaning of its own.
+    const lemmasOf = (tok) => { const h = IX[fold(tok)]; return [fold(tok)].concat(h && L[h[0]] ? [fold(L[h[0]].b)] : []); };
+    const governed = [];
+    for (const x of T.TRIGGERS.filter((y) => y.words && !y.after)) for (const s of sight[x.id]) {
+      const g = T.GOVERNED[fold(s.gov)];
+      if (g && s.j > 0 && lemmasOf(toksOf(s)[s.j - 1]).some((b) => g.includes(b))) governed.push(`${x.id}: ${s.ru}`);
+    }
+    ok(!governed.length, "«отве́т на вопро́с» is not «на» meaning onto", governed.slice(0, 3).join(" | "));
+    ok(sight["igrat-v"].length >= 8 && !sight["v-to"].some((s) => s.j > 0 && lemmasOf(toksOf(s)[s.j - 1]).includes("играть")),
+       "«игра́ть в футбо́л» is its own trigger, never \"into\"");
+    ok(!anyRu((s) => / по барабану/i.test(fold(s.ru)) && s.trigger === "po"), "slang is not a use of «по»");
+    // C5: a milieu and the end of a corridor are places.
+    ok(!sight["v-when-prep"].some((s) => fold(L[s.i].b) === "среда")
+       && sight["v-when-prep"].filter((s) => ["конец", "начало"].includes(fold(L[s.i].b)))
+         .every((s) => { const nx = toksOf(s)[s.k + 1]; return nx && lemmasOf(nx).some((b) => T.TIME_WORDS.includes(b)); }),
+       "«в среде́» is never a time, «в конце́» only before a time");
+    // C6: a word card always has something to produce, and says only what is true of the word.
+    const same = ofType("make-case").filter((c) => fold(c.back.answer.split(" / ")[0]) === fold(c.front.big));
+    ok(!same.length, "a word card never asks for the dictionary form over again", same.slice(0, 4).map((c) => c.front.big).join(", "));
+    ok(!many.some((c) => (c.back.why || []).some((w) => /usual pattern/.test(w))), "no card says \"does not follow the usual pattern\"");
+    ok(ofType("gap").concat(ofType("phrase")).every((c) => fold(c.s.said) !== fold(L[c.s.i].w)), "a gap is never filled with the word as given");
+    // C7: spelt alike, and about the word the sentence used.
+    const ACUTE = String.fromCharCode(0x301);
+    const marked = (w) => w.includes(ACUTE) || /ё/i.test(w) || (w.match(/[аеиоуыэюя]/gi) || []).length <= 1;
+    const bareOpt = ofType("case-trigger").flatMap((c) => c.options.map((o) => o.label)).filter((w) => !marked(w));
+    ok(!bareOpt.length, "every option of \"which one takes it\" carries its stress", [...new Set(bareOpt)].slice(0, 5).join(", "));
+    const counts = aimed(["two-four", "five-up"], "trigger-case");
+    ok(counts.length > 0 && counts.every((c) => c.back.why[0].includes(`«${c.front.big}»`) && fold(c.front.big) === fold(c.s.gov)),
+       "a number's reason names the number its sentence used");
+    // C8: «в» and «на» take two cases, so the front says which meaning.
+    const twoCase = aimed(["v-where", "na-where", "v-to", "na-to"], "trigger-case");
+    ok(twoCase.length > 0 && twoCase.every((c) => c.front.sub === T.triggerById(c.key).en && count(c.front.ask) + count(c.front.sub) <= 6),
+       "«на» is asked with the meaning that settles its case, in six words");
   }
   ok(!strangers.length, "a form question only asks about a word the route has taught", strangers.slice(0, 6).join(", "));
   // A lesson with a verb to conjugate starts its run on it (a lesson of nouns
@@ -3243,10 +3368,36 @@ group("placement");
 }
 
 group("drills");
-for (const d of DRILL_TYPES) {
+/* Two drills are made of the others and have their own shape (2026-11-28):
+   Top to bottom is whole words, never cut mid-table, and a verb's forms are
+   written; Mixed holds typed meanings beside chosen forms. */
+const COMPOSITE = new Set(["whole", "mixed"]);
+{
+  const whole = Q.drillQuestions("whole");
+  ok(whole.length >= 10 && whole.every((q) => q.whole && typeof q.i === "number"), "whole: whole words, a run or more", String(whole.length));
+  const firstWord = whole.filter((q) => q.i === whole[0].i);
+  ok(firstWord.length >= 3 && whole.slice(0, firstWord.length).every((q) => q.i === whole[0].i),
+     "whole: one word's forms come together, in order");
+  const at = firstWord.map((q) => q.at[1] * 100 + q.at[0]);
+  ok(L[whole[0].i].p !== "noun" || at.every((v, k) => k === 0 || v > at[k - 1]), "whole: a noun top to bottom, singular then plural", at.join(" "));
+  ok(firstWord.every((q) => fold(q.typed ? q.target : q.options.find((o) => o.right).label) !== fold(L[q.i].w)),
+     "whole: never the form on the screen");
+  const mixed = Q.drillQuestions("mixed", 30);
+  ok(mixed.length >= 30 && new Set(mixed.map((q) => q.kind)).size >= 4, "mixed: many kinds in one run",
+     [...new Set(mixed.map((q) => q.kind))].join(" "));
+  // A moving stress is asked as a pair: the dictionary form and the form it moves in.
+  const stress = Q.drillQuestions("stress", 40);
+  const pairs = stress.filter((q) => q.shift);
+  ok(pairs.length >= 8, "stress: a good share is stress that moves", String(pairs.length));
+  let together = 0;
+  stress.forEach((q, k) => { if (q.shift && stress[k + 1] && stress[k + 1].shift && stress[k + 1].i === q.i) together++; });
+  ok(together >= 3, "stress: the two forms of a moving stress are asked one after the other", String(together));
+}
+for (const d of DRILL_TYPES.filter((x) => !COMPOSITE.has(x.id))) {
   const qs = Q.drillQuestions(d.id);
   ok(qs.length === 10, `${d.id}: generates a full set`, String(qs.length));
-  ok(qs.every((q) => q.options && q.options.length >= 3),
+  // "The stem or the ending?" is a moving stress's whole question: two places.
+  ok(qs.every((q) => q.options && q.options.length >= (q.shift ? 2 : 3)),
      `${d.id}: every question has options`);
   ok(qs.every((q) => q.options.filter((o) => o.right).length === 1),
      `${d.id}: exactly one right answer each`);
@@ -3701,7 +3852,7 @@ group("drill variety");
   const first = Q.drillsIntroduced(route.slice(0, 3));
   ok(first.has("stress") && !first.has("aspect") && !first.has("cases"),
      "chapter 1 opens one of the five", [...first].join(","));
-  ok(Q.drillsIntroduced(route).size === DRILL_TYPES.length,
+  ok(Q.drillsIntroduced(route).size === DRILL_TYPES.filter((d) => !COMPOSITE.has(d.id)).length,
      "and the whole route opens them all");
 }
 
@@ -4650,13 +4801,23 @@ group("the review, 2026-10-01");
     const twins = {};
     const ws = [];
     for (let k = 0; k < 10; k++) { const w = `t${k}`; ws.push(w); twins[w] = card(5); }
-    twins.rare = card(5);
-    let dealt = 0;
-    for (let n = 0; n < 400; n++) {
-      if (goalSession({ seen: twins, words: ws, rare: ["rare"], now: t0, owed: 5, rng: lcg, familiar }).items.some((x) => x.word === "rare")) dealt++;
-    }
-    ok(dealt > 0 && dealt < 400 * 5 / 11 * 0.3, "a low-priority card is dealt rarely, not never", String(dealt));
-    ok(RARE_WEIGHT > 0 && RARE_WEIGHT <= 0.1, "rare means a small fraction of the weight");
+    const old = (days) => { const c = card(5); return { recognise: { ...c.recognise, lastAt: t0 - days * DAY, dueAt: t0 - DAY } }; };
+    twins.rare = old(60);
+    const run = (seenNow, list, owed) => {
+      let dealt = 0;
+      for (let n = 0; n < 400; n++) {
+        if (goalSession({ seen: seenNow, words: list, rare: ["rare"], now: t0, owed, rng: lcg, familiar }).items.some((x) => x.word === "rare")) dealt++;
+      }
+      return dealt;
+    };
+    const dealt = run(twins, ws, 5);
+    ok(dealt > 0 && dealt < 400 * 2 * RARE_CHANCE, "a low-priority card is dealt rarely, not never", String(dealt));
+    ok(RARE_CHANCE > 0 && RARE_CHANCE <= 0.15, "rare means a chunk in eight at most");
+    // Weeks unseen is what made it look the most forgotten card in the pool:
+    // it is never used to make up a chunk the ordinary cards cannot fill…
+    ok(run(twins, ws.slice(0, 3), 5) === 0, "a short pool is not filled with low-priority cards");
+    // …and one answered inside the hold stays out whatever its grade.
+    ok(run({ ...twins, rare: old(RARE_HOLD_DAYS - 2) }, ws, 5) === 0, "a low-priority card answered lately is held");
   }
   ok(goalSession({ seen, words, now: t0, owed: 0 }).items.length === 0, "a met goal deals nothing");
   ok(goalSession({ seen, words, now: t0, owed: 0, beyond: true }).items.length === QUEUE_DEFAULTS.sessionSize,
@@ -4864,7 +5025,7 @@ group("drills for one word, 2026-10-31");
 {
   const ids = WORD_DRILLS.map((d) => d.id);
   ok(new Set(ids).size === ids.length, "every word drill has its own id");
-  ok(DRILL_TYPES.every((d) => ids.includes(d.id) || d.id === "stress") && !ids.includes("stress"),
+  ok(DRILL_TYPES.every((d) => ids.includes(d.id) || d.id === "stress" || d.id === "mixed") && !ids.includes("stress"),
      "every grammar drill but Stress is a word drill too (the owner, 2026-10-31)");
   ok(WORD_DRILLS.every((d) => d.skills.every((s) => SK.isSkill(s))), "a drill names only real skills");
   ok(ids[0] === "meaning" && ids[ids.length - 1] === "say", "meaning first, the mouth last");
@@ -4934,7 +5095,7 @@ group("drills for one word, 2026-10-31");
     for (const d of ds) {
       const qs = Q.wordDrill(i, d.id);
       if (!qs.length) { faults.push(`${L[i].b} ${d.id}: listed, empty`); continue; }
-      if (qs.length > WORD_DRILL_N) faults.push(`${L[i].b} ${d.id}: ${qs.length} questions`);
+      if (qs.length > WORD_DRILL_N && d.id !== "whole") faults.push(`${L[i].b} ${d.id}: ${qs.length} questions`);
       // A sentence question is its sentence (drillKey reads a hear's empty
       // prompt and no options, so every hear would key alike); a grammar
       // drill's is what it shows, asks and answers.

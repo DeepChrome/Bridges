@@ -1,15 +1,17 @@
 /* The case modules: the hub, one case's page, and its lesson or drill. */
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { View } from "react-native";
 import { useSession } from "../session";
 import { useTheme, type as T } from "../theme";
-import { Screen, Btn, Muted, List, Row, Thumb, SectionLabel, Text, RowText } from "../ui";
+import { Screen, Btn, Muted, List, Row, Thumb, SectionLabel, Text, RowText, Familiarity } from "../ui";
 import { Runner, Done, useAudioStopOnLeave } from "../screens/Run";
 import { GrammarNote } from "../lesson";
 import { Q } from "../questions";
 import { UN, onwardFrom, caseLearnKey, caseDrillKey } from "../data";
 import { CASES, caseById } from "@core/cases";
+import { offered } from "@core/casecards";
+import { caseScore } from "@core/casescore";
 import { scoreOf, bestOf } from "./shared";
 
 /* ------------------------------------------------------------- the cases */
@@ -23,24 +25,32 @@ export const CASE_RECENT = 90;
 
 /* The case modules (core/cases.js; the owner, 2026-10-08): the five cases in
    the order they are taught, each a lesson on the situations that call for it
-   and a drill on real sentences. Nothing is locked (§30au); the next one to
-   learn carries the brand colour, a learned one its tick. Below them, every
-   case mixed — the forms drill that was the only cases drill before. */
+   and a drill on real sentences. Nothing is locked (§30au). Each row carries
+   the case's score (core/casescore.js) — the mean familiarity of everything
+   the case is made of, so the weakest case is the one to open (the owner,
+   2026-11-27: "Green doesn't mean anything… the reader can see where they
+   are weakest"). The ticks and the green tiles that were here are gone.
+   Which triggers the cards can deal is read off the corpus, which takes a
+   moment, so the scores are worked out after the list is drawn. */
 export function CaseHub({ navigation }) {
   const { st } = useSession();
-  const t = useTheme();
-  const drills = st.drills || {};
-  const next = CASES.find((c) => !drills[caseLearnKey(c.id)]);
+  const [offeredIds, setOfferedIds] = useState(null);
+  useEffect(() => {
+    const id = setTimeout(() => setOfferedIds(new Set(offered(Q.triggerSightings()).map((x) => x.id))), 0);
+    return () => clearTimeout(id);
+  }, []);
   return (
     <Screen>
       <List>
         {CASES.map((c, k) => {
-          const learned = !!drills[caseLearnKey(c.id)];
+          const sc = offeredIds ? caseScore(st.caseCards, c.id, offeredIds) : null;
           return (
             <Row key={c.id} testID={`case-${c.id}`}
                  onPress={() => navigation.navigate("CaseModule", { caseId: c.id })}>
-              <Thumb n={k + 1} done={learned} tone={c === next ? "brand" : undefined} />
-              <RowText title={c.name} sub={`Chapter ${c.stage + 1}`} />
+              <Thumb n={k + 1} />
+              <RowText title={c.name} sub={sc ? `${sc.known} of ${sc.of} met` : `Chapter ${c.stage + 1}`} />
+              {sc ? <Familiarity score={sc.score} size={40} testID={`case-score-${c.id}`}
+                                 label={`${c.name}: ${sc.score} of 100`} /> : null}
             </Row>
           );
         })}
@@ -48,19 +58,18 @@ export function CaseHub({ navigation }) {
       <SectionLabel gap>Every case</SectionLabel>
       <List>
         <Row testID="case-mixed" onPress={() => navigation.navigate("Drill", { type: "cases", all: true })}>
-          <Thumb id="cases" tone="good" />
+          <Thumb id="cases" />
           <RowText title="All the forms" />
         </Row>
         {/* The words that decide the case, as flashcards: Study's Cases tab. */}
         <Row testID="case-cards" onPress={() => navigation.navigate("Study", { screen: "Cards", params: { tab: "cases" } })}>
-          <Thumb id="casecards" tone="good" />
+          <Thumb id="casecards" />
           <RowText title="Case cards" />
         </Row>
       </List>
     </Screen>
   );
 }
-
 /* One case: what it is for, the situations that call for it, and the two
    ways in. Learn is the main button until the lesson has been run; then
    Drill is, with the lesson still there to go through again. */

@@ -8304,6 +8304,33 @@ two weeks' code first; what they found is fixed here too.
   from them and from knowledge of the film, not by ear.
 - **`wordScore` counts forms only for a word a drill can ask**: a noun, verb
   or adjective with more than one form. «ко́фе» was held near 50 for ever.
+- **Stress that moves is half the stress drill, asked as a pair**
+  (`qStressShift`, `STRESS_SHIFT_SHARE`): the dictionary form and a form
+  whose stress falls on another syllable («рука́ · ру́ки»), one after the
+  other in either order, the form chosen by how often it is said. A
+  generator may now answer with a **group** of questions and
+  `drillQuestions` keeps a group together; a two-syllable form offers two
+  places for the mark, which is the whole question of a moving stress.
+- **The common words most** (`commonPick`): aspect pairs by how often the
+  pair is said (both partners), the stress drill and the two drills below by
+  how often the word is.
+- **Two drills made of the others** (`DRILL_TYPES` `whole`, `mixed`;
+  `COMPOSITE` in core.test): **Top to bottom** takes one word through every
+  form in its table's order and is never cut mid-table (also on a word's own
+  Drills list); **Mixed** is a meaning or a gap a third of the time and
+  otherwise a form drill, first tile on Practice. Neither is a Form-cards
+  kind, and neither "opens" with a chapter.
+- **"Your words" with fewer than `OWN_POOL_MIN` held words takes in the words
+  met and the chapters reached** (flows/Drills.js) — read off the emulator,
+  where Mixed opened on a dead end. Still the learner's own chapters, never
+  the course at large (§30by's rule, kept).
+- **A screen that does not scroll has no padding** (`Screen scroll={false}`):
+  the video page's title and transcript sat against the glass until its
+  content was given the gutter. Check any new `scroll={false}` screen on the
+  emulator.
+- **A test that says "today" with "thirty minutes ago" fails for half an hour
+  a day.** `roundafter.test.js` did, at midnight UTC. Use a second.
+- `docs/RELEASE-ROADMAP.md` is the order of work from here to a release.
 
 ## 31. Verification
 

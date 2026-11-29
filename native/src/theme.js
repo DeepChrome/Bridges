@@ -4,7 +4,8 @@
  * object chosen by colour scheme and handed down through context. Same values, same
  * names — a colour that changes here should change there. */
 
-import { useScheme } from "./appearance";
+import { useScheme, useThemeId, onTheme, themeNow } from "./appearance";
+import { themeById } from "./themes";
 
 /* The exercise book (2026-10-01). What was the "UI test" skin (§30bj,
  * docs/ui-test-notebook.md) is the app's only look: the owner, "I like the new
@@ -29,6 +30,7 @@ import { light, dark } from "@core/palette";
    (sm), a button or an answer (md), a card, a list or a sheet (lg), the one
    large panel on a screen (xl). Pills stay 99. */
 export const radius = { sm: 8, md: 12, lg: 16, xl: 20 };
+const BASE_RADIUS = { ...radius };
 /* On the 4-grid, like every mobile system's spacing (Material 3 included).
    `gap` was 10, which is the sort of value that makes a row look a pixel
    wrong without anyone being able to say why (tools/design.mjs). */
@@ -77,14 +79,20 @@ export const type = {
  * The app's own `Text` (ui.js) applies it, and **nothing imports `Text` from
  * react-native any more** — `font.test.js` is what keeps that true. The PT
  * Serif files stay in assets/fonts for the desktop app, which reads them by
- * path; the phone no longer bundles them. */
-export const font = {
-  regular: "Inter_400Regular",
-  medium: "Inter_500Medium",
-  semibold: "Inter_600SemiBold",
-  bold: "Inter_700Bold",
+ * path, and for the Paper theme (themes.js), which is set in them. */
+/* A theme may bring its own face (themes.js): the Paper theme is PT Serif,
+   which has two files, so its medium is the regular and its semibold the
+   bold. `font` is cut over in place when the theme changes, as `radius` is. */
+const FACES = {
+  inter: { regular: "Inter_400Regular", medium: "Inter_500Medium",
+           semibold: "Inter_600SemiBold", bold: "Inter_700Bold" },
+  serif: { regular: "PTSerif_400Regular", medium: "PTSerif_400Regular",
+           semibold: "PTSerif_700Bold", bold: "PTSerif_700Bold" },
 };
+export const font = { ...FACES.inter };
 export const fontFiles = {
+  PTSerif_400Regular: require("../assets/fonts/PTSerif-Regular.ttf"),
+  PTSerif_700Bold: require("../assets/fonts/PTSerif-Bold.ttf"),
   Inter_400Regular: require("../assets/fonts/Inter-Regular.ttf"),
   Inter_500Medium: require("../assets/fonts/Inter-Medium.ttf"),
   Inter_600SemiBold: require("../assets/fonts/Inter-SemiBold.ttf"),
@@ -119,10 +127,23 @@ export function useShadow() {
    a repaint. Anything above `celebrate` is too slow to sit between questions. */
 export const motion = { quick: 130, enter: 240, settle: 380, celebrate: 520 };
 
+/* The theme package in force (themes.js, appearance.js): its corners and its
+   face are cut into `radius` and `font` in place, before anything redraws,
+   because every screen reads those two at render. App.js remounts the
+   navigator on a change, so nothing keeps a corner it drew before. */
+onTheme((id) => {
+  const th = themeById(id);
+  Object.assign(radius, th.radius || BASE_RADIUS);
+  Object.assign(font, FACES[th.face] || FACES.inter);
+});
+
+const paletteOf = (id, scheme) => themeById(id).palettes[scheme === "dark" ? "dark" : "light"];
+
 export function useTheme() {
-  return useScheme() === "dark" ? dark : light;
+  const scheme = useScheme();
+  return paletteOf(useThemeId(), scheme);
 }
 
-export const palette = (scheme) => (scheme === "dark" ? dark : light);
+export const palette = (scheme) => paletteOf(themeNow(), scheme);
 
 export { light, dark };

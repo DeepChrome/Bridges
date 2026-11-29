@@ -257,6 +257,48 @@ describe("runner verdict", () => {
     expect(onFinish).toHaveBeenCalledWith(expect.objectContaining({ right: 1, wrong: 1, total: 2 }));
   });
 
+  /* A Back that belonged to the screen over the quiz — the word's entry, whose
+     arrow sits where the quiz's does — must not step the quiz backwards (the
+     owner, 2026-11-28: "it returns me like 3 questions prior"). Not while
+     something is over it, and not in the moment it comes back. */
+  it("ignores a Back that arrives while covered, or just as it returns", async () => {
+    const listeners = {};
+    const navigation = {
+      addListener: (name, fn) => {
+        (listeners[name] = listeners[name] || []).push(fn);
+        return () => { listeners[name] = listeners[name].filter((f) => f !== fn); };
+      },
+      dispatch: jest.fn(),
+    };
+    const emit = (name, e) => (listeners[name] || []).forEach((f) => f(e));
+    const back = async () => {
+      const e = { preventDefault: jest.fn(), data: { action: { type: "POP" } } };
+      await act(async () => { emit("beforeRemove", e); });
+      return e;
+    };
+    const second = { ...question, prompt: "стол", options: [{ label: "table", right: true }, { label: "book" }] };
+    await withRunner({ steps: [question, second], navigation, recycle: false, stepBack: true });
+    await act(async () => { fireEvent.press(await screen.findByText("book")); });
+    await act(async () => { fireEvent.press(screen.getByText("Continue")); });
+    expect(await screen.findByText("стол")).toBeTruthy();
+    const now = jest.spyOn(Date, "now");
+    try {
+      now.mockReturnValue(1000000);
+      await act(async () => { emit("blur"); });                 // the entry opens over the quiz
+      expect((await back()).preventDefault).toHaveBeenCalled();
+      expect(screen.getByText("стол")).toBeTruthy();            // swallowed: no step
+      await act(async () => { emit("focus"); });                // and closes
+      now.mockReturnValue(1000300);
+      expect((await back()).preventDefault).toHaveBeenCalled();
+      expect(screen.getByText("стол")).toBeTruthy();            // still the second press of one Back
+      now.mockReturnValue(1002000);
+      await back();                                             // a Back of its own
+      expect(await screen.findByText("книга")).toBeTruthy();
+    } finally {
+      now.mockRestore();
+    }
+  });
+
   /* Leaving stops the audio, and stopping is what released the queued autoplay:
      the next question used to play over the path (the engineering review). */
   it("never autoplays after the runner has gone", async () => {

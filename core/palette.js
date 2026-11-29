@@ -39,4 +39,51 @@ export const dark = {
   pen: "#F28B96",
 };
 
+/* The theme packages' palettes (2026-11-28, native/src/themes.js): each a
+   whole look of its own rather than a light or dark half of the classic one.
+   Audited by tools/contrast.js on the same pairs; the frozen web app carries
+   none of them.
+
+   Paper: the exercise book again — cream paper, navy ink, the red pen. */
+export const paper = {
+  bg: "#F4EEDF", surface: "#FBF7EC", surface2: "#EAE2CE", surface3: "#D8CEB5",
+  ink: "#2A2418", ink2: "#4A4232", ink3: "#5F5642",
+  line: "#CFC4A8", lineSoft: "#E3DAC4",
+  brand: "#1F3A7A", brandInk: "#1B3268", brandBg: "#DFE3EE", brandDim: "#142757",
+  good: "#2A6639", goodBg: "#DFEBD9", goodDim: "#1F5230",
+  bad: "#B3261E", badBg: "#F6DFD9", badDim: "#8F1C16",
+  info: "#2F5D8C", infoBg: "#DCE6EE",
+  warn: "#8F6200",
+  brandOn: "#FFFFFF", goodOn: "#FFFFFF", badOn: "#FFFFFF",
+  pen: "#B3261E",
+};
+
+/* Aurora: a violet night with a lavender accent, everything rounded. */
+export const aurora = {
+  bg: "#14101F", surface: "#1D1830", surface2: "#29223F", surface3: "#382F54",
+  ink: "#F2EFFA", ink2: "#CEC8E0", ink3: "#A9A1C2",
+  line: "#40375E", lineSoft: "#2B2443",
+  brand: "#B9A3FF", brandInk: "#CBBAFF", brandBg: "#2C2450", brandDim: "#8F78DB",
+  good: "#7FDCA4", goodBg: "#17332A", goodDim: "#5DB884",
+  bad: "#FF8FA0", badBg: "#3D1E2A", badDim: "#D96F80",
+  info: "#84C6F5", infoBg: "#1B2E45",
+  warn: "#EDBB55",
+  brandOn: "#14101F", goodOn: "#14101F", badOn: "#14101F",
+  pen: "#FF8FA0",
+};
+
+/* Mono: black and white, square, nothing coloured but right and wrong. */
+export const mono = {
+  bg: "#000000", surface: "#0E0E0E", surface2: "#1A1A1A", surface3: "#2A2A2A",
+  ink: "#FFFFFF", ink2: "#D0D0D0", ink3: "#A0A0A0",
+  line: "#333333", lineSoft: "#1F1F1F",
+  brand: "#FFFFFF", brandInk: "#FFFFFF", brandBg: "#242424", brandDim: "#BDBDBD",
+  good: "#6EE7A0", goodBg: "#0F2A1B", goodDim: "#4CC27F",
+  bad: "#FF7A85", badBg: "#33141A", badDim: "#D95C68",
+  info: "#7DB8FF", infoBg: "#12233A",
+  warn: "#F0B840",
+  brandOn: "#000000", goodOn: "#000000", badOn: "#000000",
+  pen: "#FF7A85",
+};
+
 export const palette = (scheme) => (scheme === "dark" ? dark : light);

@@ -12,6 +12,7 @@ const env = { FILES: {
     if (type === "arrayBuffer") return v;
     return v;
   },
+  async put(key, value) { kv.set(key, value); },
 } };
 const get = (path) => worker.fetch(new Request(`https://dl.test${path}`), env);
 
@@ -53,6 +54,13 @@ ok(d.status === 200, "the file is served");
 ok(d.headers.get("content-length") === "5", "with its length");
 ok(d.headers.get("content-type") === "application/vnd.android.package-archive", "as an APK");
 assert.deepEqual([...new Uint8Array(await d.arrayBuffer())], [1, 2, 3, 4, 5]); checks++;
+
+// Each fetch of a build is counted, with the build it was when latest.
+kv.set("dl:latest", JSON.stringify({ file, code: 29800000, name: "1.0.0-beta.10+abc1234" }));
+await (await get(`/${file}`)).arrayBuffer();
+const tally = JSON.parse(kv.get(`dlcount:${file}`));
+ok(tally.n === 2 && tally.build === "1.0.0-beta.10+abc1234" && tally.last >= tally.first, "downloads are counted");
+ok(!kv.has("dlcount:short.apk"), "a refused name counts nothing");
 
 // The file expired (its TTL ran out) but the record did not: no dead link.
 kv.delete(`dl:${file}:meta`);

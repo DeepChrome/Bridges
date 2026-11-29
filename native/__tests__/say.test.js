@@ -231,6 +231,8 @@ describe("say", () => {
     await screen.findByText(question.en);
     await act(async () => { fireEvent.press(screen.getByText("Can't speak now")); });
     expect(await screen.findByText("Skipped")).toBeTruthy();
+    // Passed over, the answer is still shown (the owner, 2026-11-28).
+    expect(screen.getByTestId("verdict-answer")).toBeTruthy();
     await act(async () => { fireEvent.press(screen.getByText("Continue")); });
     expect(onFinish).toHaveBeenCalledWith(expect.objectContaining({ skipped: 1, total: 0 }));
     const st = await saved();

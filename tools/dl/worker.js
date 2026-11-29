@@ -16,12 +16,14 @@
 //                        Google Play asks for
 //   GET /audio/<pack>.zip   an audio pack (below)
 //
+// Each .apk fetched is counted in `dlcount:<name>` (tools/dl/downloads.mjs).
+//
 // Nothing else is served. The name of a file is random (upload.mjs), which is
 // the only thing standing between a URL and the file, so a name under sixteen
 // characters is refused. The KV namespace is the main Worker's USAGE one, so
 // anything that clears old builds must delete only `dl:*` keys.
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const name = url.pathname.slice(1);
 
@@ -96,6 +98,24 @@ export default {
       }
       await w.close();
     })();
+    // How many times a build has been fetched (the owner, 2026-11-28: "keep
+    // track somewhere of the number of times downloaded"). A count, a first and
+    // a last time per file; no address, nothing about who. Read and written
+    // back, so two downloads in the same instant can count as one: it is a
+    // tally to glance at (tools/dl/downloads.mjs), not a meter. Never in the
+    // way of the download.
+    if (name.endsWith(".apk") && request.method === "GET" && env.FILES.put) {
+      const bump = (async () => {
+        try {
+          const key = `dlcount:${name}`;
+          const was = (await env.FILES.get(key, "json")) || { n: 0, first: Date.now() };
+          const latest = await env.FILES.get("dl:latest", "json");
+          const build = latest && latest.file === name ? latest.name : was.build || "";
+          await env.FILES.put(key, JSON.stringify({ n: was.n + 1, first: was.first, last: Date.now(), build }));
+        } catch (e) { /* a count that failed is a count missed */ }
+      })();
+      if (ctx && ctx.waitUntil) ctx.waitUntil(bump); else await bump;
+    }
     // A video plays in the browser (inline) and saves under a readable name.
     const mp4 = name.endsWith(".mp4");
     return new Response(readable, { headers: {

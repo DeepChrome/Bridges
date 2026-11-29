@@ -6,7 +6,8 @@ import { useSession } from "../session";
 import { DEFAULTS, SETTING_KEYS } from "../store";
 import { speechDefault } from "@core/state";
 import { useTheme, type as T } from "../theme";
-import { setAppearance, useScheme } from "../appearance";
+import { setAppearance, useScheme, useThemeId, setTheme } from "../appearance";
+import { THEMES, themeById } from "../themes";
 import { List, Row, Btn, Muted, Avatar, Sheet, Text, Stepper, RowText, ToggleRow, OptionRow } from "../ui";
 import { CharacterPicker } from "./Gate";
 import { STATS } from "../data";
@@ -157,6 +158,7 @@ export function Settings({ visible, onClose, onLab, onTour, onCredits, onFeedbac
   const { st, update, signOut, account, restore } = useSession();
   const t = useTheme();
   const scheme = useScheme();
+  const themeId = useThemeId();
   /* Only ever set by a refusal from the OS, so it belongs to the sheet and not
      to learner state — there is nothing to remember once the sheet closes. */
   const [remindDenied, setRemindDenied] = useState(false);
@@ -259,9 +261,16 @@ export function Settings({ visible, onClose, onLab, onTour, onCredits, onFeedbac
                          onValueChange={(v) => update((p) => ({ ...p, osk: v }))} />
               {/* Light or dark (appearance.js): the phone's setting until this is
                   flipped, then the choice holds. */}
-              <ToggleRow title="Dark mode" testID="dark-switch"
-                         value={scheme === "dark"}
-                         onValueChange={(v) => setAppearance(v ? "dark" : "light")} />
+              {/* A whole look (themes.js): palette, corners, typeface. Only the
+                  classic one has a light and a dark, so only it shows the
+                  switch. */}
+              <OptionRow testID="theme-choice" title="Theme" value={themeId} options={THEMES}
+                         onPick={(id) => setTheme(id)} />
+              {themeById(themeId).scheme ? null : (
+                <ToggleRow title="Dark mode" testID="dark-switch"
+                           value={scheme === "dark"}
+                           onValueChange={(v) => setAppearance(v ? "dark" : "light")} />
+              )}
               <ToggleRow title="Vibration" testID="haptics-switch"
                          value={st.haptics !== false}
                          onValueChange={(v) => update((p) => ({ ...p, haptics: v }))} />

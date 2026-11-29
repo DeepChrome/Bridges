@@ -17,6 +17,7 @@ import { Reference, hasReference } from "../rules";
 import { isIrregular } from "@core/facts";
 import { GuidePop } from "../guide";
 import { saveRun, clearRun, savedRun } from "../resume";
+import { useStrayBack } from "../backguard";
 import { Verdict, CYR } from "../verdict";
 import { usePop, useSwap } from "../motion";
 import { guideLine, poseFor, reactionFor, LINES } from "@core/guide";
@@ -434,12 +435,15 @@ export function Runner({ title, steps, onFinish, gradeWords = true, progress, re
      that has started and not finished asks first. Grades already written stay
      written; only the mark is lost. */
   const guard = useRef(false);
+  const stray = useStrayBack(navigation);
   useEffect(() => {
     if (!navigation || typeof navigation.addListener !== "function") return undefined;
     return navigation.addListener("beforeRemove", (e) => {
       /* In a lesson's quiz, Back is the question before, not the way out (the
          owner, 2026-10-02). From the first question it leaves as before. */
       const type = e.data && e.data.action && e.data.action.type;
+      // A Back meant for the screen that was over this one (backguard.js).
+      if ((type === "GO_BACK" || type === "POP") && stray()) { e.preventDefault(); return; }
       if (stepBack && atRef.current > 0 && !finished.current && (type === "GO_BACK" || type === "POP")) {
         e.preventDefault();
         stepBackRef.current();

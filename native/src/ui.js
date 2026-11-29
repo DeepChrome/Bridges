@@ -1096,7 +1096,13 @@ export function Stepper({ value, onChange, min = 0, max = 999, step = 1, testID,
 
 /* Two or three tabs at the top of a screen, one lit: a segmented control in a
    track, the chosen segment raised on the surface (Practice: Drills · Grammar,
-   the owner, 2026-11-19). Not a route: the screen keeps the choice. */
+   the owner, 2026-11-19). Not a route: the screen keeps the choice.
+
+   Slim, and the label never squeezed (the owner, 2026-11-28, of Immerse's
+   three: "really janky as buttons/tabs… recommended looks barely squeezed in
+   there"): a 44 track with a 38 segment in it, a 14 pt label on one line that
+   shrinks before it would touch its segment's edge. At body size
+   "Recommended" filled a third of a phone edge to edge. */
 export function SegmentTabs({ options, value, onPick, testID }) {
   const t = useTheme();
   return (
@@ -1107,11 +1113,12 @@ export function SegmentTabs({ options, value, onPick, testID }) {
         return (
           <Pressable key={o.id} testID={testID ? `${testID}-${o.id}` : undefined} accessibilityRole="tab"
                      accessibilityState={{ selected: on }} onPress={() => onPick(o.id)}
-                     hitSlop={{ top: 8, bottom: 8 }}
-                     style={{ flex: 1, minHeight: 44, alignItems: "center", justifyContent: "center",
-                              borderRadius: radius.md - 2, backgroundColor: on ? t.surface : "transparent" }}>
-            <Text selectable={false}
-                  style={{ color: on ? t.ink : t.ink2, fontSize: type.body, fontWeight: on ? "600" : "500" }}>
+                     hitSlop={{ top: 3, bottom: 3 }}
+                     style={{ flex: 1, minHeight: 38, alignItems: "center", justifyContent: "center",
+                              paddingHorizontal: 8,
+                              borderRadius: radius.md - 3, backgroundColor: on ? t.surface : "transparent" }}>
+            <Text selectable={false} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}
+                  style={{ color: on ? t.ink : t.ink3, fontSize: 14, fontWeight: on ? "600" : "500" }}>
               {o.name}
             </Text>
           </Pressable>

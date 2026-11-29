@@ -14,11 +14,21 @@ import { useEffect, useState } from "react";
 import { Appearance } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
+import { themeById, DEFAULT_THEME } from "./themes";
+
 const KEY = "rb.appearance";
+const THEME_KEY = "rb.theme";
 const CHOICES = ["light", "dark"];
 
 let chosen = null;                 // null: the default (dark)
+/* Which theme package (themes.js). The phone's, like light or dark: a look,
+   not learning history. */
+let themeId = DEFAULT_THEME;
 const listeners = new Set();
+/* Told first and synchronously, before anything redraws: theme.js cuts the
+   corners and swaps the typeface here, so the redraw reads the new ones. */
+const themeHooks = new Set();
+export function onTheme(fn) { themeHooks.add(fn); fn(themeId); }
 
 /* The platform's own dialogs — Alert, the file picker the restore opens — are
    drawn by Android in the phone's theme, not the app's, so with the app dark
@@ -26,10 +36,10 @@ const listeners = new Set();
    app never chose, hard to read (the owner, 2026-10-02, of the restore
    screen). Telling the platform the app's scheme puts them on the same side. */
 function applyNative() {
-  try { Appearance.setColorScheme(chosen || DEFAULT_SCHEME); } catch (e) { /* older platform: phone's own */ }
+  try { Appearance.setColorScheme(schemeNow()); } catch (e) { /* older platform: phone's own */ }
 }
 
-function announce() { applyNative(); listeners.forEach((f) => f(chosen)); }
+function announce() { themeHooks.forEach((f) => f(themeId)); applyNative(); listeners.forEach((f) => f()); }
 
 export async function loadAppearance() {
   let v = null;
@@ -37,8 +47,20 @@ export async function loadAppearance() {
     v = await Promise.race([AsyncStorage.getItem(KEY), new Promise((r) => setTimeout(() => r(null), 1000))]);
   } catch { /* unreadable: the default */ }
   chosen = CHOICES.includes(v) ? v : null;
+  let th = null;
+  try {
+    th = await Promise.race([AsyncStorage.getItem(THEME_KEY), new Promise((r) => setTimeout(() => r(null), 1000))]);
+  } catch { /* unreadable: the default */ }
+  themeId = themeById(th).id;
   announce();
   return chosen;
+}
+
+export function setTheme(id) {
+  themeId = themeById(id).id;
+  announce();
+  if (themeId === DEFAULT_THEME) AsyncStorage.removeItem(THEME_KEY).catch(() => {});
+  else AsyncStorage.setItem(THEME_KEY, themeId).catch(() => {});
 }
 
 export function setAppearance(scheme) {
@@ -52,14 +74,27 @@ export function setAppearance(scheme) {
    "Ensure dark mode is default. App looks way better that way"). The phone's
    own setting no longer decides; Settings → Dark mode is the one switch. */
 export const DEFAULT_SCHEME = "dark";
-export function useScheme() {
-  const [c, set] = useState(chosen);
-  useEffect(() => { listeners.add(set); set(chosen); return () => { listeners.delete(set); }; }, []);
-  return c || DEFAULT_SCHEME;
+/* A theme that is one scheme (themes.js) is that scheme whatever the switch
+   says; the classic one follows the switch. */
+export function schemeNow() { return themeById(themeId).scheme || chosen || DEFAULT_SCHEME; }
+export const themeNow = () => themeId;
+
+/* The look as one string, so a component redraws when either half changes and
+   not otherwise (a setState to the same string is no render). */
+const stamp = () => `${themeId}|${chosen || ""}`;
+function useLook() {
+  const [, set] = useState(stamp());
+  useEffect(() => {
+    const f = () => set(stamp());
+    listeners.add(f); f();
+    return () => { listeners.delete(f); };
+  }, []);
 }
+export function useScheme() { useLook(); return schemeNow(); }
+export function useThemeId() { useLook(); return themeId; }
 
 /* Tests start each case on the default. */
-export function resetAppearance() { chosen = null; announce(); }
+export function resetAppearance() { chosen = null; themeId = DEFAULT_THEME; announce(); }
 
 /* A Russian teacher's mark out of five, in red pen at the end of a scored
    run. No 2: a mark that marks somebody down for trying is not one to show. */

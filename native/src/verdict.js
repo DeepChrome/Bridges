@@ -30,8 +30,11 @@ export function Verdict({ q, qWord, verdict, at, usedHint, irregular, onNext }) 
   const partial = verdict && verdict.right === false && verdict.credit > 0;
   /* The right answer as the verdict shows it: the right answer the learner
      gave when it was another accepted one, else the one asked for. */
-  const answerText = (verdict && verdict.as) || (answer ? answer.label : q.answer) || null;
   const answerSpeech = (verdict && verdict.as) || answerAudioText(q, answer);
+  /* A spoken step keeps its sentence in the activity and shows it there once
+     attempted; skipped, the activity shows nothing, so the verdict does. */
+  const answerText = (verdict && verdict.as) || (answer ? answer.label : q.answer)
+    || (right === null ? answerSpeech : null) || null;
   /* The answer's form as flags — case and number, tense and person, gender —
      only when the answer is a form of the question's word. A noun's gender
      rides along, since its table does not carry it. */
@@ -81,6 +84,9 @@ export function Verdict({ q, qWord, verdict, at, usedHint, irregular, onNext }) 
             </Text>
           </View>
         ) : null}
+        {/* A skipped step shows its answer too (the owner, 2026-11-28:
+            "Skipping questions should show the answer"): passing over a
+            question is no reason to leave without what it was asking for. */}
         {/* The right answer, large, with its speaker right beside it — not
             at the far end of a heading (the owner, 2026-10-09: "make sure
             the speaker button is aligned more with what is actually
@@ -88,7 +94,7 @@ export function Verdict({ q, qWord, verdict, at, usedHint, irregular, onNext }) 
             for the quick look, its More for the whole entry. That
             replaced a separate More button here (same day: "put its
             functionality into clicking the answer itself"). */}
-        {right !== null && answerText ? (
+        {answerText ? (
           <View testID="verdict-answer" style={{ flexDirection: "row", alignItems: "center",
                                                  flexWrap: "wrap", gap: 10 }}>
             {/* An English answer ("book") cannot be tapped into a Russian
@@ -116,7 +122,7 @@ export function Verdict({ q, qWord, verdict, at, usedHint, irregular, onNext }) 
             "the case, the tense, the plurality, the gender… don't make it
             too verbose. Just little flags"): read off the word's own table,
             the same flags the quick look shows. */}
-        {right !== null && answerFlags.length ? (
+        {answerFlags.length ? (
           <View testID="verdict-flags" style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 6 }}>
             {answerFlags.map((f) => <Pill key={f}>{f}</Pill>)}
           </View>
@@ -133,7 +139,7 @@ export function Verdict({ q, qWord, verdict, at, usedHint, irregular, onNext }) 
             wants the why. */}
         {/* A gap-fill gives the sentence back whole, every word a link, and
             names the form that filled it. */}
-        {right !== null && q.reveal ? (
+        {q.reveal ? (
           <View style={{ marginTop: 8 }}>
             <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 8 }}>
               <View style={{ flex: 1 }}><Linked text={q.reveal} size={17} /></View>

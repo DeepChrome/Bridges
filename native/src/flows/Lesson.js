@@ -8,6 +8,7 @@ import { useTheme } from "../theme";
 import { Screen, Btn, SectionLabel } from "../ui";
 import { Runner, Done, useAudioStopOnLeave } from "../screens/Run";
 import { clearRun, saveRun, useResume } from "../resume";
+import { useStrayBack } from "../backguard";
 import { WordList, GrammarNote, WordCard, StepBar } from "../lesson";
 import { VideoLines } from "../prep";
 import { Q } from "../questions";
@@ -94,11 +95,14 @@ export function VocabFlow({ route, navigation }) {
      jump elsewhere leave as they always did. From the first card it leaves. */
   const atRef = useRef(at);
   atRef.current = at;
+  const stray = useStrayBack(navigation);
   useEffect(() => {
     if (!navigation || typeof navigation.addListener !== "function") return undefined;
     return navigation.addListener("beforeRemove", (e) => {
       const type = e.data && e.data.action && e.data.action.type;
       if (done || (type !== "GO_BACK" && type !== "POP")) return;
+      // A Back meant for the screen that was over this one (backguard.js).
+      if (stray()) { e.preventDefault(); return; }
       let j = atRef.current - 1;
       while (j >= 0 && skip(j)) j--;
       if (j < 0) return;

@@ -19,7 +19,7 @@ import Svg, { Path } from "react-native-svg";
 
 import { SessionProvider, useSession } from "./src/session";
 import { palette, fontFiles, faceFor } from "./src/theme";
-import { loadAppearance, useScheme } from "./src/appearance";
+import { loadAppearance, useScheme, useThemeId } from "./src/appearance";
 import { hidesTabBar, profileDepth } from "./src/fullscreen";
 import { Loading, HeaderTitle, Text } from "./src/ui";
 import { AskButton } from "./src/askai";
@@ -655,6 +655,9 @@ function TabShell() {
 
 export default function App() {
   const scheme = useScheme();
+  // A theme changes corners and typeface, which screens read as they draw:
+  // the shell is remounted on it so none keeps the old ones (themes.js).
+  const themeId = useThemeId();
   const p = palette(scheme);
   const base = scheme === "light" ? DefaultTheme : DarkTheme;
   const navTheme = {
@@ -712,7 +715,7 @@ export default function App() {
           <NavigationContainer ref={navRef} theme={navTheme}
                                onStateChange={() => leftFor(currentRouteKey())}>
             <WordsProvider>
-              <Shell />
+              <Shell key={themeId} />
               <StatusBar style={scheme === "light" ? "dark" : "light"} />
             </WordsProvider>
           </NavigationContainer>

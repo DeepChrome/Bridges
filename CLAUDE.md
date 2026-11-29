@@ -8455,6 +8455,34 @@ two weeks' code first; what they found is fixed here too.
 - `metro.test.js` holds the look on and off, the map, the locks, and the
   classic path untouched.
 
+- **The week ahead, not "due by day"** (Stats.js `planAhead`; the same day:
+  *"493 today? …absurdly high and nonsensical"*). The schedule counts every
+  overdue card as due today; the chart shows what the review deals — the
+  Study badge's number today, then the day's pace, the rest waiting.
+- **Written first, choices on request** (*"starts written and then the user
+  can press a button to make the multiple choice options appear. This should
+  be the default"*). `answerMode(st)` in core/defaults.js reads
+  `st.drillAnswers`: `hybrid` unless the learner picked `written` or `chosen`
+  in a drill's options; the older `typedDrills` no longer decides. The four
+  options are built from the written question itself (`choicesFor` in
+  core/questions.js: other forms of the same table, `partnerWrong` for an
+  aspect partner, look-alikes for a word), so every written shape in a
+  lesson, a drill or a word's drills offers them and no generator has a
+  second branch; `Typed` in Run.js draws the link and swaps the box for the
+  options. Never another right answer (`alts`) or the headword among them;
+  core.test sweeps it.
+- **Pace, and a letter for each day** (core/pace.js; *"a letter grade for
+  each day… time, performance… based on the track or level of ambition
+  (name it better)"*). `st.pace` — Casual 5 minutes and 20 answers a day,
+  Steady 15/50 (the default), Serious 30/100, Intense 60/200 — is asked on
+  the way in (Gate's Placement; `createProfile(name, avatar, first)`) and
+  changed in Settings. It moves nothing in the schedule. `dayGrade` weighs
+  time 0.4, answers 0.3, accuracy 0.3 (half right is nothing, nine in ten
+  everything), capped at the pace: A from 0.85, B 0.7, C 0.5, else D; no F,
+  and an unstudied day has no grade. The calendar cell is the letter on its
+  tint (`gradeTone`: audited pairs only), the day's sheet the three parts.
+  `dayReport` now counts `right` (any grade but Again).
+
 ## 31. Verification
 
 `node tools/smoke.js` loads the *built* `site/index.html` in jsdom and drives it: boots,

@@ -8,6 +8,12 @@ import { SCHEMA_VERSION, migrate, speechDefault } from "./state.js";
 import { normaliseSeen, DEFAULT_FRONTS } from "./scheduler.js";
 import { today } from "./util.js";
 
+/* Written first with choices on request, written only, or chosen. Anything
+   unset or unknown is the hybrid: the owner asked for it as the default, so
+   the older written-or-chosen switch (`typedDrills`) no longer decides. */
+export const answerMode = (st) =>
+  (st && (st.drillAnswers === "written" || st.drillAnswers === "chosen") ? st.drillAnswers : "hybrid");
+
 export const DEFAULTS = {
   v: SCHEMA_VERSION,
   /* Off since 2026-09-23 (the owner: the path is walked from the top; only
@@ -55,6 +61,10 @@ export const DEFAULTS = {
      the easier question, and §30j found production is what keeps a word. Some
      drill shapes have nothing to produce and ignore it (core/questions.js). */
   typedDrills: true,
+  /* How a question that can be written or chosen is asked (answerMode below):
+     "hybrid" — written, with a button that shows four choices — unless the
+     learner picked "written" or "chosen" in a drill's options. */
+  drillAnswers: "hybrid",
   /* What each drill asks about and where its words come from, chosen from the
      cog on the drill (flows/Drills.js DrillOptions): drill id -> { only, chapters }.
      Absent, a drill runs as it always did. */

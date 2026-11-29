@@ -5266,6 +5266,30 @@ group("a word that will not stick, and a review with no end, 2026-11-06");
   ok(!inside.items.some((x) => x.word === "кот"), "inside the goal, new words keep to the day's ration");
 }
 
+group("a written question can show four choices");
+{
+  // The hybrid (the owner, 2026-11-29): written first, choices on request,
+  // built from the written question itself (choicesFor).
+  let made = 0, bad = [];
+  for (const type of ["cases", "agreement", "conjugation", "aspect"]) {
+    for (const q of Q.drillQuestions(type, 40, null, null, true)) {
+      if (!q.typed) continue;
+      const c = Q.choicesFor(q);
+      if (!c) continue;
+      made++;
+      const labels = c.map((o) => fold(o.label));
+      const right = c.filter((o) => o.right);
+      const alts = new Set(q.alts || []);
+      if (c.length !== 4 || new Set(labels).size !== 4) bad.push(`${type} ${q.prompt}: not four distinct`);
+      else if (right.length !== 1 || fold(right[0].label) !== fold(q.target)) bad.push(`${type} ${q.prompt}: right is not the answer`);
+      else if (c.some((o) => !o.right && alts.has(fold(o.label)))) bad.push(`${type} ${q.prompt}: a wrong option is a right answer`);
+      else if (q.i !== undefined && c.some((o) => !o.right && fold(o.label) === fold(L[q.i].w))) bad.push(`${type} ${q.prompt}: offers the headword`);
+    }
+  }
+  ok(made > 60, "most written drill questions have choices to offer", String(made));
+  ok(bad.length === 0, "four distinct options, one right, never another right answer or the headword", bad.slice(0, 3).join("; "));
+  ok(Q.choicesFor({ kind: "cases", options: [] }) === null, "a chosen question has none to add");
+}
 console.log("\n" + checks + " checks · " +
             (failures ? failures + " FAILED" : "all passed"));
 process.exit(failures ? 1 : 0);

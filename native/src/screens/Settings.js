@@ -20,6 +20,7 @@ import { importDeck } from "../anki";
 import { today } from "@core/util";
 import { newDeckId } from "../studycards";
 import { QUEUE_DEFAULTS, ALL_DAYS } from "@core/queue";
+import { PACES, paceOf } from "@core/pace";
 import { askPermission } from "../notify";
 import { APP_NAME } from "../brand";
 import { SyncSection } from "../syncui";
@@ -239,6 +240,10 @@ export function Settings({ visible, onClose, onLab, onTour, onCredits, onFeedbac
                          value={st.newPerDay === undefined ? QUEUE_DEFAULTS.newPerDay : st.newPerDay}
                          onChange={(n) => update((p) => ({ ...p, newPerDay: n }))} />
               </Row>
+              {/* What a day is graded against in Statistics (core/pace.js). */}
+              <OptionRow testID="pace-choice" title="Pace" value={paceOf(st).id}
+                         options={PACES.map((p) => ({ id: p.id, name: p.name, sub: `${p.minutes} minutes a day` }))}
+                         onPick={(id) => update((p) => ({ ...p, pace: id }))} />
               <Row>
                 <View style={{ flex: 1 }}>
                   <Text style={{ color: t.ink, fontSize: T.body }}>Study days</Text>

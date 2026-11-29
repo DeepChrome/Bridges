@@ -145,7 +145,9 @@ export function SessionProvider({ children }) {
       await saveAccounts(acc);
     },
 
-    async createProfile(name, avatar) {
+    /* `first`: settings chosen on the way in (the pace), laid over the
+       defaults before the first save. */
+    async createProfile(name, avatar, first) {
       const a = { id: newId(), name: name || "Learner", avatar,
                   created: Math.floor(Date.now() / 86400000), placed: null };
       const acc = { list: accounts.list.concat(a), active: a.id };
@@ -153,7 +155,7 @@ export function SessionProvider({ children }) {
       await saveAccounts(acc);
       await loadImmerse(a.id);
       await loadResume(a.id);
-      const fresh = touchStreak({ ...DEFAULTS });
+      const fresh = touchStreak({ ...DEFAULTS, ...(first || {}) });
       dirty.current = true;
       setSt(fresh);
       saveState(a.id, fresh);

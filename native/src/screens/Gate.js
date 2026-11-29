@@ -32,7 +32,8 @@ import React, { useEffect, useRef, useState } from "react";
 import { View, Pressable, Animated } from "react-native";
 import { useSession } from "../session";
 import { useTheme, radius, type as T } from "../theme";
-import { Screen, Btn, Muted, Avatar, AV, AV_IDS, Text, TextInput } from "../ui";
+import { Screen, Btn, Muted, Avatar, AV, AV_IDS, Text, TextInput, SectionLabel, SegmentTabs } from "../ui";
+import { PACES, DEFAULT_PACE, paceById } from "@core/pace";
 import { AV_LEGACY } from "@core/avatars";
 import { Wordmark, Mark } from "../mark";
 import { Guide } from "../guide";
@@ -277,6 +278,10 @@ function Option({ n, title, sub, onPress, testID }) {
 
 function Placement({ avatar, onChoose }) {
   const t = useTheme();
+  /* How much a day is meant to hold (core/pace.js): what each day's grade in
+     Statistics is measured against. Steady unless another is picked; Settings
+     changes it later. */
+  const [pace, setPace] = useState(DEFAULT_PACE);
   return (
     <Middle>
       <Rise n={0} style={{ alignItems: "center", marginTop: 24, marginBottom: 20 }}>
@@ -287,12 +292,19 @@ function Placement({ avatar, onChoose }) {
                        letterSpacing: -0.5, textAlign: "center" }}>
           Where should we start?
         </Text>
-        <View style={{ height: 22 }} />
+        <View style={{ height: 18 }} />
       </Rise>
-      <Option n={2} testID="placement-take" title="Take the placement test"
-              sub="50 questions · about 10 minutes" onPress={() => onChoose(true)} />
-      <Option n={3} testID="placement-skip" title="Start from the beginning"
-              onPress={() => onChoose(false)} />
+      <Rise n={2} style={{ marginBottom: 18 }}>
+        <SectionLabel>Pace</SectionLabel>
+        <SegmentTabs testID="pace" value={pace} onPick={setPace} options={PACES} />
+        <Muted testID="pace-says" style={{ textAlign: "center", marginTop: 6 }}>
+          {`${paceById(pace).minutes} minutes a day`}
+        </Muted>
+      </Rise>
+      <Option n={3} testID="placement-take" title="Take the placement test"
+              sub="50 questions · about 10 minutes" onPress={() => onChoose(true, pace)} />
+      <Option n={4} testID="placement-skip" title="Start from the beginning"
+              onPress={() => onChoose(false, pace)} />
     </Middle>
   );
 }
@@ -313,8 +325,8 @@ export function Gate({ onPlacement }) {
   const [offer, setOffer] = useState(null);
   const [toured, setToured] = useState(false);
 
-  const start = async (wanted) => {
-    await createProfile(offer.name, offer.avatar);
+  const start = async (wanted, pace) => {
+    await createProfile(offer.name, offer.avatar, pace ? { pace } : null);
     onPlacement(wanted);
   };
 

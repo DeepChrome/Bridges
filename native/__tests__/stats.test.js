@@ -7,7 +7,7 @@
  * Own file, per the timeout note in screens.test.js.
  */
 
-import { forecast, retentionOf, perDay, studiedDays, runOf, dayReport, monthGrid, mastery, LEVELS }
+import { planAhead, forecast, retentionOf, perDay, studiedDays, runOf, dayReport, monthGrid, mastery, LEVELS }
   from "../src/screens/Stats";
 import { DAY, dayOf, NEW, REVIEW } from "@core/scheduler";
 
@@ -25,6 +25,27 @@ describe("what is coming", () => {
       far: { recognise: { state: REVIEW, dueAt: now + 30 * DAY } },
     };
     expect(forecast(seen, now)).toEqual([2, 0, 1, 0, 0, 0, 0]);
+    /* The chart shows what the review deals, not the backlog: 493 overdue
+       beside a badge of 68 is 68 today and the day's pace after it. */
+    expect(planAhead([493, 8, 5, 6, 3, 2, 3], 68, 25)).toEqual([68, 25, 25, 25, 25, 25, 25]);
+    expect(planAhead([10, 0, 4, 0, 0, 0, 0], 10, 25)).toEqual([10, 0, 4, 0, 0, 0, 0]);
+  });
+
+  /* A day's grade against the learner's pace (core/pace.js): time, answers
+     and how many were right; meeting the pace is an A, more earns no more. */
+  it("grades a day against the pace", () => {
+    const { dayGrade, paceById, PACES } = require("@core/pace");
+    expect(PACES.map((p) => p.id)).toEqual(["casual", "steady", "serious", "intense"]);
+    const steady = paceById("steady");
+    expect(dayGrade({ minutes: 15, n: 50, right: 45 }, steady).letter).toBe("A");
+    expect(dayGrade({ minutes: 60, n: 300, right: 270 }, steady).score).toBeCloseTo(1);
+    expect(dayGrade({ minutes: 15, n: 47, right: 33 }, steady).letter).toBe("B");
+    expect(dayGrade({ minutes: 7, n: 17, right: 12 }, steady).letter).toBe("D");
+    // The same day is worth more at a gentler pace and less at a harder one.
+    expect(dayGrade({ minutes: 7, n: 17, right: 12 }, paceById("casual")).letter).toBe("B");
+    expect(dayGrade({ minutes: 15, n: 50, right: 45 }, paceById("intense")).letter).toBe("D");
+    expect(dayGrade({ minutes: 0, n: 0, right: 0 }, steady)).toBeNull();
+    expect(paceById("no such pace").id).toBe("steady");
   });
 });
 

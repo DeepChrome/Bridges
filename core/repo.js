@@ -38,7 +38,7 @@ import { opsOf, opsOfState, newer, parseId, logOf } from "./sync.js";
    keeps and what the settings table holds. Imported decks are kept by a reset
    too, but they are their own table, not a setting. */
 export const SETTING_KEYS = ["dev", "theme", "name", "speed", "cue", "wrongCue", "osk",
-                             "typedDrills", "talkLevel", "talkSpeed", "talkEn",
+                             "typedDrills", "drillAnswers", "pace", "talkLevel", "talkSpeed", "talkEn",
                              "flash", "newPerDay", "reviewsPerDay", "retention", "learnAhead",
                              "haptics", "remind", "drillPrefs", "drivePrefs", "explain", "sayFeedback", "studyDays",
                              "cardKinds", "searchLang", "reviewOrder", "reviewFocus", "tutorIntro", "skip"];

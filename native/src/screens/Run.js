@@ -6,7 +6,7 @@
  * only two things a caller supplies.
  */
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { View, Alert, Animated } from "react-native";
 import { useSession } from "../session";
 import { useTheme, radius, type as T } from "../theme";
@@ -34,6 +34,8 @@ import { PairHear, PairSay } from "../activities/Pair";
 import { Shadow } from "../activities/Shadow";
 import { Build } from "../activities/Build";
 import { L, PASS_MARK, goalOpts } from "../data";
+import { Q } from "../questions";
+import { answerMode } from "@core/defaults";
 import { gradeFor, applyGrade, gradeSkill, skillOfKind, reviewRows, directionOfKind, schedulerOpts, gradesCard,
          cardFor } from "@core/scheduler";
 import { tackOn } from "@core/queue";
@@ -184,7 +186,19 @@ const ENDING_LEN = 3;
 const ENDING_KINDS = new Set(["cases", "agreement", "conjugation", "form"]);
 function Typed({ q, answered, onAnswer }) {
   const t = useTheme();
+  const { st } = useSession();
   const [text, setText] = useState("");
+  /* Written first, with the choices one press away (the owner, 2026-11-29: "it
+     starts written and then the user can press a button to make the multiple
+     choice options appear"). The four are built from the written question
+     (core/questions.js choicesFor), so every written shape offers them; a
+     question with none to offer has no button. Asked for, they replace the
+     box, and the answer is graded as a chosen one is. */
+  const choices = useMemo(() => (answerMode(st) === "hybrid" ? q.choices || Q.choicesFor(q) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [q, st.drillAnswers]);
+  const [chose, setChose] = useState(false);
+  const [picked, setPicked] = useState(null);
   const check = () => {
     if (answered) return;
     /* Russian letters or nothing. Latin typing used to be transliterated and
@@ -217,6 +231,14 @@ function Typed({ q, answered, onAnswer }) {
     if (d === 1 && want.length >= 4 && !endingAsked) onAnswer(false, undefined, undefined, { credit: 0.5, note: "One letter off", said: text });
     else onAnswer(false, undefined, undefined, { said: text });
   };
+  if (chose && choices) {
+    return (
+      <View testID="typed-choices">
+        <Options q={{ options: choices }} answered={answered} picked={picked}
+                 onPick={(i, o) => { setPicked(i); onAnswer(!!o.right, undefined, undefined, { said: o.label }); }} />
+      </View>
+    );
+  }
   return (
     <View>
       <RuInput value={text} onChangeText={setText} editable={!answered} onSubmit={check}
@@ -225,6 +247,10 @@ function Typed({ q, answered, onAnswer }) {
         // Greyed until something is typed, as in Hear: a press that does
         // nothing reads as a frozen screen.
         <Btn block kind="pri" label="Check" style={{ marginTop: 12 }} onPress={check} disabled={!fold(text)} />
+      ) : null}
+      {!answered && choices ? (
+        <Btn kind="link" testID="show-choices" label="Show choices" style={{ marginTop: 4 }}
+             onPress={() => setChose(true)} />
       ) : null}
     </View>
   );

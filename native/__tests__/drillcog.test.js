@@ -77,7 +77,7 @@ describe("the drill cog", () => {
     await press("focus-sheet-done");
     // "Your words" is the default source, and written answers the default.
     expect(screen.getByTestId("drill-words-value").props.children).toBe("Your words");
-    expect(screen.getByTestId("drill-answers-value").props.children).toBe("Written");
+    expect(screen.getByTestId("drill-answers-value").props.children).toBe("Write, then choose");
     expect(screen.getByTestId("drill-apply")).toBeTruthy();
   });
 
@@ -159,9 +159,27 @@ describe("the drill cog", () => {
     await press("drill-answers");
     await press("drill-answers-opt-chosen");
     await press("drill-apply");
-    expect((await saved()).typedDrills).toBe(false);
+    expect((await saved()).drillAnswers).toBe("chosen");
     // A chosen run shows options.
     expect(screen.queryByTestId("type-input")).toBeNull();
+  });
+
+  /* The default (the owner, 2026-11-29): written, with the four choices one
+     press away; asked for, they take the box's place. */
+  it("starts written and shows the choices on request, unless written only is chosen", async () => {
+    await open("cases", { unit: through(4), typedDrills: false });
+    // The older written-or-chosen switch no longer decides: this is the hybrid.
+    expect(await screen.findByTestId("type-input")).toBeTruthy();
+    await press("show-choices");
+    expect(screen.getByTestId("typed-choices")).toBeTruthy();
+    expect(screen.queryByTestId("type-input")).toBeNull();
+    await global.__openOptions();
+    await press("drill-answers");
+    await press("drill-answers-opt-written");
+    await press("drill-apply");
+    expect((await saved()).drillAnswers).toBe("written");
+    expect(await screen.findByTestId("type-input")).toBeTruthy();
+    expect(screen.queryByTestId("show-choices")).toBeNull();
   });
 
   /* Agreement narrows by the adjective's stem as well as by case. */

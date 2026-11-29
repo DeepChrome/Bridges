@@ -30,6 +30,7 @@ import Svg, { Path, Defs, RadialGradient, Stop } from "react-native-svg";
 import { useTheme, type as T } from "./theme";
 import { Bubble, Familiarity, Text, Muted, Btn, familiarityColor } from "./ui";
 import { useSession } from "./session";
+import { answerMode } from "@core/defaults";
 import { L, idxOfWord, rankOf, wordScore } from "./data";
 import { navRef } from "./words";
 import { Q, SKILL_DRILL_OF } from "./questions";
@@ -210,8 +211,8 @@ function SkillDetail({ skill, score, reps, word, onDrill }) {
   const drill = SKILL_DRILL_OF[skill.id];
   // Built when a skill is chosen, a few milliseconds: the button says what one
   // run holds, so it never offers a drill the word cannot fill.
-  const n = useMemo(() => (i >= 0 ? Q.wordDrill(i, drill, { typed: st.typedDrills !== false }).length : 0),
-    [i, drill, st.typedDrills]);
+  const n = useMemo(() => (i >= 0 ? Q.wordDrill(i, drill, { typed: answerMode(st) !== "chosen" }).length : 0),
+    [i, drill, st.drillAnswers]);
   return (
     <View testID={`skill-detail-${skill.id}`} style={{ marginTop: 16, gap: 4 }}>
       <Text style={{ color: t.ink, fontSize: T.head, fontWeight: "700" }}>{skill.name}</Text>

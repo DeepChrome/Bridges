@@ -3205,6 +3205,44 @@ export function makeQuestions(env) {
              alts: (alts || []).filter(Boolean).map(fold) };
   }
 
+  /* Four options for a question that is written (the owner, 2026-11-29: "a
+     hybrid option where it starts written and then the user can press a
+     button to make the multiple choice options appear. This should be the
+     default"). Built from the written question itself, so every written
+     shape anywhere can offer them and no generator needs a second branch:
+     a form question's wrong answers are other forms of the same table, a
+     partner's are verbs near it (partnerWrong), a word's are look-alikes of
+     the same class. Never another right answer (`alts`), never the word
+     printed above the box. Null where three wrong ones cannot be found. */
+  function choicesFor(q) {
+    if (!q || !q.typed || !q.target) return null;
+    const w = q.i !== undefined && q.i !== null ? L[q.i] : null;
+    const right = q.answer || q.target;
+    const barred = new Set([right, q.target, w ? w.w : "", q.prompt || ""].concat(q.alts || []).map(fold));
+    const wrong = [];
+    const offer = (label) => {
+      const k = fold(label || "");
+      if (!k || barred.has(k) || wrong.length === 3) return;
+      barred.add(k);
+      wrong.push(label);
+    };
+    if (q.table) {
+      const forms = [];
+      q.table.rows.forEach((r) => cellsOf(r).forEach((c) => {
+        for (const f of (Array.isArray(c) ? c : [c])) if (f) forms.push(f);
+      }));
+      shuffle(forms).forEach(offer);
+    } else if (q.kind === "aspect" && w) {
+      (partnerWrong(w, right) || []).forEach(offer);
+    } else if (q.kind === "type" && w) {
+      const unit = (w.u && UN.find((u) => u.id === w.u)) || { w: [] };
+      for (const i of distractors(q.i, poolFor(unit), 3, bySense, true)) offer(L[i].w);
+    }
+    if (wrong.length < 3) return null;
+    return shuffle([{ label: right, right: true, cyr: true }]
+      .concat(wrong.map((label) => ({ label, right: false, cyr: true }))));
+  }
+
   /* Three wrong labels for a drill: `from` first (the word's own paradigm, which
      is what a learner confuses), topped up by `more()` (other words), never
      equal to the answer or to each other. Null when three cannot be found —
@@ -4265,7 +4303,7 @@ export function makeQuestions(env) {
 
   return {
     distractors, clozeFor, candidates, present, poolFor, speechPrompt, stageOf, unitsUpTo,
-    vocabSteps, quizSteps, stepKeys, placementQuestions, sectionQuestions, drillQuestions, drillKey,
+    vocabSteps, quizSteps, stepKeys, placementQuestions, sectionQuestions, drillQuestions, drillKey, choicesFor,
     sceneFor, lessonPassage, scriptScene, writtenPassage, shadowDrill,
     customQuiz, finalExam, recapQuestions, formPrompt, formSpec, formsIntroduced, drillFocus, defaultFocus, routeFocus, grammarRun,
     drillsIntroduced, withTaught, caseLesson, caseDrill, caseCounts, casePoolSize, metBy,

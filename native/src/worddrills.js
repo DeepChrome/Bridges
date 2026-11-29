@@ -15,6 +15,7 @@
 
 import React, { useMemo, useState } from "react";
 import { useSession } from "./session";
+import { answerMode } from "@core/defaults";
 import { Sheet, List, Row, Thumb, RowText, Familiarity, ActionChip } from "./ui";
 import { Q } from "./questions";
 import { L, exactIdx, idxOfWord, rankOf } from "./data";
@@ -36,7 +37,7 @@ export const wordIndex = (word) => {
 function WordDrillsSheet({ word, onClose, onPick }) {
   const { st } = useSession();
   const i = wordIndex(word);
-  const typed = st.typedDrills !== false;
+  const typed = answerMode(st) !== "chosen";
   // Built when the sheet opens, a few milliseconds: the counts are what one
   // run would hold, so a row never promises a drill it cannot fill.
   const drills = useMemo(() => (i >= 0 ? Q.wordDrills(i, { typed }) : []), [i, typed]);

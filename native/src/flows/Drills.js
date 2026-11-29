@@ -4,6 +4,7 @@
 import React, { useMemo, useRef, useState } from "react";
 import { View } from "react-native";
 import { useSession } from "../session";
+import { answerMode } from "@core/defaults";
 import { useTheme, type as T } from "../theme";
 import { Screen, Btn, List, Text, Sheet, Loading, OptionRow, ToggleRow } from "../ui";
 import { useHeaderOptions } from "../headermenu";
@@ -235,7 +236,7 @@ export function DrillOptions({ type, prefs, onChange, onClose }) {
   const suggested = useMemo(() => Q.defaultFocus(type, reachedUnits(st)), [type]);
   const on = prefs.only || suggested || options.map((o) => o.id);
   const chapters = prefs.chapters || [];
-  const typed = st.typedDrills !== false;
+  const typed = answerMode(st) !== "chosen";
 
   /* Everything ticked is no filter, and saying so keeps the generators on
      their ordinary path rather than through a set that matches everything.
@@ -268,9 +269,10 @@ export function DrillOptions({ type, prefs, onChange, onClose }) {
                      onValueChange={(v) => onChange({ ...prefs, irregular: v })} />
         ) : null}
         <WordSourceRows prefix="drill" chapters={chapters} onChange={(c) => onChange({ ...prefs, chapters: c })} />
-        <OptionRow testID="drill-answers" title="Answers" value={typed ? "written" : "chosen"}
-                   options={[{ id: "written", name: "Written" }, { id: "chosen", name: "Multiple choice" }]}
-                   onPick={(id) => update((p) => ({ ...p, typedDrills: id === "written" }))} />
+        <OptionRow testID="drill-answers" title="Answers" value={answerMode(st)}
+                   options={[{ id: "hybrid", name: "Write, then choose" }, { id: "written", name: "Written" },
+                             { id: "chosen", name: "Multiple choice" }]}
+                   onPick={(id) => update((p) => ({ ...p, drillAnswers: id }))} />
       </List>
     </Sheet>
   );
@@ -298,7 +300,7 @@ export function DrillFlow({ route, navigation }) {
      user to generate it completely rather than guess"*). On unless turned off,
      because that is §30j's own finding — recognition meets a word, production
      keeps it — and every drill question used to be four options. */
-  const typed = st.typedDrills !== false;
+  const typed = answerMode(st) !== "chosen";
   /* What the cog says to ask about: the learner's ticks, else the cases the
      route has taught (which used to be the `cells` gate, §30i), else
      everything. A cases drill before chapter 4 therefore asks all six cases
@@ -429,7 +431,7 @@ export function WordDrillFlow({ route, navigation }) {
   const [seed, setSeed] = useState(0);
   const i = wordIndex(word);
   const spec = wordDrillSpec(drill);
-  const typed = st.typedDrills !== false;
+  const typed = answerMode(st) !== "chosen";
   const steps = useMemo(() => (i >= 0 && spec ? Q.wordDrill(i, drill, { typed }) : []),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [i, drill, typed, seed]);

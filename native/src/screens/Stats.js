@@ -19,11 +19,12 @@ import React, { useEffect, useMemo, useState } from "react";
 import { View, Pressable } from "react-native";
 import { useSession } from "../session";
 import { useTheme, type as T, radius } from "../theme";
-import { Screen, Muted, SectionLabel, Text, Familiarity, familiarityColor, Sheet, Bubble, List, Row, RowText, Thumb } from "../ui";
+import { Screen, Muted, SectionLabel, Text, Familiarity, familiarityColor, Sheet, Bubble, List, Row, RowText, Thumb, Bar } from "../ui";
 import { readLog } from "../store";
 import { rankOf, dueCount, UN, exactIdx, grammarNoteOf, wordScore } from "../data";
 import { DAY, dayOf, cardsOf, cardFor, NEW, familiarity, familiarityLabel } from "@core/scheduler";
 import { goalPerDay } from "@core/queue";
+import { paceOf, dayGrade } from "@core/pace";
 
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -40,6 +41,23 @@ export function forecast(seen, now, days = 7) {
     }
   }
   return out;
+}
+
+/* What the review will actually deal on each of those days. The schedule's
+   own count towers on day one — every overdue card is "due today", 493 on the
+   owner's phone beside a Study badge of 68 (2026-11-29: "This graphic
+   doesn't help at all… an absurdly high and nonsensical number") — and
+   nobody is dealt that. The review takes today's pile (the badge's number)
+   and then `perDay` a day, the cards left over waiting their turn. */
+export function planAhead(ahead, todays, perDay) {
+  let waiting = Math.max(0, (ahead[0] || 0) - todays);
+  return ahead.map((n, k) => {
+    if (k === 0) return todays;
+    const have = waiting + n;
+    const deal = Math.min(perDay, have);
+    waiting = have - deal;
+    return deal;
+  });
 }
 
 /* Share of reviews of cards that had a memory (not a first sight) answered
@@ -122,8 +140,10 @@ export function dayReport(rows, topicOf) {
   for (const [day, list] of byDay) {
     list.sort((a, b) => a.at - b.at);
     let ms = SITTING_LEAD;
+    let right = 0;
     const topics = new Map();
     list.forEach((r, k) => {
+      if (r.grade > 1) right++;
       if (k) {
         const gap = r.at - list[k - 1].at;
         ms += gap > SITTING_GAP ? SITTING_LEAD : Math.min(gap, ANSWER_CAP);
@@ -132,7 +152,8 @@ export function dayReport(rows, topicOf) {
       if (name) topics.set(name, (topics.get(name) || 0) + 1);
     });
     const sorted = [...topics].sort((a, b) => b[1] - a[1]);
-    out.set(day, { n: list.length, minutes: Math.max(1, Math.round(ms / 60000)),
+    // `right`: answered with anything but Again, for the day's grade (core/pace.js).
+    out.set(day, { n: list.length, right, minutes: Math.max(1, Math.round(ms / 60000)),
                    topic: sorted.length ? sorted[0][0] : null,
                    topics: sorted.map(([name]) => name),
                    counts: sorted.map(([name, n]) => ({ name, n })) });
@@ -188,7 +209,16 @@ const MONTHS = ["January", "February", "March", "April", "May", "June", "July",
                 "August", "September", "October", "November", "December"];
 const fmtTime = (m) => (m < 60 ? `${m}m` : `${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ""}`);
 
-function MonthCal({ report, now, onDay }) {
+/* A grade's colours: a tint and the tone on it, pairs the palette already
+   audits (tools/contrast.js) — green, blue, amber on the neutral, red. */
+export function gradeTone(t, letter) {
+  return letter === "A" ? { bg: t.goodBg, fg: t.good }
+    : letter === "B" ? { bg: t.infoBg, fg: t.info }
+    : letter === "C" ? { bg: t.surface2, fg: t.warn }
+    : { bg: t.badBg, fg: t.bad };
+}
+
+function MonthCal({ report, now, onDay, pace }) {
   const t = useTheme();
   const [shift, setShift] = useState(0);
   const base = new Date(now);
@@ -240,21 +270,26 @@ function MonthCal({ report, now, onDay }) {
             const d = report.get(c.day);
             const isToday = c.day === today;
             const ahead = c.day > today;
+            /* A studied day carries its grade against the learner's pace
+               (the owner, 2026-11-29: "a letter grade for each day… some color
+               coding too"); the time went to the sheet a tap opens. */
+            const g = d ? dayGrade(d, pace) : null;
+            const tone = g ? gradeTone(t, g.letter) : null;
             return (
               <Pressable key={j} testID={`cal-${c.day}`} disabled={!d} onPress={d ? () => onDay(c, d) : undefined}
                          accessibilityRole={d ? "button" : undefined}
-                         accessibilityLabel={d ? `${MONTHS[at.getMonth()]} ${c.date}, ${d.topic || "studied"}, about ${fmtTime(d.minutes)}` : undefined}
+                         accessibilityLabel={d ? `${MONTHS[at.getMonth()]} ${c.date}, grade ${g.letter}, about ${fmtTime(d.minutes)}` : undefined}
                          style={{ flex: 1, aspectRatio: 1, borderRadius: radius.sm, alignItems: "center", justifyContent: "center",
-                                  backgroundColor: d ? t.brand : "transparent",
+                                  backgroundColor: d ? tone.bg : "transparent",
                                   borderWidth: isToday && !d ? 1.5 : 0, borderColor: t.brand,
                                   opacity: ahead ? 0.35 : 1 }}>
-                <Text style={{ color: d ? t.brandOn : isToday ? t.brand : t.ink2, fontSize: 13,
-                               fontWeight: d || isToday ? "700" : "500" }}>
+                <Text style={{ color: d ? t.ink2 : isToday ? t.brand : t.ink2, fontSize: d ? 10 : 13,
+                               fontWeight: isToday ? "700" : "500" }}>
                   {c.date}
                 </Text>
                 {d ? (
-                  <Text style={{ color: t.brandOn, fontSize: 9, fontWeight: "600", opacity: 0.85 }}>
-                    {fmtTime(d.minutes)}
+                  <Text testID={`cal-grade-${c.day}`} style={{ color: tone.fg, fontSize: 17, lineHeight: 20, fontWeight: "700" }}>
+                    {g.letter}
                   </Text>
                 ) : null}
               </Pressable>
@@ -294,6 +329,39 @@ export function mastery(seen, rank, scoreOf) {
 }
 
 /* One figure, large, with what it is under it; a tap says more (`onPress`). */
+/* A day's grade, and what it is made of: the letter in its colour, then the
+   three things it weighs, each against the pace — time, answers, how many
+   were right (core/pace.js). */
+function DayGrade({ d, pace }) {
+  const t = useTheme();
+  const g = dayGrade(d, pace);
+  if (!g) return null;
+  const tone = gradeTone(t, g.letter);
+  const part = (name, value, share) => (
+    <View style={{ gap: 4 }}>
+      <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+        <Muted>{name}</Muted>
+        <Text style={{ color: t.ink, fontSize: T.small, fontWeight: "600" }}>{value}</Text>
+      </View>
+      <Bar value={share} />
+    </View>
+  );
+  return (
+    <View testID="day-grade" style={{ flexDirection: "row", gap: 16, alignItems: "center", marginBottom: 16 }}>
+      <View style={{ width: 72, height: 72, borderRadius: radius.lg, backgroundColor: tone.bg,
+                     alignItems: "center", justifyContent: "center" }}>
+        <Text testID="day-grade-letter" style={{ color: tone.fg, fontSize: 40, fontWeight: "700" }}>{g.letter}</Text>
+        <Muted size={10}>{pace.name}</Muted>
+      </View>
+      <View style={{ flex: 1, gap: 8 }}>
+        {part("Time", `~${fmtTime(d.minutes)} of ${fmtTime(pace.minutes)}`, g.parts.time)}
+        {part("Answers", `${d.n} of ${pace.answers}`, g.parts.answers)}
+        {g.accuracy === null ? null : part("Right", `${Math.round(g.accuracy * 100)}%`, g.parts.accuracy)}
+      </View>
+    </View>
+  );
+}
+
 function Figure({ value, label, testID, onPress }) {
   const t = useTheme();
   return (
@@ -402,7 +470,11 @@ export default function Stats() {
 
   // The same number the Study badge shows, so the two screens agree.
   const due = dueCount(st);
+  const perDayGoal = goalPerDay(st.newPerDay);
   const ahead = forecast(st.seen, now);
+  const pace = paceOf(st);
+  const plan = planAhead(ahead, due, perDayGoal);
+  const waiting = Math.max(0, ahead.reduce((a, b) => a + b, 0) - plan.reduce((a, b) => a + b, 0));
   const labels = ahead.map((_, k) => (k === 0 ? "Today" : DAYS[new Date(now + k * DAY).getUTCDay()]));
   // Retention stays a thirty-day figure; widening the read must not move it.
   const retention = log ? retentionOf(log.filter((r) => r.at >= now - 30 * DAY)) : null;
@@ -416,7 +488,6 @@ export default function Stats() {
   const [open, setOpen] = useState(null);           // { c, d } of the day tapped
   const [tip, setTip] = useState(null);             // { title, value?, lines }
   const weekTotal = week ? week.reduce((a, b) => a + b, 0) : null;
-  const perDayGoal = goalPerDay(st.newPerDay);
 
   return (
     <Screen>
@@ -450,16 +521,13 @@ export default function Stats() {
       {/* The days studied lead: tapping the streak is how this screen is
           reached (You.js), and the streak is a claim about days. */}
       <SectionLabel style={{ marginTop: 26 }}>Days studied</SectionLabel>
-      {report ? <MonthCal report={report} now={now} onDay={(c, d) => setOpen({ c, d })} />
+      {report ? <MonthCal report={report} now={now} pace={pace} onDay={(c, d) => setOpen({ c, d })} />
               : <Muted>Loading…</Muted>}
       {open ? (
         <Sheet testID="day-sheet" title={new Date(open.c.ms).toLocaleDateString("en-US",
                  { weekday: "long", month: "long", day: "numeric" })}
                onClose={() => setOpen(null)}>
-          <View style={{ flexDirection: "row", gap: 24, marginBottom: 14 }}>
-            <Figure value={`~${fmtTime(open.d.minutes)}`} label="studying" />
-            <Figure value={String(open.d.n)} label={open.d.n === 1 ? "answer" : "answers"} />
-          </View>
+          <DayGrade d={open.d} pace={pace} />
           {/* What the day was about, as rows with their counts — not a list of
               names (the owner, 2026-11-19: "a blob of text"). */}
           {open.d.counts.length ? (
@@ -480,16 +548,14 @@ export default function Stats() {
       <Levels counts={levels}
               onLevel={(name, n) => setTip({ title: name, value: String(n), lines: [LEVEL_MEANS[name] || ""] })} />
 
-      {/* Due by the schedule, a bar a day. Today's holds everything overdue,
-          which is why it towers: the review takes it on at the day's pace. */}
-      <SectionLabel style={{ marginTop: 26 }}>Due by day</SectionLabel>
-      <Bars testID="forecast" values={ahead} labels={labels} hot={0}
-            onBar={(i) => setTip(i === 0
-              ? { title: "Due today", value: String(ahead[0]),
-                  lines: ["Cards the schedule says are due now, overdue ones included.",
-                          `Your review deals ${perDayGoal} a study day; the rest wait their turn.`] }
-              : { title: `Due ${labels[i]}`, value: String(ahead[i]),
-                  lines: ["Cards whose next review falls on that day."] })} />
+      {/* What the review will deal, a bar a day (planAhead): today's is the
+          Study badge's number, never the whole of what is overdue. */}
+      <SectionLabel style={{ marginTop: 26 }}>The week ahead</SectionLabel>
+      <Bars testID="forecast" values={plan} labels={labels} hot={0}
+            onBar={(i) => setTip({ title: i === 0 ? "Today" : labels[i], value: String(plan[i]),
+              lines: [i === 0 ? "Cards in today's review, the number on the Study tab."
+                              : `Cards your review will deal that day, at most ${perDayGoal}.`,
+                      waiting ? `${waiting} more are waiting their turn after this week.` : null].filter(Boolean) })} />
 
       <SectionLabel style={{ marginTop: 26 }}>Cards answered</SectionLabel>
       {week ? (

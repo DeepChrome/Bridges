@@ -46,9 +46,12 @@ it("All the forms starts at once with every case in play", async () => {
   expect(screen.queryByTestId("drill-options")).toBeNull();
 });
 
-it("Your words asks nothing of words below 40, and says so", async () => {
-  await open({ seen: {} }, { type: "cases" });
+/* A learner holding too few words is asked about the chapter they are on,
+   not shown a dead end (read off the emulator, 2026-11-28: Mixed opened on
+   "No words at 40 yet"). Still their own chapter, never the course at large. */
+it("with too few held words, Your words is the chapter reached", async () => {
+  await open({ seen: {} }, { type: "mixed" });
   await act(async () => { fireEvent.press(await screen.findByTestId("drill-apply")); });
-  expect(await screen.findByText("No words at 40 yet")).toBeTruthy();
-  expect(screen.queryByTestId("answer-block")).toBeNull();
+  expect(await screen.findByTestId("answer-block")).toBeTruthy();
+  expect(screen.queryByText("No words yet")).toBeNull();
 });

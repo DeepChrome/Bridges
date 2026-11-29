@@ -95,7 +95,9 @@ describe("a list round with a way back", () => {
      when I'm pressing easy"). Until then it was dealt and its grade thrown
      away as "practice" — which is what hid the repeat and froze the score. */
   const answeredToday = () => ({ recognise: { state: REVIEW, s: 2.3, d: 5, reps: 3, lapses: 0, steps: 0,
-                                              lastAt: Date.now() - 30 * 60000, dueAt: Date.now() + 2 * DAY } });
+                                              // A second ago, not half an hour: for thirty minutes after the day rolls,
+                                              // "half an hour ago" was yesterday and this failed on correct code.
+                                              lastAt: Date.now() - 1000, dueAt: Date.now() + 2 * DAY } });
   it("leaves out a card answered today that is scheduled out", () => {
     const st = { ...base, flash: ["recognise"], seen: { "город": answeredToday() } };
     const s = sessionFor(st, { round: "list", words: ["город", "хотеть"], title: "Gaps" });

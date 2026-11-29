@@ -14,7 +14,7 @@ import { wordIndex } from "../worddrills";
 import {
   L, UN, STAGES, DRILL_PASS, SHADOW_PASS, drillPool,
   chapterWords, irregularWords, knownPool, skillWeight,
-  reachedUnits, grammarKey,
+  reachedUnits, grammarKey, idxOfWord,
 } from "../data";
 import { pairDrill } from "@core/alphabet";
 import { skillOfKind } from "@core/skills";
@@ -25,6 +25,8 @@ import { scoreOf, bestOf } from "./shared";
 /* Pairs in one run of the pronunciation drill: five heard and five said, which
    is about a minute and a half and does not outstay a contrast. */
 export const SOUND_DRILL_N = 10;
+/* Fewer held words than this and "Your words" takes in the chapters reached. */
+export const OWN_POOL_MIN = 20;
 
 /* The drills whose words can break the rules in a way the drill asks about:
    a verb's conjugation and its aspect partner, a noun's cases. */
@@ -319,7 +321,17 @@ export function DrillFlow({ route, navigation }) {
     if (!ready) return null;
     const odd = irregularOnly ? new Set(irregularWords()) : null;
     const narrow = (pool) => (odd ? pool.filter((i) => odd.has(i)) : pool);
-    const pool = narrow(chapters.length ? chapterWords(chapters) : knownPool(st));
+    /* Too few held words to make a drill of (a new learner, or a profile
+       moved to a new phone) is not a dead end: the words they have met and
+       the chapters they have reached stand in — still theirs, never the
+       course at large (the owner, 2026-11-28: "focused on the chapter's
+       words, previously exposed to words"). Read off the emulator, where
+       Mixed opened on "No words at 40 yet". */
+    const own = knownPool(st);
+    const mineNow = own.length >= OWN_POOL_MIN ? own : [...new Set(own
+      .concat(Object.keys(st.seen || {}).map(idxOfWord).filter((i) => i >= 0))
+      .concat(reachedUnits(st).flatMap((u) => u.w || [])))];
+    const pool = narrow(chapters.length ? chapterWords(chapters) : mineNow);
     // An empty pool means "anything" to the generators (withPool), which is
     // exactly the random words this must not ask; empty is no questions.
     if (!pool.length) return [];
@@ -359,7 +371,7 @@ export function DrillFlow({ route, navigation }) {
       <>
         {/* Under "Your words", say why: no word is at 40 yet, and the cog's
             chapters are the way in until one is. */}
-        <Done title={mine ? "No words at 40 yet" : "No questions available"}
+        <Done title={mine ? "No words yet" : "No questions available"}
               detail={mine ? "Pick chapters in Options" : undefined}
               onBack={() => navigation.goBack()}
               onAgain={openCog} againLabel="Options" />

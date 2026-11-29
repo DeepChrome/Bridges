@@ -590,11 +590,22 @@ export function Video({ route, navigation }) {
         one after. */}
     <Screen scroll={false} fill footer={
       <Btn block kind="pri" testID="video-continue" label="Continue" onPress={finish} />}>
+      {/* A screen that does not scroll has no padding of its own (ui.js
+          Screen), and the title and transcript sat against the glass (read
+          off the emulator, 2026-11-28). */}
+      <View testID="video-page" style={{ flex: 1, paddingHorizontal: space.pad }}>
       <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 8 }}>
         <View style={{ flex: 1 }}>
-          <Title sub={[v.ch, minutes(v.dur), unit ? unit.name : null, watched ? "watched" : null].filter(Boolean).join(" · ")}>
-            {short(v.title)}
-          </Title>
+          {film ? (
+            <Title sub={[`${film.film.title} · Part ${film.part.n} of ${film.film.parts.length}`, minutes(v.dur),
+                         watched ? "watched" : null].filter(Boolean).join(" · ")}>
+              {film.part.title}
+            </Title>
+          ) : (
+            <Title sub={[v.ch, minutes(v.dur), unit ? unit.name : null, watched ? "watched" : null].filter(Boolean).join(" · ")}>
+              {short(v.title)}
+            </Title>
+          )}
         </View>
         <Heart on={isFave(st, v.id)} testID={`fave-${v.id}`} size={44}
                onPress={() => update((p) => toggleFave(p, v.id))} />
@@ -630,6 +641,7 @@ export function Video({ route, navigation }) {
                         onWord={(w) => { if (player.current) player.current.pause(); if (wordsCtx) wordsCtx.open(w); }} />
           : <Muted style={{ marginTop: 8 }}>No transcript for this one.</Muted>
       ) : null}
+      </View>
     </Screen>
     </View>
   );

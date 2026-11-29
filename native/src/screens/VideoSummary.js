@@ -1,11 +1,11 @@
 /* The summary before a video: what it holds, and all of it as flashcards. */
 
-import React from "react";
+import React, { useState } from "react";
 import { StackActions } from "@react-navigation/native";
 import { useSession } from "../session";
 import { View } from "react-native";
 import Svg, { Path } from "react-native-svg";
-import { Screen, Btn, Title, Muted, List, Row, SectionLabel, Text, IconButton } from "../ui";
+import { Screen, Btn, Title, Muted, List, Row, SectionLabel, Text, IconButton, Bubble } from "../ui";
 import { useTheme } from "../theme";
 import { Linked } from "../words";
 import { filmOf } from "../films";
@@ -35,6 +35,7 @@ export function VideoSummary({ route, navigation }) {
                  text: linesText(words.map((w) => { const i = idxOfWord(w); return i >= 0 ? { ru: L[i].w, en: firstSense(L[i]) } : { ru: w }; })
                    .concat(lines.map((l) => ({ ru: l.ru, en: l.en })))) } : null);
   const t = useTheme();
+  const [point, setPoint] = useState(null);
   if (!v) return null;
   /* A film's part (films.js): its place in the film, what to listen for, and
      the lines the player will stop on — each opens the video at that line. */
@@ -63,11 +64,13 @@ export function VideoSummary({ route, navigation }) {
               <SectionLabel gap>Lines to catch</SectionLabel>
               <List>
                 {film.part.moments.map((m, k) => (
-                  <Row key={k} testID={`film-moment-${k}`}>
+                  /* The line and its English; what it shows is behind a tap on
+                     the row (§30bu: a label on the screen, its sentence in a
+                     bubble), and is what the player says when it stops there. */
+                  <Row key={k} testID={`film-moment-${k}`} onPress={m.point ? () => setPoint(m) : undefined}>
                     <View style={{ flex: 1 }}>
                       <Linked text={m.ru} />
                       <Muted size={13} style={{ marginTop: 2 }}>{m.en}</Muted>
-                      {m.point ? <Text style={{ color: t.ink2, fontSize: 13, marginTop: 4 }}>{m.point}</Text> : null}
                     </View>
                     <IconButton testID={`film-moment-play-${k}`} label={`Play from ${clock(m.t)}`}
                                 onPress={() => navigation.navigate("Video", { videoId: v.id, at: m.t, viaSummary: true })}>
@@ -76,6 +79,11 @@ export function VideoSummary({ route, navigation }) {
                   </Row>
                 ))}
               </List>
+              {point ? (
+                <Bubble testID="film-point" title={point.ru} onClose={() => setPoint(null)}>
+                  <Text style={{ color: t.ink, fontSize: 16 }}>{point.point}</Text>
+                </Bubble>
+              ) : null}
             </>
           ) : null}
         </>

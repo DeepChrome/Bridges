@@ -18,7 +18,7 @@ import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import Svg, { Path } from "react-native-svg";
 
 import { SessionProvider, useSession } from "./src/session";
-import { palette, fontFiles, faceFor } from "./src/theme";
+import { palette, fontFiles, faceFor, look, chromeOf } from "./src/theme";
 import { loadAppearance, useScheme, useThemeId } from "./src/appearance";
 import { hidesTabBar, profileDepth } from "./src/fullscreen";
 import { Loading, HeaderTitle, Text } from "./src/ui";
@@ -153,7 +153,7 @@ function HomeButton({ off = false }) {
   const p = palette(scheme);
   return (
     <HeaderButton testID="home-button" label="Home, the path" off={off} onPress={() => { if (!off) goHome(); }}>
-      <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={p.ink2}
+      <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={chromeOf(p).ink2}
            strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round">
         <Path d="M4 11 12 4l8 7M6 10v9h12v-9M10 19v-5h4v5" />
       </Svg>
@@ -182,6 +182,9 @@ function HeaderRight({ navigation, route }) {
    lose the only cue that says which direction you just went. */
 const withMe = ({ navigation, route }) => ({
   headerRight: () => <HeaderRight navigation={navigation} route={route} />,
+  // A tab's own first screen is titled by the platform, which knows nothing
+  // of a look that sets titles in capitals (Metro): there it is ours.
+  ...(look.caps ? { headerTitle: ({ children }) => <HeaderTitle title={children} /> } : null),
   headerBackButtonDisplayMode: "minimal",
   animation: "slide_from_right",
   animationDuration: 260,
@@ -604,6 +607,26 @@ function TabShell() {
   // Anki shows beside a deck, so the pile is known before it is opened.
   const { st } = useSession();
   const due = dueCount(st);
+  const chrome = chromeOf(p);
+  /* A look whose tab bar is words (Metro, themes.js): no icons, the names in
+     capitals, the current one underlined in the accent; what is due rides on
+     the word, since there is no icon to badge. */
+  const words = look.tabs === "text";
+  const wordLabel = (name, extra) => ({ focused }) => (
+    <View style={{ alignItems: "center", justifyContent: "center", height: 40, alignSelf: "stretch" }}>
+      <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}
+            style={{ color: focused ? chrome.ink : chrome.ink3, fontWeight: "600", fontSize: 13,
+                     letterSpacing: extra ? 0.6 : 1.6, textTransform: "uppercase" }}>
+        {extra ? `${name} ${extra}` : name}
+      </Text>
+      <View style={{ height: 4, width: 44, marginTop: 4,
+                     backgroundColor: focused ? chrome.accent : "transparent" }} />
+    </View>
+  );
+  const wordTab = (name, extra) => (words
+    ? { tabBarLabel: wordLabel(name, extra), tabBarIcon: () => null, tabBarIconStyle: { display: "none" },
+        tabBarBadge: undefined }
+    : null);
   return (
     <Tabs.Navigator
       /* A tab press lands on the tab's own screen, never on a profile left
@@ -617,16 +640,16 @@ function TabShell() {
       })}
       screenOptions={({ route }) => ({
         headerShown: false,
-        tabBarActiveTintColor: p.brand,
-        tabBarInactiveTintColor: p.ink3,
+        tabBarActiveTintColor: words ? chrome.ink : p.brand,
+        tabBarInactiveTintColor: chrome.ink3,
         tabBarHideOnKeyboard: true,
         // Inside a run the tabs are an escape hatch across the bottom of the
         // work; the header's back arrow is the way out that keeps your place.
         tabBarStyle: hidesTabBar(getFocusedRouteNameFromRoute(route))
           ? { display: "none" }
           : {
-            backgroundColor: p.surface,
-            borderTopWidth: 1, borderTopColor: p.line,
+            backgroundColor: chrome.bg,
+            borderTopWidth: 1, borderTopColor: chrome.line,
             height: 58 + insets.bottom,
             paddingBottom: insets.bottom + 6,
             paddingTop: 6,
@@ -639,16 +662,17 @@ function TabShell() {
       })}
     >
       <Tabs.Screen name="Learn" component={LearnStack}
-                   options={{ tabBarIcon: LearnIcon }} />
+                   options={{ tabBarIcon: LearnIcon, ...wordTab("Map") }} />
       <Tabs.Screen name="Study" component={StudyStack}
                    options={{ tabBarIcon: StudyIcon, tabBarBadge: due > 0 ? (due > 999 ? "999+" : due) : undefined,
-                              tabBarBadgeStyle: { backgroundColor: p.brand, color: p.brandOn, fontSize: 11 } }} />
+                              tabBarBadgeStyle: { backgroundColor: p.brand, color: p.brandOn, fontSize: 11 },
+                              ...wordTab("Cards", due > 0 ? (due > 999 ? "999+" : due) : null) }} />
       <Tabs.Screen name="Practice" component={PracticeStack}
-                   options={{ tabBarIcon: PracticeIcon }} />
+                   options={{ tabBarIcon: PracticeIcon, ...wordTab("Drill") }} />
       <Tabs.Screen name="Immerse" component={ImmerseStack}
-                   options={{ tabBarIcon: ImmerseIcon }} />
+                   options={{ tabBarIcon: ImmerseIcon, ...wordTab("Watch") }} />
       <Tabs.Screen name="Search" component={SearchStack}
-                   options={{ tabBarIcon: SearchIcon }} />
+                   options={{ tabBarIcon: SearchIcon, ...wordTab("Find") }} />
     </Tabs.Navigator>
   );
 }
@@ -662,8 +686,10 @@ export default function App() {
   const base = scheme === "light" ? DefaultTheme : DarkTheme;
   const navTheme = {
     ...base,
-    colors: { ...base.colors, background: p.bg, card: p.surface, text: p.ink,
-              border: p.line, primary: p.brand },
+    // The header is the chrome's (theme.js chromeOf): the page's own surface
+    // in every theme but one that brings its own bars.
+    colors: { ...base.colors, background: p.bg, card: chromeOf(p).bg, text: chromeOf(p).ink,
+              border: chromeOf(p).line, primary: p.brand },
     // Headers and tab labels in the app's face too (React Navigation 7 reads
     // its fonts from the theme). Weight "400" on every one: each face is one
     // file, and Android drops a family asked for a weight it lacks (§30bj).
@@ -716,7 +742,7 @@ export default function App() {
                                onStateChange={() => leftFor(currentRouteKey())}>
             <WordsProvider>
               <Shell key={themeId} />
-              <StatusBar style={scheme === "light" ? "dark" : "light"} />
+              <StatusBar style={look.chrome ? "light" : scheme === "light" ? "dark" : "light"} />
             </WordsProvider>
           </NavigationContainer>
         </SessionProvider>

@@ -17,7 +17,7 @@
 import React, { useEffect, useState } from "react";
 import { View, Pressable } from "react-native";
 import Svg, { Path, Circle } from "react-native-svg";
-import { useTheme } from "./theme";
+import { useTheme, useChrome } from "./theme";
 import { Avatar } from "./ui";
 import { useSession } from "./session";
 import { navRef } from "./words";
@@ -85,7 +85,7 @@ const Glyph = ({ color, children }) => (
 );
 
 function HelpButton({ route }) {
-  const t = useTheme();
+  const t = useChrome();
   const [open, setOpen] = useState(false);
   const name = route && route.name;
   const has = !!HELP[name] || aiOffered();
@@ -112,7 +112,7 @@ export function openFeedback(from) {
   navRef.navigate("Feedback", { from, about: screenAbout() });
 }
 function FlagButton({ route }) {
-  const t = useTheme();
+  const t = useChrome();
   /* Faint on the report itself: pressed there it would open a second report
      about the form, in place of what the first one is about. Guarded in the
      handler too, since a test's press reaches a wrapper's own prop (§23). */
@@ -128,7 +128,7 @@ function FlagButton({ route }) {
 }
 
 function OptionsButton({ route }) {
-  const t = useTheme();
+  const t = useChrome();
   const entry = useOptionsFor(route);
   return (
     <HeaderButton testID="options-button" label={entry ? entry.label : "No options here"} off={!entry}

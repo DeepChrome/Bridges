@@ -87,3 +87,19 @@ export const mono = {
 };
 
 export const palette = (scheme) => (scheme === "dark" ? dark : light);
+
+/* Metro: the Moscow metro's poster — cream paper, black ink, the red line.
+   The brand is the ink itself (a primary button is a black slab); red is the
+   pen, the links and what the Metro theme draws for itself (themes.js look). */
+export const metro = {
+  bg: "#F1E7D3", surface: "#FAF3E3", surface2: "#E7DBC2", surface3: "#D3C5A6",
+  ink: "#171512", ink2: "#3D372C", ink3: "#5A513E",
+  line: "#C9BC9E", lineSoft: "#DFD3B8",
+  brand: "#171512", brandInk: "#B3221A", brandBg: "#F5D9CE", brandDim: "#000000",
+  good: "#1F6A38", goodBg: "#DCEAD3", goodDim: "#174F2A",
+  bad: "#B3261E", badBg: "#F6DCD4", badDim: "#8F1C16",
+  info: "#1F4FA8", infoBg: "#DAE2F2",
+  warn: "#8F6200",
+  brandOn: "#F1E7D3", goodOn: "#FFFFFF", badOn: "#FFFFFF",
+  pen: "#D62B1F",
+};

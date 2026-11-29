@@ -31,7 +31,8 @@ def features_of(table, langsys):
 """Two vowels have no anchor at all — я and Ю — and я takes the stress often
 («моя́», «меня́»). Each gets the anchors of a letter shaped like it (а, О),
 moved over by half the difference in width so the mark sits on its middle."""
-TEMPLATES = {0x44F: 0x430, 0x42E: 0x41E}
+# Oswald (the Metro theme's display face) lacks all four; Inter only the first two.
+TEMPLATES = {0x44F: 0x430, 0x42E: 0x41E, 0x44E: 0x43E, 0x42F: 0x410}
 
 
 def add_anchors(font):
@@ -70,10 +71,12 @@ def patch(path, check):
     font = TTFont(path)
     gpos = font["GPOS"].table
     scripts = {sr.ScriptTag: sr.Script for sr in gpos.ScriptList.ScriptRecord}
-    if "DFLT" not in scripts or "cyrl" not in scripts:
-        return f"{path}: no DFLT or cyrl script; nothing to do"
+    if "DFLT" not in scripts:
+        return f"{path}: no DFLT script; nothing to do", False
     want = list(scripts["DFLT"].DefaultLangSys.FeatureIndex)
-    cyrl = scripts["cyrl"]
+    # A font with no Cyrillic script of its own (Oswald) is shaped by the
+    # default one, which is where its marks already are: only anchors to add.
+    cyrl = scripts.get("cyrl", scripts["DFLT"])
     systems = [cyrl.DefaultLangSys] + [r.LangSys for r in cyrl.LangSysRecord]
     changed = 0
     for ls in systems:

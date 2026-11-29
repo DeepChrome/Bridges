@@ -21,7 +21,7 @@ function Probe() {
 const probe = () => screen.getByTestId("probe").props.accessibilityLabel;
 
 it("every theme is a whole palette, a usable radius scale and a bundled face", async () => {
-  expect(THEMES.map((t) => t.id)).toEqual(expect.arrayContaining(["classic", "paper", "aurora", "mono"]));
+  expect(THEMES.map((t) => t.id)).toEqual(expect.arrayContaining(["classic", "paper", "aurora", "mono", "metro"]));
   const keys = Object.keys(dark).sort();
   for (const th of THEMES) {
     for (const s of ["light", "dark"]) expect(Object.keys(th.palettes[s]).sort()).toEqual(keys);

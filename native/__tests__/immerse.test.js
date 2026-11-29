@@ -7,13 +7,13 @@
    same file drawing into a dead root (CLAUDE.md §23). */
 
 import React from "react";
-import { render, screen, fireEvent, act, waitFor } from "@testing-library/react-native";
+import { render, screen, fireEvent, act, waitFor, within } from "@testing-library/react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import { SessionProvider, useSession } from "../src/session";
 import { flushState } from "../src/store";
 import { Immerse, VideoHistory } from "../src/screens/Immerse";
-import { Video, VideoOverlay, VIDEO_SPEEDS } from "../src/screens/Video";
+import { Video, VideoBar, VideoSettings, VIDEO_SPEEDS } from "../src/screens/Video";
 import { videos } from "../src/data";
 import { DEFAULT_SKIP } from "../src/video";
 import { setVideoPosition, openedVideo, watchHistory, videoPosition, libraryState,
@@ -196,11 +196,12 @@ describe("the library", () => {
 describe("the player", () => {
   /* The player starts on arrival (the owner, 2026-10-06: "no play video
      button"), from where it was stopped, with a way back to the beginning. */
-  it("plays on arrival, and offers the beginning when it resumed", async () => {
+  it("plays on arrival, and offers the beginning from the cog", async () => {
     await withProfile(<Video route={{ params: { videoId: a.id } }} navigation={nav} />,
       { ui: {}, videos: { [a.id]: { opened: 1000, at: 192000 } } });
     expect(screen.getByTestId("yt-player")).toBeTruthy();
     expect(screen.queryByTestId("video-play")).toBeNull();
+    await act(async () => { fireEvent.press(screen.getByTestId("video-cog")); });
     await act(async () => { fireEvent.press(screen.getByTestId("video-restart")); });
     expect(global.__seek).toHaveBeenCalledWith(0, 0);
   });
@@ -210,30 +211,30 @@ describe("the player", () => {
     expect(watchHistory()[0].id).toBe(b.id);
   });
 
-  /* The transport sits over the picture, maximised or not (the owner,
-     2026-10-05): back and forward five seconds always in the corner, the rest
-     on a touch — play/pause, speed, the cog — and no row under the player. */
-  it("puts back 5 and forward 5 over the picture always, the rest on a touch", async () => {
+  /* Nothing is drawn on the picture (the owner, 2026-11-29: "zero popups or
+     controls floating on the screen of any kind"): one invisible touch layer
+     over it, and under it a bar with the position and the cog that holds the
+     rest. */
+  it("draws nothing over the picture: a touch layer, and the bar and cog under it", async () => {
     await withProfile(<Video route={{ params: { videoId: a.id } }} navigation={nav} />);
-    // Every press awaited inside act: an un-awaited one overlapping the others
-    // left the renderer a render behind and broke the tests after this one.
     const press = (id) => act(async () => { fireEvent.press(screen.getByTestId(id)); });
-    expect(screen.getByTestId("video-overlay")).toBeTruthy();
-    // By the set skip (video.js skipMsOf), the default here.
-    await press("overlay-back5");
-    expect(global.__skip).toHaveBeenCalledWith(-DEFAULT_SKIP * 1000, 0, 0);
-    await press("overlay-fwd5");
-    expect(global.__skip).toHaveBeenCalledWith(DEFAULT_SKIP * 1000, 0, 0);
-    expect(screen.getByTestId("overlay-scrub")).toBeTruthy();
-    // Paused (the player has not reported playing), the rest stay up.
-    await press("overlay-toggle");
+    const touch = screen.getByTestId("video-touch");
+    // The layer has no children: no button, no icon, no flash, no bar.
+    expect(touch.children.length).toBe(0);
+    for (const id of ["overlay-back5", "overlay-fwd5", "overlay-toggle", "overlay-cog", "overlay-scrub",
+                      "overlay-rate", "overlay-flash"]) expect(screen.queryByTestId(id)).toBeNull();
+    // A tap pauses or plays.
+    await press("video-touch");
     expect(global.__toggle).toHaveBeenCalled();
-    expect(screen.getByTestId("overlay-rate").props.children).toBe("1×");
-    await press("overlay-faster");
-    expect(screen.getByTestId("overlay-rate").props.children).toBe("1.25×");
-    await press("overlay-slower");
-    await press("overlay-slower");
-    expect(screen.getByTestId("overlay-rate").props.children).toBe("0.75×");
+    // The scrubber and the cog are under the picture, not in it.
+    expect(within(screen.getByTestId("video-bar")).getByTestId("video-scrub")).toBeTruthy();
+    await press("video-cog");
+    expect(screen.getByTestId("video-rate").props.children).toBe("1×");
+    await press("video-faster");
+    expect(screen.getByTestId("video-rate").props.children).toBe("1.25×");
+    await press("video-slower");
+    await press("video-slower");
+    expect(screen.getByTestId("video-rate").props.children).toBe("0.75×");
     expect(global.__rate).toHaveBeenLastCalledWith(0.75);
   });
 
@@ -242,47 +243,27 @@ describe("the player", () => {
     function Host() {
       const [r, setR] = React.useState(1);
       const player = React.useRef({ rate, skip: jest.fn(), toggle: jest.fn() });
-      return <VideoOverlay player={player} playing={false} rate={r} onRate={setR}
-                           full={false} onFull={() => {}} onCog={() => {}} />;
+      return <VideoSettings videoId="x" captions onCaptions={() => {}} onClose={() => {}}
+                            player={player} rate={r} onRate={setR} />;
     }
     await render(<Host />);
-    const label = () => screen.getByTestId("overlay-rate").props.children;
-    await act(async () => { fireEvent.press(screen.getByTestId("overlay-faster")); });
+    const label = () => screen.getByTestId("video-rate").props.children;
+    await act(async () => { fireEvent.press(screen.getByTestId("video-faster")); });
     expect(label()).toBe("1.25×");
-    await act(async () => { fireEvent.press(screen.getByTestId("overlay-slower")); });
-    await act(async () => { fireEvent.press(screen.getByTestId("overlay-slower")); });
+    await act(async () => { fireEvent.press(screen.getByTestId("video-slower")); });
+    await act(async () => { fireEvent.press(screen.getByTestId("video-slower")); });
     expect(label()).toBe("0.75×");
     expect(rate).toHaveBeenLastCalledWith(0.75);
-    for (let k = 0; k < 6; k++) await act(async () => { fireEvent.press(screen.getByTestId("overlay-slower")); });
+    for (let k = 0; k < 6; k++) await act(async () => { fireEvent.press(screen.getByTestId("video-slower")); });
     expect(label()).toBe(`${VIDEO_SPEEDS[0]}×`);            // stops at the slowest
-  });
-
-  /* Playing, everything but the five-second skips leaves after a moment, and
-     a touch on the picture brings it back. */
-  it("hides the rest of the controls shortly after a touch while playing", async () => {
-    jest.useFakeTimers();
-    try {
-      const player = { current: { rate: jest.fn(), skip: jest.fn(), toggle: jest.fn() } };
-      await render(<VideoOverlay player={player} playing rate={1} onRate={() => {}}
-                                 full={false} onFull={() => {}} onCog={() => {}} />);
-      expect(screen.queryByTestId("overlay-toggle")).toBeNull();
-      expect(screen.getByTestId("overlay-back5")).toBeTruthy();
-      await act(async () => { fireEvent.press(screen.getByTestId("overlay-touch")); });
-      expect(screen.getByTestId("overlay-toggle")).toBeTruthy();
-      expect(screen.getByTestId("overlay-cog")).toBeTruthy();
-      await act(async () => { jest.advanceTimersByTime(2000); });
-      expect(screen.queryByTestId("overlay-toggle")).toBeNull();
-      expect(screen.getByTestId("overlay-fwd5")).toBeTruthy();
-    } finally { jest.useRealTimers(); }
   });
 
   /* The scrubber seeks once, on release, to where the finger let go. */
   it("seeks from the scrubber on release", async () => {
     const seekTo = jest.fn();
     const player = { current: { rate: jest.fn(), skip: jest.fn(), toggle: jest.fn(), seekTo } };
-    await render(<VideoOverlay player={player} playing={false} rate={1} onRate={() => {}} length={100000}
-                               full={false} onFull={() => {}} onCog={() => {}} />);
-    const bar = screen.getByTestId("overlay-scrub");
+    await render(<VideoBar player={player} length={100000} onCog={() => {}} />);
+    const bar = screen.getByTestId("video-scrub");
     await act(async () => { fireEvent(bar, "layout", { nativeEvent: { layout: { width: 200 } } }); });
     await act(async () => { fireEvent(bar, "responderGrant", { nativeEvent: { locationX: 50 } }); });
     expect(seekTo).not.toHaveBeenCalled();
@@ -293,17 +274,11 @@ describe("the player", () => {
   /* The cog: subtitles (on by default) and a way out to YouTube. */
   it("turns subtitles off from the cog, and remembers", async () => {
     await withProfile(<Video route={{ params: { videoId: a.id } }} navigation={nav} />);
-    await act(async () => { fireEvent.press(screen.getByTestId("overlay-cog")); });
+    await act(async () => { fireEvent.press(screen.getByTestId("video-cog")); });
     expect(screen.getByTestId("video-captions").props.value).toBe(true);
     expect(screen.getByTestId("video-youtube")).toBeTruthy();
     await act(async () => { fireEvent(screen.getByTestId("video-captions"), "valueChange", false); });
     expect(global.__captions).toHaveBeenLastCalledWith(false);
     expect(libraryState().cc).toBe(false);
-  });
-
-  it("starts at the beginning when it was never played", async () => {
-    await withProfile(<Video route={{ params: { videoId: a.id } }} navigation={nav} />);
-    expect(screen.getByTestId("yt-player")).toBeTruthy();
-    expect(screen.queryByTestId("video-restart")).toBeNull();
   });
 });

@@ -1,5 +1,5 @@
-/* The video player: the transport over the picture, its settings sheet, and
-   the page the transcript rolls under. */
+/* The video player: the bare picture and its taps, the bar and cog under it,
+   the cog's sheet, and the page the transcript rolls under. */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { View, Pressable, Linking, BackHandler, useWindowDimensions, Platform } from "react-native";
@@ -9,7 +9,7 @@ import { setStatusBarHidden } from "expo-status-bar";
 import { YouTube } from "../youtube";
 import { useSession } from "../session";
 import { useTheme, radius, space } from "../theme";
-import { Screen, List, Row, Btn, Pill, Muted, Title, Sheet, Text, COG_PATH, RowText, ToggleRow } from "../ui";
+import { Screen, List, Row, Btn, Pill, Muted, Title, Sheet, Text, COG_PATH, RowText, ToggleRow, IconButton } from "../ui";
 import { markComponent, videoById, videoWatched, unitById, transcriptOf, transcriptEnOf, nextRoute, idxOfWord,
          goalOpts } from "../data";
 import { tackOn } from "@core/queue";
@@ -32,11 +32,10 @@ import { Linked } from "../words";
    doesn't have to interact with the video itself"). The speeds are the IFrame
    API's own steps; the label is the rate the player reports back. */
 export const VIDEO_SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
-/* Two taps on one half of the picture inside this are a skip, YouTube's own
-   gesture (the owner, 2026-11-18): the left half back, the right half
+/* Two taps on one side of the picture inside this are a skip, YouTube's own
+   gesture (the owner, 2026-11-18): the left side back, the right side
    forward, by the seconds set in Settings (video.js skipMsOf). */
-const DOUBLE_TAP_MS = 300;
-const FLASH_MS = 600;
+export const DOUBLE_TAP_MS = 300;
 
 /* What a press on the transport does. */
 export function videoActions(player, rate, onRate) {
@@ -53,197 +52,141 @@ export function videoActions(player, rate, onRate) {
   };
 }
 
-/* The transport over the picture, maximised or not (the owner, 2026-10-05:
-   "use the overlay… even if it's not maximized (with the scroller too)"). A
-   row of buttons under the player covered the subtitles and took a band of the
-   screen; this sits in the corners instead.
+/* Nothing is drawn on the picture (the owner, 2026-11-29: "zero popups or
+   controls floating on the screen of any kind… Just the standard main controls
+   of tap the middle to pause and double tap the sides to fast forward and
+   rewind. Have everything else cleanly hidden in a controls cogwheel below
+   the player. That way when we pause, we can still clearly see the video and
+   subtitles provided by the video"). The buttons that sat in its corners
+   (2026-10-05) covered the burned-in subtitles exactly when a learner paused
+   to read them.
 
-   Two layers, by how often they are wanted:
-   - always there: back and forward five seconds, bottom left, and a thin
-     translucent bar along the foot of the picture — "The 5 second
-     forward/back can always stay visible in the corner".
-   - on a touch, for `OVERLAY_HIDE_MS`: play/pause in the middle, speed bottom
-     right, the cog and maximise top right, and the bar's handle — "I only want
-     the cursor/settings/speed to pop up for a short period of time when the
-     user touches the screen (like one second)". While paused they stay, or
-     there would be no way to see how to start it again.
-
-   White on a dark veil, whatever the theme: they sit on the video, not on the
-   app. The position arrives through `onTick` rather than a prop, so four
-   reports a second redraw this and nothing else on the screen. */
-const OVERLAY_HIDE_MS = 1500;
-const SCRUB_PAD = 10;          // the bar's inset from the picture's sides
-function OverlayButton({ testID, label, onPress, children, size = 40 }) {
-  return (
-    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label}
-               onPress={onPress} hitSlop={6}
-               style={({ pressed }) => ({ minWidth: size, height: size, borderRadius: size / 2, paddingHorizontal: 8,
-                 alignItems: "center", justifyContent: "center",
-                 backgroundColor: pressed ? "rgba(0,0,0,0.7)" : "rgba(0,0,0,0.42)" })}>
-      {children}
-    </Pressable>
-  );
-}
-
-/* The thin bar: where the video is, and a place to drag to somewhere else.
-   The seek happens on release, once — a seek per move would make the player
-   chase the finger and stutter. */
-function Scrubber({ pos, len, active, onSeek, onTouch }) {
+   So the picture is one invisible touch layer, in thirds: a tap in the middle
+   pauses or plays at once; two taps on a side third inside DOUBLE_TAP_MS skip
+   back or forward by the Settings amount, and a single tap there pauses or
+   plays once that window has passed. No flash, no icon, no bar. The WebView
+   under it never sees a touch, so YouTube draws nothing of its own either. */
+export function VideoOverlay({ player, skipMs = DEFAULT_SKIP * 1000 }) {
   const [width, setWidth] = useState(0);
-  const [drag, setDrag] = useState(null);
-  const frac = (x) => Math.min(1, Math.max(0, x / Math.max(1, width)));
-  const shown = drag !== null ? drag : (len > 0 ? Math.min(1, pos / len) : 0);
-  const thick = active || drag !== null;
-  return (
-    <View testID="overlay-scrub" accessibilityRole="adjustable" accessibilityLabel="Position in the video"
-          accessibilityValue={{ min: 0, max: Math.round(len / 1000), now: Math.round(pos / 1000) }}
-          onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
-          onStartShouldSetResponder={() => len > 0}
-          onResponderTerminationRequest={() => false}
-          onResponderGrant={(e) => { onTouch(); setDrag(frac(e.nativeEvent.locationX)); }}
-          onResponderMove={(e) => { onTouch(); setDrag(frac(e.nativeEvent.locationX)); }}
-          onResponderRelease={(e) => {
-            const f = frac(e.nativeEvent.locationX);
-            setDrag(null);
-            onSeek(Math.round(f * len));
-          }}
-          onResponderTerminate={() => setDrag(null)}
-          /* The line sits on the picture's very edge: YouTube draws its
-             subtitles just above the bottom, and a line through the middle of
-             this touch strip ran through them (the emulator, 2026-10-05). */
-          style={{ position: "absolute", left: SCRUB_PAD, right: SCRUB_PAD, bottom: 0, height: 22,
-                   justifyContent: "flex-end", paddingBottom: 2 }}>
-      <View pointerEvents="none"
-            style={{ height: thick ? 4 : 3, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.22)" }}>
-        <View style={{ width: `${shown * 100}%`, height: "100%", borderRadius: 2,
-                       backgroundColor: "rgba(255,255,255,0.6)" }} />
-      </View>
-      {thick ? (
-        <View pointerEvents="none"
-              style={{ position: "absolute", bottom: 0, left: shown * width - 5, width: 10, height: 10, borderRadius: 5,
-                       backgroundColor: "rgba(255,255,255,0.9)" }} />
-      ) : null}
-    </View>
-  );
-}
-
-/* The maximise glyph, and its way back. */
-const MAXIMISE = "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5";
-const MINIMISE = "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5";
-
-export function VideoOverlay({ player, playing, rate, onRate, onTick, length = 0, full, onFull, onCog,
-                               skipMs = DEFAULT_SKIP * 1000 }) {
-  const { step, skip, toggle } = videoActions(player, rate, onRate);
-  const [shown, setShown] = useState(false);
-  const [pos, setPos] = useState(0);
-  const [len, setLen] = useState(length);
-  const timer = useRef(null);
-  useEffect(() => onTick && onTick((ms, l) => { setPos(ms); if (l > 0) setLen(l); }), [onTick]);
-  const poke = () => {
-    setShown(true);
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => setShown(false), OVERLAY_HIDE_MS);
-  };
-  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
-  /* The double tap: which half, and when. A second tap on the same half
-     inside DOUBLE_TAP_MS skips and flashes the amount on that half for a
-     moment; a single tap shows or hides the controls as it always did. */
-  const [width, setWidth] = useState(0);
-  const lastTap = useRef({ t: 0, side: null });
-  const [flash, setFlash] = useState(null);                 // { side, text }
-  const flashTimer = useRef(null);
-  useEffect(() => () => { if (flashTimer.current) clearTimeout(flashTimer.current); }, []);
+  const last = useRef({ t: 0, side: null });
+  const single = useRef(null);
+  useEffect(() => () => { if (single.current) clearTimeout(single.current); }, []);
+  const toggle = () => { if (player.current) player.current.toggle(); };
   const secs = Math.round(skipMs / 1000);
-  const onPictureTap = (e) => {
+  const onTap = (e) => {
     const x = e && e.nativeEvent ? e.nativeEvent.locationX : undefined;
-    const side = width > 0 && typeof x === "number" ? (x < width / 2 ? "left" : "right") : null;
+    const side = width > 0 && typeof x === "number"
+      ? (x < width / 3 ? "left" : x > (2 * width) / 3 ? "right" : null) : null;
+    if (single.current) { clearTimeout(single.current); single.current = null; }
+    if (!side) { last.current = { t: 0, side: null }; toggle(); return; }
     const now = Date.now();
-    if (side && lastTap.current.side === side && now - lastTap.current.t < DOUBLE_TAP_MS) {
-      lastTap.current = { t: 0, side: null };
-      skip(side === "left" ? -skipMs : skipMs);
-      setFlash({ side, text: `${side === "left" ? "−" : "+"}${secs}s` });
-      if (flashTimer.current) clearTimeout(flashTimer.current);
-      flashTimer.current = setTimeout(() => setFlash(null), FLASH_MS);
-      poke();
+    if (last.current.side === side && now - last.current.t < DOUBLE_TAP_MS) {
+      last.current = { t: 0, side: null };
+      if (player.current) player.current.skip(side === "left" ? -skipMs : skipMs, 0, 0);
       return;
     }
-    lastTap.current = { t: now, side };
-    if (shown && playing) setShown(false); else poke();
+    last.current = { t: now, side };
+    single.current = setTimeout(() => { single.current = null; last.current = { t: 0, side: null }; toggle(); },
+      DOUBLE_TAP_MS);
   };
-  // Paused, the controls stay; playing, they leave shortly after a touch.
-  const up = shown || !playing;
-  const press = (fn) => () => { fn(); poke(); };
-  const white = "#fff";
-  const icon = (d, size = 20) => (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={white} strokeWidth={2.2}
-         strokeLinecap="round" strokeLinejoin="round"><Path d={d} /></Svg>
-  );
-  const label = (s) => <Text style={{ color: white, fontSize: 13, fontWeight: "700" }}>{s}</Text>;
-  const corner = { position: "absolute", flexDirection: "row", alignItems: "center", gap: 6 };
-  const edge = full ? 16 : 8;
   return (
-    <View testID="video-overlay" style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}>
-      {/* The picture: a tap shows the controls, or hides them when they are up. */}
-      <Pressable testID="overlay-touch" accessibilityLabel="Show controls"
-                 accessibilityHint={`Double tap the left half to go back ${secs} seconds, the right half to go forward`}
-                 style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}
-                 onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
-                 onPress={onPictureTap} />
-      {flash ? (
-        <View pointerEvents="none"
-              style={{ position: "absolute", top: 0, bottom: 0, [flash.side]: 0, width: "50%",
-                       alignItems: "center", justifyContent: "center" }}>
-          <View style={{ paddingHorizontal: 18, paddingVertical: 10, borderRadius: 99,
-                         backgroundColor: "rgba(0,0,0,0.55)" }}>
-            <Text testID="overlay-flash" style={{ color: white, fontSize: 17, fontWeight: "700" }}>{flash.text}</Text>
-          </View>
+    <Pressable testID="video-touch" accessibilityLabel="Play or pause"
+               accessibilityHint={`Double tap the left side to go back ${secs} seconds, the right side to go forward`}
+               style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}
+               onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+               onPress={onTap} />
+  );
+}
+
+/* Under the picture, never on it: where the video is, a place to drag to
+   somewhere else, and the cog that holds every other control. The seek happens
+   on release, once — a seek per move would make the player chase the finger
+   and stutter. The position arrives through `onTick` rather than a prop, so
+   four reports a second redraw this and nothing else on the screen. */
+export function VideoBar({ player, onTick, length = 0, onCog }) {
+  const t = useTheme();
+  const [pos, setPos] = useState(0);
+  const [len, setLen] = useState(length);
+  const [width, setWidth] = useState(0);
+  const [drag, setDrag] = useState(null);
+  useEffect(() => onTick && onTick((ms, l) => { setPos(ms); if (l > 0) setLen(l); }), [onTick]);
+  const frac = (x) => Math.min(1, Math.max(0, x / Math.max(1, width)));
+  const shown = drag !== null ? drag : (len > 0 ? Math.min(1, pos / len) : 0);
+  const at = drag !== null ? drag * len : pos;
+  return (
+    <View testID="video-bar" style={{ flexDirection: "row", alignItems: "center", gap: 10, marginTop: 4 }}>
+      <View testID="video-scrub" accessibilityRole="adjustable" accessibilityLabel="Position in the video"
+            accessibilityValue={{ min: 0, max: Math.round(len / 1000), now: Math.round(pos / 1000) }}
+            onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+            onStartShouldSetResponder={() => len > 0}
+            onResponderTerminationRequest={() => false}
+            onResponderGrant={(e) => setDrag(frac(e.nativeEvent.locationX))}
+            onResponderMove={(e) => setDrag(frac(e.nativeEvent.locationX))}
+            onResponderRelease={(e) => {
+              const ms = Math.round(frac(e.nativeEvent.locationX) * len);
+              setDrag(null);
+              setPos(ms);
+              if (player.current) player.current.seekTo(ms);
+            }}
+            onResponderTerminate={() => setDrag(null)}
+            style={{ flex: 1, height: 44, justifyContent: "center" }}>
+        <View pointerEvents="none" style={{ height: 4, borderRadius: 2, backgroundColor: t.surface3 }}>
+          <View style={{ width: `${shown * 100}%`, height: "100%", borderRadius: 2, backgroundColor: t.brand }} />
         </View>
-      ) : null}
-      <View style={[corner, { bottom: 18, left: edge }]}>
-        <OverlayButton testID="overlay-back5" label={`Back ${secs} seconds`} onPress={press(() => skip(-skipMs))}>{label(`−${secs}s`)}</OverlayButton>
-        <OverlayButton testID="overlay-fwd5" label={`Forward ${secs} seconds`} onPress={press(() => skip(skipMs))}>{label(`+${secs}s`)}</OverlayButton>
+        <View pointerEvents="none"
+              style={{ position: "absolute", top: 16, left: Math.max(0, shown * width - 6), width: 12, height: 12,
+                       borderRadius: 6, backgroundColor: t.brand }} />
       </View>
-      {up ? (
-        <>
-          <View pointerEvents="box-none"
-                style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0,
-                         alignItems: "center", justifyContent: "center" }}>
-            <OverlayButton testID="overlay-toggle" label={playing ? "Pause" : "Play"} size={52} onPress={press(toggle)}>
-              {playing ? icon("M9 5v14M15 5v14", 24)
-                : <Svg width={24} height={24} viewBox="0 0 24 24"><Path d="M7 5l12 7-12 7z" fill={white} /></Svg>}
-            </OverlayButton>
-          </View>
-          <View style={[corner, { top: edge, right: edge }]}>
-            <OverlayButton testID="overlay-cog" label="Video settings" onPress={() => { onCog(); poke(); }}>{icon(COG_PATH)}</OverlayButton>
-            <OverlayButton testID={full ? "overlay-exit" : "video-maximise"} label={full ? "Exit full screen" : "Full screen"}
-                           onPress={() => { onFull(!full); poke(); }}>{icon(full ? MINIMISE : MAXIMISE)}</OverlayButton>
-          </View>
-          <View style={[corner, { bottom: 18, right: edge }]}>
-            <OverlayButton testID="overlay-slower" label="Slower" onPress={press(() => step(-1))}>{icon("M6 12h12")}</OverlayButton>
-            <Text testID="overlay-rate" accessibilityLabel={`Speed ${rate} times`}
-                  style={{ color: white, fontSize: 13, fontWeight: "700", minWidth: 34, textAlign: "center",
-                           textShadowColor: "rgba(0,0,0,0.8)", textShadowRadius: 3 }}>{`${rate}×`}</Text>
-            <OverlayButton testID="overlay-faster" label="Faster" onPress={press(() => step(1))}>{icon("M12 6v12M6 12h12")}</OverlayButton>
-          </View>
-        </>
-      ) : null}
-      <Scrubber pos={pos} len={len} active={up} onTouch={poke}
-                onSeek={(ms) => { setPos(ms); if (player.current) player.current.seekTo(ms); }} />
+      <Muted testID="video-clock" size={12}>{`${clock(at)} / ${clock(len)}`}</Muted>
+      <IconButton testID="video-cog" label="Video controls" onPress={onCog}>
+        <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={t.ink2} strokeWidth={2}
+             strokeLinecap="round" strokeLinejoin="round"><Path d={COG_PATH} /></Svg>
+      </IconButton>
     </View>
   );
 }
 
-/* The cog's sheet (the owner, 2026-10-05: "just a little watch on YouTube
-   button there and subtitle controls"). Resolution and audio-only are not
-   here because the embedded player offers neither. */
-export function VideoSettings({ videoId, at, captions, onCaptions, onClose, stops, onStops }) {
+/* The cog's sheet: every control that is not a tap on the picture. Speed,
+   subtitles, a film's stops, full screen, back to the start, and the way to
+   YouTube. Resolution and audio-only are not here because the embedded player
+   offers neither. */
+export function VideoSettings({ videoId, at, captions, onCaptions, onClose, stops, onStops,
+                                player, rate = 1, onRate, full, onFull, onRestart }) {
   const t = useTheme();
+  const { step } = videoActions(player || { current: null }, rate, onRate || (() => {}));
+  const sign = (d, id, label) => (
+    <IconButton testID={id} label={label} onPress={() => step(d)}>
+      <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke={t.ink} strokeWidth={2.2}
+           strokeLinecap="round"><Path d={d < 0 ? "M6 12h12" : "M12 6v12M6 12h12"} /></Svg>
+    </IconButton>
+  );
   return (
     <Sheet testID="video-settings" onClose={onClose}
            footer={<Btn block kind="pri" label="Done" style={{ marginTop: 14 }} onPress={onClose} />}>
       <List>
+        {onRate ? (
+          <Row>
+            <RowText title="Speed" bold={false} />
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+              {sign(-1, "video-slower", "Slower")}
+              <Text testID="video-rate" accessibilityLabel={`Speed ${rate} times`}
+                    style={{ color: t.ink, fontWeight: "600", minWidth: 44, textAlign: "center" }}>{`${rate}×`}</Text>
+              {sign(1, "video-faster", "Faster")}
+            </View>
+          </Row>
+        ) : null}
         <ToggleRow title="Subtitles" testID="video-captions" value={captions} onValueChange={onCaptions} />
         {onStops ? <ToggleRow title="Pause at key lines" testID="video-stops" value={stops} onValueChange={onStops} /> : null}
+        {onFull ? (
+          <Row testID={full ? "video-exit-full" : "video-maximise"} onPress={() => { onFull(!full); onClose(); }}>
+            <RowText title={full ? "Exit full screen" : "Full screen"} bold={false} />
+          </Row>
+        ) : null}
+        {onRestart ? (
+          <Row testID="video-restart" onPress={() => { onRestart(); onClose(); }}>
+            <RowText title="From the start" bold={false} />
+          </Row>
+        ) : null}
         <Row testID="video-youtube"
              onPress={() => Linking.openURL(`https://www.youtube.com/watch?v=${videoId}&t=${Math.floor((at || 0) / 1000)}s`)}>
           <RowText title="Watch on YouTube" bold={false} />
@@ -638,11 +581,15 @@ export function Video({ route, navigation }) {
                   if (player.current) player.current.watch(true);
                 }}
               />
-              <VideoOverlay player={player} playing={running} rate={rate} onRate={setRate}
-                            onTick={onTick} length={v.dur ? v.dur * 1000 : 0} skipMs={skipMs}
-                            full={full} onFull={setFull} onCog={() => setCog(true)} />
+              <VideoOverlay player={player} skipMs={skipMs} />
             </View>
           </View>
+          {/* Sideways and full, the picture is alone; Back leaves it. */}
+          {full && sideways ? null : (
+            <View style={full ? { backgroundColor: t.bg, paddingHorizontal: space.pad } : null}>
+              <VideoBar player={player} onTick={onTick} length={v.dur ? v.dur * 1000 : 0} onCog={() => setCog(true)} />
+            </View>
+          )}
           {halfScript ? (
             <View testID="video-half-script" style={{ flex: 1, backgroundColor: t.bg, paddingHorizontal: space.pad }}>
               {script && script.length
@@ -657,7 +604,9 @@ export function Video({ route, navigation }) {
       ) : null}
       {cog ? <VideoSettings videoId={v.id} at={lastAt.current} captions={captions}
                             onCaptions={setCc} onClose={() => setCog(false)}
-                            stops={stops} onStops={moments.length ? (on) => { setStops(on); setLibraryState({ stops: on }); } : null} /> : null}
+                            stops={stops} onStops={moments.length ? (on) => { setStops(on); setLibraryState({ stops: on }); } : null}
+                            player={player} rate={rate} onRate={setRate} full={full} onFull={setFull}
+                            onRestart={() => { if (player.current) player.current.seek(0, 0); else pending.current = [0, 0]; }} /> : null}
       {moment && moments[moment.k] ? (
         <MomentCard key={`${moment.k}:${moment.phase}`} m={moments[moment.k]} phase={moment.phase}
                     done={answered.has(moment.k)}
@@ -701,13 +650,6 @@ export function Video({ route, navigation }) {
         <Heart on={isFave(st, v.id)} testID={`fave-${v.id}`} size={44}
                onPress={() => update((p) => toggleFave(p, v.id))} />
       </View>
-      {/* Picked up where it was stopped, with the way back to the beginning
-          (the owner, 2026-10-05: "the option to start from beginning or to
-          resume"). */}
-      {resumeAt ? (
-        <Btn kind="ghost" testID="video-restart" label="From the start" style={{ alignSelf: "flex-start" }}
-             onPress={() => { if (player.current) player.current.seek(0, 0); else pending.current = [0, 0]; }} />
-      ) : null}
       {/* A word opened from the dictionary's "Heard in" (`word`, `at`): the
           moment, once more, and the word into review (ROADMAP P10.4). */}
       {focus ? (

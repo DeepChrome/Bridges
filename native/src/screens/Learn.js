@@ -30,7 +30,8 @@ import React, { useEffect, useMemo, useState } from "react";
 import { View, Pressable, Animated, useWindowDimensions } from "react-native";
 import Svg, { Circle, Path } from "react-native-svg";
 import { useSession } from "../session";
-import { useTheme, space, radius } from "../theme";
+import { useTheme, space, radius, look } from "../theme";
+import { MetroMap, MetroHero } from "./MetroMap";
 import { Screen, Btn, Pill, UnitIcon, Muted, SectionLabel, Text } from "../ui";
 import {
   STAGES, lessonCount, lessonDone, unitFineProgress, unitProgress, unitState,
@@ -518,8 +519,13 @@ export default function Learn({ navigation }) {
     if (opening) update((p) => ({ ...p, met: markOpening(p.met, opening.id) }));
   };
 
+  /* The Metro theme draws the same path as a metro map (MetroMap.js), with
+     its own poster at the top in place of the Continue button. */
+  const metro = look.path === "metro";
+
   return (
     <Screen onRefresh={refresh}>
+      {metro ? <MetroHero navigation={navigation} quiet={done} /> : null}
       {offer ? (
         <ResumeSheet run={offer}
                      onContinue={() => goRun(offer, { ...offer.params, resume: true })}
@@ -584,7 +590,7 @@ export default function Learn({ navigation }) {
           buttons in a row only work with one-word labels. */}
       {next || recapDue ? (
         <View testID="path-actions" style={{ alignItems: "center", gap: 6, marginTop: 12 }}>
-          {next ? (
+          {next && !metro ? (
             // Straight to the next undone step of the next lesson — a question
             // within seconds, not a unit list and a lesson list first.
             <Btn
@@ -602,14 +608,15 @@ export default function Learn({ navigation }) {
               done (the owner, 2026-10-01: "a daily recap… that reviews things you
               specifically did that day"). Under Continue, quieter than it. */}
           {recapDue ? (
-            <Btn kind={next ? "link" : "plain"} testID="recap-open" label="Today's recap"
+            <Btn kind={next || metro ? "link" : "plain"} testID="recap-open" label="Today's recap"
                  onPress={() => navigation.navigate("Recap")} />
           ) : null}
         </View>
       ) : null}
 
+      {metro ? <MetroMap navigation={navigation} /> : null}
       <View style={{ alignItems: "center" }}>
-        {STAGES.map((stage, i) => {
+        {metro ? null : STAGES.map((stage, i) => {
           const open = stageUnlocked(st, i);
           return (
             <View key={stage.core.id} style={{ alignItems: "center", alignSelf: "stretch" }}>

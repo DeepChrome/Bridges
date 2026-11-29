@@ -445,11 +445,10 @@ describe("the transcript", () => {
   });
 });
 
-/* Maximised (the owner, 2026-10-04: "small translucent buttons in the corners
-   of a maximized screen"): the same player fills the screen sideways with the
-   transport over it, and Back or the corner button bring it back. */
+/* Maximised: the same player fills the screen, and Back or the cog bring it
+   back. Nothing is drawn over the picture (2026-11-29). */
 describe("full screen", () => {
-  it("keeps the player, turns the screen, puts the controls over the picture, and comes back", async () => {
+  it("keeps the player, turns the screen, and comes back", async () => {
     const setOptions = jest.fn();
     const parentOptions = jest.fn();
     const n = { ...nav, setOptions, getParent: () => ({ setOptions: parentOptions }) };
@@ -457,14 +456,14 @@ describe("full screen", () => {
     const before = await screen.findByTestId("yt-player");
     expect(screen.getByTestId("video-pinned")).toBeTruthy();
 
-    // The overlay is over the picture before maximising too (2026-10-05).
-    expect(screen.getByTestId("video-overlay")).toBeTruthy();
+    // Full screen is in the cog under the picture (2026-11-29); the picture
+    // itself carries only its touch layer, maximised or not.
+    expect(screen.getByTestId("video-touch")).toBeTruthy();
+    await act(async () => { fireEvent.press(screen.getByTestId("video-cog")); });
     await act(async () => { fireEvent.press(screen.getByTestId("video-maximise")); });
     expect(screen.getByTestId("video-full")).toBeTruthy();
-    expect(screen.getByTestId("video-overlay")).toBeTruthy();
-    for (const id of ["overlay-back5", "overlay-toggle", "overlay-fwd5", "overlay-slower", "overlay-faster", "overlay-exit"]) {
-      expect(screen.getByTestId(id)).toBeTruthy();
-    }
+    expect(screen.getByTestId("video-touch").children.length).toBe(0);
+    expect(screen.getByTestId("video-bar")).toBeTruthy();
     // The same player, not a second one: a remount would reload the video.
     expect(screen.getByTestId("yt-player")).toBe(before);
     // Free to turn: upright, the transcript fills the lower half.
@@ -476,10 +475,8 @@ describe("full screen", () => {
     expect(parentOptions).not.toHaveBeenCalled();
     const { hidesTabBar } = require("../src/fullscreen");
     expect(hidesTabBar("Video")).toBe(true);
-    // The row under the player is gone; its buttons are over the picture.
-    expect(screen.queryByTestId("video-controls")).toBeNull();
-
-    await act(async () => { fireEvent.press(screen.getByTestId("overlay-exit")); });
+    await act(async () => { fireEvent.press(screen.getByTestId("video-cog")); });
+    await act(async () => { fireEvent.press(screen.getByTestId("video-exit-full")); });
     expect(screen.getByTestId("video-pinned")).toBeTruthy();
     expect(screen.queryByTestId("video-half-script")).toBeNull();
     expect(global.__orientation).toBe("portrait");

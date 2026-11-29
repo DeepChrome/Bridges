@@ -121,7 +121,14 @@ const page = (videoId, captions) => `<!doctype html>
         },
         onStateChange: function (e) {
           if (e.data === YT.PlayerState.PLAYING && !wantCaptions) applyCaptions();
-          if (e.data === YT.PlayerState.ENDED) post({ type: "ended" });
+          if (e.data === YT.PlayerState.ENDED) {
+            post({ type: "ended" });
+            /* YouTube covers a finished video with a grid of other videos.
+               Nothing is to sit on the picture (the owner, 2026-11-29: "no
+               next video links"), so the end goes back to the first frame,
+               paused. */
+            try { player.seekTo(0, true); player.pauseVideo(); } catch (err) { /* the grid, then */ }
+          }
           // Playing or paused, for the app's own play/pause button.
           if (e.data === YT.PlayerState.PLAYING || e.data === YT.PlayerState.PAUSED
               || e.data === YT.PlayerState.ENDED) {

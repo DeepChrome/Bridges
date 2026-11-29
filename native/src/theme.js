@@ -88,6 +88,12 @@ const FACES = {
            semibold: "Inter_600SemiBold", bold: "Inter_700Bold" },
   serif: { regular: "PTSerif_400Regular", medium: "PTSerif_400Regular",
            semibold: "PTSerif_700Bold", bold: "PTSerif_700Bold" },
+  /* Metro: running text in Inter, and everything with weight — a title, a
+     label, a headword — in Oswald, the condensed poster face (Vernon Adams,
+     OFL). Oswald's files were cut from its variable font and given the stress
+     mark's anchors on ю, я, Ю, Я (tools/patch_inter_marks.py). */
+  metro: { regular: "Inter_400Regular", medium: "Inter_500Medium",
+           semibold: "Oswald_500Medium", bold: "Oswald_700Bold" },
 };
 export const font = { ...FACES.inter };
 export const fontFiles = {
@@ -97,6 +103,8 @@ export const fontFiles = {
   Inter_500Medium: require("../assets/fonts/Inter-Medium.ttf"),
   Inter_600SemiBold: require("../assets/fonts/Inter-SemiBold.ttf"),
   Inter_700Bold: require("../assets/fonts/Inter-Bold.ttf"),
+  Oswald_500Medium: require("../assets/fonts/Oswald-Medium.ttf"),
+  Oswald_700Bold: require("../assets/fonts/Oswald-Bold.ttf"),
 };
 
 /* Which file a weight resolves to. RN on Android does not synthesise weights
@@ -131,11 +139,20 @@ export const motion = { quick: 130, enter: 240, settle: 380, celebrate: 520 };
    face are cut into `radius` and `font` in place, before anything redraws,
    because every screen reads those two at render. App.js remounts the
    navigator on a change, so nothing keeps a corner it drew before. */
+/* What a theme changes beyond colour, corners and face (themes.js `look`).
+   Empty for every theme but Metro; cut over in place like `radius`, and read
+   at render by the primitives in ui.js, the tab bar and the path. */
+export const look = {};
 onTheme((id) => {
   const th = themeById(id);
   Object.assign(radius, th.radius || BASE_RADIUS);
   Object.assign(font, FACES[th.face] || FACES.inter);
+  for (const k of Object.keys(look)) delete look[k];
+  Object.assign(look, th.look || {});
 });
+
+/* A label in the theme's manner: capitals, letterspaced, where the look asks. */
+export const capsStyle = () => (look.caps ? { textTransform: "uppercase", letterSpacing: 0.8 } : null);
 
 const paletteOf = (id, scheme) => themeById(id).palettes[scheme === "dark" ? "dark" : "light"];
 
@@ -145,5 +162,12 @@ export function useTheme() {
 }
 
 export const palette = (scheme) => paletteOf(themeNow(), scheme);
+
+/* The header's and tab bar's colours: the page's own, unless the look
+   brings its own chrome (Metro's black bars). */
+export function chromeOf(p) {
+  return look.chrome || { bg: p.surface, ink: p.ink, ink2: p.ink2, ink3: p.ink3, line: p.line, accent: p.brand };
+}
+export function useChrome() { return chromeOf(useTheme()); }
 
 export { light, dark };

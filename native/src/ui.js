@@ -21,7 +21,7 @@ import Svg, { Path, SvgXml, Circle } from "react-native-svg";
 import { iconFor } from "@core/icons";
 import { AV, AV_IDS, AV_LEGACY, avatarOf } from "@core/avatars";
 import { CAST_FACES } from "./castfaces";
-import { useTheme, radius, space, type, faceFor, useShadow } from "./theme";
+import { useTheme, radius, space, type, faceFor, useShadow, look, capsStyle, useChrome } from "./theme";
 import { useFill, usePress, useEnter, motionOff } from "./motion";
 import { say, hasRealAudio, hasRussianVoice, probeVoices, onVoicesChanged, onAudioFailure } from "./audio";
 import { MicButton } from "./mic";
@@ -66,6 +66,24 @@ export function Lift({ children, edge, fill, border, r = radius.md, style, flat,
                       onPress, disabled, testID, label, hint, role = "button", state,
                       lip = LIP, bw = 2 }) {
   const live = !disabled && !!onPress;
+  const t = useTheme();
+  /* A look with no depth (Metro, themes.js): the control is a slab with a
+     2 px outline — ink round a neutral fill, the fill's own darker tint round
+     a coloured one — and a press dims it instead of sinking it. */
+  if (look.flat && !flat) {
+    const neutral = fill === t.surface || fill === t.surface2 || fill === t.bg;
+    const outline = disabled ? t.line : neutral ? t.ink : edge;
+    return (
+      <View style={[{ borderRadius: r }, style]}>
+        <Pressable testID={testID} onPress={live ? onPress : undefined} accessibilityRole={role}
+                   accessibilityLabel={label} accessibilityHint={hint} accessibilityState={state}
+                   style={({ pressed }) => ({ backgroundColor: fill, borderColor: outline, borderWidth: 2,
+                     borderRadius: r, opacity: pressed && live ? 0.72 : 1 })}>
+          <NoSelect.Provider value>{children}</NoSelect.Provider>
+        </Pressable>
+      </View>
+    );
+  }
   return (
     <View style={[{ backgroundColor: flat ? "transparent" : edge, borderRadius: r,
                     paddingBottom: flat ? 0 : lip }, style]}>
@@ -311,7 +329,7 @@ export function Title({ children, sub }) {
   const t = useTheme();
   return (
     <View style={{ marginBottom: 14 }}>
-      <Text style={{ color: t.ink, fontSize: type.title, fontWeight: "700" }}>{children}</Text>
+      <Text style={[{ color: t.ink, fontSize: type.title, fontWeight: "700" }, capsStyle()]}>{children}</Text>
       {sub ? <Text style={{ color: t.ink3, fontSize: type.small, marginTop: 2 }}>{sub}</Text> : null}
     </View>
   );
@@ -384,7 +402,7 @@ export function Card({ children, style, testID }) {
   const raised = useShadow();
   return (
     <View testID={testID}
-          style={[{ backgroundColor: t.surface, borderColor: t.lineSoft, borderWidth: 1,
+          style={[{ backgroundColor: t.surface, borderColor: look.flat ? t.ink : t.lineSoft, borderWidth: look.flat ? 2 : 1,
                     borderRadius: radius.lg, padding: 16 }, raised, style]}>
       {children}
     </View>
@@ -410,7 +428,7 @@ export function List({ children }) {
   const raised = useShadow();
   const rows = React.Children.toArray(children);
   return (
-    <View style={[{ backgroundColor: t.surface, borderColor: t.lineSoft, borderWidth: 1,
+    <View style={[{ backgroundColor: t.surface, borderColor: look.flat ? t.ink : t.lineSoft, borderWidth: look.flat ? 2 : 1,
                     borderRadius: radius.lg, overflow: "hidden" }, raised]}>
       {rows.map((row, k) => (
         React.isValidElement(row)
@@ -606,7 +624,8 @@ export function Btn({ label, onPress, kind = "plain", disabled, style, testID, b
               side — fix the layout; this is the floor under it, shrinking the
               type a little rather than breaking the line. */}
           <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}
-                style={{ color: shown.fg, fontWeight: "600", fontSize: 16, textAlign: "center" }}>{label}</Text>
+                style={{ color: shown.fg, fontWeight: "600", fontSize: 16, textAlign: "center",
+                         ...(look.caps && !flat ? { textTransform: "uppercase", letterSpacing: 1.6 } : null) }}>{label}</Text>
         </View>
       </Lift>
     </Animated.View>
@@ -943,7 +962,7 @@ export function Tile({ icon, tone, title, caption, onPress, testID, style }) {
         <Thumb id={icon} tone={tone} />
         <View>
           <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}
-                style={{ color: t.ink, fontSize: type.body, fontWeight: "600" }}>{title}</Text>
+                style={[{ color: t.ink, fontSize: type.body, fontWeight: "600" }, capsStyle()]}>{title}</Text>
           {caption ? <Muted numberOfLines={1} style={{ marginTop: 1 }}>{caption}</Muted> : null}
         </View>
       </View>
@@ -964,7 +983,7 @@ export function Chip({ on, label, onPress, testID }) {
     <Pressable onPress={onPress} testID={testID} accessibilityRole="button"
                accessibilityState={{ selected: !!on }}
                style={{ borderWidth: 1, borderColor: on ? t.brand : t.surface2,
-                        backgroundColor: on ? t.brandBg : t.surface2, borderRadius: 99,
+                        backgroundColor: on ? t.brandBg : t.surface2, borderRadius: look.flat ? radius.sm : 99,
                         paddingHorizontal: 14, paddingVertical: 10, minHeight: 44,
                         justifyContent: "center" }}>
       <Text selectable={false} style={{ color: on ? t.brandInk : t.ink, fontSize: 14, fontWeight: "600" }}>{label}</Text>
@@ -1119,7 +1138,8 @@ export function SegmentTabs({ options, value, onPick, testID }) {
                               paddingHorizontal: 8,
                               borderRadius: radius.md - 3, backgroundColor: on ? t.surface : "transparent" }}>
             <Text selectable={false} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}
-                  style={{ color: on ? t.ink : t.ink3, fontSize: 14, fontWeight: on ? "600" : "500" }}>
+                  style={[{ color: on ? t.ink : t.ink3, fontSize: 14, fontWeight: on ? "600" : "500" },
+                          look.caps ? { textTransform: "uppercase", letterSpacing: 0.8, fontWeight: "600" } : null]}>
               {o.name}
             </Text>
           </Pressable>
@@ -1854,12 +1874,12 @@ export function Muted({ children, size = 13, style, testID, numberOfLines, selec
    "Lesson 3" over "Around Town" beats a bar that just reads "Lesson" — the same
    generic-naming problem as the units had, one level up. */
 export function HeaderTitle({ title, sub }) {
-  const t = useTheme();
+  const t = useChrome();
   return (
     <View style={{ alignItems: "center", justifyContent: "center" }}>
-      <Text numberOfLines={1}
-            style={{ color: t.ink, fontSize: 17, fontWeight: "600",
-                     letterSpacing: -0.2 }}>
+      <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}
+            style={[{ color: t.ink, fontSize: 17, fontWeight: "600",
+                     letterSpacing: -0.2 }, capsStyle()]}>
         {title}
       </Text>
       {sub ? (

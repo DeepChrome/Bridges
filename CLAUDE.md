@@ -8405,6 +8405,56 @@ two weeks' code first; what they found is fixed here too.
   seconds: the Videos tab lit late and a press on another tab in that time
   was lost. Read off the emulator while checking the tabs. A long list in a
   `Screen` (a ScrollView, not virtualised) wants the same treatment.
+## 30di. A bare picture, and Metro as a whole look (2026-11-29)
+
+- **Nothing is drawn on the video's picture** (the owner: *"zero popups or
+  controls floating on the screen of any kind… tap the middle to pause and
+  double tap the sides… everything else cleanly hidden in a controls cogwheel
+  below the player. That way when we pause, we can still clearly see the
+  video and subtitles"*). `VideoOverlay` in Video.js is one invisible
+  Pressable in thirds: the middle toggles at once; two taps on a side inside
+  `DOUBLE_TAP_MS` skip, one tap there toggles when that window has passed. No
+  flash, no icon. `VideoBar` under the picture is the scrubber, the clock and
+  the cog; `VideoSettings` (the cog's sheet) holds speed, subtitles, a film's
+  stops, full screen, From the start and Watch on YouTube. Sideways and full,
+  the picture is alone and Back leaves it. This reverses 2026-10-05's corner
+  buttons. YouTube's own player drew nothing on an API pause when measured in
+  Chromium (a probe on the app's host page, phone and landscape widths), and
+  the WebView never sees a touch; at the end of a video the page seeks to the
+  first frame and pauses, so YouTube's grid of other videos is not left up.
+  Cropping the iframe to hide YouTube's chrome also crops its captions: do
+  not.
+- **Metro is the one theme with a `look`** (themes.js; `look`, `capsStyle`,
+  `chromeOf`/`useChrome` in theme.js; the owner: *"Try Metro. Retain what
+  exists now… I want to see what it looks like in a full app setup"*). The
+  other four themes are untouched and Classic is still the default. What the
+  look changes, each read at render and cut over in place like `radius`:
+  `flat` (`Lift` is a slab with a 2 px outline, ink round a neutral fill, and
+  dims on a press; `Card`/`List` take the ink outline; `Chip` squares),
+  `caps` (Btn, Title, HeaderTitle, Tile, SegmentTabs), `chrome` (the header
+  and tab bar are black: nav theme, HeaderTitle, the header glyphs, the
+  status bar), `tabs: "text"` (the tab bar is words — Map, Cards, Drill,
+  Watch, Find — the current one underlined, the due count on the word),
+  `path: "metro"` and `lines` (ten Moscow line colours).
+- **The path as a metro map** (`screens/MetroMap.js`): a chapter is a line, a
+  lesson of its spine unit a station (pressing one opens that lesson), a side
+  quest a transfer. It reads `stageUnlocked`, `unitUnlocked`, `lessonDone`
+  and `nextStep` exactly as the discs do, so the two drawings cannot disagree;
+  `MetroHero` (the black poster with ПОЕХАЛИ) stands where Continue stands
+  and keeps its `next-step` testID. Learn.js draws one or the other.
+- **The palette's brand is the ink** (a primary button is a black slab);
+  red is `pen`, `brandInk` (links) and what the look draws itself. Audited
+  in contrast.js like the rest.
+- **Oswald** (OFL) is the display face: weights 600 and 700 resolve to it,
+  400 and 500 stay Inter. The two files were cut from the variable font with
+  fontTools' instancer and patched by `tools/patch_inter_marks.py`, which now
+  also gives ю, я, Ю, Я their stress-mark anchors and handles a font with no
+  `cyrl` script. Re-run it on any new file.
+- **A style array on a Btn label broke a test that reads `.props.style.color`**:
+  merge a look's extra style into the one object.
+- `metro.test.js` holds the look on and off, the map, the locks, and the
+  classic path untouched.
+
 ## 31. Verification
 
 `node tools/smoke.js` loads the *built* `site/index.html` in jsdom and drives it: boots,

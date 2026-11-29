@@ -8351,6 +8351,46 @@ two weeks' code first; what they found is fixed here too.
   card's "i". `known` is films a learner has seen in English, to watch in
   their Russian dub; they link to a search, never to a site hosting a film.
 
+## 30dh. Theme packages, and four small things (2026-11-28, evening)
+
+- **A theme is a whole look** (`native/src/themes.js`; the owner: *"a few
+  totally different theme packages/templates"*): a palette, a radius scale and
+  a typeface. Classic (the app as it was, the only one with a light and a
+  dark), Paper (PT Serif on cream, corners cut 4–10), Aurora (violet night,
+  lavender accent, corners 12–30), Mono (black and white, square, colour only
+  for right and wrong). Settings → Theme; Dark mode shows only under Classic.
+  The choice is the phone's (`rb.theme`), like light or dark.
+  **No screen knows a theme exists**: `appearance.js` holds the id and tells
+  `theme.js` first and synchronously (`onTheme`), which cuts `radius` and
+  `font` over *in place* — every screen reads those two at render — and
+  `useTheme`/`palette` answer with the theme's palette; `useScheme` answers
+  the theme's own scheme where it has one. App.js keys `Shell` on the theme so
+  nothing keeps a corner it drew before. To add one: a palette in
+  `core/palette.js`, its name in `tools/contrast.js`'s list (same pairs as the
+  classic two), an entry in `THEMES`. A radius scale needs `md ≥ 4`
+  (`SegmentTabs` draws a segment at `md − 3`); a face needs its files in
+  `fontFiles` and a key in `FACES`. PT Serif has two weights, so its medium is
+  the regular and its semibold the bold. `useScheme`'s state is one string of
+  theme and scheme, so a mount does not redraw every themed component.
+- **The dl Worker counts downloads** (`dlcount:<file>` in KV: a number, first
+  and last time, the build's name; nothing about who). `node
+  tools/dl/downloads.mjs` reads them. Read-then-write, so two fetches in the
+  same instant can count as one.
+- **A skipped step shows its answer** (verdict.js): a spoken step keeps its
+  sentence in the activity, which shows nothing when skipped, so the verdict
+  falls back to `answerAudioText`.
+- **`SegmentTabs` is a 44 track with a 38 segment and a 14 pt one-line
+  label**: at body size "Recommended" filled a third of a phone edge to edge.
+- **A stray Back steps nowhere** (`native/src/backguard.js`). In a lesson Back
+  is the card or question before, and the word entry's back arrow sits exactly
+  where the run's own does: a second press landing as the entry closes stepped
+  the run backwards — in the vocabulary walk, to the card before, past every
+  answered question ("it returns me like 3 questions prior"). A run swallows a
+  GO_BACK/POP while something covers it and for `BACK_SETTLE_MS` (700) after
+  it comes back. **Not reproduced on the emulator** — one Back by key, arrow
+  or edge swipe returns to the same question — so this is the one path the
+  code allows, guarded, not a cause seen.
+
 ## 31. Verification
 
 `node tools/smoke.js` loads the *built* `site/index.html` in jsdom and drives it: boots,

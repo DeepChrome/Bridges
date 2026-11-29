@@ -939,10 +939,11 @@ export function Tile({ icon, tone, title, caption, onPress, testID, style }) {
   return (
     <Lift testID={testID} onPress={onPress} fill={t.surface} edge={t.surface3} border={t.lineSoft} bw={1}
           r={radius.lg} style={[{ flexBasis: "47%", flexGrow: 1 }, style]} label={title}>
-      <View style={{ padding: 14, gap: 10, minHeight: 112 }}>
+      <View style={{ padding: 14, gap: 10, minHeight: caption ? 112 : 96 }}>
         <Thumb id={icon} tone={tone} />
         <View>
-          <Text numberOfLines={1} style={{ color: t.ink, fontSize: type.body, fontWeight: "600" }}>{title}</Text>
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}
+                style={{ color: t.ink, fontSize: type.body, fontWeight: "600" }}>{title}</Text>
           {caption ? <Muted numberOfLines={1} style={{ marginTop: 1 }}>{caption}</Muted> : null}
         </View>
       </View>

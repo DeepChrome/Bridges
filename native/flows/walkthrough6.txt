@@ -27,7 +27,7 @@ expect:^Speaking$
 expect:^Listening$
 expect:^Word building$
 expect:^Alphabet$
-expect:^Repeat a sentence$
+expect:^Repeat$
 
 # The question on the way in. Two buttons, nothing else on the screen.
 # Alphabet first: renamed, and the build-up button that used to hide inside it
@@ -37,15 +37,15 @@ expect:^Repeat a sentence$
 tap:^Alphabet$
 wait:3
 shot:78-alphabet
-expect:^Practice these sounds$
+expect:^Practice$
 back
 wait:2
 
 tap:^Word building$
 wait:3
 shot:71-build-listen-ask
-expect:^Should the phone listen\?$
-tap:^Just play it$
+expect:^Check your pronunciation\?$
+tap:^Just listen$
 
 # A new word opens with the whole word read twice. The card shows the word,
 # not a syllable, while that is happening. No `expect` on the button: the

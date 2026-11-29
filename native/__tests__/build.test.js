@@ -252,7 +252,7 @@ describe("building a word", () => {
     const view = await render(
       <SessionProvider><BuildDrillFlow navigation={nav} /></SessionProvider>,
     );
-    expect(await view.findByText("Should the phone listen?")).toBeTruthy();
+    expect(await view.findByText("Check your pronunciation?")).toBeTruthy();
     // Both ways out, and neither is the default.
     expect(view.getByTestId("build-listen-yes")).toBeTruthy();
     await act(async () => { fireEvent.press(view.getByTestId("build-listen-no")); });

@@ -10,7 +10,7 @@ wait:2
 shot:u1-practice
 scroll
 shot:u2-practice-more
-tap:^The rules$
+tap:^Rules$
 wait:2
 shot:u3-grammar
 tap:^Hard and soft$

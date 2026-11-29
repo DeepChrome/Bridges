@@ -35,7 +35,7 @@ describe("the lesson screen", () => {
   it("offers the next undone step as its one primary action", async () => {
     await withProfile(<LessonScreen route={route} navigation={nav} />,
                       { unit: { food: { lessons: { 0: { v: true } } } } });
-    fireEvent.press(await screen.findByText("Take the quiz"));
+    fireEvent.press(await screen.findByTestId("lesson-continue"));
     expect(nav.navigate).toHaveBeenCalledWith("Quiz", { unitId: "food", index: 0 });
   });
 

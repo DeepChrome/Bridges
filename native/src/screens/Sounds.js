@@ -50,7 +50,7 @@ function VowelChart() {
         ))}
       </Svg>
       <Muted style={{ textAlign: "center" }}>
-        Across is where the tongue sits. Down is how far the jaw drops.
+        Across: tongue. Down: jaw.
       </Muted>
     </Card>
   );
@@ -64,7 +64,7 @@ export default function Sounds({ navigation }) {
           back to and this is what you came to do (ROADMAP P10.8). It lives here
           rather than as a twelfth row on Practice: a drill on the letters
           belongs with the letters (rule 20.8). */}
-      <Btn kind="pri" testID="sound-drill" label="Practice these sounds"
+      <Btn kind="pri" testID="sound-drill" label="Practice"
            onPress={() => navigation.navigate("SoundDrill")} />
       {/* Word building used to be a second button here and nowhere else, which
           is how the owner came to be studying for a week without meeting it.
@@ -87,8 +87,7 @@ export default function Sounds({ navigation }) {
       {/* The one fact that explains most of Russian spelling. */}
       <SectionLabel style={{ marginTop: 22 }}>Five pairs, one sound each</SectionLabel>
       <Muted style={{ marginBottom: 10 }}>
-        Each pair is the same vowel. The letter tells you whether the consonant
-        before it is hard or soft, so you never have to guess.
+        The letter shows if the consonant before is soft.
       </Muted>
       <List>
         {VOWEL_PAIRS.map((p) => (

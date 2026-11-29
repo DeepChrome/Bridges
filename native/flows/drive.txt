@@ -9,7 +9,7 @@
 wait:2
 tap:^Practice$
 wait:2
-tap:^Drive mode$
+tap:^Drive$
 wait:3
 shot:d0-drive-playlist
 scroll

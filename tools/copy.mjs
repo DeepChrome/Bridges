@@ -43,10 +43,6 @@ const SKIP_FILES = [/screens[\\/]Intro\.js$/, /screens[\\/]SttLab\.js$/, /[\\/]i
    obligation, rule 20.10), or it reports a failure that would otherwise leave a
    dead control with no reason given. */
 export const ALLOW = new Map([
-  ["Across is where the tongue sits. Down is how far the jaw drops.",
-   "teaching: how to read the vowel chart"],
-  ["Each pair is the same vowel. The letter tells you whether the consonant before it is hard or soft, so you never have to guess.",
-   "teaching: the single highest-value fact about Russian spelling"],
   ["No recording, and this device has no Russian voice",
    "section 27: why a speaker is dead"],
   ["The YouTube player could not be downloaded — check the connection.",

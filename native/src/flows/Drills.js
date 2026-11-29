@@ -161,11 +161,11 @@ export function BuildDrillFlow({ navigation }) {
       <Screen fill>
         <View style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 16 }}>
           <Text style={{ color: t.ink, fontSize: T.title, fontWeight: "700", textAlign: "center" }}>
-            Should the phone listen?
+            Check your pronunciation?
           </Text>
         </View>
-        <Btn kind="pri" testID="build-listen-yes" label="Listen" onPress={() => setListen(true)} />
-        <Btn kind="ghost" testID="build-listen-no" label="Just play it" style={{ marginTop: 8 }}
+        <Btn kind="pri" testID="build-listen-yes" label="Use the mic" onPress={() => setListen(true)} />
+        <Btn kind="ghost" testID="build-listen-no" label="Just listen" style={{ marginTop: 8 }}
              onPress={() => setListen(false)} />
       </Screen>
     );

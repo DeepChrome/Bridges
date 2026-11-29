@@ -38,8 +38,10 @@ it("opens on the Drills tab: eight activities as tiles, each a button that opens
   expect(nav.navigate).toHaveBeenLastCalledWith("Drive", undefined);
   await press("practice-tutor");
   expect(nav.navigate).toHaveBeenLastCalledWith("Tutor", undefined);
-  // The one word under a name says which kind of thing it is.
-  expect(within(screen.getByTestId("practice-drive")).getByText("Listening")).toBeTruthy();
+  // A name and nothing under it (the owner, 2026-11-28: "remove all extra
+  // words"): the icon's colour says which family a tile is in.
+  expect(within(screen.getByTestId("practice-drive")).getByText("Drive")).toBeTruthy();
+  expect(within(screen.getByTestId("practice-drive")).queryByText("Listening")).toBeNull();
 });
 
 it("the Grammar tab is tiles too, the reference under them, and no caption names the chapter's card", async () => {
@@ -59,7 +61,7 @@ it("the Grammar tab is tiles too, the reference under them, and no caption names
   if (unit) {
     const tile = within(grid).getByTestId("chapter-grammar");
     expect(tile.findByProps ? true : true).toBe(true);
-    expect(within(screen.getByTestId("chapter-grammar")).getByText("This chapter's grammar")).toBeTruthy();
+    expect(within(screen.getByTestId("chapter-grammar")).getByText("This chapter")).toBeTruthy();
     expect(within(screen.getByTestId("chapter-grammar")).queryByText(grammarNoteOf(unit).title)).toBeNull();
   }
   // Back to the drills: the tab is the screen's own state.

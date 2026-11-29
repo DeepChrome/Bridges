@@ -56,7 +56,7 @@ export function RunCard({ run }) {
 
 export function ResumeSheet({ run, onContinue, onRestart, onClose }) {
   return (
-    <Sheet testID="resume-sheet" title="Pick up where you left off" onClose={onClose}
+    <Sheet testID="resume-sheet" title="Continue?" onClose={onClose}
            footer={(
              // Side by side (the owner, 2026-10-31): two ways on in one row.
              <View style={{ flexDirection: "row", gap: 10 }}>

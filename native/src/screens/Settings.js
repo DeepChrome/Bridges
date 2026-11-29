@@ -253,10 +253,10 @@ export function Settings({ visible, onClose, onLab, onTour, onCredits, onFeedbac
                   Tutor (the owner, 2026-09-26: "if the user wants, they can
                   disable the English in settings"). One key, `talkEn`; Talk's
                   toolbar EN button writes the same one. */}
-              <ToggleRow title="English under the tutor" testID="tutor-en-switch"
+              <ToggleRow title="Tutor English" testID="tutor-en-switch"
                          value={st.talkEn !== false}
                          onValueChange={(v) => update((p) => ({ ...p, talkEn: v }))} />
-              <ToggleRow title="On-screen Russian keyboard" testID="osk-switch"
+              <ToggleRow title="Russian keyboard" testID="osk-switch"
                          value={!!st.osk}
                          onValueChange={(v) => update((p) => ({ ...p, osk: v }))} />
               {/* Light or dark (appearance.js): the phone's setting until this is
@@ -306,16 +306,16 @@ export function Settings({ visible, onClose, onLab, onTour, onCredits, onFeedbac
               {/* "Audio for offline" sat here until 2026-09-19. Every word and
                   sentence a lesson plays is bundled in the app now, so there
                   was nothing left for it to download. */}
-              <OptionRow testID="speed-choice" title="Reading speed" sub="Press a speaker twice for slower"
+              <OptionRow testID="speed-choice" title="Reading speed"
                          value={st.speed || "normal"} options={SPEEDS}
                          onPick={(id) => update((p) => ({ ...p, speed: id }))} />
               {/* How far a video skips: the overlay's buttons, a double tap on
                   the picture, a headset's skip keys (video.js skipMsOf). */}
               <OptionRow testID="skip-choice" title="Video skip" value={skipSeconds(st)} options={SKIP_OPTIONS}
                          onPick={(id) => update((p) => ({ ...p, skip: id }))} />
-              <OptionRow testID="cue-choice" title="Right-answer sound" value={rightCueOf(st.cue)} options={CUE_NAMES}
+              <OptionRow testID="cue-choice" title="Right sound" value={rightCueOf(st.cue)} options={CUE_NAMES}
                          onPick={(id) => { previewCue(id); update((p) => ({ ...p, cue: id })); }} />
-              <OptionRow testID="wrong-cue-choice" title="Wrong-answer sound" value={wrongCueOf(st.wrongCue)} options={WRONG_NAMES}
+              <OptionRow testID="wrong-cue-choice" title="Wrong sound" value={wrongCueOf(st.wrongCue)} options={WRONG_NAMES}
                          onPick={(id) => { previewCue(id); update((p) => ({ ...p, wrongCue: id })); }} />
               {/* An obligation, not a feature (rule 20.10): OpenRussian,
                   Tatoeba and Wiktionary each require the credit to travel with
@@ -359,7 +359,7 @@ export function Settings({ visible, onClose, onLab, onTour, onCredits, onFeedbac
             {/* The schedule off the phone and back: the one thing no rebuild
                 can regenerate (ROADMAP P9.10). */}
             <View style={{ flexDirection: "row", gap: 8, marginTop: 16 }}>
-              <Btn label="Back up progress" style={{ flex: 1 }}
+              <Btn label="Back up" style={{ flex: 1 }}
                    onPress={async () => {
                      try { await backupProfile(st, account); }
                      catch (e) { Alert.alert("Back up", "The backup could not be written."); }
@@ -383,7 +383,7 @@ export function Settings({ visible, onClose, onLab, onTour, onCredits, onFeedbac
                 from outside, brought in once. (Export went altogether; the
                 owner's call.) The decks themselves are still listed in the
                 picker, because ticking one is choosing what to study. */}
-            <Btn label={importing ? "Working…" : "Import an Anki deck"} disabled={importing}
+            <Btn label={importing ? "Working…" : "Import Anki deck"} disabled={importing}
                  testID="import-deck" style={{ marginTop: 8 }} onPress={doImport} />
             <Btn label="Switch profile" style={{ marginTop: 8 }}
                  onPress={() => { onClose(); signOut(); }} />

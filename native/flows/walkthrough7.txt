@@ -71,7 +71,7 @@ wait:2
 scrolltop
 tap:^Word building$
 wait:3
-tap:^Just play it$
+tap:^Just listen$
 wait:5
 shot:85-buildup-last-syllable
 expect:^Add a syllable$

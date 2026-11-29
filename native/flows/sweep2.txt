@@ -14,7 +14,7 @@ wait:2
 # A quiz question: Practice > Build a quiz > Start.
 tap:^Practice$
 wait:2
-tap:^Build a quiz$
+tap:^Quiz$
 wait:2
 shot:t01-quiz-builder
 tap:^Start$
@@ -38,7 +38,7 @@ wait:2
 # Drive mode's list and player.
 tap:^Practice$
 wait:2
-tap:^Drive mode$
+tap:^Drive$
 wait:3
 shot:t06-drive-list
 tap:^Episode 1
@@ -56,7 +56,7 @@ shot:t08-tutor
 back
 wait:1
 scroll
-tap:^The rules$
+tap:^Rules$
 wait:2
 shot:t09-rules
 back

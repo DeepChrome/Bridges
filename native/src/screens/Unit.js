@@ -75,25 +75,21 @@ export function UnitScreen({ route, navigation }) {
         })}
       </List>
       {/* Everything the unit teaches on one list, to study before its test. */}
-      <Btn testID="unit-summary" label="Unit summary" style={{ marginTop: 16 }}
+      <Btn testID="unit-summary" label="Summary" style={{ marginTop: 16 }}
            onPress={() => navigation.navigate("Summary", { unitId: unit.id })} />
       {/* The chapter's grammar point on its own, with the unit's words
           (GrammarFlow) — a module beside the lessons, as the video is. */}
       {hasGrammar(unit) ? (
-        <Btn testID="unit-grammar" label="Grammar practice" style={{ marginTop: 10 }}
+        <Btn testID="unit-grammar" label="Grammar" style={{ marginTop: 10 }}
              onPress={() => navigation.navigate("GrammarRun", { unitId: unit.id })} />
       ) : null}
       {unit.kind === "spine" && unitFineProgress(st, unit) < 1 ? (
-        <Btn label="Test out of this section" style={{ marginTop: 10 }}
+        <Btn label="Test out" style={{ marginTop: 10 }}
              onPress={() => navigation.navigate("TestOut", { unitId: unit.id })} />
       ) : null}
     </Screen>
   );
 }
-
-const STEP_LABEL = { vocab: "Start the vocabulary", summary: "Review the summary", quiz: "Take the quiz", video: "Watch the video",
-                     listen: "Listen to the conversation",
-                     case: "Learn the case", vquiz: "Answer the video questions" };
 
 export function LessonScreen({ route, navigation }) {
   const { st } = useSession();
@@ -155,8 +151,9 @@ export function LessonScreen({ route, navigation }) {
       </View>
       {/* One primary action: the next undone step, or the next lesson. */}
       {!lessonDone(st, unit, i) ? (
-        <Btn kind="pri" style={{ marginTop: 16 }}
-             label={STEP_LABEL[nextId]}
+        /* "Continue", as everywhere: the brand edge above says which step. */
+        <Btn kind="pri" testID="lesson-continue" style={{ marginTop: 16 }}
+             label="Continue"
              onPress={() => open(nextId)} />
       ) : i + 1 < lessonCount(unit) ? (
         <Btn kind="pri" testID="lesson-next" style={{ marginTop: 16 }} label="Next lesson"
@@ -170,7 +167,7 @@ export function LessonScreen({ route, navigation }) {
       ) : null}
       {/* The lesson's words as a round of flashcards, on the way from the
           lesson to the video it prepares for (§30bf). */}
-      <Btn testID="lesson-cards" style={{ marginTop: 10 }} label="Flashcards for this lesson"
+      <Btn testID="lesson-cards" style={{ marginTop: 10 }} label="Flashcards"
            onPress={() => navigation.navigate("ListCards", {
              round: "list", title: unit.name, after: "Back to the lesson",
              // The lesson's words, and the video's sentences that use them.

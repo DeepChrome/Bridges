@@ -149,7 +149,7 @@ export function ResumePrompt({ run, onContinue, onRestart }) {
             style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 16 }}>
         <GuidePop pose="wave" size={96} style={{ marginBottom: 14 }} />
         <Text style={{ fontSize: T.title, fontWeight: "700", textAlign: "center", marginBottom: 18 }}>
-          Pick up where you left off
+          Continue?
         </Text>
         <View style={{ alignSelf: "stretch" }}><RunCard run={run} /></View>
       </View>

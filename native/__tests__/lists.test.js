@@ -96,8 +96,8 @@ describe("a list's hairlines", () => {
        scheduler's settings came down to new words a day (2026-09-29). */
     // AI context (2026-11-18) closes the group with developer mode on; it is
     // a wrapper around a Row and has to forward `last`, as ToggleRow does.
-    const group = ["New words a day", "On-screen Russian keyboard", "Dark mode", "Reading speed",
-                   "Right-answer sound", "Show the tour", "Developer mode", "STT Lab", "AI context"];
+    const group = ["New words a day", "Russian keyboard", "Dark mode", "Reading speed",
+                   "Right sound", "Show the tour", "Developer mode", "STT Lab", "AI context"];
     for (const label of group.slice(0, -1)) expect(rowAround(label)).toBe(1);
     expect(rowAround("AI context")).toBe(0);
 

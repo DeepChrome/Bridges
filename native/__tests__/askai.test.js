@@ -294,8 +294,8 @@ it("greys Options where no screen registered any, and Home on the path", async (
 });
 
 it("keeps the map honest: every Practice row and tab it names exists", () => {
-  for (const name of ["Build a quiz", "At your level", "Repeat a sentence", "Word building", "Translate",
-                      "Talk", "Tutor", "Alphabet", "Word endings", "The rules", "This chapter's grammar", "Cases",
+  for (const name of ["Quiz", "Listening", "Repeat", "Word building", "Translate",
+                      "Talk", "Tutor", "Alphabet", "Word endings", "Rules", "This chapter", "Cases",
                       "Learn, Study, Practice, Immerse, Search"]) {
     expect(APP_GUIDE).toContain(name);
   }

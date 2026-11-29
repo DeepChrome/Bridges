@@ -28,7 +28,7 @@ shot:95-offline-path
 # A listening scenario: its audio is bundled, so it must play with no network.
 tap:^Practice$
 wait:2
-tap:^At your level$
+tap:^Listening$
 wait:3
 shot:97-offline-scenes
 back

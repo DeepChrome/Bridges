@@ -163,8 +163,33 @@ describe("the library", () => {
     expect(screen.queryByTestId("video-search")).toBeNull();
     expect(libraryState().tab).toBe("picks");
     await act(async () => { fireEvent.press(screen.getByTestId("media-films-Брат")); });
-    expect(spy).toHaveBeenCalledWith(expect.stringMatching(/^https:\/\/www\.youtube\.com\/results/));
+    expect(spy).toHaveBeenCalledWith(expect.stringMatching(/^https:\/\/www\.youtube\.com\//));
     spy.mockRestore();
+  });
+
+  /* The owner, 2026-11-28: "looks like an AI slop text wall… Use thumbnails
+     if needed, have the text hidden in info button, perhaps have some filters
+     based on the type of media." A card is a picture, a title and a level;
+     the line on why is behind its "i"; a filter shows one kind. */
+  it("Recommended is cards filtered by kind, the description behind an info button", async () => {
+    const { MEDIA } = require("@core/media");
+    await withProfile(<Immerse navigation={nav} />);
+    await act(async () => { fireEvent.press(screen.getByTestId("immerse-tabs-picks")); });
+    const films = MEDIA.find((g) => g.id === "films");
+    // No card prints its description.
+    expect(screen.queryByText(films.items[0].why)).toBeNull();
+    for (const g of MEDIA) expect(screen.getByTestId(`media-kind-${g.id}`)).toBeTruthy();
+    // Films known from elsewhere, in Russian, are a kind of their own.
+    expect(MEDIA.some((g) => g.id === "known" && g.items.length >= 8)).toBe(true);
+    await act(async () => { fireEvent.press(screen.getByTestId("media-kind-music")); });
+    expect(screen.getByTestId("media-group-music")).toBeTruthy();
+    expect(screen.queryByTestId("media-group-films")).toBeNull();
+    await act(async () => { fireEvent.press(screen.getByTestId("media-kind-all")); });
+    await act(async () => { fireEvent.press(screen.getByTestId(`media-info-${films.items[0].ru}`)); });
+    expect(await screen.findByText(films.items[0].why)).toBeTruthy();
+    // Most of what is watched has a picture.
+    const watched = MEDIA.filter((g) => ["films", "known", "cartoons"].includes(g.id)).flatMap((g) => g.items);
+    expect(watched.filter((x) => x.yt).length).toBeGreaterThan(watched.length / 2);
   });
 });
 

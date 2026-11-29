@@ -23,7 +23,8 @@ import { today } from "@core/util";
 import { newCard, cardFor } from "@core/scheduler";
 import { short, minutes, clock, isFave, toggleFave, skipMsOf, DEFAULT_SKIP } from "../video";
 import { Heart } from "./Immerse";
-import { filmOf, momentDue } from "../films";
+import { filmOf, momentDue, preDue, markLabel, gapped, optionsOf, rightWord, MOMENT_LEAD_MS } from "../films";
+import { RuInput } from "../keyboard";
 import { Linked } from "../words";
 
 /* The player's own controls (the owner, 2026-10-01: "skip back 5 seconds,
@@ -252,25 +253,85 @@ export function VideoSettings({ videoId, at, captions, onCaptions, onClose, stop
   );
 }
 
-/* A film's line the video has just stopped on: the Russian, word-linked, its
-   English, and the one thing it shows. A sheet rather than something drawn
-   over the picture: the picture is a WebView and full screen is its own. */
-function MomentCard({ m, onAgain, onContinue }) {
+/* A stop at one of a film's lines (films.js). Before the line (`pre`): what
+   to listen for, and the question if it has one, so the line is heard with
+   something to catch. After it: the check — a question about what was meant,
+   the line with a word out to choose, or the word to write — and only once
+   that is answered the whole line, its English and the one thing it shows.
+   A sheet, not something drawn over the picture: the picture is a WebView
+   and full screen is its own. Nothing is graded. */
+function MomentCard({ m, phase, done, onAnswered, onAgain, onContinue }) {
   const t = useTheme();
+  const check = m.check || null;
+  if (phase === "pre") {
+    return (
+      <Sheet testID="video-moment-pre" title="Coming up" onClose={onContinue}
+             footer={<Btn block kind="pri" testID="video-moment-listen" label="Listen" style={{ marginTop: 14 }} onPress={onContinue} />}>
+        <Text testID="video-moment-pre-text" style={{ color: t.ink, fontSize: 17 }}>{m.pre}</Text>
+        {check && check.kind === "choice" ? <Muted style={{ marginTop: 10 }}>{check.ask}</Muted> : null}
+      </Sheet>
+    );
+  }
   return (
-    <Sheet testID="video-moment" onClose={onContinue}
+    <Sheet testID="video-moment" title={markLabel(m)} onClose={onContinue} maxHeight="88%"
            footer={
              <View style={{ flexDirection: "row", gap: 8, marginTop: 14 }}>
                <Btn kind="plain" testID="video-moment-again" label="Hear it again" style={{ flex: 1 }} onPress={onAgain} />
                <Btn kind="pri" testID="video-moment-continue" label="Continue" style={{ flex: 1 }} onPress={onContinue} />
              </View>}>
-      <Linked text={m.ru} size={20} testID="video-moment-ru" />
-      <Muted style={{ marginTop: 6 }}>{m.en}</Muted>
-      {m.point ? <Text testID="video-moment-point" style={{ color: t.ink, marginTop: 12 }}>{m.point}</Text> : null}
+      <MomentBody m={m} done={done} onAnswered={onAnswered} />
     </Sheet>
   );
 }
-
+/* The check and what follows it. Its own component, holding its own state:
+   a sheet's owner changing state does not redraw the sheet under test (§30be). */
+function MomentBody({ m, done, onAnswered }) {
+  const t = useTheme();
+  const check = m.check || null;
+  const options = useMemo(() => optionsOf(check), [check]);
+  const [picked, setPicked] = useState(null);       // an option's index, or the typed text
+  const [text, setText] = useState("");
+  const settled = done || picked !== null || !check;
+  const answer = (v) => { if (settled) return; setPicked(v); onAnswered(); };
+  const right = check && check.kind === "type" && rightWord(check, picked);
+  return (
+    <View>
+      {/* The line: whole once settled, with its gap until then; a question
+          about the meaning shows no line at all, or it would be read. */}
+      {settled ? <Linked text={m.ru} size={20} testID="video-moment-ru" />
+        : check.kind !== "choice" ? <Text testID="video-moment-gap" style={{ color: t.ink, fontSize: 20 }}>{gapped(m)}</Text>
+        : <Text testID="video-moment-ask" style={{ color: t.ink, fontSize: 18, fontWeight: "600" }}>{check.ask}</Text>}
+      {check && check.kind !== "type" && !(done && picked === null) ? (
+        <View testID="video-moment-options" style={{ gap: 8, marginTop: 14 }}>
+          {options.map((o, k) => (
+            <Btn key={o.label} block testID={`video-moment-opt-${k}`} label={o.label}
+                 kind={picked === null ? "plain" : o.right ? "good" : k === picked ? "bad" : "plain"}
+                 disabled={picked !== null && !o.right && k !== picked}
+                 onPress={() => answer(k)} />
+          ))}
+        </View>
+      ) : null}
+      {check && check.kind === "type" && !settled ? (
+        <View style={{ marginTop: 14 }}>
+          <RuInput value={text} onChangeText={setText} onSubmit={() => answer(text)} testID="video-moment-input" />
+          <Btn block kind="pri" testID="video-moment-check" label="Check" style={{ marginTop: 10 }}
+               disabled={!text.trim()} onPress={() => answer(text)} />
+        </View>
+      ) : null}
+      {check && check.kind === "type" && picked !== null ? (
+        <View style={{ flexDirection: "row", marginTop: 10 }}>
+          <Pill tone={right ? "good" : "bad"} testID="video-moment-verdict">{right ? "Correct" : `It was «${check.word}»`}</Pill>
+        </View>
+      ) : null}
+      {settled ? (
+        <>
+          <Muted style={{ marginTop: 10 }}>{m.en}</Muted>
+          {m.point ? <Text testID="video-moment-point" style={{ color: t.ink, marginTop: 12 }}>{m.point}</Text> : null}
+        </>
+      ) : null}
+    </View>
+  );
+}
 /* Five seconds of lead-in, ten seconds of playback: enough to hear the run-up to
    the word rather than landing on top of it. */
 const LEAD_MS = 5000;
@@ -369,17 +430,32 @@ export function Video({ route, navigation }) {
   const moments = film ? film.part.moments || [] : [];
   const [stops, setStops] = useState(() => libraryState().stops !== false);
   const shownMoments = useRef(new Set());
-  const [moment, setMoment] = useState(-1);
+  const shownPre = useRef(new Set());
+  // The stop on screen: which moment, and which side of its line.
+  const [moment, setMoment] = useState(null);       // { k, phase: "pre" | "post" }
+  // The moments whose check has been answered this viewing: their marks go quiet.
+  const [answered, setAnswered] = useState(() => new Set());
+  const marks = useMemo(() => moments.map((m, k) => ({ at: m.t + MOMENT_LEAD_MS, label: markLabel(m), done: answered.has(k) })),
+    [moments, answered]);
   const stopsOn = useRef(false);
   stopsOn.current = stops && moments.length > 0;
   const onTime = (ms, len) => {
     lastAt.current = ms;
     if (stopsOn.current) {
+      // Before the line, where the moment has something to say first…
+      const p = preDue(moments, ms, shownPre.current);
+      if (p >= 0) {
+        shownPre.current.add(p);
+        if (player.current) player.current.pause();
+        setMoment({ k: p, phase: "pre" });
+        return;
+      }
+      // …and after it, its check.
       const k = momentDue(moments, ms, shownMoments.current);
       if (k >= 0) {
         shownMoments.current.add(k);
         if (player.current) player.current.pause();
-        setMoment(k);
+        setMoment({ k, phase: "post" });
       }
     }
     if (v) setVideoPosition(v.id, ms, len || (v.dur ? v.dur * 1000 : 0));
@@ -478,6 +554,15 @@ export function Video({ route, navigation }) {
     };
   });
 
+  /* A mark pressed in the transcript: its stop, there and then — the check if
+     it has not been answered, the line and what it shows if it has. */
+  const openMark = (k) => {
+    if (player.current) player.current.pause();
+    shownMoments.current.add(k);
+    shownPre.current.add(k);
+    setMoment({ k, phase: "post" });
+  };
+
   const jump = (ms, hold = HOLD_MS) => {
     const at = Math.max(0, ms - (hold ? LEAD_MS : 0));
     if (player.current) player.current.seek(at, hold);
@@ -561,7 +646,7 @@ export function Video({ route, navigation }) {
           {halfScript ? (
             <View testID="video-half-script" style={{ flex: 1, backgroundColor: t.bg, paddingHorizontal: space.pad }}>
               {script && script.length
-                ? <Transcript fill lines={script} position={pos} onSeek={seekTo}
+                ? <Transcript fill lines={script} position={pos} onSeek={seekTo} marks={marks} onMark={openMark}
                               en={transcriptEnOf(v.id)} showEn={showEn}
                               onToggleEn={() => { setShowEn(!showEn); setLibraryState({ en: !showEn }); }}
                               onWord={(w) => { if (player.current) player.current.pause(); if (wordsCtx) wordsCtx.open(w); }} />
@@ -573,14 +658,20 @@ export function Video({ route, navigation }) {
       {cog ? <VideoSettings videoId={v.id} at={lastAt.current} captions={captions}
                             onCaptions={setCc} onClose={() => setCog(false)}
                             stops={stops} onStops={moments.length ? (on) => { setStops(on); setLibraryState({ stops: on }); } : null} /> : null}
-      {moment >= 0 && moments[moment] ? (
-        <MomentCard m={moments[moment]}
+      {moment && moments[moment.k] ? (
+        <MomentCard key={`${moment.k}:${moment.phase}`} m={moments[moment.k]} phase={moment.phase}
+                    done={answered.has(moment.k)}
+                    onAnswered={() => setAnswered((was) => new Set(was).add(moment.k))}
                     onAgain={() => {
-                      shownMoments.current.delete(moment);
-                      setMoment(-1);
-                      if (player.current) player.current.seek(Math.max(0, moments[moment].t - 300), 0);
+                      // Heard once more, and stopped on once more.
+                      shownMoments.current.delete(moment.k);
+                      shownPre.current.add(moment.k);
+                      const at = Math.max(0, moments[moment.k].t - 300);
+                      setMoment(null);
+                      setPlaying(true);
+                      if (player.current) { player.current.seek(at, 0); if (!running) player.current.toggle(); }
                     }}
-                    onContinue={() => { setMoment(-1); if (player.current && !running) player.current.toggle(); }} />
+                    onContinue={() => { setMoment(null); if (player.current && !running) player.current.toggle(); }} />
       ) : null}
     {/* The page is the player and the transcript rolling under it, and one
         way on (the owner, 2026-10-05: "video page just have the video player
@@ -635,7 +726,7 @@ export function Video({ route, navigation }) {
           learner has turned either off. */}
       {!halfScript ? (
         script && script.length
-          ? <Transcript fill lines={script} position={pos} onSeek={seekTo}
+          ? <Transcript fill lines={script} position={pos} onSeek={seekTo} marks={marks} onMark={openMark}
                         en={transcriptEnOf(v.id)} showEn={showEn}
                         onToggleEn={() => { setShowEn(!showEn); setLibraryState({ en: !showEn }); }}
                         onWord={(w) => { if (player.current) player.current.pause(); if (wordsCtx) wordsCtx.open(w); }} />

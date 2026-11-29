@@ -8331,6 +8331,25 @@ two weeks' code first; what they found is fixed here too.
 - **A test that says "today" with "thirty minutes ago" fails for half an hour
   a day.** `roundafter.test.js` did, at midnight UTC. Use a second.
 - `docs/RELEASE-ROADMAP.md` is the order of work from here to a release.
+- **A film's stop is a check, on either side of the line** (the owner, the
+  same evening: *"rather than ONLY a grammar point… a combination of
+  questions… you can also pre-empt the user before an example comes up… clearly
+  indicated within the transcript"*). A moment carries `check` — `choice` (a
+  question about what was meant, the line hidden while it is the question),
+  `gap` (a word out, four to choose, the right one first in the file) or
+  `type` (the word written) — and some a `pre`, shown in a pause just before
+  the line (`preDue`). The point and the English come only after the answer.
+  Every moment is a labelled mark on its transcript line (`Transcript marks`,
+  `onMark`), pressable at any time, grey once answered. Nothing is graded.
+  `film_check_problem` in build_site.py refuses a check that cannot be
+  answered; it folds, so «чём» and «чем» as two options is refused.
+  `MomentBody` holds the answer's state, not the sheet's owner (§30be).
+- **Recommended is cards, not a list** (*"an AI slop text wall… thumbnails…
+  text hidden in info button… filters"*): a filter chip a kind, a card a
+  YouTube thumbnail (`yt` on the item; fetched from YouTube, nothing stored)
+  or the title's initial on its kind's colour, the line on why behind the
+  card's "i". `known` is films a learner has seen in English, to watch in
+  their Russian dub; they link to a search, never to a site hosting a film.
 
 ## 31. Verification
 

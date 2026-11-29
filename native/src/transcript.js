@@ -41,7 +41,7 @@ export { lineAt, wordAt, soundLabel, soundOnlyEnglish };
    links, and a page of brand underlines is louder than the words. Tapping the
    time, or the line around the words, still plays from there. */
 
-const Line = memo(function Line({ line, k, active, word, onSeek, onPlace, onWord, en }) {
+const Line = memo(function Line({ line, k, active, word, onSeek, onPlace, onWord, en, mark, onMark }) {
   const t = useTheme();
   const words = useMemo(() => {
     const tags = new Set(line[3] || []);
@@ -61,6 +61,21 @@ const Line = memo(function Line({ line, k, active, word, onSeek, onPlace, onWord
                                           opacity: pressed ? 0.6 : 1 })}>
       <Muted size={12} style={{ width: 38, marginTop: 3 }}>{clock(line[0])}</Muted>
       <View style={{ flex: 1 }}>
+      {/* A stop on this line (a film's moment, films.js): said here, in the
+          transcript, so it can be seen coming and gone back to — a press
+          opens it (the owner, 2026-11-28: "clearly indicated within the
+          transcript that way a user can navigate back to it or see when it's
+          coming and then click and interact with it"). */}
+      {mark ? (
+        <Pressable testID={`transcript-mark-${mark.k}`} accessibilityRole="button" accessibilityLabel={`${mark.label}: open`}
+                   hitSlop={8} onPress={() => onMark && onMark(mark.k)}
+                   style={{ alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 4,
+                            paddingVertical: 4, paddingHorizontal: 10, borderRadius: radius.sm,
+                            backgroundColor: mark.done ? t.surface2 : t.brandBg }}>
+          <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: mark.done ? t.ink3 : t.brand }} />
+          <Text style={{ fontSize: 12, fontWeight: "600", color: mark.done ? t.ink2 : t.brandInk }}>{mark.label}</Text>
+        </Pressable>
+      ) : null}
       <Text style={{ fontSize: 16, lineHeight: 23, color: active ? t.ink : t.ink2 }}>
         {words.map(({ w, link: known, sound }, n) => {
           const now = active && n === word;
@@ -105,8 +120,20 @@ const Line = memo(function Line({ line, k, active, word, onSeek, onPlace, onWord
 
 /* `fill`: the lower half of a maximised video, where it takes the space it is
    given rather than a capped panel inside a scrolling page. */
-export function Transcript({ lines, position, onSeek, onWord, en, showEn, onToggleEn, fill }) {
+/* `marks`: stops to show on their lines, each `{ at, label, done }` — `at` the
+   moment the line is said. A mark sits on the last line that starts by then. */
+export function Transcript({ lines, position, onSeek, onWord, en, showEn, onToggleEn, fill, marks, onMark }) {
   const [follow, setFollow] = useState(true);
+  const markOf = useMemo(() => {
+    const out = new Map();
+    (marks || []).forEach((m, k) => {
+      let line = -1;
+      for (let j = 0; j < lines.length && lines[j][0] <= m.at; j++) line = j;
+      if (line < 0 && lines.length) line = 0;
+      if (line >= 0 && !out.has(line)) out.set(line, { k, label: m.label, done: !!m.done });
+    });
+    return out;
+  }, [lines, marks]);
   const ys = useRef([]);
   const scroller = useRef(null);
   const at = lineAt(lines, position);
@@ -136,7 +163,7 @@ export function Transcript({ lines, position, onSeek, onWord, en, showEn, onTogg
                   onScrollBeginDrag={() => setFollow(false)}>
         {lines.map((ln, k) => (
           <Line key={k} line={ln} k={k} active={k === at} word={k === at ? word : -1}
-                onSeek={onSeek} onPlace={onPlace} onWord={onWord}
+                onSeek={onSeek} onPlace={onPlace} onWord={onWord} mark={markOf.get(k)} onMark={onMark}
                 en={showEn && en ? en[k] : null} />
         ))}
       </ScrollView>

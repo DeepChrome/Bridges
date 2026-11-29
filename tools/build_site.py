@@ -2264,6 +2264,32 @@ def gather(lex_path, corpus_path, topics_path, n_lemmas, n_examples):
             "films": load_films(video_list, stats)}
 
 
+def film_check_problem(m):
+    """What is wrong with a moment's check (native/src/films.js), or None. A
+    moment with no check is a plain key line and is allowed; a check that
+    cannot be answered is not: a gap whose word is not in the line, a set of
+    options without its answer first."""
+    c = m.get("check")
+    if c is None:
+        return None
+    kind = c.get("kind")
+    words = [fold(w) for w in re.findall(r"[А-Яа-яЁё-]+", m.get("ru", ""))]
+    if kind == "choice":
+        opts = c.get("options") or []
+        if not c.get("ask") or len(opts) != 4 or len(set(opts)) != 4:
+            return "a choice needs a question and four different options"
+    elif kind in ("gap", "type"):
+        if words.count(fold(c.get("word") or "")) != 1:
+            return f"the word «{c.get('word')}» must occur exactly once in the line"
+        if kind == "gap":
+            opts = c.get("options") or []
+            if len(opts) != 4 or len({fold(o) for o in opts}) != 4 or fold(opts[0]) != fold(c["word"]):
+                return "a gap needs four different options, the word itself first"
+    else:
+        return f"unknown check kind {kind!r}"
+    return None
+
+
 def load_films(video_list, stats):
     """The films watched in parts (data/curated/films.json; native/src/films.js):
     hand-authored order, a line to listen for, and the lines the player stops
@@ -2289,6 +2315,10 @@ def load_films(video_list, stats):
             if late:
                 sys.exit(f"film {fid} part {p.get('n')}: a moment at {late[0]['t']} ms is past the end of the video")
             p["moments"] = sorted(p.get("moments", []), key=lambda m: m["t"])
+            for m in p["moments"]:
+                problem = film_check_problem(m)
+                if problem:
+                    sys.exit(f"film {fid} part {p.get('n')} at {m['t']} ms: {problem}")
         out[fid] = film
     stats["films"] = len(out)
     stats["film_moments"] = sum(len(p["moments"]) for f in out.values() for p in f["parts"])

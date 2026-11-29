@@ -1,11 +1,11 @@
 /* Immerse (the video library): the list, its history, and the creators' note. */
 
 import React, { useEffect, useMemo, useState } from "react";
-import { View, Image, Pressable, Linking } from "react-native";
+import { View, Image, Pressable, Linking, ScrollView } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { useSession } from "../session";
 import { useTheme, type as T } from "../theme";
-import { Screen, List, Row, Btn, Pill, Muted, SearchField, SectionLabel, Sheet, Dropdown, Text, SegmentTabs, RowText, Thumb } from "../ui";
+import { Screen, List, Row, Btn, Pill, Muted, SearchField, SectionLabel, Sheet, Dropdown, Text, SegmentTabs, RowText, Thumb, Chip, IconButton, Bubble } from "../ui";
 import { FILMS, partsOf, isFilmPart } from "../films";
 import { MEDIA } from "@core/media";
 import { videos, videoById, videoWatched, unitById, CHANNELS, routePosition, rankOf, KNOWN_AT } from "../data";
@@ -192,22 +192,80 @@ export function VideoHistory({ navigation }) {
    of reputable Russian movies, songs, podcasts, and other media and
    materials"): grouped, each with its English, year, level and one line on
    why, opening a search or the site itself. */
+/* The owner, 2026-11-28, of the list this was: "looks like an AI slop text
+   wall. Keep it organized. Use thumbnails if needed, have the text hidden in
+   info button, perhaps have some filters based on the type of media." So: a
+   row of filters by kind, and a grid of cards — a picture, the title, its
+   year and level — with the line on why behind the card's "i". A card with
+   a YouTube id shows YouTube's own thumbnail (fetched from YouTube; nothing
+   stored); a book or a site has none and shows its initial on its kind's
+   colour. A press opens it. */
+const MEDIA_TONES = { films: "brand", known: "brand", cartoons: "good", series: "info", music: "good",
+                      channels: "info", tools: "brand", books: "info" };
+const ALL_MEDIA = "all";
+function MediaCard({ g, x, onInfo }) {
+  const t = useTheme();
+  const tone = MEDIA_TONES[g.id] || "brand";
+  const open = () => Linking.openURL(x.url).catch(() => {});
+  return (
+    <View style={{ flexBasis: "47%", flexGrow: 1, maxWidth: "50%" }}>
+      <Pressable testID={`media-${g.id}-${x.ru}`} accessibilityRole="link" accessibilityLabel={`${x.ru}, ${x.en}: open`}
+                 onPress={open} style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
+        <View style={{ aspectRatio: 16 / 9, borderRadius: 12, overflow: "hidden", backgroundColor: t[`${tone}Bg`],
+                       alignItems: "center", justifyContent: "center" }}>
+          {x.yt ? (
+            <Image testID={`media-thumb-${x.ru}`} source={{ uri: thumbUrl(x.yt) }} resizeMode="cover"
+                   style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} />
+          ) : (
+            <Text style={{ color: t[tone], fontSize: 34, fontWeight: "700" }}>{x.ru.replace(/^[«"]/, "").slice(0, 1)}</Text>
+          )}
+          <View style={{ position: "absolute", left: 6, bottom: 6, backgroundColor: "rgba(0,0,0,0.62)", borderRadius: 6,
+                         paddingHorizontal: 6, paddingVertical: 2 }}>
+            <Text style={{ color: "#fff", fontSize: 11, fontWeight: "700" }}>{x.level}</Text>
+          </View>
+        </View>
+      </Pressable>
+      <View style={{ flexDirection: "row", alignItems: "flex-start", marginTop: 6, gap: 4 }}>
+        <View style={{ flex: 1 }}>
+          <Text numberOfLines={2} style={{ color: t.ink, fontSize: T.small + 1, fontWeight: "600" }}>{x.ru}</Text>
+          <Muted size={T.small - 1} style={{ marginTop: 1 }}>{[x.en, x.year].filter(Boolean).join(" · ")}</Muted>
+        </View>
+        <IconButton testID={`media-info-${x.ru}`} label={`About ${x.en}`} size={28} onPress={() => onInfo({ g, x })}>
+          <Text style={{ color: t.ink2, fontSize: 13, fontWeight: "700", fontStyle: "italic" }}>i</Text>
+        </IconButton>
+      </View>
+    </View>
+  );
+}
 function Recommended() {
+  const t = useTheme();
+  const [kind, setKind] = useState(ALL_MEDIA);
+  const [info, setInfo] = useState(null);
+  const groups = kind === ALL_MEDIA ? MEDIA : MEDIA.filter((g) => g.id === kind);
   return (
     <View testID="media-list">
-      {MEDIA.map((g, k) => (
-        <View key={g.id} style={{ marginTop: k ? 18 : 4 }}>
-          <SectionLabel>{g.name}</SectionLabel>
-          <List>
-            {g.items.map((x) => (
-              <Row key={x.ru} testID={`media-${g.id}-${x.ru}`} onPress={() => Linking.openURL(x.url).catch(() => {})}>
-                <RowText title={x.ru} sub={[x.en, x.year, x.level].filter(Boolean).join(" · ")} />
-                <Muted size={T.small} style={{ maxWidth: "42%", textAlign: "right" }}>{x.why}</Muted>
-              </Row>
-            ))}
-          </List>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} testID="media-kinds"
+                  contentContainerStyle={{ gap: 8, paddingRight: 8 }} style={{ marginBottom: 6 }}>
+        {[{ id: ALL_MEDIA, name: "All" }].concat(MEDIA).map((g) => (
+          <Chip key={g.id} testID={`media-kind-${g.id}`} on={kind === g.id} label={g.name} onPress={() => setKind(g.id)} />
+        ))}
+      </ScrollView>
+      {groups.map((g) => (
+        <View key={g.id} testID={`media-group-${g.id}`} style={{ marginTop: 14 }}>
+          {kind === ALL_MEDIA ? <SectionLabel>{g.name}</SectionLabel> : null}
+          <View style={{ flexDirection: "row", flexWrap: "wrap", columnGap: 12, rowGap: 16 }}>
+            {g.items.map((x) => <MediaCard key={x.ru} g={g} x={x} onInfo={setInfo} />)}
+          </View>
         </View>
       ))}
+      {info ? (
+        <Bubble testID="media-about" title={info.x.ru} onClose={() => setInfo(null)}
+                footer={<Btn block kind="pri" testID="media-open" label="Open"
+                             onPress={() => { Linking.openURL(info.x.url).catch(() => {}); setInfo(null); }} />}>
+          <Muted>{[info.x.en, info.x.year, info.x.by, info.x.level].filter(Boolean).join(" · ")}</Muted>
+          <Text style={{ color: t.ink, fontSize: T.body, marginTop: 10 }}>{info.x.why}</Text>
+        </Bubble>
+      ) : null}
     </View>
   );
 }

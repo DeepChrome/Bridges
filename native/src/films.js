@@ -15,6 +15,7 @@
  * Pure but for the payload: no React here. */
 import DATA from "../assets/data.json";
 import { videos } from "./data";
+import { fold } from "@core/util";
 
 export const FILMS = DATA.films || {};
 
@@ -53,3 +54,57 @@ export function momentDue(moments, ms, shown, window = 1600) {
   }
   return -1;
 }
+
+/* ------------------------------------------------- a moment's interaction
+ *
+ * The owner, 2026-11-28: *"rather than ONLY a grammar point it would be nice
+ * to see a combination of questions, multiple choice and other forms… some
+ * that just point out some structure… should be followed by some sort of
+ * comprehension check… you can also pre-empt the user before an example comes
+ * up… that way the interaction can happen on either side of the action."*
+ *
+ * So a moment carries a `check` — a question about what the line meant
+ * (`choice`), the line with a word out and four to choose from (`gap`), or
+ * the same with the word to write (`type`) — and, some of them, a `pre`: what
+ * to listen for, shown in a pause just *before* the line. The point is what
+ * the check's answer is followed by, never the whole of the stop. Nothing
+ * here is graded into the scheduler: it is a film, watched. */
+
+export const MARK_LABELS = { choice: "Question", gap: "Fill the gap", type: "Write the word" };
+export const markLabel = (m) => (m && m.check && MARK_LABELS[m.check.kind]) || "Key line";
+
+/* The moment whose line is about to be said and which has something to say
+   first: from just before its `t` (set a breath ahead of the line) for
+   `window` ms, so playing into it fires it and a seek past it does not. */
+export function preDue(moments, ms, shown, window = 1200) {
+  for (let k = 0; k < (moments || []).length; k++) {
+    const m = moments[k];
+    if (!m.pre || (shown && shown.has(k))) continue;
+    if (ms >= m.t - 200 && ms < m.t + window) return k;
+  }
+  return -1;
+}
+
+/* The line with the checked word blanked: the first whole-word match. */
+export function gapped(m) {
+  const word = m && m.check && m.check.word;
+  if (!word) return m ? m.ru : "";
+  let done = false;
+  return m.ru.replace(/[А-Яа-яЁё-]+/g, (w) => {
+    if (done || fold(w) !== fold(word)) return w;
+    done = true;
+    return "___";
+  });
+}
+
+/* A check's options in a shuffled order, the right one flagged (the file
+   lists it first). */
+export function optionsOf(check, rng = Math.random) {
+  const list = ((check && check.options) || []).map((label, k) => ({ label, right: k === 0 }));
+  for (let k = list.length - 1; k > 0; k--) {
+    const j = Math.floor(rng() * (k + 1));
+    [list[k], list[j]] = [list[j], list[k]];
+  }
+  return list;
+}
+export const rightWord = (check, typed) => !!check && fold(typed || "") === fold(check.word || "") && !!fold(typed || "");

@@ -1,5 +1,5 @@
 {
-  "_": "Hand-authored teaching content for a film studied in parts. The parts are library videos (data/curated/channels.json, the channel's `videos`); this file is what the app says about them. A moment's `t` is milliseconds from the start of that part's own video, about a second and a half before the line; `ru` is the line as spoken, corrected from the automatic captions by a reader, never stressed; `point` is the one thing the line shows. The film has ethnic slurs: no line carrying one is a moment. Checked by a script against the captions' own timing (every line's words within 25 s of `t`).",
+  "_": "Hand-authored teaching content for a film studied in parts. The parts are library videos (data/curated/channels.json, the channel's `videos`); this file is what the app says about them. A moment's `t` is milliseconds from the start of that part's own video, about a second and a half before the line; `ru` is the line as spoken, corrected from the automatic captions by a reader, never stressed; `point` is the one thing the line shows. The film has ethnic slurs: no line carrying one is a moment. Checked by a script against the captions' own timing (every line's words within 25 s of `t`). Every moment has a `check` the player asks at the pause, right answer first and shuffled by the app (`choice`: an English question with four options; `gap`: one word of `ru` blanked with four Russian options; `type`: one word of `ru` blanked and typed), and some a `pre`, a line shown before the moment plays saying what to listen for.",
   "brat": {
     "title": "Брат",
     "en": "Brother",
@@ -17,19 +17,27 @@
         "moments": [
           { "t": 122700, "ru": "Фамилия? — Багров, Данила Сергеевич, семьдесят пятого года рождения.",
             "en": "Surname? — Bagrov, Danila Sergeyevich, born in seventy-five.",
-            "point": "A birth year: the ordinal in the genitive, then «года рождения»." },
+            "point": "A birth year: the ordinal in the genitive, then «года рождения».",
+            "pre": "Listen for the year he was born.",
+            "check": { "kind": "choice", "ask": "What year was Danila born?", "options": ["1975", "1957", "1985", "1965"] } },
           { "t": 169500, "ru": "Иди. Через неделю не устроишься на работу — поставлю на учёт.",
             "en": "Go. If you haven't got a job in a week, I'll put you on the register.",
-            "point": "Two perfective futures with no «если» make a threat; «устроиться на работу» = get a job." },
+            "point": "Two perfective futures with no «если» make a threat; «устроиться на работу» = get a job.",
+            "check": { "kind": "gap", "word": "устроишься", "options": ["устроишься", "устроился", "устроюсь", "устроится"] } },
           { "t": 232860, "ru": "А что за песня-то была?",
             "en": "So what was that song?",
-            "point": "«Что за…?» asks 'what kind of, which'; «-то» adds a casual 'so, anyway'." },
+            "point": "«Что за…?» asks 'what kind of, which'; «-то» adds a casual 'so, anyway'.",
+            "check": { "kind": "choice", "ask": "What does Danila want to know?", "options": ["Which song was playing", "Where the shop is", "Who the singer was", "When the concert starts"] } },
           { "t": 274620, "ru": "А у вас «Наутилуса» «Крылья» есть?",
             "en": "Do you have \"Wings\" by Nautilus?",
-            "point": "«У вас есть…?» asks a shop for something; «Наутилуса» is genitive, 'by Nautilus'." },
+            "point": "«У вас есть…?» asks a shop for something; «Наутилуса» is genitive, 'by Nautilus'.",
+            "pre": "Listen for the band's name and its ending.",
+            "check": { "kind": "gap", "word": "Наутилуса", "options": ["Наутилуса", "Наутилус", "Наутилусу", "Наутилусом"] } },
           { "t": 353140, "ru": "Вот ехал бы к брату в Ленинград.",
             "en": "You ought to go to your brother's in Leningrad.",
-            "point": "Past tense with «бы» gives advice; «к» + dative for going to a person." }
+            "point": "Past tense with «бы» gives advice; «к» + dative for going to a person.",
+            "pre": "Listen for who he is told to go to.",
+            "check": { "kind": "type", "word": "брату" } }
         ]
       },
       {
@@ -40,19 +48,26 @@
         "moments": [
           { "t": 100150, "ru": "Город — страшная сила. А чем больше город, тем он сильнее.",
             "en": "The city is a terrible force. And the bigger the city, the stronger it is.",
-            "point": "«Чем… тем…» with two comparatives: 'the bigger, the stronger'." },
+            "point": "«Чем… тем…» with two comparatives: 'the bigger, the stronger'.",
+            "check": { "kind": "type", "word": "сила" } },
           { "t": 120550, "ru": "Тебя как звать-то? — Гофман.",
             "en": "What's your name, then? — Hoffman.",
-            "point": "Colloquial «как тебя звать?» for the neutral «как тебя зовут?»." },
+            "point": "Colloquial «как тебя звать?» for the neutral «как тебя зовут?».",
+            "check": { "kind": "choice", "ask": "What is the stranger being asked?", "options": ["What his name is", "Where he lives", "What he sells", "How old he is"] } },
           { "t": 240190, "ru": "Если нет билетов, надо штраф платить.",
             "en": "If you have no tickets, you have to pay a fine.",
-            "point": "«Нет» takes the genitive (билетов); «надо» + infinitive = have to." },
+            "point": "«Нет» takes the genitive (билетов); «надо» + infinitive = have to.",
+            "pre": "Listen for the ending on the word after «нет».",
+            "check": { "kind": "gap", "word": "билетов", "options": ["билетов", "билеты", "билетам", "билет"] } },
           { "t": 442110, "ru": "В Москву ехать надо. В Москве вся сила.",
             "en": "You've got to go to Moscow. All the power is in Moscow.",
-            "point": "«В Москву» (accusative, where to) against «в Москве» (prepositional, where)." },
+            "point": "«В Москву» (accusative, where to) against «в Москве» (prepositional, where).",
+            "pre": "Moscow is named twice. Listen for the two endings.",
+            "check": { "kind": "gap", "word": "Москве", "options": ["Москве", "Москву", "Москва", "Москвы"] } },
           { "t": 481190, "ru": "Оденься поприличнее, сними квартиру или комнату.",
             "en": "Dress a bit more decently, rent a flat or a room.",
-            "point": "Perfective imperatives for one-off tasks; «по-» on a comparative means 'a bit more'." }
+            "point": "Perfective imperatives for one-off tasks; «по-» on a comparative means 'a bit more'.",
+            "check": { "kind": "choice", "ask": "What is Danila told to do?", "options": ["Dress better and rent a room", "Find work and buy a car", "Go home and help Mum", "Stay inside and keep quiet"] } }
         ]
       },
       {
@@ -63,19 +78,25 @@
         "moments": [
           { "t": 72380, "ru": "Ко мне больше не ходи, опасно. Если что — звони на трубку.",
             "en": "Don't come to my place any more, it's dangerous. If anything comes up, call my mobile.",
-            "point": "Negative commands are imperfective: «не ходи». «Трубка» is slang for a mobile phone." },
+            "point": "Negative commands are imperfective: «не ходи». «Трубка» is slang for a mobile phone.",
+            "check": { "kind": "gap", "word": "ходи", "options": ["ходи", "сходи", "пойди", "зайди"] } },
           { "t": 232060, "ru": "Слушай, Немец, мне комнатка нужна. Маленькая, в центре, чтобы тихо.",
             "en": "Listen, Nemets, I need a little room. Small, in the centre, somewhere quiet.",
-            "point": "«Мне нужна комнатка»: the person in the dative, «нужна» agreeing with the thing needed." },
+            "point": "«Мне нужна комнатка»: the person in the dative, «нужна» agreeing with the thing needed.",
+            "pre": "Listen for three things he wants in a room.",
+            "check": { "kind": "choice", "ask": "What kind of room is he looking for?", "options": ["Small, central and quiet", "Large, cheap and bright", "Warm and near the station", "Clean, with a telephone"] } },
           { "t": 251180, "ru": "Ну, нашёл брата? — Нашёл.",
             "en": "Well, did you find your brother? — I did.",
-            "point": "'Yes' by repeating the verb; «брата» is the accusative of a person." },
+            "point": "'Yes' by repeating the verb; «брата» is the accusative of a person.",
+            "check": { "kind": "type", "word": "брата" } },
           { "t": 471580, "ru": "Уважаемый, купи арбуз! Вкусный!",
             "en": "Sir, buy a watermelon! It's tasty!",
-            "point": "«Уважаемый» hails a stranger politely, yet the seller uses the «ты» imperative «купи»." },
+            "point": "«Уважаемый» hails a stranger politely, yet the seller uses the «ты» imperative «купи».",
+            "check": { "kind": "choice", "ask": "What is the market seller offering?", "options": ["A tasty watermelon", "A sweet ripe melon", "A fresh warm loaf", "A cheap warm jacket"] } },
           { "t": 674140, "ru": "Может, тебе помочь? — Всё, езжай давай. Я тебя найду.",
             "en": "Do you need help? — That's it, drive on. I'll find you.",
-            "point": "Dative + infinitive offers help; «езжай» is the everyday imperative of «ехать»." }
+            "point": "Dative + infinitive offers help; «езжай» is the everyday imperative of «ехать».",
+            "check": { "kind": "choice", "ask": "What does the reply promise?", "options": ["I will find you", "I will call you", "I will pay you", "I will wait here"] } }
         ]
       },
       {
@@ -86,19 +107,26 @@
         "moments": [
           { "t": 75660, "ru": "В больницу бы тебе надо. — Нельзя мне в больницу.",
             "en": "You ought to be in hospital. — I can't go to hospital.",
-            "point": "«Надо» and «нельзя» put the person in the dative: «тебе надо», «мне нельзя»." },
+            "point": "«Надо» and «нельзя» put the person in the dative: «тебе надо», «мне нельзя».",
+            "check": { "kind": "choice", "ask": "What does the second speaker say about hospital?", "options": ["He can't go there", "He hates it there", "He was just there", "He works there"] } },
           { "t": 156820, "ru": "Вот ты умный, Немец. Скажи мне, мы зачем живём?",
             "en": "You're a clever man, Nemets. Tell me, what do we live for?",
-            "point": "«Зачем» asks about purpose; «почему» would ask about cause." },
+            "point": "«Зачем» asks about purpose; «почему» would ask about cause.",
+            "check": { "kind": "choice", "ask": "What question is Nemets asked?", "options": ["What we live for", "Where we should live", "How long we live", "Who we live with"] } },
           { "t": 173220, "ru": "Что русскому хорошо, то немцу смерть.",
             "en": "What is good for a Russian is death for a German.",
-            "point": "A proverb: «русскому» and «немцу» are dative, 'for a Russian', 'for a German'." },
+            "point": "A proverb: «русскому» and «немцу» are dative, 'for a Russian', 'for a German'.",
+            "check": { "kind": "gap", "word": "немцу", "options": ["немцу", "немца", "немец", "немцем"] } },
           { "t": 544900, "ru": "Тебя как звать-то? — Данила. — А меня Света.",
             "en": "What's your name, then? — Danila. — And I'm Sveta.",
-            "point": "«А меня Света» keeps the accusative of «меня зовут»." },
+            "point": "«А меня Света» keeps the accusative of «меня зовут».",
+            "pre": "Listen for how she gives her own name.",
+            "check": { "kind": "gap", "word": "меня", "options": ["меня", "мне", "я", "мной"] } },
           { "t": 717740, "ru": "Я сегодня на концерт иду.",
             "en": "I'm going to a concert today.",
-            "point": "«Идти на» + accusative for events; the present tense for a fixed plan." }
+            "point": "«Идти на» + accusative for events; the present tense for a fixed plan.",
+            "pre": "Listen for where he is going today.",
+            "check": { "kind": "type", "word": "концерт" } }
         ]
       },
       {
@@ -109,19 +137,25 @@
         "moments": [
           { "t": 63740, "ru": "Тебе же такая музыка не нравится.",
             "en": "But you don't like this kind of music.",
-            "point": "«Нравиться» puts the person in the dative; «же» means 'but surely'." },
+            "point": "«Нравиться» puts the person in the dative; «же» means 'but surely'.",
+            "check": { "kind": "gap", "word": "Тебе", "options": ["Тебе", "Тебя", "Ты", "Тобой"] } },
           { "t": 129500, "ru": "А у меня к тебе предложение, брат.",
             "en": "I've got a proposal for you, brother.",
-            "point": "«У меня к тебе…» = 'I have… for you': «к» + dative, no «есть» needed." },
+            "point": "«У меня к тебе…» = 'I have… for you': «к» + dative, no «есть» needed.",
+            "check": { "kind": "choice", "ask": "What does the speaker have for his brother?", "options": ["A business proposal", "A birthday present", "A serious complaint", "A letter from home"] } },
           { "t": 386340, "ru": "Ты кто? — Я Данила. А ты кто?",
             "en": "Who are you? — I'm Danila. And who are you?",
-            "point": "Blunt «ты кто?» to a stranger; the polite question is «вы кто?»." },
+            "point": "Blunt «ты кто?» to a stranger; the polite question is «вы кто?».",
+            "check": { "kind": "choice", "ask": "What do the two men ask each other?", "options": ["Who the other is", "Where the other lives", "What the other wants", "Why the other came"] } },
           { "t": 404380, "ru": "Сейчас ты мне отдашь ключи и навсегда забудешь номер этого дома и этого телефона.",
             "en": "Now you're going to give me the keys and forget this address and this phone number for good.",
-            "point": "Perfective future used as an order; «этого дома» is genitive after «номер»." },
+            "point": "Perfective future used as an order; «этого дома» is genitive after «номер».",
+            "pre": "Listen for what he must hand over.",
+            "check": { "kind": "type", "word": "ключи" } },
           { "t": 538860, "ru": "А о чём поют?",
             "en": "What are they singing about?",
-            "point": "«О» + prepositional: «что» becomes «о чём», 'about what'." }
+            "point": "«О» + prepositional: «что» becomes «о чём», 'about what'.",
+            "check": { "kind": "gap", "word": "чём", "options": ["чём", "что", "чему", "чего"] } }
         ]
       },
       {
@@ -132,19 +166,26 @@
         "moments": [
           { "t": 11980, "ru": "Даня, выручай, брат! Заболел я совсем.",
             "en": "Danya, help me out, brother! I've come down really ill.",
-            "point": "«Выручай» = help me out of a spot; perfective «заболел» = have fallen ill." },
+            "point": "«Выручай» = help me out of a spot; perfective «заболел» = have fallen ill.",
+            "pre": "Listen for the reason Viktor gives.",
+            "check": { "kind": "choice", "ask": "Why does Viktor need his brother's help?", "options": ["He says he is ill", "He says he is broke", "He says he is lost", "He says he is busy"] } },
           { "t": 121580, "ru": "Слушай, у тебя таблетка от головы есть? — Нету.",
             "en": "Listen, have you got a headache pill? — No.",
-            "point": "«От» + genitive names what a medicine is for; «нету» is colloquial «нет»." },
+            "point": "«От» + genitive names what a medicine is for; «нету» is colloquial «нет».",
+            "check": { "kind": "gap", "word": "головы", "options": ["головы", "голова", "голову", "голове"] } },
           { "t": 327300, "ru": "Ты сам кто? — Режиссёр. На радио.",
             "en": "And who are you? — A director. On the radio.",
-            "point": "«Кто» asks what someone does; working in radio is «на радио»." },
+            "point": "«Кто» asks what someone does; working in radio is «на радио».",
+            "pre": "Listen for the man's job.",
+            "check": { "kind": "choice", "ask": "What does the man do for a living?", "options": ["He directs on the radio", "He acts in the theatre", "He plays in a band", "He writes for a paper"] } },
           { "t": 480500, "ru": "А у вас таблетки от головы нет? — Выпей водки лучше.",
             "en": "You haven't got a headache pill, have you? — Better have some vodka.",
-            "point": "The same request in the «вы» form; «водки» is genitive for 'some vodka'." },
+            "point": "The same request in the «вы» form; «водки» is genitive for 'some vodka'.",
+            "check": { "kind": "gap", "word": "водки", "options": ["водки", "водку", "водка", "водкой"] } },
           { "t": 722860, "ru": "Слушай, будь другом, дай переписать.",
             "en": "Listen, be a pal, let me copy it.",
-            "point": "«Будь другом» = 'be a friend': the imperative of «быть» with the instrumental." }
+            "point": "«Будь другом» = 'be a friend': the imperative of «быть» with the instrumental.",
+            "check": { "kind": "type", "word": "другом" } }
         ]
       },
       {
@@ -155,19 +196,26 @@
         "moments": [
           { "t": 80980, "ru": "Ну, я поеду. — Пойдём выпьем.",
             "en": "Well, I'll be off. — Let's go and have a drink.",
-            "point": "«Поеду» (by vehicle) and «пойдём» (on foot): perfective futures of «ехать» and «идти»." },
+            "point": "«Поеду» (by vehicle) and «пойдём» (on foot): perfective futures of «ехать» and «идти».",
+            "check": { "kind": "gap", "word": "поеду", "options": ["поеду", "пойду", "поехал", "поедет"] } },
           { "t": 128420, "ru": "Ты заходи к нам. Извини, что так вышло.",
             "en": "Do drop in on us. Sorry it turned out like this.",
-            "point": "Imperfective «заходи» is a warm invitation; «к нам» = to our place." },
+            "point": "Imperfective «заходи» is a warm invitation; «к нам» = to our place.",
+            "check": { "kind": "choice", "ask": "What is the speaker inviting him to do?", "options": ["Visit them some time", "Leave them alone now", "Call them tomorrow", "Stay with them tonight"] } },
           { "t": 194000, "ru": "Здравствуй. — Привет. Муж дома? — В командировке.",
             "en": "Hello. — Hi. Is your husband home? — On a business trip.",
-            "point": "«Дома» = at home (where); «домой» = home (where to)." },
+            "point": "«Дома» = at home (where); «домой» = home (where to).",
+            "check": { "kind": "gap", "word": "дома", "options": ["дома", "домой", "дом", "дому"] } },
           { "t": 865100, "ru": "А ты домой езжай, к маме. Старая она уже. Помогать надо.",
             "en": "And you go home, to Mum. She's old now. She needs help.",
-            "point": "«Домой» and «к маме» answer 'where to'; «надо» with no person = 'one must'." },
+            "point": "«Домой» and «к маме» answer 'where to'; «надо» with no person = 'one must'.",
+            "pre": "Listen for the reason he gives.",
+            "check": { "kind": "choice", "ask": "Why should he go home to Mum?", "options": ["She is old and needs help", "She is ill and needs money", "She is alone and misses him", "She is moving and needs him"] } },
           { "t": 901780, "ru": "На поезд не садись. Из города на попутках выбирайся.",
             "en": "Don't get on a train. Get out of town by hitching lifts.",
-            "point": "«Садиться на поезд» = board a train; «на попутках» = by hitchhiking." }
+            "point": "«Садиться на поезд» = board a train; «на попутках» = by hitchhiking.",
+            "pre": "Listen for which transport to avoid.",
+            "check": { "kind": "type", "word": "поезд" } }
         ]
       },
       {
@@ -178,19 +226,26 @@
         "moments": [
           { "t": 35660, "ru": "Не брат ты мне.",
             "en": "You're no brother of mine.",
-            "point": "Word order for force: the neutral order is «ты мне не брат»; «мне» is dative." },
+            "point": "Word order for force: the neutral order is «ты мне не брат»; «мне» is dative.",
+            "check": { "kind": "gap", "word": "мне", "options": ["мне", "меня", "мной", "я"] } },
           { "t": 94940, "ru": "Уходи, я сказала. И не приходи сюда больше.",
             "en": "Go away, I said. And don't come here again.",
-            "point": "«У-» is away and «при-» is arriving: «уходи», «не приходи»; «сюда» = to here." },
+            "point": "«У-» is away and «при-» is arriving: «уходи», «не приходи»; «сюда» = to here.",
+            "check": { "kind": "choice", "ask": "What does she tell him to do?", "options": ["Leave and not come back", "Wait and not say anything", "Sit and not touch anything", "Stay and not go outside"] } },
           { "t": 288220, "ru": "Ладно, Немец. Прощай. Спасибо тебе.",
             "en": "All right, Nemets. Farewell. Thank you.",
-            "point": "«Прощай» is goodbye for good; everyday partings are «пока» or «до свидания»." },
+            "point": "«Прощай» is goodbye for good; everyday partings are «пока» or «до свидания».",
+            "pre": "Listen for the word he uses for goodbye.",
+            "check": { "kind": "choice", "ask": "What kind of goodbye does Danila give Nemets?", "options": ["One meant for good", "One until tomorrow", "One until tonight", "One for a week"] } },
           { "t": 489820, "ru": "Слушай, а можно я музыку включу? — Валяй.",
             "en": "Listen, can I put some music on? — Go ahead.",
-            "point": "«Можно я…?» asks permission; «валяй» is casual for «давай», 'go ahead'." },
+            "point": "«Можно я…?» asks permission; «валяй» is casual for «давай», 'go ahead'.",
+            "check": { "kind": "choice", "ask": "What is the speaker asking permission for?", "options": ["To put some music on", "To open the window", "To smoke in the cab", "To sleep for a while"] } },
           { "t": 529400, "ru": "А едешь-то куда? — В Москву.",
             "en": "And where are you headed? — To Moscow.",
-            "point": "«Куда» asks 'where to', answered with «в» + accusative." }
+            "point": "«Куда» asks 'where to', answered with «в» + accusative.",
+            "pre": "Listen for where Danila is headed.",
+            "check": { "kind": "gap", "word": "Москву", "options": ["Москву", "Москве", "Москва", "Москвы"] } }
         ]
       }
     ]

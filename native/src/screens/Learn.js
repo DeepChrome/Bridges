@@ -32,6 +32,7 @@ import Svg, { Circle, Path } from "react-native-svg";
 import { useSession } from "../session";
 import { useTheme, space, radius, look } from "../theme";
 import { MetroMap, MetroHero } from "./MetroMap";
+import { smartStart, smartHome } from "../smart";
 import { Screen, Btn, Pill, UnitIcon, Muted, SectionLabel, Text } from "../ui";
 import {
   STAGES, lessonCount, lessonDone, unitFineProgress, unitProgress, unitState,
@@ -522,6 +523,12 @@ export default function Learn({ navigation }) {
   /* The Metro theme draws the same path as a metro map (MetroMap.js), with
      its own poster at the top in place of the Continue button. */
   const metro = look.path === "metro";
+  /* Smart study (smart.js): one press and the app leads from cards to the
+     lesson to a drill and round again. Back on the path, it is over. */
+  useEffect(() => {
+    if (!navigation.addListener) return undefined;
+    return navigation.addListener("focus", () => smartHome());
+  }, [navigation]);
 
   return (
     <Screen onRefresh={refresh}>
@@ -588,7 +595,7 @@ export default function Learn({ navigation }) {
           Every established learning app puts one primary call to action on
           the screen and makes the secondary one a text link; two equal
           buttons in a row only work with one-word labels. */}
-      {next || recapDue ? (
+      {ready ? (
         <View testID="path-actions" style={{ alignItems: "center", gap: 6, marginTop: 12 }}>
           {next && !metro ? (
             // Straight to the next undone step of the next lesson — a question
@@ -607,6 +614,7 @@ export default function Learn({ navigation }) {
           {/* The day's recap, once there is a day's work to recap and until it is
               done (the owner, 2026-10-01: "a daily recap… that reviews things you
               specifically did that day"). Under Continue, quieter than it. */}
+          <Btn kind="plain" block testID="smart-start" label="Smart study" onPress={() => smartStart(st)} />
           {recapDue ? (
             <Btn kind={next || metro ? "link" : "plain"} testID="recap-open" label="Today's recap"
                  onPress={() => navigation.navigate("Recap")} />

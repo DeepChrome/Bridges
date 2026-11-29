@@ -8483,6 +8483,27 @@ two weeks' code first; what they found is fixed here too.
   tint (`gradeTone`: audited pairs only), the day's sheet the three parts.
   `dayReport` now counts `right` (any grade but Again).
 
+- **Metro is set in Inter, sentence case** (the same day: *"keep the font a
+  bit cleaner and friendlier"*). Oswald and `look.caps` lasted a few hours;
+  the files, the face and the capitals are gone, `capsStyle` stays for a look
+  that wants it.
+- **Smart study** (native/src/smart.js; *"weaves and guides the user through
+  all the different modules… get on the path and not think and just answer
+  questions"*). One button on the path; from then on the end of each piece
+  leads into the next. `nextLeg(st, last)` is the judgement, pure: review
+  (the ten most overdue cards, a Study list round), lesson (`nextStep` through
+  `stepRoute`: words, quiz, video, whatever Continue opens), drill (Mixed,
+  `all`), in turn, skipping a kind with nothing to offer. Every leg is an
+  existing screen opened as its own button opens it, so nothing is graded
+  differently. The hook is in two places: `Done` (Run.js) draws Next and Stop
+  while `smartActive()`, and Study's round-after button calls `smartNext`.
+  Between legs every tab's stack is popped, so a finished run is not left
+  under the next. It ends on Stop, Home (`goHome`), the path coming into
+  focus (`smartHome`, with a settle window for the pop), or 45 idle minutes.
+  `Done` reads the session with a null check: tests render it with no
+  provider. Not driven by jest beyond `nextLeg` (navRef is not ready there);
+  check it on the emulator.
+
 ## 31. Verification
 
 `node tools/smoke.js` loads the *built* `site/index.html` in jsdom and drives it: boots,

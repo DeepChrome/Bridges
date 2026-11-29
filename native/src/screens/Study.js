@@ -15,6 +15,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { View, Pressable, Animated } from "react-native";
 import { useSession } from "../session";
+import { smartActive, smartNext } from "../smart";
 import { useTheme, radius, space, type as T } from "../theme";
 import { Screen, Card, Btn, Bar, Pill, Speaker, Muted, List, Row, Senses, SenseList, Tick, Sheet, Lift, Text, Unselectable, toneOf,
          Familiarity, familiarityColor, RowText, ActionChip, SegmentTabs } from "../ui";
@@ -929,7 +930,11 @@ function WordStudy({ navigation, route, active = true }) {
           {after && session && session.practice && finished ? (
             <Btn kind="pri" testID="round-after" label={after}
                  style={{ marginTop: 20, minWidth: 220 }}
-                 onPress={() => (onward ? navigation.replace(...onward) : navigation.goBack())} />
+                 onPress={() => {
+                   // In smart study the round leads on to the next leg (smart.js).
+                   if (smartActive() && smartNext(st)) return;
+                   if (onward) navigation.replace(...onward); else navigation.goBack();
+                 }} />
           ) : null}
           {after && session && session.practice && finished ? null : (
           /* The ways on: one primary, full width, and the rest as short plain

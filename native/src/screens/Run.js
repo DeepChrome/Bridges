@@ -36,6 +36,7 @@ import { Build } from "../activities/Build";
 import { L, PASS_MARK, goalOpts } from "../data";
 import { Q } from "../questions";
 import { answerMode } from "@core/defaults";
+import { smartActive, smartNext, smartQuit } from "../smart";
 import { gradeFor, applyGrade, gradeSkill, skillOfKind, reviewRows, directionOfKind, schedulerOpts, gradesCard,
          cardFor } from "@core/scheduler";
 import { tackOn } from "@core/queue";
@@ -947,6 +948,12 @@ export function Done({ title, detail, score, passed, onAgain, onBack, againLabel
              : passed === true ? { bg: t.goodBg, fg: t.good }
              : { bg: t.brandBg, fg: t.brandInk };
   const forward = passed !== false;
+  /* In smart study (smart.js) the end of a run is not a place to choose from:
+     one button goes on to whatever comes next — cards, the lesson, a drill —
+     and Stop ends it. Not on a `Done` used as an empty-state box (no result). */
+  const session = useSession();
+  const smartSt = session ? session.st : null;
+  const smart = !!smartSt && smartActive() && (score !== undefined || passed !== undefined || !!onContinue || !!onAgain);
   /* `guide` is a kind from core/guide.js — "words", "passed", "scraped",
      "failed". It turns the end of a run from a tick over an apology into the one
      screen where Teddy has something to say, and it is opt-in so the half-dozen
@@ -1018,6 +1025,18 @@ export function Done({ title, detail, score, passed, onAgain, onBack, againLabel
           trying again the quieter one beside it — no Back as well (the
           owner, 2026-10-06). A run that failed with nowhere to go offers the
           retry first and Back under it. */}
+      {smart ? (
+        <>
+          <Btn kind="pri" block testID="smart-next" label="Next"
+               onPress={() => { if (!smartNext(smartSt)) (onContinue || onBack || (() => {}))(); }} />
+          <View style={{ flexDirection: "row", justifyContent: "center", gap: 8, marginTop: 8 }}>
+            {onAgain ? <Btn kind="plain" testID="done-again" label={againLabel || "Again"} onPress={onAgain} /> : null}
+            <Btn kind="ghost" testID="smart-stop" label="Stop"
+                 onPress={smartQuit} />
+          </View>
+        </>
+      ) : (
+        <>
       {forward || onContinue ? (
         <Btn kind="pri" block testID="done-continue" label={onContinue ? (continueLabel || "Continue") : "Done"}
              onPress={onContinue || onBack} />
@@ -1029,6 +1048,8 @@ export function Done({ title, detail, score, passed, onAgain, onBack, againLabel
       {!forward && !onContinue ? (
         <Btn kind="ghost" label="Back" style={{ marginTop: 8 }} onPress={onBack} />
       ) : null}
+        </>
+      )}
     </Screen>
   );
 }

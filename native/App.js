@@ -19,6 +19,7 @@ import Svg, { Path } from "react-native-svg";
 
 import { SessionProvider, useSession } from "./src/session";
 import { palette, fontFiles, faceFor, look, chromeOf } from "./src/theme";
+import { smartStop } from "./src/smart";
 import { loadAppearance, useScheme, useThemeId } from "./src/appearance";
 import { hidesTabBar, profileDepth } from "./src/fullscreen";
 import { Loading, HeaderTitle, Text } from "./src/ui";
@@ -136,6 +137,7 @@ const SearchIcon = tabIcon("Search");
    2026-10-01). So: off any Root-stack screen above the tabs, the Learn stack
    popped to its first screen (the path), then the Learn tab. */
 export function goHome() {
+  smartStop();
   const root = navRef.getRootState ? navRef.getRootState() : null;
   if (root && root.index > 0) navRef.dispatch({ ...StackActions.popToTop(), target: root.key });
   const tabs = root && root.routes.find((r) => r.name === "Tabs");

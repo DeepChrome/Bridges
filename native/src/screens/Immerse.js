@@ -1,6 +1,6 @@
 /* Immerse (the video library): the list, its history, and the creators' note. */
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { View, Image, Pressable, Linking, ScrollView } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { useSession } from "../session";
@@ -321,6 +321,44 @@ const IMMERSE_TABS = [{ id: "videos", name: "Videos" }]
   .concat(HAS_FILMS ? [{ id: "films", name: "Films" }] : [])
   .concat([{ id: "picks", name: "Recommended" }]);
 
+/* One row of the library. Memoised, because the list is drawn a page at a
+   time (LIBRARY_PAGE) and a row already on screen must not be drawn again for
+   each page that follows it. */
+const VideoRow = React.memo(function VideoRow({ v, watched, fave, onOpen, onFave }) {
+  const t = useTheme();
+  const unit = v.unit ? unitById(v.unit) : null;
+  return (
+    <Row testID={`video-${v.id}`} onPress={() => onOpen(v.id)}>
+      <VideoThumb id={v.id} done={watched} />
+      <View style={{ flex: 1 }}>
+        <Text numberOfLines={2}
+              style={{ color: watched ? t.ink2 : t.ink, fontSize: T.body, fontWeight: "600" }}>
+          {short(v.title)}
+        </Text>
+        <Muted>
+          {[v.ch, minutes(v.dur), unit ? unit.name : null, v.level]
+            .filter(Boolean).join(" · ")}
+        </Muted>
+      </View>
+      {/* Said on the row, not only on the thumbnail: a 16 px tick in a
+          corner was the only mark and the owner asked for it to be
+          obvious. Dimmed title, a pill, and the tick — three signs. */}
+      {watched ? <Pill tone="good" testID={`watched-${v.id}`}>watched</Pill> : null}
+      <Heart on={fave} testID={`fave-${v.id}`} onPress={() => onFave(v.id)} />
+    </Row>
+  );
+});
+
+/* **The library is drawn a page at a time.** Three hundred rows in one render
+   held the screen for seconds on the way in: the Videos tab lit late, and a
+   press on another tab in that time was lost (read off the emulator,
+   2026-11-28 — the tabs "look really janky"). The first page is what a
+   screen shows; the rest follow a page a tick, so a press lands between two
+   of them. A learner coming back to a place far down the list (immerse.js)
+   gets enough rows to stand on at once. */
+const LIBRARY_PAGE = 40;
+const ROW_DP = 80;
+
 export function Immerse({ navigation }) {
   const { st, update } = useSession();
   const t = useTheme();
@@ -352,6 +390,16 @@ export function Immerse({ navigation }) {
       : filter === "faves" ? byChannel.filter((v) => isFave(st, v.id))
       : byChannel.filter((v) => videoWatched(st, v) === (filter === "watched"));
   }, [query, filter, sort, channel, st.watched, st.unit, st.faves]);
+  const openVideo = useCallback((id) => navigation.navigate("VideoSummary", { videoId: id }), [navigation]);
+  const faveVideo = useCallback((id) => update((p) => toggleFave(p, id)), [update]);
+  const firstPage = Math.max(LIBRARY_PAGE, Math.ceil((kept.y || 0) / ROW_DP) + 12);
+  const [limit, setLimit] = useState(firstPage);
+  useEffect(() => { setLimit(firstPage); }, [query, filter, sort, channel, tab]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (tab !== "videos" || limit >= shown.length) return undefined;
+    const id = setTimeout(() => setLimit((n) => n + LIBRARY_PAGE), 0);
+    return () => clearTimeout(id);
+  }, [limit, shown.length, tab]);
   /* The creators' note, once: the first time the library opens on this
      profile. Recorded as seen when it is dismissed, not when it is shown, so
      a note the learner left the screen under comes back next time. */
@@ -438,32 +486,10 @@ export function Immerse({ navigation }) {
       </View>
       {shown.length ? (
         <List>
-          {shown.map((v, k) => {
-            const watched = videoWatched(st, v);
-            const unit = v.unit ? unitById(v.unit) : null;
-            return (
-              <Row key={v.id} testID={`video-${v.id}`}
-                   onPress={() => navigation.navigate("VideoSummary", { videoId: v.id })}>
-                <VideoThumb id={v.id} done={watched} />
-                <View style={{ flex: 1 }}>
-                  <Text numberOfLines={2}
-                        style={{ color: watched ? t.ink2 : t.ink, fontSize: T.body, fontWeight: "600" }}>
-                    {short(v.title)}
-                  </Text>
-                  <Muted>
-                    {[v.ch, minutes(v.dur), unit ? unit.name : null, v.level]
-                      .filter(Boolean).join(" · ")}
-                  </Muted>
-                </View>
-                {/* Said on the row, not only on the thumbnail: a 16 px tick in a
-                    corner was the only mark and the owner asked for it to be
-                    obvious. Dimmed title, a pill, and the tick — three signs. */}
-                {watched ? <Pill tone="good" testID={`watched-${v.id}`}>watched</Pill> : null}
-                <Heart on={isFave(st, v.id)} testID={`fave-${v.id}`}
-                       onPress={() => update((p) => toggleFave(p, v.id))} />
-              </Row>
-            );
-          })}
+          {shown.slice(0, limit).map((v) => (
+            <VideoRow key={v.id} v={v} watched={videoWatched(st, v)} fave={isFave(st, v.id)}
+                      onOpen={openVideo} onFave={faveVideo} />
+          ))}
         </List>
       ) : (
         <Muted style={{ textAlign: "center", marginTop: 30 }}>

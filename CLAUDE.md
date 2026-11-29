@@ -8391,6 +8391,20 @@ two weeks' code first; what they found is fixed here too.
   or edge swipe returns to the same question — so this is the one path the
   code allows, guarded, not a cause seen.
 
+- **Fewer words** (the same evening: *"remove all extra words like 'at your
+  level'… concise and modern is the key"*). A Practice tile is a name and an
+  icon, nothing under it (Quiz, Listening, Drive, Repeat, Rules, This
+  chapter); the lesson's primary button is Continue, the brand edge saying
+  which step; word building asks "Check your pronunciation?" with Use the
+  mic / Just listen ("Should the phone listen?" confused him); Settings rows
+  are two words. `node tools/copy.mjs --list` prints every string longest
+  first: read it when adding a screen. Help (behind "?") and the Stats
+  bubbles are behind a tap and were left.
+- **The video library is drawn a page at a time** (`LIBRARY_PAGE`, `VideoRow`
+  memoised, Immerse.js). Three hundred rows in one render held the screen for
+  seconds: the Videos tab lit late and a press on another tab in that time
+  was lost. Read off the emulator while checking the tabs. A long list in a
+  `Screen` (a ScrollView, not virtualised) wants the same treatment.
 ## 31. Verification
 
 `node tools/smoke.js` loads the *built* `site/index.html` in jsdom and drives it: boots,

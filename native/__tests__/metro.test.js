@@ -37,9 +37,10 @@ it("carries a look, and the classic theme carries none", async () => {
   await act(async () => { setTheme("metro"); });
   expect(look.path).toBe("metro");
   expect(look.lines.length).toBe(10);
-  // Running text in Inter, anything with weight in the poster face.
+  // The app's own clean face (the owner, 2026-11-29: "keep the font a bit
+  // cleaner and friendlier"); the poster face lasted a day.
   expect(faceFor("400")).toBe("Inter_400Regular");
-  expect(faceFor("700")).toBe("Oswald_700Bold");
+  expect(faceFor("700")).toBe("Inter_700Bold");
   // Its own bars, not the page's surface.
   expect(chromeOf(palette("light")).bg).toBe(themeById("metro").look.chrome.bg);
   await act(async () => { setTheme("classic"); });
@@ -84,12 +85,9 @@ it("the classic path is untouched", async () => {
   expect(screen.queryByTestId("metro-hero")).toBeNull();
 });
 
-it("a button is a flat slab with its label in capitals, and not otherwise", async () => {
+it("a button's label is in sentence case, in Metro as elsewhere", async () => {
   const styleOf = (node) => StyleSheet.flatten(node.props.style);
   await act(async () => { setTheme("metro"); });
-  const r = await render(<Btn kind="pri" label="Continue" testID="b" onPress={() => {}} />);
-  expect(styleOf(screen.getByText("Continue")).textTransform).toBe("uppercase");
-  await act(async () => { setTheme("classic"); });
-  await r.rerender(<Btn kind="pri" label="Continue" testID="b" onPress={() => {}} />);
+  await render(<Btn kind="pri" label="Continue" testID="b" onPress={() => {}} />);
   expect(styleOf(screen.getByText("Continue")).textTransform).toBeUndefined();
 });

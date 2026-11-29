@@ -40,9 +40,8 @@ export const THEMES = [
   { id: "mono", name: "Mono", scheme: "dark", palettes: { light: mono, dark: mono },
     radius: { sm: 2, md: 4, lg: 6, xl: 8 }, swatch: [mono.bg, mono.brand, mono.surface3] },
   { id: "metro", name: "Metro", scheme: "light", palettes: { light: metro, dark: metro },
-    radius: { sm: 2, md: 4, lg: 4, xl: 4 }, face: "metro", swatch: [metro.bg, metro.pen, metro.ink],
+    radius: { sm: 2, md: 4, lg: 4, xl: 4 }, swatch: [metro.bg, metro.pen, metro.ink],
     look: {
-      caps: true,                 // labels on controls and titles in capitals, letterspaced
       flat: true,                 // no lip under a control: a slab with an outline
       path: "metro",              // the path is the metro map
       tabs: "text",               // the tab bar is words, the current one underlined

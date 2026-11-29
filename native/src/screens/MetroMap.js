@@ -93,8 +93,7 @@ function Station({ unit, k, colour, open, here, first, onOpen }) {
       </Rail>
       <View style={{ flex: 1, paddingRight: 8 }}>
         <Text testID={here ? `metro-here-${unit.id}` : undefined} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}
-              style={{ color: open ? t.ink : t.ink3, fontSize: here ? 23 : 19, fontWeight: "600",
-                       textTransform: "uppercase", letterSpacing: 0.6 }}>
+              style={{ color: open ? t.ink : t.ink3, fontSize: here ? 21 : 17, fontWeight: here ? "700" : "600" }}>
           {stationName(unit, k)}
         </Text>
         <Muted size={12}>{`${n} words${done ? " · done" : ""}`}</Muted>
@@ -129,8 +128,7 @@ function Transfer({ unit, colour, other, lineDone, last, here, onOpen }) {
       </View>
       <View style={{ flex: 1, paddingRight: 8 }}>
         <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}
-              style={{ color: open ? t.ink : t.ink3, fontSize: 15, fontWeight: "600", textTransform: "uppercase",
-                       letterSpacing: 1.2 }}>
+              style={{ color: open ? t.ink : t.ink3, fontSize: 15, fontWeight: "600" }}>
           {unit.name}
         </Text>
         <Muted size={12} testID={optional(unit) ? `optional-${unit.id}` : undefined}>
@@ -165,8 +163,7 @@ export function MetroHero({ navigation, quiet }) {
             {`Линия ${stage + 1} · станция ${next.index + 1}`}
           </Text>
           <Text numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.7}
-                style={{ color: chrome.ink, fontSize: 32, lineHeight: 36, fontWeight: "700", textTransform: "uppercase",
-                         letterSpacing: 0.8, marginTop: 4 }}>
+                style={{ color: chrome.ink, fontSize: 30, lineHeight: 35, fontWeight: "700", letterSpacing: -0.4, marginTop: 4 }}>
             {next.unit.name}
           </Text>
         </View>
@@ -227,8 +224,7 @@ export function MetroMap({ navigation }) {
                   {`Линия ${stage.n || i + 1}${open ? "" : " · закрыта"}`}
                 </Text>
                 <Text numberOfLines={2}
-                      style={{ color: t.ink, fontSize: 26, lineHeight: 30, fontWeight: "700", textTransform: "uppercase",
-                               letterSpacing: 0.6 }}>
+                      style={{ color: t.ink, fontSize: 24, lineHeight: 29, fontWeight: "700", letterSpacing: -0.3 }}>
                   {stage.title || core.name}
                 </Text>
               </View>

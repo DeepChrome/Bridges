@@ -88,12 +88,9 @@ const FACES = {
            semibold: "Inter_600SemiBold", bold: "Inter_700Bold" },
   serif: { regular: "PTSerif_400Regular", medium: "PTSerif_400Regular",
            semibold: "PTSerif_700Bold", bold: "PTSerif_700Bold" },
-  /* Metro: running text in Inter, and everything with weight — a title, a
-     label, a headword — in Oswald, the condensed poster face (Vernon Adams,
-     OFL). Oswald's files were cut from its variable font and given the stress
-     mark's anchors on ю, я, Ю, Я (tools/patch_inter_marks.py). */
-  metro: { regular: "Inter_400Regular", medium: "Inter_500Medium",
-           semibold: "Oswald_500Medium", bold: "Oswald_700Bold" },
+  /* Metro was set in Oswald, a condensed poster face in capitals, for a day
+     (2026-11-29); the owner: "it's better to keep the font a bit cleaner and
+     friendlier". It is Inter like the classic theme, in sentence case. */
 };
 export const font = { ...FACES.inter };
 export const fontFiles = {
@@ -103,8 +100,6 @@ export const fontFiles = {
   Inter_500Medium: require("../assets/fonts/Inter-Medium.ttf"),
   Inter_600SemiBold: require("../assets/fonts/Inter-SemiBold.ttf"),
   Inter_700Bold: require("../assets/fonts/Inter-Bold.ttf"),
-  Oswald_500Medium: require("../assets/fonts/Oswald-Medium.ttf"),
-  Oswald_700Bold: require("../assets/fonts/Oswald-Bold.ttf"),
 };
 
 /* Which file a weight resolves to. RN on Android does not synthesise weights

@@ -103,9 +103,7 @@ export default function Credits() {
         <Row onPress={() => Linking.openURL("https://rsms.me/inter/")}>
           <RowText title="Inter by Rasmus Andersson" sub="SIL Open Font License 1.1" bold={false} />
         </Row>
-        <Row onPress={() => Linking.openURL("https://fonts.google.com/specimen/Oswald")}>
-          <RowText title="Oswald by Vernon Adams and others" sub="SIL Open Font License 1.1" bold={false} />
-        </Row>
+
       </List>
 
       <SectionLabel style={{ marginTop: 22 }}>Software</SectionLabel>

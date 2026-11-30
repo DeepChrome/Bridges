@@ -8594,6 +8594,48 @@ sentences."*
 - **Not heard on a device**: the pieces were not listened to, and a piece cut
   mid-sentence can be given a rising or a list intonation by the voice.
 
+## 30dk. Irregulars, and a key that reveals the answer (2026-11-30)
+
+The owner: *"a drill mode for irregulars only. It's like mixed but it's
+irregulars only… stuff like the stress moving. Stuff like L being added.
+Stuff like spelling rules. Stems that change. Stuff like babushka becoming
+babushek. All of em."*
+
+- **`core/quirks.js`** reads every quirk off the word's own tables, never a
+  list, and returns `{ id, group, label, note, cells }` — the cells being the
+  forms that show it. Wider than `irregularities` (facts.js) on purpose: the
+  classes a rule names (-овать, a mutation, a fleeting vowel) are not
+  irregular (§30az) and are exactly what this drill is for, each under the
+  rule's name. Verbs: mixed or irregular endings, another stem, -овать → -у-,
+  a consonant change (throughout, or in я alone), an added л, -авать losing
+  -ва-, a stem that adds a consonant (живу́, ста́ну), an irregular past, a
+  past without -л. Nouns: -ья and stressed -а plurals, a different plural,
+  -мя, мать/дочь, a fleeting vowel, a vowel appearing in the genitive plural
+  (ба́бушек), и never ы, е not о, the location in -у. Adjectives: a
+  comparative in -е or on another word, a short form that splits its last
+  two consonants (ну́жен). `QUIRK_GROUPS` are the seven ticks on the drill's
+  options.
+- **`stemChange` calls any swapped last consonant a mutation** («е́хать» →
+  «е́ду»: "х becomes д"). quirks.js keeps `MUTATIONS`, the real sound
+  changes, and files the rest as another stem. facts.js was left as it is.
+- **The drill** (`qQuirks`, DRILL_TYPES `quirks`, Practice → Drills →
+  Irregulars beside Mixed): a group is drawn first (`QUIRK_SHARE`), so the
+  hundred и-never-ы nouns do not crowd out the four -авать verbs; then a
+  word, the commoner the likelier; then the form by how often it is said.
+  **Only a form the videos really say is asked** (`FREQ.formSaid`): «ну́жен»
+  yes, «шко́лен» and «сме́хи» never. A makeQuestions given no `FF` asks any
+  form. The moving stress is the stress drill's own pair (`qStressShift`).
+  Not a word drill, not a Form-cards kind, and `COMPOSITE` in core.test.
+- **The verdict names the quirk** (`q.quirk`; `QuirkTag` in rules.js): a
+  pill, its one sentence behind a tap. Nothing is said on the question.
+- `probe`: run `Q.drillQuestions("quirks", 40, pool, null, true)` and read
+  it after touching a detector; every mislabel found came from reading.
+- **Drive, Feedback on: a large Reveal answer key** above the transport
+  (`drive-reveal`), there whenever Feedback is on and lit while the drive is
+  waiting. It settles the wait as "answer" does by voice. It calls `settle`
+  directly, not through `tap`: `tap` cancels the recogniser first, and a
+  cancel that reported silence would be counted as a missed try.
+
 ## 31. Verification
 
 `node tools/smoke.js` loads the *built* `site/index.html` in jsdom and drives it: boots,

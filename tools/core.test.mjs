@@ -41,6 +41,7 @@ import { LETTERS, VOWEL_PAIRS, VOWEL_CHART, TRAPS,
 import { TOPICS, checkGrammar, russianIn, topicFor } from "../core/grammar.js";
 import { wordFacts, conjugation, stemChange, nounStem, genderWhy, stressAt, irregularities, FACT_REFS } from "../core/facts.js";
 import { ENDINGS, checkEndings, rankEndings } from "../core/endings.js";
+import { quirks, QUIRK_GROUPS } from "../core/quirks.js";
 import { ambiguousSpellings, spokenKey } from "./build_form_audio.mjs";
 import { sentenceLemmas, gradeAlignment, feedbackTags, nearMiss, alignmentCredit, SPEECH_SKIP_TOP,
          sayPassed, closestTranscript }
@@ -3371,7 +3372,41 @@ group("drills");
 /* Two drills are made of the others and have their own shape (2026-11-28):
    Top to bottom is whole words, never cut mid-table, and a verb's forms are
    written; Mixed holds typed meanings beside chosen forms. */
-const COMPOSITE = new Set(["whole", "mixed"]);
+const COMPOSITE = new Set(["whole", "mixed", "quirks"]);
+/* Irregulars (2026-11-30): every question is a form that shows a quirk of its
+   word, read off the word's own tables (core/quirks.js). */
+{
+  const QF = makeQuestions({ L, IX, UN, STAGES, lessonWords, lessonCount, SPEECH, SCRIPTS,
+                             PAIRS: DATA.pairs || {}, FF: DATA.ff, hasVoice: () => true });
+  const taught = [...new Set(UN.flatMap((u) => u.w))];
+  const run = QF.drillQuestions("quirks", 200, taught, null, true);
+  const ansOf = (q) => (q.typed ? q.target : q.options.find((o) => o.right).label);
+  ok(run.length >= 200 && run.every((q) => q.quirk && q.quirk.label && q.quirk.note), "irregulars: a full run, every question names its quirk", String(run.length));
+  ok(new Set(run.map((q) => q.quirk.id)).size >= 14, "irregulars: many kinds of quirk in one run",
+     [...new Set(run.map((q) => q.quirk.id))].join(" "));
+  ok(run.every((q) => fold(ansOf(q)) !== fold(L[q.i].w) || q.kind === "stress"), "irregulars: never the form on the screen");
+  ok(run.filter((q) => q.kind !== "stress").every((q) => (DATA.ff[q.i] || {})[fold(ansOf(q))] > 0),
+     "irregulars: only forms the videos say");
+  for (const g of QUIRK_GROUPS) {
+    const only = QF.drillQuestions("quirks", 10, taught, null, true, [g.id]);
+    ok(only.length >= 10 && only.every((q) => (g.id === "stress") === (q.kind === "stress")), `irregulars: “${g.name}” alone fills a run`, String(only.length));
+  }
+  ok(QF.drillFocus("quirks").length === QUIRK_GROUPS.length, "irregulars: each group can be ticked");
+  const chosen = QF.drillQuestions("quirks", 60, taught, null, false);
+  ok(chosen.filter((q) => q.options).every((q) => q.options.filter((o) => o.right).length === 1
+     && new Set(q.options.map((o) => fold(o.label))).size === q.options.length || q.kind === "stress"),
+     "irregulars, chosen: one right answer, no option twice");
+  // The detector itself, on words whose quirk is known.
+  const of = (b, p) => quirks(L.find((x) => fold(x.b) === b && x.p === p)).map((k) => k.id);
+  ok(of("любить", "verb").includes("l"), "quirks: «люблю́» adds л");
+  ok(of("бабушка", "noun").includes("insert") && of("бабушка", "noun").includes("seven"), "quirks: «ба́бушек» and «ба́бушки»");
+  ok(of("день", "noun").includes("fleeting"), "quirks: «день» → «дня»");
+  ok(of("видеть", "verb").includes("ya") && of("писать", "verb").includes("mutation"), "quirks: «ви́жу» in я alone, «пишу́» throughout");
+  ok(of("ехать", "verb").includes("stem") && !of("ехать", "verb").includes("mutation"), "quirks: «е́ду» is another stem, not a sound change");
+  ok(of("быть", "verb").every((id) => id !== "stem" && id !== "endings"), "quirks: «быть» has no present to conjugate");
+  ok(of("читать", "verb").length === 0 && of("стол", "noun").length === 0, "quirks: a regular word has none");
+  ok(of("лес", "noun").includes("locative") && of("город", "noun").includes("plural-a"), "quirks: «в лесу́», «города́»");
+}
 {
   const whole = Q.drillQuestions("whole");
   ok(whole.length >= 10 && whole.every((q) => q.whole && typeof q.i === "number"), "whole: whole words, a run or more", String(whole.length));
@@ -5078,7 +5113,7 @@ group("drills for one word, 2026-10-31");
 {
   const ids = WORD_DRILLS.map((d) => d.id);
   ok(new Set(ids).size === ids.length, "every word drill has its own id");
-  ok(DRILL_TYPES.every((d) => ids.includes(d.id) || d.id === "stress" || d.id === "mixed") && !ids.includes("stress"),
+  ok(DRILL_TYPES.every((d) => ids.includes(d.id) || ["stress", "mixed", "quirks"].includes(d.id)) && !ids.includes("stress"),
      "every grammar drill but Stress is a word drill too (the owner, 2026-10-31)");
   ok(WORD_DRILLS.every((d) => d.skills.every((s) => SK.isSkill(s))), "a drill names only real skills");
   ok(ids[0] === "meaning" && ids[ids.length - 1] === "say", "meaning first, the mouth last");

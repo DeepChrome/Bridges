@@ -55,3 +55,12 @@ it("with too few held words, Your words is the chapter reached", async () => {
   expect(await screen.findByTestId("answer-block")).toBeTruthy();
   expect(screen.queryByText("No words yet")).toBeNull();
 });
+
+/* Irregulars (2026-11-30): a run of forms that break the pattern; its options
+   offer each kind of quirk to tick. */
+it("Irregulars opens on its options, each kind of quirk a tick, and runs", async () => {
+  await open({ seen: known(6) }, { type: "quirks" });
+  expect(await screen.findByTestId("drill-options")).toBeTruthy();
+  await act(async () => { fireEvent.press(screen.getByTestId("drill-apply")); });
+  expect(await screen.findByTestId("answer-block")).toBeTruthy();
+});

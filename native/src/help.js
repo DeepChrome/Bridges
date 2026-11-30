@@ -66,6 +66,7 @@ export const HELP = {
   ] },
   Drills: { title: "Practice", lines: [
     ["Grammar drills", "Cases, form cards, agreement, conjugation, aspect, stress"],
+    ["Irregulars", "Only forms that break the pattern"],
     ["Listening", "A conversation and five questions"],
     ["Speaking", "Shadow a sentence; build a word; Talk"],
     ["Tutor", "Ask anything, in Russian or English"],
@@ -82,6 +83,7 @@ export const HELP = {
     ["Bulb", "The word's tables and rules; costs the grade"],
     ["Speaker", "Hear the word; twice for slower"],
     ["Wrong answer", "Why, in two lines, and the rule"],
+    ["Rule tag", "Irregulars: names the quirk; tap for a line on it"],
     ["Sparkle", "Ask the AI about this question"],
   ] },
   Quiz: { title: "A quiz", lines: [
@@ -120,6 +122,7 @@ export const HELP = {
   DriveEpisode: { title: "An episode", lines: [
     ["The pause", "Say the Russian aloud before you hear it"],
     ["Feedback", "Waits for your answer and checks it, three tries"],
+    ["Reveal answer", "With Feedback on: the answer now, and on"],
     ["Commands", "Every voice command, listed"],
     ["More", "The word's full entry; tap any word for a quick look"],
     ["Say a command", "Skip, back, again, repeat, remove, answer, feedback"],

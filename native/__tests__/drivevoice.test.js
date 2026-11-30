@@ -209,6 +209,31 @@ it("with Feedback on, a wrong answer brings the challenge again and a right one 
   expect(Object.keys((saved && saved.seen) || {})).toEqual([]);
 });
 
+/* The way past an answer you do not know (2026-11-30): one large key. */
+it("Reveal answer ends the wait at once: the answer is said, nothing is asked again", async () => {
+  await openEpisode(1, { drivePrefs: { interactive: true, names: false } });
+  await act(async () => { fireEvent.press(await screen.findByTestId("drive-play")); });
+  await screen.findByTestId("drive-en", {}, { timeout: 5000 });
+  const item = episodes()[0].groups[0].items[0];
+  const asked = () => global.__spoke.filter((x) => x === item.en).length;
+  await waitFor(() => expect(ear()).toBeGreaterThan(0), { timeout: 8000 });
+  await waitFor(() => expect(on("drive-reveal")).toBe(true), { timeout: 4000 });
+  const before = global.__played.length;
+  await act(async () => { fireEvent.press(screen.getByTestId("drive-reveal")); });
+  await waitFor(() => expect(global.__played.length).toBeGreaterThan(before), { timeout: 6000 });
+  expect(asked()).toBe(1);
+  expect(heardLine()).not.toBe("Try again");
+});
+
+it("the Reveal key is there only with Feedback on", async () => {
+  await openEpisode(1);
+  await act(async () => { fireEvent.press(await screen.findByTestId("drive-play")); });
+  await screen.findByTestId("drive-en", {}, { timeout: 5000 });
+  expect(screen.queryByTestId("drive-reveal")).toBeNull();
+  await act(async () => { fireEvent.press(screen.getByTestId("drive-feedback")); });
+  expect(screen.getByTestId("drive-reveal")).toBeTruthy();
+});
+
 it("'feedback' turns it on by voice; 'remove' sets the word aside and moves on; Commands lists them", async () => {
   await openEpisode(1);
   await act(async () => { fireEvent.press(await screen.findByTestId("drive-play")); });

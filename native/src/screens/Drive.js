@@ -603,6 +603,7 @@ export function DriveEpisode({ route, navigation }) {
   const loop = useRef(false);
   const onceMore = useRef(false);
   const [heard, setHeard] = useState(null);
+  const [waiting, setWaiting] = useState(false);        // Feedback is waiting for an answer
   const [sleep, setSleep] = useState(null);            // the minute the drive stops at, ms
   const sleepRef = useRef(null);
   const [sleepPick, setSleepPick] = useState(false);
@@ -740,6 +741,10 @@ export function DriveEpisode({ route, navigation }) {
     return Promise.race([got, waitMs(ANSWER_MAX_MS, gone).then(() => null)]);
   };
   const answerGap = async (sc, k, gone) => {
+    setWaiting(true);
+    try { await answerTries(sc, k, gone); } finally { setWaiting(false); }
+  };
+  const answerTries = async (sc, k, gone) => {
     const s = sc[k], asked = sc[k - 1];
     for (let n = 1; n <= FEEDBACK_TRIES; n++) {
       const got = await hearAnswer(gone);
@@ -1128,6 +1133,17 @@ export function DriveEpisode({ route, navigation }) {
           </View>
         ) : (
           <View style={{ gap: 10 }}>
+            {/* With Feedback on the pause waits for an answer; this is the way
+                past one you do not know (the owner, 2026-11-30: "a large button
+                available that just reveals the answer… rather than sitting
+                there waiting"). Always there while Feedback is on, so no key
+                moves under a thumb; lit while the drive is waiting. */}
+            {inter ? (
+              <View style={{ flexDirection: "row" }}>
+                <Key testID="drive-reveal" label="Reveal answer" size="big" on={waiting}
+                     onPress={() => settle({ giveUp: true })} />
+              </View>
+            ) : null}
             <View style={{ flexDirection: "row", gap: 10, alignItems: "stretch" }}>
               <Key testID="drive-back" hint="Previous" onPress={() => jump(-1)}>
                 <Glyph d="M6 5h2v14H6zM20 5v14L9 12z" color={t.ink2} />

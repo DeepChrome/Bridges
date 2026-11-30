@@ -519,6 +519,29 @@ export function IrregularTag({ word, testID = "irregular" }) {
   );
 }
 
+/* What a question in the Irregulars drill was about (core/quirks.js): the
+   quirk's name on the verdict, its one sentence behind a tap (§30bu). */
+export function QuirkTag({ quirk, title, testID = "quirk" }) {
+  const t = useTheme();
+  const [open, setOpen] = useState(false);
+  if (!quirk || !quirk.label) return null;
+  return (
+    <>
+      <Pressable testID={testID} onPress={() => setOpen(true)} hitSlop={6}
+                 accessibilityRole="button" accessibilityLabel={`${quirk.label}, what is it`}
+                 style={({ pressed }) => ({ borderWidth: 1.5, borderColor: t.warn, borderRadius: 99,
+                   backgroundColor: t.surface, paddingHorizontal: 9, paddingVertical: 2, opacity: pressed ? 0.6 : 1 })}>
+        <Text style={{ color: t.ink, fontSize: 12, fontWeight: "700",
+                       textDecorationLine: "underline", textDecorationStyle: "dotted" }}>{quirk.label}</Text>
+      </Pressable>
+      <Bubble visible={open} onClose={() => setOpen(false)} title={title || quirk.label} testID={`${testID}-bubble`}>
+        <Text style={{ color: t.ink, fontSize: T.small, fontWeight: "700", marginBottom: 2 }}>{quirk.label}</Text>
+        <Marked text={quirk.note} size={T.body} />
+      </Bubble>
+    </>
+  );
+}
+
 export function Facts({ facts, testID, onLeave }) {
   const [open, setOpen] = useState(null);
   if (!facts || !facts.length) return null;

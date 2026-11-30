@@ -133,5 +133,8 @@ export function makeFormFreq({ L, FF }) {
   /* How often the word itself is said, all forms together. */
   const said = (i) => { const c = ff[i] || ff[String(i)]; let n = 0; for (const k in c || {}) n += c[k]; return n; };
 
-  return { cellWeight, draw, said };
+  /* How often one form of the word is said. */
+  const formSaid = (i, form) => { const c = ff[i] || ff[String(i)]; return (c && c[fold(form)]) || 0; };
+
+  return { cellWeight, draw, said, formSaid };
 }

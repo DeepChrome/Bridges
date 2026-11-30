@@ -65,6 +65,8 @@ export const ACTIVITY_ICONS = {
   whole: "M9 5h11M9 10h11M9 15h11M9 20h11M4 4v15M2 17l2 2 2-2",
   // Every drill at once: four different marks in a square.
   mixed: "M4 4h6v6H4zM17 4a3 3 0 1 0 0 6a3 3 0 1 0 0-6zM4 17l3-3 3 3-3 3zM14 14l6 6M20 14l-6 6",
+  // A row of even steps and one that jumps out of line: the form that breaks the pattern.
+  quirks: "M3 17h4M9 17h4M15 7h4M21 17h0M17 10v4M15 12l2 2 2-2",
   rules: "M5 4h10a2 2 0 0 1 2 2v6M5 4a2 2 0 0 0 0 4h10M5 4v14a2 2 0 0 0 2 2h5M15 18l2 2 4-4",
   /* Translate: one script's glyph on the left, the letter A on the right — the
      mark the world already reads as "this language into that one". It says

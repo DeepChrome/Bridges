@@ -7,7 +7,7 @@ import React from "react";
 import { View, Animated } from "react-native";
 import { useTheme, type as T } from "./theme";
 import { Card, Btn, Pill, Speaker, Muted, Text } from "./ui";
-import { IrregularTag } from "./rules";
+import { IrregularTag, QuirkTag } from "./rules";
 import { formFlags, GENDER_NAMES } from "@core/forms";
 import { GuidePop } from "./guide";
 import { useEnter } from "./motion";
@@ -115,7 +115,8 @@ export function Verdict({ q, qWord, verdict, at, usedHint, irregular, onNext }) 
             ) : null}
             {/* The answer card says when the word breaks the rules
                 (2026-09-29), right or wrong. */}
-            {irregular ? <IrregularTag word={qWord} testID="verdict-irregular" /> : null}
+            {q.quirk ? <QuirkTag quirk={q.quirk} title={qWord ? qWord.w : undefined} testID="verdict-quirk" />
+              : irregular ? <IrregularTag word={qWord} testID="verdict-irregular" /> : null}
           </View>
         ) : null}
         {/* What form the answer is, as little flags (the owner, 2026-10-09:

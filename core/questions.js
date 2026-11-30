@@ -17,6 +17,7 @@ import { buildupDrill, worthBuilding } from "./buildup.js";
 import { CASES, caseById, AS_VERBS, PREPOSITIONS, SET_PHRASES, TIME_NOUNS } from "./cases.js";
 import { TRIGGERS, TIME_WORDS, TIME_IN_CASE, TIME_EDGES, GOVERNED, NOT_A_USE } from "./triggers.js";
 import { irregularities, stemChange, conjugation } from "./facts.js";
+import { quirks, QUIRK_GROUPS } from "./quirks.js";
 import { cardFor, weakestSkill, skillOfKind } from "./scheduler.js";
 import { makeFormFreq } from "./formfreq.js";
 
@@ -291,6 +292,10 @@ export const DRILL_TYPES = [
      every form drill, on the same words and with the same weighting. */
   { id: "mixed", name: "Mixed", icon: "mixed",
     blurb: "Every kind of question" },
+  /* Mixed, but only where a word does something its ending does not promise
+     (2026-11-30): core/quirks.js. */
+  { id: "quirks", name: "Irregulars", icon: "quirks",
+    blurb: "Forms that break the pattern" },
   /* There was a sixth, "Grammar rules" — choose the rule a sentence shows —
      until 2026-09-18. The owner: *"Grammar rules doesn't really feel effective
      as a quiz."* He is right: naming a rule's title from a list tests
@@ -317,7 +322,7 @@ export const DRILL_TYPES = [
 export const WORD_DRILLS = [
   { id: "meaning", name: "Meaning", icon: "quiz", skills: ["ru2en", "en2ru"] },
   { id: "sentence", name: "In a sentence", icon: "listen", skills: ["usage"] },
-  ...DRILL_TYPES.filter((d) => d.id !== "stress" && d.id !== "mixed")
+  ...DRILL_TYPES.filter((d) => d.id !== "stress" && d.id !== "mixed" && d.id !== "quirks")
     .map((d) => ({ id: d.id, name: d.name, icon: d.icon, skills: ["forms"] })),
   { id: "say", name: "Say it", icon: "buildup", skills: [] },
 ];
@@ -3070,6 +3075,7 @@ export function makeQuestions(env) {
        the instrumental; now the route's cases are the default ticks and the
        rest are there to tick. Agreement adds the adjective's stem class as a
        second thing to narrow by. */
+    if (type === "quirks") return QUIRK_GROUPS.map((g) => ({ id: g.id, name: g.name }));
     if (type === "cases") return CASE_ROWS.map((r) => ({ id: r, name: r }));
     if (type === "agreement") {
       return CASE_ROWS.map((r) => ({ id: r, name: r }))
@@ -4085,8 +4091,81 @@ export function makeQuestions(env) {
     return shapes.length ? present(pickOne(shapes)) : null;
   }
 
+  /* **Irregulars** (the owner, 2026-11-30: "like mixed but it's irregulars
+     only… the stress moving… L being added… spelling rules. Stems that change…
+     babushka becoming babushek. All of em"). Every question is a form that
+     shows one of its word's quirks (core/quirks.js), or a moving stress asked
+     as the stress drill asks it. A group is drawn first, so the 113 nouns of
+     the и-never-ы rule do not crowd out the four -авать verbs; then a word,
+     the commoner the likelier; then the form, by how often it is said. The
+     question carries `quirk` (label and note) for the verdict to name.
+     Only forms the videos really say are asked: «ну́жен» yes, «шко́лен»
+     never. A moving stress is a pair, so its share is half what it looks. */
+  const HAS_FF = Object.keys(env.FF || {}).length > 0;
+  const QUIRK_SHARE = [["stem", 0.26], ["vowel", 0.2], ["stress", 0.08], ["spelling", 0.14],
+                       ["noun", 0.13], ["verb", 0.13], ["comparative", 0.06]];
+  const STRESS_QUIRK = { id: "stress", group: "stress", label: "Stress moves",
+                         note: "The stress falls on a different syllable in this form than in the dictionary form." };
+  const quirkCellMemo = new WeakMap();
+  const quirkCells = (w, k) => {
+    if (quirkCellMemo.has(k)) return quirkCellMemo.get(k);
+    const i = L.indexOf(w);
+    const kept = k.cells.filter((c) => {
+      const f = c.form || cellsOf(c.table.rows[c.ri])[c.ci - 1][0];
+      // Only a form the videos really say: «языки́» yes, «сме́хи» no. Without
+      // the counts (a tool that passes none) every form stands.
+      if (HAS_FF && !FREQ.formSaid(i, f)) return false;
+      if (/^Present|^Past/.test(c.table.title) && !personRow(w, c.table.rows[c.ri])) return false;
+      return fold(f) !== fold(w.w);
+    });
+    quirkCellMemo.set(k, kept);
+    return kept;
+  };
+  const quirksIn = (w, g) => quirks(w).filter((k) => k.group === g && quirkCells(w, k).length);
+  function quirkQuestion(w, k, c, typed) {
+    const i = L.indexOf(w), t = c.table, tag = { id: k.id, label: k.label, note: k.note };
+    const forms = cellsOf(t.rows[c.ri])[c.ci - 1];
+    const target = c.form || forms[0];
+    const base = { i, cyr: true, prompt: w.w, sub: firstSense(w) || "", table: t, at: [c.ri, c.ci], quirk: tag };
+    let q;
+    if (c.ask) {
+      q = written({ ...base, kind: w.p === "adjective" ? "agreement" : "cases" }, c.ask, target, c.form ? [] : forms.slice(1));
+    } else if (w.p === "noun") {
+      const opts = [];
+      t.rows.forEach((r, ri) => cellsOf(r).forEach((x, ci) => {
+        if (x && x.length) opts.push({ label: x[0], ri, ci, alts: x.slice(1) });
+      }));
+      const at = opts.find((o) => o.ri === c.ri && o.ci === c.ci - 1);
+      const made = at && (caseQuestion({ w, t, opts, target: at }, typed) || caseQuestion({ w, t, opts, target: at }, true));
+      return made ? { ...made, quirk: tag } : null;
+    } else {
+      const label = t.title === "Past" ? "past" : (w.a === "perfective" ? "future" : "present");
+      q = written({ ...base, kind: "conjugation" }, `Write the ${label} for “${t.rows[c.ri][0]}”`, target, forms.slice(1));
+    }
+    if (typed) return q;
+    // Chosen: the same question with four of the table's forms, where it has them.
+    const options = choicesFor(q);
+    if (!options) return q;
+    const { typed: _t, target: _g, alts: _a, ...rest } = q;
+    return { ...rest, ask: q.ask.replace(/^Write/, "Choose"), options };
+  }
+  function qQuirks(_cells, typed, only) {
+    const groups = QUIRK_SHARE.filter((g) => allows(only, g[0]));
+    const g = FREQ.draw(groups, (x) => x[1])[0];
+    if (g === "stress") {
+      const made = qStressShift();
+      return made ? [].concat(made).map((q) => ({ ...q, quirk: STRESS_QUIRK })) : null;
+    }
+    const w = commonPick((x) => quirksIn(x, g).length > 0, saidOf);
+    if (!w) return null;
+    const k = pickOne(quirksIn(w, g));
+    const i = L.indexOf(w);
+    const c = FREQ.draw(quirkCells(w, k), (x) => FREQ.cellWeight(i, x.table, x.ri, x.ci));
+    return c ? quirkQuestion(w, k, c, typed) : null;
+  }
+
   const GEN = { cases: qCases, aspect: qAspect, agreement: qAgreement,
-                conjugation: qConjugation, stress: qStress, whole: qWhole, mixed: qMixed };
+                conjugation: qConjugation, stress: qStress, whole: qWhole, mixed: qMixed, quirks: qQuirks };
 
   /* What makes two drill questions the same question: what is shown, what is
      asked, and what the answer is. The answer has to be in it — a shape whose

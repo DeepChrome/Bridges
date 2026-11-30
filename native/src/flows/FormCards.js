@@ -37,7 +37,7 @@ import { shuffle } from "@core/util";
 
 /* The drills whose written question is a form of the word asked. Stress is
    not one: where the mark falls is not a cell of a table. */
-export const FORM_CARD_KINDS = DRILL_TYPES.filter((d) => !["stress", "whole", "mixed"].includes(d.id)).map((d) => d.id);
+export const FORM_CARD_KINDS = DRILL_TYPES.filter((d) => !["stress", "whole", "mixed", "quirks"].includes(d.id)).map((d) => d.id);
 /* Cards in a run: a dozen, a sitting. */
 export const FORM_CARDS_N = 12;
 /* The score a card's grade moves. */

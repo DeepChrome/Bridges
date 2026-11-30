@@ -37,6 +37,9 @@ const ACTIVITIES = [
      grammar drills, so its words and written-or-chosen are on its options. */
   { id: "mixed", testID: "practice-mixed", name: "Mixed", tone: "good", route: "Drill",
     params: { type: "mixed" } },
+  /* Mixed, but only the forms that break the pattern (2026-11-30). */
+  { id: "quirks", testID: "practice-quirks", name: "Irregulars", tone: "good", route: "Drill",
+    params: { type: "quirks" } },
   { id: "quiz", testID: "practice-quiz", name: "Quiz", tone: "good", route: "QuizSetup" },
   { id: "listen", testID: "practice-listen", name: "Listening", tone: "info", route: "SceneList" },
   { id: "drive", testID: "practice-drive", name: "Drive", tone: "info", route: "Drive" },
@@ -56,7 +59,7 @@ const GRAMMAR = [
   { id: "casecards", testID: "drill-casecards", name: "Case cards", route: "Study",
     params: { screen: "Cards", params: { tab: "cases" } } },
   { id: "formcards", testID: "drill-formcards", name: "Form cards", route: "FormCards" },
-].concat(DRILL_TYPES.filter((d) => d.id !== "cases" && d.id !== "mixed").map((d) => (
+].concat(DRILL_TYPES.filter((d) => d.id !== "cases" && d.id !== "mixed" && d.id !== "quirks").map((d) => (
   { id: d.icon, testID: `drill-${d.id}`, name: d.name, route: "Drill", params: { type: d.id } })));
 
 const REFERENCE = [

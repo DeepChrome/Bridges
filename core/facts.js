@@ -145,7 +145,7 @@ export function nounStem(bare) {
 
 /* The vowel that is there in the nominative and gone in every other case:
    «день» → «дня». Detected by the stem shortening, never by a list. */
-function fleeting(w) {
+export function fleeting(w) {
   const t = table(w, /Declension/);
   if (!t || w.g === undefined) return false;
   const nom = fold(cell((rowOf(t, /Nominative/) || [])[1]));

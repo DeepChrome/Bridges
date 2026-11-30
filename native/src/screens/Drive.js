@@ -51,7 +51,7 @@ import { useHeaderOptions } from "../headermenu";
 import { L, IX, SPEECH, STAGES, rankOf, videoLines } from "../data";
 import { FILMS, partsOf } from "../films";
 import { troubleWords } from "../studycards";
-import { say, speakLine, stop, whenIdle, hasRealAudio, startCarrier, pauseCarrier,
+import { say, speakLine, stop, whenIdle, hasRealAudio, warmClips, startCarrier, pauseCarrier,
          resumeCarrier, stopCarrier, waitMs } from "../audio";
 import { useRecognizer, LANG_EN } from "../speech";
 import { useRemote } from "../remote";
@@ -138,7 +138,7 @@ const wordsOfLine = (ru) => {
   const out = [], seen = new Set();
   for (const tok of String(ru).match(CYRILLIC) || []) {
     const i = (IX[fold(tok)] || [])[0];
-    if (i === undefined || seen.has(i) || !L[i] || !firstSense(L[i]) || !hasRealAudio(wordOf(i))) continue;
+    if (i === undefined || seen.has(i) || !L[i] || !firstSense(L[i])) continue;
     seen.add(i);
     out.push(itemOf(i));
   }
@@ -152,7 +152,11 @@ const rarity = (ru) => Math.max(0, ...(String(ru).match(CYRILLIC) || []).map((to
   const i = (IX[fold(tok)] || [])[0];
   return i === undefined ? UNSTUDIED : i;
 }));
-const usableLines = (u) => videoLines(u).filter((l) => l.en && buildable(l.ru) && hasRealAudio(l.ru));
+/* Not asked whether its recording is here: every video line, studied word and
+   piece is a bought clip, and one whose chapter pack has not been fetched yet
+   answers "no" today and "yes" tomorrow, while these lists are built once.
+   Opening a drive asks for its packs (warmClips). */
+const usableLines = (u) => videoLines(u).filter((l) => l.en && buildable(l.ru));
 
 let SENTENCE_EPISODES = null;
 export function sentenceEpisodes() {
@@ -197,7 +201,7 @@ const lineIndex = () => {
   LINE_INDEX = new Map();
   const seen = new Set();
   const add = (ru, en, video) => {
-    if (!ru || !en || seen.has(ru) || !buildable(ru, 8) || !hasRealAudio(ru)) return;
+    if (!ru || !en || seen.has(ru) || !buildable(ru, 8)) return;
     seen.add(ru);
     const line = { ru, en, video, rare: rarity(ru) };
     for (const tok of new Set(String(ru).match(CYRILLIC) || [])) {
@@ -234,7 +238,7 @@ export function personalTargets(st, now = Date.now()) {
     if (targets.length >= PERSONAL_SENTENCES) break;
     if (/\s/.test(c.b)) {
       const row = rowOf(c.b);
-      if (row && row[1] && hasRealAudio(row[0]) && buildable(row[0]) && !used.has(row[0])) {
+      if (row && row[1] && buildable(row[0]) && !used.has(row[0])) {
         used.add(row[0]); targets.push(targetOf({ ru: row[0], en: row[1] }));
       }
       continue;
@@ -338,9 +342,14 @@ export function DriveList({ navigation, route }) {
     () => Object.fromEntries(sents.map((e) => [e.id, Math.max(1, Math.round(driveLength(sentenceDrive(e.targets, prefs)) / 60000))])),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [sents, prefsKey]);
-  const hasMine = useMemo(() => ready && personalTargets(st).length > 0,
+  // Worked out after the list has drawn: it scans every sentence once.
+  const [hasMine, setHasMine] = useState(false);
+  useEffect(() => {
+    if (!ready) return undefined;
+    const timer = setTimeout(() => setHasMine(personalTargets(st).length > 0), 60);
+    return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [ready]);
+  }, [ready]);
   const sentNext = (sents.find((e) => !done[e.id]) || {}).id;
   const sentRow = (e) => (
     <Row key={e.id} testID={`drive-sentences-${e.id}`} onPress={() => open(e.id)}>
@@ -514,9 +523,13 @@ export function DriveEpisode({ route, navigation }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [ready, id]);
   const groups = useMemo(() => (list && list.groups ? withSentences(list.groups) : []), [list]);
-  const script = useMemo(() => (list && list.sentences ? sentenceDrive(list.targets, { ...prefs, has: hasRealAudio }) : driveScript(groups, prefs)),
+  const script = useMemo(() => (list && list.sentences
+    // Your cards can bring a pool sentence, whose pieces were never recorded.
+    ? sentenceDrive(list.targets, list.personal ? { ...prefs, has: hasRealAudio } : prefs) : driveScript(groups, prefs)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [list, groups, JSON.stringify(prefs)]);
+  // The packs this drive's recordings are in, asked for as it opens.
+  useEffect(() => { warmClips(script.filter((x) => x.t === "ru").map((x) => x.text)); }, [script]);
   const [state, setState] = useState("idle");          // idle | playing | paused | done
   const stateRef = useRef("idle");
   const go = (s) => { stateRef.current = s; setState(s); };

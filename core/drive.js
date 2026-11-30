@@ -38,7 +38,18 @@ export const DRIVE_OPTIONS = {
   speed: [{ id: "normal", name: "Normal" }, { id: "slower", name: "Slower" }],
 };
 export const DRIVE_DEFAULTS = { direction: "say", pause: "normal", speed: "normal",
-                                twice: true, sentences: true, names: true, next: true, voice: true };
+                                twice: true, sentences: true, names: true, next: true, voice: true,
+                                // Feedback: the pause waits for the answer and checks it (below).
+                                interactive: false,
+                                // Words and sentences already mastered are left out.
+                                mastered: true };
+/* **Feedback** (the owner, 2026-11-30: *"interactive mode… the prompt will wait
+   for feedback. When it senses feedback it will assess and either make the
+   correct ding noise or repeat the challenge. It will give the user 3
+   opportunities before moving on"*). A gap the learner answers in Russian
+   carries `answer`; with Feedback on the screen listens there instead of
+   counting the pause out, and the answer in the script follows either way. */
+export const FEEDBACK_TRIES = 3;
 export const PAUSE_SCALE = { short: 0.7, normal: 1, long: 1.5 };
 
 /* **The playlist** (the owner, 2026-10-15: *"different 'episodes' which are
@@ -72,7 +83,7 @@ export function driveScript(groups, prefs = {}) {
       if (o.twice) { out.push({ t: "gap", ms: DRIVE_REPEAT_GAP }); out.push({ t: "ru", text: it.ru }); }
     } else {
       out.push({ t: "en", text: it.en });
-      out.push({ t: "gap", ms: gap(it) });
+      out.push({ t: "gap", ms: gap(it), answer: it.ru });
       out.push({ t: "ru", text: it.ru });
       if (o.twice) { out.push({ t: "gap", ms: DRIVE_REPEAT_GAP }); out.push({ t: "ru", text: it.ru }); }
     }
@@ -173,11 +184,13 @@ export function sentenceDrive(targets, prefs = {}) {
   const gap = (it) => Math.round((DRIVE_GAP[it.kind === "word" ? "word" : "sentence"]) * scale);
   const out = [];
   let turn = 0;
-  const prompt = (it, label, first) => {
+  // `of`: the sentence a mark is working towards, so a sentence taken out of
+  // the drive ("remove") takes its words' prompts and its pieces with it.
+  const prompt = (it, label, first, of) => {
     const hear = o.direction === "hear" || (o.direction === "mix" && turn++ % 2 === 1);
-    out.push({ t: "mark", item: it, label, first, hear });
+    out.push({ t: "mark", item: it, label, first, hear, of });
     out.push(hear ? { t: "ru", text: it.ru } : { t: "en", text: it.en });
-    out.push({ t: "gap", ms: gap(it) });
+    out.push(hear ? { t: "gap", ms: gap(it) } : { t: "gap", ms: gap(it), answer: it.ru });
     out.push(hear ? { t: "en", text: it.en } : { t: "ru", text: it.ru });
     if (o.twice) { out.push({ t: "gap", ms: DRIVE_REPEAT_GAP }); out.push({ t: "ru", text: it.ru }); }
     out.push({ t: "gap", ms: DRIVE_BETWEEN });
@@ -188,7 +201,7 @@ export function sentenceDrive(targets, prefs = {}) {
     const whole = { ru: s.ru, en: s.en, kind: "sentence" };
     // Where this is going: the sentence, then what it means.
     out.push({ t: "group", name: label });
-    out.push({ t: "mark", item: whole, label, first: true, hear: true, preview: true });
+    out.push({ t: "mark", item: whole, label, first: true, hear: true, preview: true, of: s.ru });
     out.push({ t: "ru", text: s.ru });
     out.push({ t: "gap", ms: DRIVE_BETWEEN });
     out.push({ t: "en", text: s.en });
@@ -201,32 +214,32 @@ export function sentenceDrive(targets, prefs = {}) {
     const order = (w) => (w.want ? -1 : typeof w.rank === "number" ? w.rank : 1e9);
     const keep = new Set(unmet.slice().sort((a, b) => order(a) - order(b)).slice(0, DRIVE_NEW_WORDS));
     const fresh = unmet.filter((w) => keep.has(w));
-    for (const w of fresh) { taught.add(w.ru); prompt(w, label, true); }
-    if (fresh.length > 1) for (const w of fresh) prompt(w, label, false);
+    for (const w of fresh) { taught.add(w.ru); prompt(w, label, true, s.ru); }
+    if (fresh.length > 1) for (const w of fresh) prompt(w, label, false, s.ru);
     // Built from its end: each piece heard, said back, heard, said back.
     for (const tail of buildTails(s.ru)) {
       // A piece with no recording is left out, never read by another voice.
       if (prefs.has && !prefs.has(tail)) continue;
       const n = tail.split(/\s+/).length;
       const echo = Math.round((ECHO_GAP.base + ECHO_GAP.word * n) * scale);
-      out.push({ t: "mark", item: { ru: tail, en: s.en, kind: "build" }, label, first: false, hear: true, build: true });
+      out.push({ t: "mark", item: { ru: tail, en: s.en, kind: "build" }, label, first: false, hear: true, build: true, of: s.ru });
       out.push({ t: "ru", text: tail });
-      out.push({ t: "gap", ms: echo });
+      out.push({ t: "gap", ms: echo, answer: tail });
       out.push({ t: "ru", text: tail });
       out.push({ t: "gap", ms: echo });
     }
     // Whole, from its meaning; the one before it; whole again.
-    prompt(whole, label, true);
+    prompt(whole, label, true, s.ru);
     if (k > 0) {
       const prev = targets[k - 1];
-      prompt({ ru: prev.ru, en: prev.en, kind: "sentence" }, `Sentence ${k} of ${targets.length}`, false);
-      prompt(whole, label, false);
+      prompt({ ru: prev.ru, en: prev.en, kind: "sentence" }, `Sentence ${k} of ${targets.length}`, false, prev.ru);
+      prompt(whole, label, false, s.ru);
     }
   });
   // Every sentence once more, start to finish.
   if (targets.length > 1) {
     out.push({ t: "group", name: "All together" });
-    targets.forEach((s, k) => prompt({ ru: s.ru, en: s.en, kind: "sentence" }, `Sentence ${k + 1} of ${targets.length}`, false));
+    targets.forEach((s, k) => prompt({ ru: s.ru, en: s.en, kind: "sentence" }, `Sentence ${k + 1} of ${targets.length}`, false, s.ru));
   }
   return out;
 }
@@ -280,16 +293,24 @@ export function driveTexts(payload) {
  * and a word on this list is a command. Each has a few ways of being said,
  * longest matched first; the transcript has to *be* the command or end on it
  * («мама», heard by the English engine as "mama", matches nothing). */
+/* `does` is the line the Commands sheet shows. The Russian ways of saying one
+   are there because with Feedback on the phone is listening for a Russian
+   answer, and an engine following Russian writes "skip" as nonsense. */
 export const COMMANDS = [
-  { id: "repeat", say: ["repeat", "keep repeating", "loop"] },
-  { id: "continue", say: ["continue", "carry on", "go on", "keep going", "resume"] },
-  { id: "back", say: ["back", "go back", "previous"] },
-  { id: "next", say: ["next", "skip", "forward"] },
-  { id: "pause", say: ["pause", "stop", "wait", "hold on"] },
-  { id: "play", say: ["play", "start"] },
-  { id: "again", say: ["again", "once more", "one more time", "say it again", "say that again"] },
-  { id: "conjugate", say: ["conjugate", "conjugation", "conjugations", "tenses"] },
-  { id: "forms", say: ["forms", "form", "cases", "declension", "decline"] },
+  { id: "pause", does: "Pause", say: ["pause", "stop", "wait", "hold on", "пауза", "стоп", "подожди"] },
+  { id: "play", does: "Carry on after a pause", say: ["play", "start", "играй"] },
+  { id: "next", does: "Skip to the next one", say: ["next", "skip", "forward", "дальше", "пропусти", "следующее"] },
+  { id: "back", does: "Go back one", say: ["back", "go back", "previous", "назад"] },
+  { id: "again", does: "Hear this one once more", say: ["again", "once more", "one more time", "say it again", "say that again", "еще раз", "повтори"] },
+  { id: "repeat", does: "Keep repeating this one", say: ["repeat", "keep repeating", "loop", "повторяй"] },
+  { id: "continue", does: "Stop repeating; back to the lesson", say: ["continue", "carry on", "go on", "keep going", "resume", "продолжай"] },
+  { id: "answer", does: "Give me the answer", say: ["answer", "tell me", "i don't know", "show me", "give up", "не знаю", "ответ", "скажи"] },
+  { id: "remove", does: "Take this one out for good", say: ["remove", "remove it", "delete", "drop it", "i know this", "убери", "удали"] },
+  { id: "feedback", does: "Check my answers, on or off", say: ["feedback", "interactive", "check me", "проверка"] },
+  { id: "slower", does: "Slower Russian", say: ["slower", "slow down", "медленнее"] },
+  { id: "faster", does: "Normal speed", say: ["faster", "speed up", "быстрее"] },
+  { id: "conjugate", does: "Drill this verb's tenses", say: ["conjugate", "conjugation", "conjugations", "tenses"] },
+  { id: "forms", does: "Drill this word's cases", say: ["forms", "form", "cases", "declension", "decline"] },
 ];
 /* What a focus can be narrowed to: a verb's tables by tense, a declension by
    case. `table` picks tables by title, `row` picks rows by their label. */
@@ -308,7 +329,8 @@ export const FOCUS = [
 /* Every way a command can be said, for the recogniser's hint list. */
 export const COMMAND_WORDS = COMMANDS.concat(FOCUS).flatMap((c) => c.say);
 
-const normalise = (s) => String(s || "").toLowerCase().replace(/[^a-z' ]+/g, " ").replace(/\s+/g, " ").trim();
+const normalise = (s) => String(s || "").toLowerCase().replace(/[\u0300\u0301]/g, "").replace(/ё/g, "е")
+  .replace(/[^a-zа-я' ]+/g, " ").replace(/\s+/g, " ").trim();
 
 /* A transcript → { cmd } or { cmd: "focus", id }, or null. `avoid` is the
    English of the item being answered: with the prompt reversed ("Understand

@@ -115,6 +115,33 @@ it("makes a drive of the learner's current cards: the most overdue first, each w
   // A card set aside as low priority brings no sentence of its own.
   expect(targets.some((s) => (s.words.find((w) => w.want) || {}).b === aside)).toBe(false);
   expect(playlistOf(st, "mine").title).toBe("Your cards");
+  // The drive runs on: the next round leaves out what this sitting has driven.
+  const next = personalTargets(st, now, new Set(targets.map((s) => s.ru)));
+  expect(next.some((s) => targets.some((x) => x.ru === s.ru))).toBe(false);
+});
+
+it("leaves out what is mastered or set aside, when asked to", () => {
+  const { trimmed, sentenceEpisodes } = require("../src/screens/Drive");
+  const now = Date.now();
+  const held = { recognise: { s: 900, d: 3, state: 2, reps: 30, lapses: 0, dueAt: now + 90 * 86400000, lastAt: now - 86400000 },
+                 ru2en: { s: 900, d: 3, state: 2, reps: 9 }, en2ru: { s: 900, d: 3, state: 2, reps: 9 },
+                 forms: { s: 900, d: 3, state: 2, reps: 9 }, usage: { s: 900, d: 3, state: 2, reps: 9 } };
+  const ep = episodes()[0];
+  const [a, b, c] = ep.groups[0].items;
+  const st = { ...base, seen: { [a.b]: held }, lowPriority: { [b.b]: now } };
+  const words = (list) => list.groups.flatMap((g) => g.items.map((it) => it.b));
+  // Set aside is always out; mastered only with the option on.
+  expect(words(trimmed(st, ep, true))).not.toContain(a.b);
+  expect(words(trimmed(st, ep, true))).not.toContain(b.b);
+  expect(words(trimmed(st, ep, true))).toContain(c.b);
+  expect(words(trimmed(st, ep, false))).toContain(a.b);
+  expect(words(trimmed(st, ep, false))).not.toContain(b.b);
+  // A sentence drive: a sentence set aside goes whole, a mastered word is not taught.
+  const sd = sentenceEpisodes().find((e) => e.targets.length > 1 && e.targets[1].words.length > 0);
+  const w = sd.targets[1].words[0];
+  const cut = trimmed({ ...base, seen: { [w.b]: held }, lowPriority: { [sd.targets[0].ru]: now } }, sd, true);
+  expect(cut.targets.map((s) => s.ru)).not.toContain(sd.targets[0].ru);
+  expect(cut.targets.find((s) => s.ru === sd.targets[1].ru).words.map((x) => x.b)).not.toContain(w.b);
 });
 
 it("keeps the learner's own playlists: studied words weakest first, trouble words, a chapter's learned words", () => {

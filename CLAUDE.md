@@ -8563,6 +8563,34 @@ sentences."*
   DriveEpisode): playing, the side that is the answer is at opacity 0 from
   the mark until its segment starts; a piece being built, and an item stepped
   to while paused, show whole. No jest check of the fade.
+- **Feedback** (the same day: *"interactive mode… the prompt will wait for
+  feedback… either make the correct ding noise or repeat the challenge… 3
+  opportunities before moving on"*). A pause the learner answers in Russian
+  carries `answer` on its gap (a say-prompt's Russian, a piece just heard).
+  With Feedback on (`prefs.interactive`; the Feedback key, "feedback" by
+  voice, or Check my answers in the options), `answerGap` in DriveEpisode
+  listens there instead of counting the pause out: Russian, following English
+  (`HEARS_ANSWER`), judged as Say judges (`closestTranscript`, `sayPassed`).
+  Right is the right-answer cue and on; anything else, silence included, is
+  the challenge again, `FEEDBACK_TRIES` (3) in all; the script's own answer
+  follows either way. Nothing is graded. Needs the screen on, like every ear.
+- **Commands added**: answer (give up), remove, feedback, slower, faster —
+  and each command has Russian ways of being said («дальше», «ещё раз»,
+  «убери»), because an engine listening for a Russian answer writes "skip" as
+  nonsense. `parseCommand`'s `avoid` is now the item's English **and**
+  Russian. The Commands key lists `COMMANDS` with each one's `does`.
+- **Remove** sets the word (or the sentence a mark works towards, `of`) low
+  priority — Study's own list, where it is restored — and the play loop skips
+  every mark of it (`removed`, `isRemoved`). **Skip mastered** (`prefs.mastered`,
+  on) and low priority are applied to any playlist by `trimmed`.
+- **More** opens the word's full entry (`words.openFull`); the Russian on
+  screen is `Linked`, and touching it pauses the drive.
+- **Your cards runs on**: at its end the next round is dealt with the
+  sentences already driven left out (`driven`, `round`), round again from the
+  top when none are left; the sleep timer or Pause ends it.
+- **A test reading `drive-ru`'s `props.children` ran jest out of memory**: it
+  is a list of link elements now, and printing the diff is what died. Read
+  text through the node's children (`textOf` in drivevoice.test.js).
 - **Not heard on a device**: the pieces were not listened to, and a piece cut
   mid-sentence can be given a rising or a list intonation by the voice.
 

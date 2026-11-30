@@ -4904,6 +4904,20 @@ group("drive mode: a Pimsleur lesson, played");
     ok(taughtNow.length === DRIVE_NEW_WORDS && taughtNow.join() === "один,четыре,пять,шесть",
        "a sentence teaches its commonest few words, in its own order");
     ok(sentenceDrive([A], { has: () => false }).every((s) => !s.build), "a piece with no recording is left out");
+    // Feedback: the pauses a learner answers in Russian say what the answer is.
+    const answered = sd.filter((s) => s.t === "gap" && s.answer);
+    ok(answered.length > 0 && sd.every((s, k) => !(s.t === "gap" && s.answer) || (sd[k + 1].t === "ru" && sd[k + 1].text === s.answer)
+       || sd[k - 1].text === s.answer), "an answered pause carries its answer: the Russian said next, or the piece just heard");
+    ok(sc.some((s) => s.t === "gap" && s.answer) && driveScript([numbers], { direction: "hear" }).every((s) => !s.answer),
+       "…in a word episode too, and never where the answer is English");
+    ok(sm.every((m) => m.of === A.ru || m.of === B.ru), "every mark names the sentence it works towards");
+    for (const [said, cmd] of [["remove", "remove"], ["skip", "next"], ["feedback", "feedback"], ["I don't know", "answer"],
+                               ["slow down", "slower"], ["дальше", "next"], ["ещё раз", "again"], ["убери", "remove"]]) {
+      ok((parseCommand(said) || {}).cmd === cmd, `"${said}" is ${cmd}`);
+    }
+    ok(parseCommand("ещё раз", "again ещё раз") === null && parseCommand("дальше", "further да́льше") === null,
+       "a command the answer itself contains is the answer");
+    ok(COMMANDS.every((c) => c.does && c.say.length && /^[a-z]/.test(c.say[0])), "every command has a line for the list and an English way first");
     const cut = sentenceParts(new Array(13).fill(0)).map((x) => x.length);
     ok(DRIVE_NEW_WORDS <= 4 && cut.every((n) => n >= 3 && n <= 4) && cut.reduce((a, b) => a + b, 0) === 13, "a few sentences a drive");
     ok(buildable("Да тут пицца.") && !buildable("Да.") && !buildable(new Array(14).fill("слово").join(" ")), "a target is a short sentence");

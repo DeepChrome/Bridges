@@ -119,7 +119,10 @@ export const HELP = {
   ] },
   DriveEpisode: { title: "An episode", lines: [
     ["The pause", "Say the Russian aloud before you hear it"],
-    ["Say a command", "Repeat, continue, back, next, pause, play, again"],
+    ["Feedback", "Waits for your answer and checks it, three tries"],
+    ["Commands", "Every voice command, listed"],
+    ["More", "The word's full entry; tap any word for a quick look"],
+    ["Say a command", "Skip, back, again, repeat, remove, answer, feedback"],
     ["Conjugate, Forms", "The word's tables; say a tense or a case"],
     ["Sleep", "Stops after the minutes you set"],
     ["Lock the phone", "It keeps playing; pause from the lock screen"],

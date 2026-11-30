@@ -15,7 +15,7 @@ import { SessionProvider } from "../src/session";
 import { flushState } from "../src/store";
 import { DriveEpisode, episodes } from "../src/screens/Drive";
 import { L } from "../src/data";
-import { COMMAND_WORDS } from "@core/drive";
+import { COMMAND_WORDS, COMMANDS } from "@core/drive";
 
 const base = { v: 9, seen: {}, trouble: {}, pinned: [], sets: [], drills: {}, unit: {},
   speech: { attempts: [], tagCounts: {} }, streak: 0, dev: false, flash: ["recognise"] };
@@ -39,6 +39,8 @@ const hear = async (transcript, isFinal = false) => {
   await waitFor(() => expect(ear()).toBeGreaterThan(n), { timeout: 8000 });
   await act(async () => { global.__stt.emit("result", { results: [{ transcript, confidence: 0.9 }], isFinal }); });
 };
+/* The Russian is word links now, so its text is read through its children. */
+const textOf = (n) => (typeof n === "string" ? n : (n.children || []).map(textOf).join(""));
 const on = (id) => !!screen.getByTestId(id).props.accessibilityState.selected;
 /* An episode whose first word is a verb, and one whose first word is a noun. */
 const firstWord = (e) => L[e.groups[0].items[0].i];
@@ -81,11 +83,11 @@ it("'repeat' keeps the item coming round until 'continue'", async () => {
   await act(async () => { fireEvent.press(await screen.findByTestId("drive-play")); });
   await screen.findByTestId("drive-en", {}, { timeout: 5000 });
   await hear("repeat");
-  const item = screen.getByTestId("drive-ru").props.children;
+  const item = textOf(screen.getByTestId("drive-ru"));
   expect(on("drive-repeat")).toBe(true);
   // Three pauses later it is still the same item.
   for (let k = 0; k < 3; k++) { const n = ear(); await waitFor(() => expect(ear()).toBeGreaterThan(n), { timeout: 8000 }); }
-  expect(screen.getByTestId("drive-ru").props.children).toBe(item);
+  expect(textOf(screen.getByTestId("drive-ru"))).toBe(item);
   await hear("continue");
   expect(on("drive-repeat")).toBe(false);
   // The key does the same as the word.
@@ -117,7 +119,7 @@ it("'conjugate' plays the verb's tables with a key per tense; Continue returns t
   await act(async () => { fireEvent.press(screen.getByTestId("drive-continue")); });
   expect(screen.queryByTestId("drive-focus-choices")).toBeNull();
   expect(screen.getByTestId("drive-conjugate")).toBeTruthy();
-  await waitFor(() => expect(screen.getByTestId("drive-ru").props.children).toBe(verb.w || verb.b), { timeout: 5000 });
+  await waitFor(() => expect(textOf(screen.getByTestId("drive-ru"))).toBe(verb.w || verb.b), { timeout: 5000 });
 });
 
 it("'forms' on a noun offers its cases; 'conjugate' on it is said to be no verb", async () => {
@@ -175,4 +177,57 @@ it("the sleep timer ends the drive, and says so", async () => {
     expect(global.__sounding()).toEqual([]);
     expect(global.__players[0].freed).toBe(true);
   } finally { Date.now = realNow; }
+});
+
+/* Feedback (2026-11-30): the pause waits for the answer and checks it. */
+const heardLine = () => screen.getByTestId("drive-heard").props.children;
+
+it("with Feedback on, a wrong answer brings the challenge again and a right one the cue", async () => {
+  await openEpisode(1, { drivePrefs: { interactive: true, names: false } });
+  await act(async () => { fireEvent.press(await screen.findByTestId("drive-play")); });
+  await screen.findByTestId("drive-en", {}, { timeout: 5000 });
+  expect(on("drive-feedback")).toBe(true);
+  const item = episodes()[0].groups[0].items[0];
+  const asked = () => global.__spoke.filter((x) => x === item.en).length;
+  // It listens in Russian, following English so a command is still heard.
+  // (The ear is already open for the first answer by the time the English shows.)
+  await waitFor(() => expect(ear()).toBeGreaterThan(0), { timeout: 8000 });
+  await act(async () => { global.__stt.emit("result", { results: [{ transcript: "совсем другое", confidence: 0.9 }], isFinal: true }); });
+  expect(global.__stt.calls[global.__stt.calls.length - 1].lang).toBe("ru-RU");
+  await waitFor(() => expect(heardLine()).toBe("Try again"), { timeout: 6000 });
+  await waitFor(() => expect(asked()).toBe(2), { timeout: 6000 });
+  const before = global.__played.length;
+  // The second attempt's ear, opened after the challenge was said again.
+  await waitFor(() => expect(ear()).toBeGreaterThanOrEqual(2), { timeout: 8000 });
+  await act(async () => { global.__stt.emit("result", { results: [{ transcript: item.ru, confidence: 0.9 }], isFinal: true }); });
+  await waitFor(() => expect(heardLine()).toBe("Correct"), { timeout: 6000 });
+  // The cue, then the answer said as ever.
+  await waitFor(() => expect(global.__played.length).toBeGreaterThan(before + 1), { timeout: 6000 });
+  expect(asked()).toBe(2);
+  // Nothing was graded.
+  const saved = await global.__db.saved("p1");
+  expect(Object.keys((saved && saved.seen) || {})).toEqual([]);
+});
+
+it("'feedback' turns it on by voice; 'remove' sets the word aside and moves on; Commands lists them", async () => {
+  await openEpisode(1);
+  await act(async () => { fireEvent.press(await screen.findByTestId("drive-play")); });
+  await screen.findByTestId("drive-en", {}, { timeout: 5000 });
+  expect(on("drive-feedback")).toBe(false);
+  await hear("feedback");
+  expect(on("drive-feedback")).toBe(true);
+  expect(heardLine()).toBe("Feedback on");
+  await act(async () => { fireEvent.press(screen.getByTestId("drive-feedback")); });
+  expect(on("drive-feedback")).toBe(false);
+  const first = textOf(screen.getByTestId("drive-ru"));
+  const word = episodes()[0].groups[0].items[0].b;
+  await hear("remove");
+  expect(heardLine()).toBe("Removed");
+  await waitFor(() => expect(textOf(screen.getByTestId("drive-ru"))).not.toBe(first), { timeout: 8000 });
+  await flushState();
+  const saved = await global.__db.saved("p1");
+  expect(Object.keys(saved.lowPriority || {})).toEqual([word]);
+  await act(async () => { fireEvent.press(screen.getByTestId("drive-commands")); });
+  const sheet = within(screen.getByTestId("drive-commands-sheet"));
+  for (const c of COMMANDS) expect(sheet.getByText(c.does)).toBeTruthy();
 });

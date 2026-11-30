@@ -48,16 +48,20 @@ import { useTheme, type as T, radius } from "../theme";
 import { Screen, Text, Muted, Btn, Sheet, SectionLabel, List,
          ToggleRow, Row, RowText, Thumb, Lift, Bubble, MicNote, OptionRow, SegmentTabs } from "../ui";
 import { useHeaderOptions } from "../headermenu";
-import { L, IX, SPEECH, STAGES, rankOf, videoLines } from "../data";
+import { L, IX, SPEECH, STAGES, rankOf, videoLines, wordScore, isLowPriority } from "../data";
+import { Linked, useWords } from "../words";
 import { FILMS, partsOf } from "../films";
 import { troubleWords } from "../studycards";
-import { say, speakLine, stop, whenIdle, hasRealAudio, warmClips, startCarrier, pauseCarrier,
+import { say, speakLine, stop, whenIdle, hasRealAudio, warmClips, cue, startCarrier, pauseCarrier,
          resumeCarrier, stopCarrier, waitMs } from "../audio";
-import { useRecognizer, LANG_EN } from "../speech";
+import { useRecognizer, LANG, LANG_EN } from "../speech";
+import { compare } from "@core/compare";
+import { sayPassed, closestTranscript } from "@core/speech";
+import { MASTERED_AT } from "@core/queue";
 import { useRemote } from "../remote";
 import { driveScript, sentenceDrive, sentenceParts, buildable, driveLength, drivePrefs, buildEpisodes, focusScript, focusTables,
          focusTableName, parseCommand, COMMANDS, FOCUS, COMMAND_WORDS, SLEEP_MINUTES,
-         DRIVE_OPTIONS, REVIEW_GROUPS, VIDEO_SENTENCES } from "@core/drive";
+         DRIVE_OPTIONS, REVIEW_GROUPS, VIDEO_SENTENCES, FEEDBACK_TRIES } from "@core/drive";
 import { cardFor, familiarity } from "@core/scheduler";
 import { firstSense, fold, today } from "@core/util";
 
@@ -70,6 +74,10 @@ const TAIL_MS = 700;
    the start of the next must not be the same moment to the audio session. */
 const RELISTEN_MS = 400;
 const HEARD_MS = 2500;
+/* Feedback listens in Russian and follows English, so a command is heard too. */
+const HEARS_ANSWER = { lang: LANG, langs: [LANG, LANG_EN] };
+const ANSWER_MAX_MS = 16000;              // one attempt, at the very most
+const CUE_MS = 700;                       // the right-answer cue, before the answer is said
 
 const wordOf = (i) => (L[i] ? L[i].w || L[i].b : "");
 const itemOf = (i) => ({ ru: wordOf(i), en: firstSense(L[i]), kind: "word", b: L[i].b, i, rank: i });
@@ -223,7 +231,7 @@ const rowOf = (ru) => {
   return ROW_OF.get(fold(ru));
 };
 
-export function personalTargets(st, now = Date.now()) {
+export function personalTargets(st, now = Date.now(), skip = null) {
   const seen = st.seen || {};
   const aside = st.lowPriority || {};
   const cards = [];
@@ -234,7 +242,8 @@ export function personalTargets(st, now = Date.now()) {
     cards.push({ b, overdue: due <= now ? now - due : -1, score: familiarity(card, rankOf(b)) || 0 });
   }
   cards.sort((a, b) => (b.overdue - a.overdue) || (a.score - b.score));
-  const targets = [], used = new Set();
+  // `skip`: sentences this sitting has already driven (the drive runs on).
+  const targets = [], used = new Set(skip || []);
   for (const c of cards.slice(0, PERSONAL_SCAN)) {
     if (targets.length >= PERSONAL_SENTENCES) break;
     if (/\s/.test(c.b)) {
@@ -272,6 +281,26 @@ export function playlistOf(st, id) {
   return episodes().find((e) => e.id === id) || null;
 }
 
+/* A playlist without what the learner has set aside as low priority, and —
+   with "Skip mastered" on (the owner, 2026-11-30: "the option to remove
+   mastered words/sentences that way it's more efficient") — without the words
+   and sentence cards held at MASTERED_AT or better. */
+export function trimmed(st, list, skipMastered) {
+  const seen = st.seen || {};
+  const gone = (key) => !!key && (isLowPriority(st, key)
+    || (skipMastered && !!seen[key] && (wordScore(seen[key], key) || 0) >= MASTERED_AT));
+  if (list.targets) {
+    const targets = list.targets.filter((s) => !gone(s.ru))
+      .map((s) => ({ ...s, words: s.words.filter((w) => w.want || !gone(w.b)) }));
+    return { ...list, targets };
+  }
+  const groups = (list.groups || []).map((g) => {
+    const items = g.items.filter((it) => !gone(it.b));
+    return { ...g, items, idxs: (g.idxs || []).filter((i) => L[i] && !gone(L[i].b)) };
+  }).filter((g) => g.items.length);
+  return { ...list, groups };
+}
+
 const withSentences = (groups) =>
   groups.map((g) => ({ ...g, sentences: g.sentences || sentencesFor(g.unit, g.idxs) }));
 
@@ -293,6 +322,8 @@ function DriveOptions({ prefs, onChange, onClose }) {
           <OptionRow key={key} testID={`drive-opt-${key}`} title={label} options={options} value={o[key]} onPick={set(key)} />
         ))}
         <ToggleRow title="Voice commands" value={o.voice} onValueChange={set("voice")} testID="drive-opt-voice" />
+        <ToggleRow title="Check my answers" value={o.interactive} onValueChange={set("interactive")} testID="drive-opt-interactive" />
+        <ToggleRow title="Skip mastered" value={o.mastered} onValueChange={set("mastered")} testID="drive-opt-mastered" />
         <ToggleRow title="Play the next episode" value={o.next} onValueChange={set("next")} testID="drive-opt-next" />
         <ToggleRow title="Russian twice" value={o.twice} onValueChange={set("twice")} testID="drive-opt-twice" />
         <ToggleRow title="Sentences" value={o.sentences} onValueChange={set("sentences")} testID="drive-opt-sentences" />
@@ -520,9 +551,23 @@ export function DriveEpisode({ route, navigation }) {
   const { st, ready, update } = useSession();
   const prefs = drivePrefs(st.drivePrefs);
   const [id, setId] = useState(route && route.params ? route.params.id : 1);
-  const list = useMemo(() => (ready ? playlistOf(st, id) : null),
+  /* Your cards runs on (the owner, 2026-11-30: "personal mode should just be
+     continuous until stopped (unless a sleep time is set)"): each round is the
+     next few sentences, the ones already driven this sitting left out, and
+     round again from the top when there are no more. */
+  const [round, setRound] = useState(0);
+  const driven = useRef(new Set());
+  const list = useMemo(() => {
+    if (!ready) return null;
+    let base;
+    if (id === "mine") {
+      let targets = personalTargets(st, Date.now(), driven.current);
+      if (!targets.length && driven.current.size) { driven.current = new Set(); targets = personalTargets(st); }
+      base = targets.length ? { id, sentences: true, personal: true, title: "Your cards", video: "", targets } : null;
+    } else base = playlistOf(st, id);
+    return base ? trimmed(st, base, prefs.mastered) : null;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [ready, id]);
+  }, [ready, id, round, prefs.mastered]);
   const groups = useMemo(() => (list && list.groups ? withSentences(list.groups) : []), [list]);
   const script = useMemo(() => (list && list.sentences
     // Your cards can bring a pool sentence, whose pieces were never recorded.
@@ -566,6 +611,18 @@ export function DriveEpisode({ route, navigation }) {
   const voice = useRef(prefs.voice);
   voice.current = prefs.voice;
   const voiceDown = useRef(false);                     // this sitting's recogniser refused: no more tries
+  const speed = useRef(prefs.speed);                   // read by a run already under way
+  speed.current = prefs.speed;
+  // Feedback: on, an answered pause listens for the answer and checks it.
+  const [inter, setInterState] = useState(!!prefs.interactive);
+  const interRef = useRef(!!prefs.interactive);
+  // The saved choice, once the profile has loaded (before that it is the default's).
+  useEffect(() => { interRef.current = !!prefs.interactive; setInterState(!!prefs.interactive); },
+    [ready, prefs.interactive]);
+  const pendingAnswer = useRef(null);                  // resolves the attempt being listened to
+  const removed = useRef(new Set());                   // taken out of this drive: a word's key or a sentence
+  const [commandsOpen, setCommandsOpen] = useState(false);
+  const words = useWords();
   const heardText = useRef("");
   const pausedListen = useRef(false);
   const recRef = useRef(null);
@@ -607,6 +664,14 @@ export function DriveEpisode({ route, navigation }) {
       next = after && after.videoId === mine.videoId ? after.id : null;
     }
     focusRef.current = null; setFocus(null); setLoop(false);
+    if (mine && mine.personal) {
+      for (const s of mine.targets) driven.current.add(s.ru);
+      chain.current = true;
+      markAt.current = 0; at.current = 0;
+      setNow(null);
+      setRound((r) => r + 1);                          // the effect below plays the next few
+      return;
+    }
     if (next) {
       chain.current = true;
       markAt.current = 0; at.current = 0;
@@ -650,6 +715,53 @@ export function DriveEpisode({ route, navigation }) {
     recRef.current.cancel();
   };
 
+  /* **Feedback**: an answered pause waits for the answer instead of counting
+     itself out. Right (as Say judges a sentence: every word said, or a near
+     miss of itself) is the right-answer cue and on; anything else, silence
+     included, is the challenge again, FEEDBACK_TRIES times in all; then the
+     answer, which the script says next either way. It listens in Russian and
+     follows English, so a command is still heard; "answer" gives up at once. */
+  const settle = (v) => { const done = pendingAnswer.current; pendingAnswer.current = null; if (done) done(v); };
+  const canCheck = () => interRef.current && !voiceDown.current && appActive.current
+    && stateRef.current === "playing" && !!recRef.current;
+  const passes = (alts, target) => {
+    const said = closestTranscript(alts, target) || (alts && alts[0]) || "";
+    return sayPassed(compare(said, target).alignment, IX);
+  };
+  const hearAnswer = (gone) => {
+    const got = new Promise((resolve) => { pendingAnswer.current = resolve; });
+    heardText.current = "";
+    recRef.current.listen(HEARS_ANSWER);
+    // A recogniser that never answers must not hold the drive for ever.
+    return Promise.race([got, waitMs(ANSWER_MAX_MS, gone).then(() => null)]);
+  };
+  const answerGap = async (sc, k, gone) => {
+    const s = sc[k], asked = sc[k - 1];
+    for (let n = 1; n <= FEEDBACK_TRIES; n++) {
+      const got = await hearAnswer(gone);
+      if (gone()) return;
+      pendingAnswer.current = null;
+      recRef.current.cancel();
+      if (got && got.giveUp) return;
+      if (got && passes(got.alts, s.answer)) {
+        setHeard("Correct");
+        cue("right");
+        await waitMs(CUE_MS, gone);
+        return;
+      }
+      if (n === FEEDBACK_TRIES || !canCheck()) return;
+      setHeard(got ? "Try again" : "Once more");
+      if (asked && asked.t === "en") await speakLine(asked.text, { lang: "en" });
+      else if (asked && asked.t === "ru") { await say(asked.text, { repeat: false, speed: speed.current }); await whenIdle(); }
+      if (gone()) return;
+    }
+  };
+
+  /* Whether a mark has been taken out of this drive: its own word or sentence,
+     or the sentence it was working towards. */
+  const isRemoved = (s) => removed.current.size > 0 && !s.focus
+    && (removed.current.has(s.item.b || s.item.ru) || (!!s.of && removed.current.has(s.of)));
+
   const play = async (from) => {
     const mine = ++run.current;
     const gone = () => run.current !== mine;
@@ -666,17 +778,26 @@ export function DriveEpisode({ route, navigation }) {
         finish(); return;
       }
       const s = sc[k];
+      if (s.t === "mark" && isRemoved(s)) {
+        // Taken out: on to the next mark that was not.
+        k++;
+        while (k < sc.length && !(sc[k].t === "mark" && !isRemoved(sc[k]))) k++;
+        continue;
+      }
       if (s.t === "mark") {
         // A new item is reached: a repeat or an "again" replays the one just finished instead.
         if (k !== at.current && (loop.current || onceMore.current)) { onceMore.current = false; k = at.current; continue; }
         at.current = k;
         if (!focusRef.current) markAt.current = k;
         show(k, true);
-      } else if (s.t === "gap") await gapWithEar(s.ms, gone);
+      } else if (s.t === "gap") {
+        if (s.answer && canCheck()) await answerGap(sc, k, gone);
+        else await gapWithEar(s.ms, gone);
+      }
       else if (s.t === "en") { if (answerRef.current === "en") reveal(); await speakLine(s.text, { lang: "en" }); }
       else if (s.t === "ru") {
         if (answerRef.current === "ru") reveal();
-        await say(s.text, { repeat: false, speed: prefs.speed }); await whenIdle();
+        await say(s.text, { repeat: false, speed: speed.current }); await whenIdle();
       }
       k++;
     }
@@ -685,10 +806,12 @@ export function DriveEpisode({ route, navigation }) {
   // The next episode, once its script is built.
   useEffect(() => {
     if (chain.current && script.length) { chain.current = false; play(0); }
+    // Nothing to go on to (every card's sentence set aside or mastered).
+    else if (chain.current && ready && !script.length) { chain.current = false; go("done"); stopCarrier(); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [script]);
 
-  const halt = () => { run.current++; stop(); if (recRef.current) recRef.current.cancel(); };
+  const halt = () => { run.current++; stop(); if (recRef.current) recRef.current.cancel(); settle(null); };
 
   /* While paused by a press or by voice, the microphone stays open so
      "continue" can resume it; not from the lock screen, whose pause means the
@@ -799,6 +922,38 @@ export function DriveEpisode({ route, navigation }) {
     if (stateRef.current === "paused") start();
   };
 
+  /* Feedback on or off, by its key or by saying "feedback". The item under way
+     starts over, so the change is heard at once. */
+  const setFeedback = (on) => {
+    interRef.current = on; setInterState(on);
+    update((p) => ({ ...p, drivePrefs: { ...drivePrefs(p.drivePrefs), interactive: on } }));
+    setHeard(on ? "Feedback on" : "Feedback off");
+    if (stateRef.current === "playing") { halt(); play(at.current); }
+  };
+  const setSpeed = (id) => {
+    speed.current = id;
+    update((p) => ({ ...p, drivePrefs: { ...drivePrefs(p.drivePrefs), speed: id } }));
+  };
+  /* "remove": the word or sentence on screen is set aside as low priority
+     (Study's own list, where it can be restored) and leaves this drive — a
+     sentence with its words' prompts and its pieces. */
+  const removeNow = () => {
+    const s = active()[at.current];
+    if (!s || !s.item || s.focus) return;
+    const key = s.item.kind === "word" ? s.item.b || s.item.ru : s.of || s.item.ru;
+    removed.current.add(key);
+    update((p) => ({ ...p, lowPriority: { ...(p.lowPriority || {}), [key]: Date.now() } }));
+    setHeard("Removed");
+    if (stateRef.current === "playing") { halt(); play(at.current); } else jump(1);
+  };
+  /* The word on screen, as its full entry (the flashcard's More). */
+  const openCard = () => {
+    const w = wordNow();
+    if (!w || !words) return;
+    if (stateRef.current === "playing") pause(false);
+    words.openFull({ w, key: w.b });
+  };
+
   /* A command heard. The ear is put down first (the command is what it was
      for); whatever is still paused afterwards opens it again. */
   const obey = (c) => {
@@ -816,6 +971,11 @@ export function DriveEpisode({ route, navigation }) {
       case "again": onceAgain(); break;
       case "conjugate": enterFocus("conjugate"); break;
       case "forms": enterFocus("forms"); break;
+      case "answer": settle({ giveUp: true }); break;
+      case "remove": removeNow(); break;
+      case "feedback": setFeedback(!interRef.current); break;
+      case "slower": setSpeed("slower"); break;
+      case "faster": setSpeed("normal"); break;
       case "focus": enterFocus("focus", c.id); break;
       default: break;
     }
@@ -824,7 +984,7 @@ export function DriveEpisode({ route, navigation }) {
 
   /* What the item on screen means, so its own English said into the pause is
      not taken for an order (core/drive.js parseCommand). */
-  const meaning = () => { const s = active()[at.current]; return s && s.item ? s.item.en : ""; };
+  const meaning = () => { const s = active()[at.current]; return s && s.item ? `${s.item.en} ${s.item.ru}` : ""; };
   const onText = (text) => {
     heardText.current = text;
     const c = parseCommand(text, meaning());
@@ -834,12 +994,17 @@ export function DriveEpisode({ route, navigation }) {
   const rec = useRecognizer({
     bias: COMMAND_WORDS,
     onLive: onText,
-    onFinal: (text) => {
+    onFinal: (text, _latency, alternatives) => {
+      // An answer being waited for: a command acts, anything else is the answer.
+      if (pendingAnswer.current) { if (!onText(text)) settle({ text, alts: alternatives && alternatives.length ? alternatives : [text] }); return; }
       // Paused and nothing commanded: keep the ear open.
       if (!onText(text) && pausedListen.current) setTimeout(listenPaused, RELISTEN_MS);
     },
-    onQuiet: () => { if (pausedListen.current) setTimeout(listenPaused, RELISTEN_MS); },
-    onError: () => { pausedListen.current = false; },
+    onQuiet: () => {
+      if (pendingAnswer.current) { settle(null); return; }
+      if (pausedListen.current) setTimeout(listenPaused, RELISTEN_MS);
+    },
+    onError: () => { pausedListen.current = false; settle(null); },
   });
   recRef.current = rec;
   /* The recogniser refusing — no English model, no microphone — ends voice
@@ -886,7 +1051,7 @@ export function DriveEpisode({ route, navigation }) {
   const micState = !prefs.voice || voiceDown.current || rec.block ? "off" : rec.phase === "listening" ? "listening" : "on";
   const sleepLeft = sleep ? Math.max(1, Math.ceil((sleep - Date.now()) / 60000)) : null;
   const blockNote = rec.block ? {
-    text: rec.block.why === "model" ? "Voice needs English installed for offline recognition" : rec.block.text,
+    text: rec.block.why === "model" && !inter ? "Voice needs English installed for offline recognition" : rec.block.text,
     action: rec.block.why === "model" && rec.block.canGet ? { label: "Get English", run: rec.getModel } : null,
   } : null;
 
@@ -923,10 +1088,11 @@ export function DriveEpisode({ route, navigation }) {
                 </Text>
               </Animated.View>
               <Animated.View testID="drive-ru-wrap" style={{ opacity: answer.side === "ru" ? fade : 1 }}>
-                <Text testID="drive-ru" style={{ color: t.ink, fontSize: now.item.kind === "word" ? T.hero : T.title,
-                                                 fontWeight: "700", textAlign: "center" }}>
-                  {now.item.ru}
-                </Text>
+                {/* Every word a link (the sheet, then More); touching one pauses the drive. */}
+                <View onStartShouldSetResponderCapture={() => { if (stateRef.current === "playing") pause(false); return false; }}>
+                  <Linked testID="drive-ru" text={now.item.ru} size={now.item.kind === "word" ? T.hero : T.title}
+                          selectable={false} style={{ fontWeight: "700", textAlign: "center" }} />
+                </View>
               </Animated.View>
             </>
           ) : list.sentences ? (
@@ -977,6 +1143,11 @@ export function DriveEpisode({ route, navigation }) {
               <Key testID="drive-sleep" label={sleepLeft ? `Sleep ${sleepLeft}m` : "Sleep"} on={!!sleep}
                    onPress={() => setSleepPick(true)} />
             </View>
+            <View style={{ flexDirection: "row", gap: 10 }}>
+              <Key testID="drive-feedback" label="Feedback" on={inter} onPress={tap(() => setFeedback(!inter))} />
+              <Key testID="drive-commands" label="Commands" onPress={() => setCommandsOpen(true)} />
+              <Key testID="drive-more" label="More" onPress={openCard} />
+            </View>
             {focus ? (
               <>
                 <View style={{ flexDirection: "row", gap: 10 }}>
@@ -998,6 +1169,16 @@ export function DriveEpisode({ route, navigation }) {
           </View>
         )}
       </View>
+      {commandsOpen ? (
+        <Sheet testID="drive-commands-sheet" title="Say a command" onClose={() => setCommandsOpen(false)} maxHeight="88%">
+          <List>
+            {COMMANDS.map((c) => (
+              <Row key={c.id}><RowText title={`“${c.say[0][0].toUpperCase()}${c.say[0].slice(1)}”`} sub={c.does} /></Row>
+            ))}
+            <Row><RowText title="A tense or a case" sub="“Past”, “genitive”: drill just that" /></Row>
+          </List>
+        </Sheet>
+      ) : null}
       {sleepPick ? (
         <Bubble testID="drive-sleep-pick" title="Sleep" onClose={() => setSleepPick(false)}>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>

@@ -610,18 +610,17 @@ function TabShell() {
   const { st } = useSession();
   const due = dueCount(st);
   const chrome = chromeOf(p);
-  /* A look whose tab bar is words (Metro, themes.js): no icons, the names in
-     capitals, the current one underlined in the accent; what is due rides on
+  /* A look whose tab bar is words (Metro, themes.js): no icons, the names
+     plain, the current one underlined in the accent; what is due rides on
      the word, since there is no icon to badge. */
   const words = look.tabs === "text";
   const wordLabel = (name, extra) => ({ focused }) => (
     <View style={{ alignItems: "center", justifyContent: "center", height: 40, alignSelf: "stretch" }}>
       <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}
-            style={{ color: focused ? chrome.ink : chrome.ink3, fontWeight: "600", fontSize: 13,
-                     letterSpacing: extra ? 0.6 : 1.6, textTransform: "uppercase" }}>
+            style={{ color: focused ? chrome.ink : chrome.ink3, fontWeight: "600", fontSize: 14 }}>
         {extra ? `${name} ${extra}` : name}
       </Text>
-      <View style={{ height: 4, width: 44, marginTop: 4,
+      <View style={{ height: 3, width: 28, marginTop: 5, borderRadius: 2,
                      backgroundColor: focused ? chrome.accent : "transparent" }} />
     </View>
   );

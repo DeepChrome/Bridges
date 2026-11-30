@@ -8436,6 +8436,13 @@ two weeks' code first; what they found is fixed here too.
   status bar), `tabs: "text"` (the tab bar is words — Map, Cards, Drill,
   Watch, Find — the current one underlined, the due count on the word),
   `path: "metro"` and `lines` (ten Moscow line colours).
+- **Rounded the same evening** (*"round out metro a little bit more to make
+  it look a little less harsh… Cleaner buttons"*): corners 8 · 14 · 18 · 22,
+  `flat` is a hairline (`line`) round a pale control and nothing round a
+  coloured one, cards and lists keep a 1 px hairline, chips are pills, the
+  poster is a rounded card with a pill button, the bars and the primary
+  button a warm charcoal (#26221C, brand #2B2620), tab words in sentence
+  case. Where the lines below say ink outline, square or black, read this.
 - **The path as a metro map** (`screens/MetroMap.js`): a chapter is a line, a
   lesson of its spine unit a station (pressing one opens that lesson), a side
   quest a transfer. It reads `stageUnlocked`, `unitUnlocked`, `lessonDone`

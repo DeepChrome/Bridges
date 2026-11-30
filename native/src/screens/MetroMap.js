@@ -159,7 +159,7 @@ export function MetroHero({ navigation, quiet }) {
             style={{ position: "absolute", right: 26, top: 6, color: chrome.ink, fontSize: 78, fontWeight: "700" }}>Я</Text>
       {next ? (
         <View style={{ paddingRight: 120 }}>
-          <Text style={{ color: chrome.accent, fontSize: 13, fontWeight: "600", letterSpacing: 3, textTransform: "uppercase" }}>
+          <Text style={{ color: chrome.accent, fontSize: 13, fontWeight: "600", letterSpacing: 1.5, textTransform: "uppercase" }}>
             {`Линия ${stage + 1} · станция ${next.index + 1}`}
           </Text>
           <Text numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.7}
@@ -219,7 +219,7 @@ export function MetroMap({ navigation }) {
                 </View>
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={{ color: open ? colour : t.ink3, fontSize: 12, fontWeight: "600", letterSpacing: 3,
+                <Text style={{ color: open ? colour : t.ink3, fontSize: 12, fontWeight: "600", letterSpacing: 1.5,
                                textTransform: "uppercase" }}>
                   {`Линия ${stage.n || i + 1}${open ? "" : " · закрыта"}`}
                 </Text>

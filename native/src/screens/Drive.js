@@ -194,7 +194,9 @@ export function sentenceEpisodes() {
    (a video line has its pieces recorded), short and common first. The card's
    word is taught before any other word of its sentence. */
 export const PERSONAL_SENTENCES = 5;
-const PERSONAL_SCAN = 60;                 // cards looked at for a sentence
+// Cards looked at for a sentence. Wide: on a real profile only about one
+// overdue card in thirty had a short recorded sentence (the emulator, 2026-11-30).
+const PERSONAL_SCAN = 400;
 let LINE_INDEX = null;                    // lemma index → [{ ru, en, video }]
 const lineIndex = () => {
   if (LINE_INDEX) return LINE_INDEX;

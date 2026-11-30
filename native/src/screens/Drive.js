@@ -481,6 +481,9 @@ export function DriveList({ navigation, route }) {
 
 /* A key big enough for a car mount: the label large, a lip to press into,
    lit in the brand tint while its state is on. */
+/* How many of an episode's groups the opening screen lists before "+ N more". */
+const GROUPS_SHOWN = 5;
+
 function Key({ label, on, onPress, testID, style, size = "normal", children, hint }) {
   const t = useTheme();
   const big = size === "big";
@@ -1080,7 +1083,10 @@ export function DriveEpisode({ route, navigation }) {
           {blockNote ? <MicNote testID="drive-voice-note" note={blockNote} /> : null}
         </View>
 
-        <View style={{ alignItems: "center", gap: 12 }}>
+        {/* The part that gives way: the keys below keep their place and size
+            whatever is shown here (RN's default flexShrink is 0, and a long
+            list pushed the bottom row of keys off the screen). */}
+        <View style={{ alignItems: "center", gap: 12, flexShrink: 1, overflow: "hidden", paddingVertical: 8 }}>
           {empty ? (
             <Muted testID="drive-empty">Nothing to play here yet.</Muted>
           ) : state === "done" ? (
@@ -1113,9 +1119,10 @@ export function DriveEpisode({ route, navigation }) {
             </View>
           ) : (
             <View testID="drive-groups" style={{ alignItems: "center", gap: 6 }}>
-              {groups.map((g, k) => (
+              {groups.slice(0, GROUPS_SHOWN).map((g, k) => (
                 <Text key={`${k}-${g.name}`} style={{ color: t.ink2, fontSize: T.body }}>{g.name}</Text>
               ))}
+              {groups.length > GROUPS_SHOWN ? <Muted>{`+ ${groups.length - GROUPS_SHOWN} more`}</Muted> : null}
             </View>
           )}
           {/* What the ear heard, for a moment. */}

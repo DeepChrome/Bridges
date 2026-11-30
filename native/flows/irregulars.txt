@@ -1,0 +1,41 @@
+# Irregulars (CLAUDE.md 30dk): the tile, its options, a question with its
+# choices, and drive mode's Reveal answer key with Feedback on. On a profile
+# that already exists. The option tapped after s03 is picked by eye (tapxy).
+#
+#   .\native\tools\walk.ps1 -Flow native\flows\irregulars.txt -Device emulator-5554
+
+wait:3
+# If a newer build is on the host the update sheet opens first: close it
+# with Later before running this.
+
+tap:^(Practice|Drill)$
+wait:2
+shot:s01-practice
+tap:^Irregulars$
+wait:3
+shot:s02-options
+tap:^Apply$
+wait:3
+shot:s03-question
+tap:^Show choices$
+wait:2
+shot:s04-choices
+tap:^Home
+wait:2
+
+tap:^(Practice|Drill)$
+wait:2
+tap:^Drive$
+wait:3
+shot:s05-drive-list
+tap:^Words$
+wait:2
+tap:^Episode 1
+wait:3
+tap:^Feedback$
+wait:2
+shot:s06-drive-feedback
+back
+wait:1
+back
+wait:1

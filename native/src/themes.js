@@ -40,13 +40,15 @@ export const THEMES = [
   { id: "mono", name: "Mono", scheme: "dark", palettes: { light: mono, dark: mono },
     radius: { sm: 2, md: 4, lg: 6, xl: 8 }, swatch: [mono.bg, mono.brand, mono.surface3] },
   { id: "metro", name: "Metro", scheme: "light", palettes: { light: metro, dark: metro },
-    radius: { sm: 2, md: 4, lg: 4, xl: 4 }, swatch: [metro.bg, metro.pen, metro.ink],
+    // Rounded since the owner's first look ("round out metro a little bit
+    // more to make it look a little less harsh… Cleaner buttons").
+    radius: { sm: 8, md: 14, lg: 18, xl: 22 }, swatch: [metro.bg, metro.pen, metro.ink],
     look: {
-      flat: true,                 // no lip under a control: a slab with an outline
+      flat: true,                 // no lip under a control: a soft slab, a hairline round a pale one
       path: "metro",              // the path is the metro map
       tabs: "text",               // the tab bar is words, the current one underlined
       // The header and tab bar, which are not the page's colours.
-      chrome: { bg: "#171512", ink: "#F1E7D3", ink2: "#D9CFBA", ink3: "#9A917E", line: "#171512", accent: metro.pen },
+      chrome: { bg: "#26221C", ink: "#F1E7D3", ink2: "#D9CFBA", ink3: "#A69C88", line: "#26221C", accent: metro.pen },
       // A line a chapter, in the Moscow metro's own order of colours.
       lines: ["#D62B1F", "#2C8F3C", "#1F4FA8", "#2E9BD6", "#7A4A2B", "#E27A19", "#8E3A8E", "#D6A300", "#7D7D7D", "#6FA22E"],
     } },

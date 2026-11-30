@@ -67,17 +67,18 @@ export function Lift({ children, edge, fill, border, r = radius.md, style, flat,
                       lip = LIP, bw = 2 }) {
   const live = !disabled && !!onPress;
   const t = useTheme();
-  /* A look with no depth (Metro, themes.js): the control is a slab with a
-     2 px outline — ink round a neutral fill, the fill's own darker tint round
-     a coloured one — and a press dims it instead of sinking it. */
+  /* A look with no depth (Metro, themes.js): the control is a soft slab — a
+     hairline round a pale fill, nothing round a coloured one (the border is
+     the fill's own colour, so sizes do not move) — and a press dims it
+     instead of sinking it. The ink outline it first had read as harsh. */
   if (look.flat && !flat) {
     const neutral = fill === t.surface || fill === t.surface2 || fill === t.bg;
-    const outline = disabled ? t.line : neutral ? t.ink : edge;
+    const outline = neutral ? t.line : fill;
     return (
       <View style={[{ borderRadius: r }, style]}>
         <Pressable testID={testID} onPress={live ? onPress : undefined} accessibilityRole={role}
                    accessibilityLabel={label} accessibilityHint={hint} accessibilityState={state}
-                   style={({ pressed }) => ({ backgroundColor: fill, borderColor: outline, borderWidth: 2,
+                   style={({ pressed }) => ({ backgroundColor: fill, borderColor: outline, borderWidth: 1.5,
                      borderRadius: r, opacity: pressed && live ? 0.72 : 1 })}>
           <NoSelect.Provider value>{children}</NoSelect.Provider>
         </Pressable>
@@ -402,7 +403,7 @@ export function Card({ children, style, testID }) {
   const raised = useShadow();
   return (
     <View testID={testID}
-          style={[{ backgroundColor: t.surface, borderColor: look.flat ? t.ink : t.lineSoft, borderWidth: look.flat ? 2 : 1,
+          style={[{ backgroundColor: t.surface, borderColor: look.flat ? t.line : t.lineSoft, borderWidth: 1,
                     borderRadius: radius.lg, padding: 16 }, raised, style]}>
       {children}
     </View>
@@ -428,7 +429,7 @@ export function List({ children }) {
   const raised = useShadow();
   const rows = React.Children.toArray(children);
   return (
-    <View style={[{ backgroundColor: t.surface, borderColor: look.flat ? t.ink : t.lineSoft, borderWidth: look.flat ? 2 : 1,
+    <View style={[{ backgroundColor: t.surface, borderColor: look.flat ? t.line : t.lineSoft, borderWidth: 1,
                     borderRadius: radius.lg, overflow: "hidden" }, raised]}>
       {rows.map((row, k) => (
         React.isValidElement(row)
@@ -983,7 +984,7 @@ export function Chip({ on, label, onPress, testID }) {
     <Pressable onPress={onPress} testID={testID} accessibilityRole="button"
                accessibilityState={{ selected: !!on }}
                style={{ borderWidth: 1, borderColor: on ? t.brand : t.surface2,
-                        backgroundColor: on ? t.brandBg : t.surface2, borderRadius: look.flat ? radius.sm : 99,
+                        backgroundColor: on ? t.brandBg : t.surface2, borderRadius: 99,
                         paddingHorizontal: 14, paddingVertical: 10, minHeight: 44,
                         justifyContent: "center" }}>
       <Text selectable={false} style={{ color: on ? t.brandInk : t.ink, fontSize: 14, fontWeight: "600" }}>{label}</Text>

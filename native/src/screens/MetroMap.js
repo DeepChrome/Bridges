@@ -18,7 +18,7 @@
 import React from "react";
 import { View, Pressable } from "react-native";
 import { useSession } from "../session";
-import { useTheme, space, look, faceFor } from "../theme";
+import { useTheme, space, radius, look, faceFor } from "../theme";
 import { Text, Muted } from "../ui";
 import {
   STAGES, lessonCount, lessonDone, lessonGroups, lessonWords, unitProgress, unitFineProgress,
@@ -46,7 +46,7 @@ function stationName(u, k) {
 function Rail({ colour, top, bottom, children }) {
   const t = useTheme();
   const half = (on, style) => (on === null ? null : (
-    <View style={[{ position: "absolute", left: (RAIL - LINE_W) / 2, width: LINE_W,
+    <View style={[{ position: "absolute", left: (RAIL - LINE_W) / 2, width: LINE_W, borderRadius: LINE_W / 2,
                     backgroundColor: on ? colour : t.surface3 }, style]} />
   ));
   return (
@@ -150,7 +150,7 @@ export function MetroHero({ navigation, quiet }) {
   const started = next ? unitFineProgress(st, next.unit) > 0 : false;
   return (
     <View testID="metro-hero"
-          style={{ marginHorizontal: -space.pad, marginTop: -space.pad, backgroundColor: chrome.bg, overflow: "hidden",
+          style={{ backgroundColor: chrome.bg, overflow: "hidden", borderRadius: radius.xl,
                    paddingHorizontal: space.pad, paddingTop: 18, paddingBottom: 20 }}>
       <View pointerEvents="none"
             style={{ position: "absolute", right: -46, top: -60, width: 170, height: 300, backgroundColor: chrome.accent,
@@ -177,10 +177,10 @@ export function MetroHero({ navigation, quiet }) {
                    accessibilityLabel={`${started ? "Continue" : "Start"}, ${next.unit.name}`}
                    onPress={() => navigation.navigate(...stepRoute(next.step, next.unit, next.index))}
                    style={({ pressed }) => ({ alignSelf: "flex-start", marginTop: 16, minHeight: 48, paddingHorizontal: 22,
-                     justifyContent: "center", backgroundColor: quiet ? "transparent" : chrome.ink,
-                     borderWidth: 2, borderColor: chrome.ink, opacity: pressed ? 0.7 : 1 })}>
-          <Text style={{ color: quiet ? chrome.ink : chrome.bg, fontSize: 16, fontWeight: "600", letterSpacing: 3,
-                         textTransform: "uppercase", fontFamily: faceFor("600") }}>
+                     justifyContent: "center", backgroundColor: quiet ? "transparent" : chrome.ink, borderRadius: 99,
+                     borderWidth: 1.5, borderColor: chrome.ink, opacity: pressed ? 0.7 : 1 })}>
+          <Text style={{ color: quiet ? chrome.ink : chrome.bg, fontSize: 16, fontWeight: "600", letterSpacing: 0.3,
+                         fontFamily: faceFor("600") }}>
             {"Поехали →"}
           </Text>
         </Pressable>

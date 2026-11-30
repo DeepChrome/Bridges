@@ -95,7 +95,7 @@ export const metro = {
   bg: "#F1E7D3", surface: "#FAF3E3", surface2: "#E7DBC2", surface3: "#D3C5A6",
   ink: "#171512", ink2: "#3D372C", ink3: "#5A513E",
   line: "#C9BC9E", lineSoft: "#DFD3B8",
-  brand: "#171512", brandInk: "#B3221A", brandBg: "#F5D9CE", brandDim: "#000000",
+  brand: "#2B2620", brandInk: "#B3221A", brandBg: "#F5D9CE", brandDim: "#171512",
   good: "#1F6A38", goodBg: "#DCEAD3", goodDim: "#174F2A",
   bad: "#B3261E", badBg: "#F6DCD4", badDim: "#8F1C16",
   info: "#1F4FA8", infoBg: "#DAE2F2",

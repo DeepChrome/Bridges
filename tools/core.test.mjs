@@ -4871,7 +4871,46 @@ group("drive mode: a Pimsleur lesson, played");
   let twiceAll = true;
   sc.forEach((s, k) => { if (s.t === "mark" && !s.hear) twiceAll = twiceAll && sc[k + 4].t === "gap" && sc[k + 5].t === "ru" && sc[k + 5].text === s.item.ru; });
   ok(twiceAll && marks.some((m) => !m.first && !m.hear), "…and the Russian again, on a recall as on a first meeting");
-  ok(DRIVE_GAP.word === 3380 && DRIVE_GAP.sentence === 5460, "the pause is 30 % over the 2.6 / 4.2 s it started at");
+  ok(DRIVE_GAP.word === 3900 && DRIVE_GAP.sentence === 6300, "the pause is 3.9 s a word, 6.3 s a sentence (2026-11-30: slower)");
+  // 2026-11-30: a word comes back twice inside its group, two words on and five on.
+  const oneAt = marks.map((m, k) => (m.item.ru === "один" ? k : -1)).filter((k) => k >= 0);
+  ok(oneAt.length >= 3, "a word is recalled more than once inside its group");
+
+  // A drive that builds sentences: a few targets, each worked up to.
+  {
+    const { sentenceDrive, buildTails, sentenceParts, buildable, driveTexts, DRIVE_NEW_WORDS } = await import("../core/drive.js");
+    ok(JSON.stringify(buildTails("Тут пицца и паста.")) === JSON.stringify(["Пицца и паста."]),
+       "a sentence is built from its end, never on a lone word or a hanging «и»");
+    ok(buildTails("Да тут.").length === 0, "two words build nothing");
+    const long = buildTails("Через неделю не устроишься на работу — поставлю на учёт.");
+    ok(long.length === 3 && long.every((x, k) => !k || x.length > long[k - 1].length)
+       && long.every((x) => x.endsWith("на учёт.")), "a long one in at most three pieces, each ending where it ends");
+    const A = { ru: "Тут пицца и паста.", en: "Here there is pizza and pasta.", words: [w("тут", "here"), w("пицца", "pizza"), w("паста", "pasta")] };
+    const B = { ru: "Да тут пицца.", en: "Yes, there is pizza here.", words: [w("да", "yes"), w("тут", "here"), w("пицца", "pizza")] };
+    const sd = sentenceDrive([A, B]);
+    const sm = sd.filter((s) => s.t === "mark");
+    ok(sm[0].preview && sd[sd.indexOf(sm[0]) + 1].text === A.ru, "a sentence is heard whole before anything is asked");
+    ok(sm.filter((m) => m.first && m.item.kind === "word").map((m) => m.item.ru).join() === "тут,пицца,паста,да",
+       "only the sentences' own words are taught, each once");
+    ok(sm.filter((m) => m.build).every((m) => A.ru.endsWith(m.item.ru.slice(1)) || B.ru.endsWith(m.item.ru.slice(1))), "the pieces are the sentence's own ending");
+    const wholeB = sm.filter((m) => m.item.ru === B.ru && !m.preview).length;
+    ok(wholeB >= 3 && sm.filter((m) => m.item.ru === A.ru && !m.preview).length >= 3,
+       "each sentence is asked whole, again after the one before it, and at the end");
+    ok(sm.every((m) => m.label), "every mark says which sentence it is working on");
+    // Over the cap, the commonest words are the ones taught, a word asked for before any.
+    const many = { ru: "Один два три четыре пять шесть.", en: "x", words: ["один", "два", "три", "четыре", "пять", "шесть"]
+      .map((r, k) => ({ ...w(r, r), rank: 10 - k, want: k === 0 })) };
+    const taughtNow = sentenceDrive([many]).filter((s) => s.t === "mark" && s.first && s.item.kind === "word").map((m) => m.item.ru);
+    ok(taughtNow.length === DRIVE_NEW_WORDS && taughtNow.join() === "один,четыре,пять,шесть",
+       "a sentence teaches its commonest few words, in its own order");
+    ok(sentenceDrive([A], { has: () => false }).every((s) => !s.build), "a piece with no recording is left out");
+    const cut = sentenceParts(new Array(13).fill(0)).map((x) => x.length);
+    ok(DRIVE_NEW_WORDS <= 4 && cut.every((n) => n >= 3 && n <= 4) && cut.reduce((a, b) => a + b, 0) === 13, "a few sentences a drive");
+    ok(buildable("Да тут пицца.") && !buildable("Да.") && !buildable(new Array(14).fill("слово").join(" ")), "a target is a short sentence");
+    const texts = driveTexts(DATA);
+    ok(texts.length > 300 && texts.every((x) => /\s/.test(x.ru)) && texts.some((x) => x.unit === null) && texts.some((x) => x.unit),
+       "the pieces to record: every video line's, and the film's lines");
+  }
   ok(sc.find((s) => s.t === "gap").ms === DRIVE_BETWEEN && sc.filter((s) => s.t === "gap").some((s) => s.ms === DRIVE_GAP.word),
      "and a word's pause is that value");
   ok(marks.some((m) => m.item.kind === "sentence"), "a group closes on a sentence that uses it");

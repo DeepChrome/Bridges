@@ -32,6 +32,7 @@ import { createRequire } from "node:module";
 import { fold } from "../core/util.js";
 import { TOPICS } from "../core/grammar.js";
 import { CASES } from "../core/cases.js";
+import { driveTexts } from "../core/drive.js";
 import { ENDINGS } from "../core/endings.js";
 import { parseDeep } from "../core/search.js";
 import { makeHydrator, makeDeepIndex } from "../core/entry.js";
@@ -210,6 +211,9 @@ for (const pool of ["speak", "listen"]) {
 for (const u of D.units) {
   for (const [r] of (u.v && u.v.lines) || []) { const row = D.speech.rows[r]; if (row) noteSentence(row[0], chapterOfUnit[u.id]); }
 }
+// A sentence drive's pieces (core/drive.js): the chapter of the unit whose
+// video the sentence is from; a film's lines have no chapter and go in `more`.
+for (const x of driveTexts(D)) noteSentence(x.ru, x.unit ? chapterOfUnit[x.unit] : null);
 // The dictionary's and the senses' examples: the word's chapter.
 D.lemmas.forEach((l, i) => {
   const c = lemmaChapter(i);

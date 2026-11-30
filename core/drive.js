@@ -24,10 +24,12 @@
 
 // Time to say it, ms. Raised 30 % from 2.6 / 4.2 s on 2026-11-11 (the owner:
 // "increase the pause between words by 30%").
-export const DRIVE_GAP = { word: 3380, sentence: 5460 };
+// …and 15 % again, with more air after an item, on 2026-11-30 ("a little bit
+// slower, a little more repetition").
+export const DRIVE_GAP = { word: 3900, sentence: 6300 };
 export const DRIVE_REPEAT_GAP = 1400;                       // between the two readings
-export const DRIVE_BETWEEN = 900;                           // after an item
-export const DRIVE_RECALL_AT = 2;                           // a word comes back this many words on
+export const DRIVE_BETWEEN = 1300;                          // after an item
+export const DRIVE_RECALL = [2, 5];                         // a word comes back this many words on, twice
 export const DRIVE_CARRY = 2;                               // words of the last group recalled at the next
 
 export const DRIVE_OPTIONS = {
@@ -90,14 +92,182 @@ export function driveScript(groups, prefs = {}) {
     grp.items.forEach((it, k) => {
       for (const r of due.get(k) || []) prompt(grp.items[r], g, false);
       prompt(it, g, true);
-      const at = k + DRIVE_RECALL_AT;
-      if (at < grp.items.length) { if (!due.has(at)) due.set(at, []); due.get(at).push(k); }
+      for (const step of DRIVE_RECALL) {
+        const at = k + step;
+        if (at < grp.items.length) { if (!due.has(at)) due.set(at, []); due.get(at).push(k); }
+      }
     });
     // The group once more, start to finish, nothing given first.
     grp.items.forEach((it) => prompt(it, g, false));
     if (o.sentences) for (const s of grp.sentences || []) prompt(s, g, true);
     carry = grp.items.slice(-DRIVE_CARRY);
   });
+  return out;
+}
+
+/* **A drive that builds sentences** (the owner, 2026-11-30: *"a little bit
+ * slower, a little more repetition, and a little bit more consecutive building
+ * of sentences… a smaller set of words in general with the goal of building a
+ * few sentences… synched with the YouTube episodes and with the brat movie
+ * chapters in a sense that we're working towards those sentences"*).
+ *
+ * The targets are a few sentences a video really says (a unit's goal video's
+ * lines, a film part's key lines). For each: the sentence is heard once with
+ * its meaning, so the learner knows where this is going; its words not yet met
+ * in this drive are prompted and recalled; the sentence is built **from its
+ * end** (Pimsleur's direction: every piece ends where the sentence ends, so the
+ * intonation is right from the first repetition), each piece said twice with
+ * room to say it back; then the whole sentence is asked from its English, the
+ * sentence before it is recalled, and it is asked again. The drive closes on
+ * every sentence once more. Nothing but those sentences' words is taught.
+ *
+ * A piece is a recording like any other (bought by build_word_audio.mjs from
+ * `buildTails`, the one definition both use), so the build is in one voice. */
+export const DRIVE_SENTENCES = 4;          // sentences an episode works towards
+export const VIDEO_SENTENCES = 8;          // of a video's lines, the ones made of the commonest words
+export const DRIVE_NEW_WORDS = 4;          // new words taught before one sentence, at most
+export const BUILD_STEPS = 3;              // pieces a sentence is built through, at most
+export const ECHO_GAP = { base: 1300, word: 450 };   // room to say a piece back
+
+/* Words that lean on the one after them: a piece never ends on one, and never
+   starts with the word it belongs to cut off. */
+const PROCLITIC = new Set(("в во на с со к ко у о об обо и а но не ни по за из от до для без при про над под "
+  + "через перед между же ли бы что как это").split(" "));
+const HAS_WORD = /[А-Яа-яЁё0-9]/;
+const bareTok = (tok) => tok.toLowerCase().replace(/[^а-яё-]/g, "");
+
+/* A sentence → the pieces it is built through, shortest first, the whole
+   sentence not among them. Each is the sentence's own ending, two full words
+   or more («и паста» is one: a lone word has a recording of its own and
+   builds nothing), starting on a word boundary a speaker could start on. */
+export function buildTails(ru, steps = BUILD_STEPS) {
+  const toks = String(ru || "").replace(/[̀́]/g, "").trim().split(/\s+/).filter(Boolean);
+  // Chunks: a proclitic or a lone dash joins what follows it.
+  const chunks = [];
+  let lead = [];
+  for (const tok of toks) {
+    lead.push(tok);
+    if (!HAS_WORD.test(tok) || PROCLITIC.has(bareTok(tok))) continue;
+    chunks.push(lead); lead = [];
+  }
+  if (lead.length) { if (chunks.length) chunks[chunks.length - 1].push(...lead); else chunks.push(lead); }
+  const all = [];
+  for (let k = chunks.length - 2; k >= 1; k--) {
+    const cs = chunks.slice(k);
+    const text = cs.flat().join(" ").replace(/^[^А-Яа-яЁё0-9«"]+/, "");
+    all.push(text.replace(/[А-Яа-яЁё]/, (c) => c.toUpperCase()));
+  }
+  if (all.length <= steps) return all;
+  // Too many: the shortest, the longest, and what lies evenly between.
+  const out = [];
+  for (let s = 0; s < steps; s++) out.push(all[Math.round(s * (all.length - 1) / (steps - 1))]);
+  return [...new Set(out)];
+}
+
+/* targets: [{ ru, en, words: [{ ru, en, kind: "word", … }] }] → segments, as
+   driveScript's, each mark carrying its own `label`. A word is taught before
+   the first sentence that needs it and not again. */
+export function sentenceDrive(targets, prefs = {}) {
+  const o = drivePrefs(prefs);
+  const scale = PAUSE_SCALE[o.pause] || 1;
+  const gap = (it) => Math.round((DRIVE_GAP[it.kind === "word" ? "word" : "sentence"]) * scale);
+  const out = [];
+  let turn = 0;
+  const prompt = (it, label, first) => {
+    const hear = o.direction === "hear" || (o.direction === "mix" && turn++ % 2 === 1);
+    out.push({ t: "mark", item: it, label, first, hear });
+    out.push(hear ? { t: "ru", text: it.ru } : { t: "en", text: it.en });
+    out.push({ t: "gap", ms: gap(it) });
+    out.push(hear ? { t: "en", text: it.en } : { t: "ru", text: it.ru });
+    if (o.twice) { out.push({ t: "gap", ms: DRIVE_REPEAT_GAP }); out.push({ t: "ru", text: it.ru }); }
+    out.push({ t: "gap", ms: DRIVE_BETWEEN });
+  };
+  const taught = new Set();
+  targets.forEach((s, k) => {
+    const label = `Sentence ${k + 1} of ${targets.length}`;
+    const whole = { ru: s.ru, en: s.en, kind: "sentence" };
+    // Where this is going: the sentence, then what it means.
+    out.push({ t: "group", name: label });
+    out.push({ t: "mark", item: whole, label, first: true, hear: true, preview: true });
+    out.push({ t: "ru", text: s.ru });
+    out.push({ t: "gap", ms: DRIVE_BETWEEN });
+    out.push({ t: "en", text: s.en });
+    out.push({ t: "gap", ms: DRIVE_BETWEEN });
+    // Its words not yet met in this drive, each prompted, then all once more.
+    // Over the cap, the commonest are the ones taught (`rank`: lower is
+    // commoner; the owner, 2026-11-30: "focus on the most common words"),
+    // a word asked for by name (`want`) before any, in the sentence's order.
+    const unmet = (s.words || []).filter((w) => !taught.has(w.ru));
+    const order = (w) => (w.want ? -1 : typeof w.rank === "number" ? w.rank : 1e9);
+    const keep = new Set(unmet.slice().sort((a, b) => order(a) - order(b)).slice(0, DRIVE_NEW_WORDS));
+    const fresh = unmet.filter((w) => keep.has(w));
+    for (const w of fresh) { taught.add(w.ru); prompt(w, label, true); }
+    if (fresh.length > 1) for (const w of fresh) prompt(w, label, false);
+    // Built from its end: each piece heard, said back, heard, said back.
+    for (const tail of buildTails(s.ru)) {
+      // A piece with no recording is left out, never read by another voice.
+      if (prefs.has && !prefs.has(tail)) continue;
+      const n = tail.split(/\s+/).length;
+      const echo = Math.round((ECHO_GAP.base + ECHO_GAP.word * n) * scale);
+      out.push({ t: "mark", item: { ru: tail, en: s.en, kind: "build" }, label, first: false, hear: true, build: true });
+      out.push({ t: "ru", text: tail });
+      out.push({ t: "gap", ms: echo });
+      out.push({ t: "ru", text: tail });
+      out.push({ t: "gap", ms: echo });
+    }
+    // Whole, from its meaning; the one before it; whole again.
+    prompt(whole, label, true);
+    if (k > 0) {
+      const prev = targets[k - 1];
+      prompt({ ru: prev.ru, en: prev.en, kind: "sentence" }, `Sentence ${k} of ${targets.length}`, false);
+      prompt(whole, label, false);
+    }
+  });
+  // Every sentence once more, start to finish.
+  if (targets.length > 1) {
+    out.push({ t: "group", name: "All together" });
+    targets.forEach((s, k) => prompt({ ru: s.ru, en: s.en, kind: "sentence" }, `Sentence ${k + 1} of ${targets.length}`, false));
+  }
+  return out;
+}
+
+/* A list of sentences cut into drives of about `per`, evenly (13 → 4 · 3 · 3 · 3). */
+export function sentenceParts(lines, per = DRIVE_SENTENCES) {
+  if (!lines.length) return [];
+  const n = Math.ceil(lines.length / per);
+  const out = [];
+  for (let p = 0; p < n; p++) out.push(lines.slice(Math.round(p * lines.length / n), Math.round((p + 1) * lines.length / n)));
+  return out.filter((x) => x.length);
+}
+
+/* Whether a video line is one to build towards: long enough to be a sentence,
+   short enough to hold in the head while driving. */
+export const buildable = (ru, max = 10) => {
+  const n = String(ru || "").split(/\s+/).filter((tok) => HAS_WORD.test(tok)).length;
+  return n >= 2 && n <= max;
+};
+
+/* Everything a sentence drive says that is not already a pool sentence: the
+   pieces of each buildable video line (with the unit whose video it is), and a
+   film's key lines and their pieces. What the audio tools buy and pack. */
+export function driveTexts(payload) {
+  const out = [];
+  const rows = (payload.speech && payload.speech.rows) || [];
+  for (const u of payload.units || []) {
+    for (const [r] of (u.v && u.v.lines) || []) {
+      const row = rows[r];
+      if (row && buildable(row[0])) for (const tail of buildTails(row[0])) out.push({ ru: tail, unit: u.id });
+    }
+  }
+  for (const id in payload.films || {}) {
+    for (const part of payload.films[id].parts || []) {
+      for (const m of part.moments || []) {
+        if (!m.ru || !m.en) continue;
+        out.push({ ru: m.ru, unit: null });
+        for (const tail of buildTails(m.ru)) out.push({ ru: tail, unit: null });
+      }
+    }
+  }
   return out;
 }
 

@@ -8511,6 +8511,61 @@ two weeks' code first; what they found is fixed here too.
   provider. Not driven by jest beyond `nextLeg` (navRef is not ready there);
   check it on the emulator.
 
+## 30dj. A drive that builds sentences, towards a video (2026-11-30)
+
+The owner: *"a little bit slower, a little more repetition, and a little bit
+more consecutive building of sentences… a smaller set of words in general
+with the goal of building a few sentences… synched with the YouTube episodes
+and with the brat movie chapters in a sense that we're working towards those
+sentences."*
+
+- **Drive mode opens on Sentences** (`SegmentTabs` Sentences · Words in
+  `DriveList`). A sentence drive (`sentenceEpisodes` in Drive.js, ids
+  `v:<unit>:<part>` and `f:<film>:<part>`) works towards `DRIVE_SENTENCES`
+  (4) lines a unit's goal video really says (`videoLines`, 2–10 words, in the
+  video's order), or a film part's key lines (films.json moments). The word
+  episodes are the Words tab, unchanged in shape.
+- **`sentenceDrive` in core/drive.js**: per sentence — heard whole with its
+  meaning; its words not yet met in this drive (`DRIVE_NEW_WORDS` at most)
+  prompted, then recalled; built **from its end** in at most `BUILD_STEPS`
+  pieces (`buildTails`), each said twice with room to say it back
+  (`ECHO_GAP`); asked whole from the English; the sentence before recalled;
+  asked again. The drive closes on every sentence once more. A mark carries
+  its own `label` ("Sentence 2 of 4").
+- **A piece is two full words or more and starts where a speaker could**:
+  a preposition, «не», «и», «это» lean on the word after them (`PROCLITIC`),
+  so «и паста» is never a piece and «на учёт» is not cut from its verb.
+- **The pieces are bought clips** (`driveTexts(payload)`: every buildable
+  video line's pieces, the film's lines and theirs; about 800 clips, $0.64).
+  `build_word_audio.mjs` buys them as sentences and `build_word_assets.mjs`
+  packs them with their unit's chapter; the film's go in `more`. Change
+  `buildTails` or `PROCLITIC` and the pieces change: run both tools and
+  upload the packs, or a drive reads its pieces in the phone's voice.
+- **Slower and more often everywhere**: `DRIVE_GAP` 3.9 s a word and 6.3 s a
+  sentence, `DRIVE_BETWEEN` 1.3 s, and a word in a word episode comes back
+  two words on *and* five on (`DRIVE_RECALL`).
+- A finished sentence drive offers **Watch the video** (the Immerse tab's
+  VideoSummary, nested navigation) and chains only into the next part of the
+  same video. `st.driveDone` keys on the string id too.
+- **The commonest words** (*"like everywhere else, focus on the most common
+  words"*): of a video's lines a drive takes the `VIDEO_SENTENCES` (8) whose
+  rarest word is commonest (`rarity`: the lemma index), and over the cap a
+  sentence teaches its commonest words (`rank` on the item).
+- **Your cards** (`personalTargets`, id `mine`, first row of Sentences; *"a
+  personal mode… focused on the current flashcards"*): up to
+  `PERSONAL_SENTENCES` (5) sentences for the cards most overdue, then
+  weakest. A sentence card with a recording is a target as it stands; a word
+  card brings a sentence that uses it, a video line before a pool sentence,
+  and is taught first (`want`). Low-priority cards bring none. A piece with
+  no recording is skipped (`has` on `sentenceDrive`), so a pool sentence is
+  taught whole rather than built in the phone's voice.
+- **The answer fades in when it is said** (`answer`, `reveal` in
+  DriveEpisode): playing, the side that is the answer is at opacity 0 from
+  the mark until its segment starts; a piece being built, and an item stepped
+  to while paused, show whole. No jest check of the fade.
+- **Not heard on a device**: the pieces were not listened to, and a piece cut
+  mid-sentence can be given a rising or a list intonation by the voice.
+
 ## 31. Verification
 
 `node tools/smoke.js` loads the *built* `site/index.html` in jsdom and drives it: boots,

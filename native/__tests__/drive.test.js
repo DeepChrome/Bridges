@@ -71,6 +71,52 @@ it("cuts the course into episodes chapter by chapter, of named groups", () => {
   expect(eps.every((e) => e.words <= 2 * EPISODE_WORDS)).toBe(true);
 });
 
+it("offers sentence drives towards each unit's video and each part of the film", async () => {
+  const { sentenceEpisodes } = require("../src/screens/Drive");
+  const { DRIVE_SENTENCES } = require("@core/drive");
+  const eps = sentenceEpisodes();
+  const first = eps.find((e) => e.id === "v:core1:1");
+  // A few sentences a drive, in the video's order, each with words to teach.
+  expect(first.videoId).toBe(STAGES[0].core.v.id);
+  expect(eps.every((e) => e.targets.length >= 1 && (e.film || e.targets.length <= DRIVE_SENTENCES))).toBe(true);
+  expect(first.targets.every((s) => s.ru && s.en && s.words.every((w) => w.kind === "word" && w.en))).toBe(true);
+  expect(eps.filter((e) => e.film === "brat").length).toBeGreaterThan(0);
+  // The episode screen: the video it works towards and its sentences, before play.
+  await openEpisode("v:core1:1");
+  expect(await screen.findByTestId("drive-title")).toHaveTextContent(new RegExp(STAGES[0].core.name));
+  expect(within(screen.getByTestId("drive-targets")).getByText(first.targets[0].ru)).toBeTruthy();
+  expect(screen.getByTestId("drive-length")).toHaveTextContent(/sentences? · about \d+ min/);
+  // Played: the sentence is heard first, labelled as the one being built.
+  await act(async () => { fireEvent.press(screen.getByTestId("drive-play")); });
+  expect(await screen.findByTestId("drive-group", {}, { timeout: 5000 })).toHaveTextContent(/Sentence 1 of/);
+  expect(screen.getByTestId("drive-ru")).toHaveTextContent(first.targets[0].ru);
+});
+
+it("makes a drive of the learner's current cards: the most overdue first, each with a sentence that uses it", async () => {
+  const { personalTargets, PERSONAL_SENTENCES, playlistOf, sentenceEpisodes } = require("../src/screens/Drive");
+  expect(personalTargets(base)).toEqual([]);
+  expect(playlistOf(base, "mine")).toBeNull();
+  const now = Date.now();
+  const card = (dueAt) => ({ recognise: { s: 3, d: 5, state: 2, reps: 4, lapses: 0, dueAt, lastAt: now - 5 * 86400000 } });
+  // The words of chapter 1's video sentences, one of them long overdue, one set aside.
+  const words = [...new Set(sentenceEpisodes().filter((e) => e.chapter === 1).flatMap((e) => e.targets.flatMap((s) => s.words.map((w) => w.b))))];
+  expect(words.length).toBeGreaterThan(6);
+  const seen = Object.fromEntries(words.map((b, k) => [b, card(now - (k + 1) * 3600000)]));
+  const late = words[3], aside = words[4];
+  seen[late] = card(now - 90 * 86400000);
+  const st = { ...base, seen, lowPriority: { [aside]: now } };
+  const targets = personalTargets(st, now);
+  expect(targets.length).toBeGreaterThan(0);
+  expect(targets.length).toBeLessThanOrEqual(PERSONAL_SENTENCES);
+  expect(new Set(targets.map((s) => s.ru)).size).toBe(targets.length);
+  // The first sentence uses the most overdue card, which is taught before its other words.
+  expect(targets[0].words.find((w) => w.want).b).toBe(late);
+  expect(targets.every((s) => s.ru && s.en)).toBe(true);
+  // A card set aside as low priority brings no sentence of its own.
+  expect(targets.some((s) => (s.words.find((w) => w.want) || {}).b === aside)).toBe(false);
+  expect(playlistOf(st, "mine").title).toBe("Your cards");
+});
+
 it("keeps the learner's own playlists: studied words weakest first, trouble words, a chapter's learned words", () => {
   expect(ownPlaylist(base, "studied")).toEqual([]);
   expect(ownPlaylist(base, "learned:1")).toEqual([]);
@@ -94,6 +140,13 @@ it("keeps the learner's own playlists: studied words weakest first, trouble word
 it("lists the playlists under their chapters and opens an episode", async () => {
   await seed();
   await render(<SessionProvider><DriveList navigation={nav} /></SessionProvider>);
+  // The list opens on the sentence drives (2026-11-30): a unit's video, and the film.
+  await screen.findByTestId("drive-sentences-v:core1:1");
+  expect(within(screen.getByTestId("drive-film-brat")).getByTestId("drive-sentences-f:brat:1")).toBeTruthy();
+  await act(async () => { fireEvent.press(screen.getByTestId("drive-sentences-v:core1:1")); });
+  expect(nav.navigate).toHaveBeenCalledWith("DriveEpisode", { id: "v:core1:1" });
+  nav.navigate.mockClear();
+  await act(async () => { fireEvent.press(screen.getByTestId("drive-tabs-words")); });
   await screen.findByTestId("drive-episode-1");
   const eps = episodes();
   expect(screen.getByTestId(`drive-episode-${eps.length}`)).toBeTruthy();

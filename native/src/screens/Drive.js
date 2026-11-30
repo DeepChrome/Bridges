@@ -3,7 +3,11 @@
  * associated words… earlier blocks simpler and later blocks more complex…
  * select it like a podcast or playlist"*).
  *
- *   - **The episodes** are the course itself, chapter by chapter, cut into
+ *   - **Sentences** is the tab the list opens on (2026-11-30): drives that
+ *     work towards a few sentences a unit's video, or a part of the film,
+ *     really says (core/drive.js sentenceDrive). Each ends on "Watch the
+ *     video"; the next part of the same video follows by itself.
+ *   - **The word episodes** (the Words tab) are the course itself, chapter by chapter, cut into
  *     runs of its named word groups (`buildEpisodes`): the list is the
  *     chapters, each with its episodes and, once some of its words have been
  *     studied, those words as a playlist of their own (the owner, 2026-11-10:
@@ -37,22 +41,23 @@
  */
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { View, Pressable, AppState } from "react-native";
+import { View, Pressable, AppState, Animated } from "react-native";
 import Svg, { Path, Line } from "react-native-svg";
 import { useSession } from "../session";
 import { useTheme, type as T, radius } from "../theme";
 import { Screen, Text, Muted, Btn, Sheet, SectionLabel, List,
-         ToggleRow, Row, RowText, Thumb, Lift, Bubble, MicNote, OptionRow } from "../ui";
+         ToggleRow, Row, RowText, Thumb, Lift, Bubble, MicNote, OptionRow, SegmentTabs } from "../ui";
 import { useHeaderOptions } from "../headermenu";
-import { L, IX, SPEECH, STAGES, rankOf } from "../data";
+import { L, IX, SPEECH, STAGES, rankOf, videoLines } from "../data";
+import { FILMS, partsOf } from "../films";
 import { troubleWords } from "../studycards";
 import { say, speakLine, stop, whenIdle, hasRealAudio, startCarrier, pauseCarrier,
          resumeCarrier, stopCarrier, waitMs } from "../audio";
 import { useRecognizer, LANG_EN } from "../speech";
 import { useRemote } from "../remote";
-import { driveScript, driveLength, drivePrefs, buildEpisodes, focusScript, focusTables,
+import { driveScript, sentenceDrive, sentenceParts, buildable, driveLength, drivePrefs, buildEpisodes, focusScript, focusTables,
          focusTableName, parseCommand, COMMANDS, FOCUS, COMMAND_WORDS, SLEEP_MINUTES,
-         DRIVE_OPTIONS, REVIEW_GROUPS } from "@core/drive";
+         DRIVE_OPTIONS, REVIEW_GROUPS, VIDEO_SENTENCES } from "@core/drive";
 import { cardFor, familiarity } from "@core/scheduler";
 import { firstSense, fold, today } from "@core/util";
 
@@ -67,7 +72,7 @@ const RELISTEN_MS = 400;
 const HEARD_MS = 2500;
 
 const wordOf = (i) => (L[i] ? L[i].w || L[i].b : "");
-const itemOf = (i) => ({ ru: wordOf(i), en: firstSense(L[i]), kind: "word", b: L[i].b, i });
+const itemOf = (i) => ({ ru: wordOf(i), en: firstSense(L[i]), kind: "word", b: L[i].b, i, rank: i });
 
 /* The sentences of a unit's pool that use one of these words, shortest first,
    each with a recording. */
@@ -125,9 +130,134 @@ export function ownPlaylist(st, which) {
   return groups.filter((g) => g.items.length >= 2).sort((a, b) => a.score - b.score).slice(0, REVIEW_GROUPS);
 }
 
-/* What a playlist id plays: an episode number, "studied", "trouble" or
-   "learned:N". */
+/* **Sentence drives** (core/drive.js sentenceDrive): a few sentences a video
+   really says, each built up to. A unit's goal video gives its lines, a few a
+   drive, in the video's order; a film part its key lines. Ids are strings:
+   `v:<unit>:<part>` and `f:<film>:<part>`. The same for every learner. */
+const wordsOfLine = (ru) => {
+  const out = [], seen = new Set();
+  for (const tok of String(ru).match(CYRILLIC) || []) {
+    const i = (IX[fold(tok)] || [])[0];
+    if (i === undefined || seen.has(i) || !L[i] || !firstSense(L[i]) || !hasRealAudio(wordOf(i))) continue;
+    seen.add(i);
+    out.push(itemOf(i));
+  }
+  return out;
+};
+const targetOf = (line) => ({ ru: line.ru, en: line.en, words: wordsOfLine(line.ru) });
+/* How rare a line's rarest word is (the lemma index is the frequency order;
+   a word the course does not study counts as rarer than any it does). */
+const UNSTUDIED = 1e5;
+const rarity = (ru) => Math.max(0, ...(String(ru).match(CYRILLIC) || []).map((tok) => {
+  const i = (IX[fold(tok)] || [])[0];
+  return i === undefined ? UNSTUDIED : i;
+}));
+const usableLines = (u) => videoLines(u).filter((l) => l.en && buildable(l.ru) && hasRealAudio(l.ru));
+
+let SENTENCE_EPISODES = null;
+export function sentenceEpisodes() {
+  if (SENTENCE_EPISODES) return SENTENCE_EPISODES;
+  const out = [];
+  STAGES.forEach((s, k) => {
+    for (const u of [s.core].concat(s.branches)) {
+      // Of the video's lines, the ones made of the commonest words (the
+      // owner, 2026-11-30: "focus on the most common words"), in its order.
+      const lines = usableLines(u).sort((a, b) => rarity(a.ru) - rarity(b.ru)).slice(0, VIDEO_SENTENCES)
+        .sort((a, b) => a.t - b.t);
+      const parts = sentenceParts(lines);
+      parts.forEach((ls, p) => out.push({
+        id: `v:${u.id}:${p + 1}`, sentences: true, chapter: k + 1, title: u.name, video: u.v.title,
+        videoId: u.v.id, part: p + 1, parts: parts.length, targets: ls.map(targetOf),
+      }));
+    }
+  });
+  for (const fid in FILMS) {
+    for (const p of partsOf(FILMS[fid])) {
+      const lines = (p.moments || []).filter((m) => m.ru && m.en);
+      if (!lines.length) continue;
+      out.push({ id: `f:${fid}:${p.n}`, sentences: true, film: fid, title: `${FILMS[fid].title} · ${p.n}`, video: p.title,
+                 videoId: p.id, part: p.n, parts: (FILMS[fid].parts || []).length, targets: lines.map(targetOf) });
+    }
+  }
+  return (SENTENCE_EPISODES = out);
+}
+
+/* **Your cards** (the owner, 2026-11-30: *"a personal mode… focused on the
+   current flashcards for the learner"*): a sentence drive made for the cards
+   the review holds right now — the most overdue first, then the weakest. A
+   sentence card with a recording is a target as it stands; a word card
+   brings a sentence that uses it, a video's line before a pool sentence
+   (a video line has its pieces recorded), short and common first. The card's
+   word is taught before any other word of its sentence. */
+export const PERSONAL_SENTENCES = 5;
+const PERSONAL_SCAN = 60;                 // cards looked at for a sentence
+let LINE_INDEX = null;                    // lemma index → [{ ru, en, video }]
+const lineIndex = () => {
+  if (LINE_INDEX) return LINE_INDEX;
+  LINE_INDEX = new Map();
+  const seen = new Set();
+  const add = (ru, en, video) => {
+    if (!ru || !en || seen.has(ru) || !buildable(ru, 8) || !hasRealAudio(ru)) return;
+    seen.add(ru);
+    const line = { ru, en, video, rare: rarity(ru) };
+    for (const tok of new Set(String(ru).match(CYRILLIC) || [])) {
+      const i = (IX[fold(tok)] || [])[0];
+      if (i === undefined) continue;
+      if (!LINE_INDEX.has(i)) LINE_INDEX.set(i, []);
+      LINE_INDEX.get(i).push(line);
+    }
+  };
+  STAGES.forEach((s) => { for (const u of [s.core].concat(s.branches)) for (const l of usableLines(u)) add(l.ru, l.en, true); });
+  for (const row of SPEECH.rows || []) add(row[0], row[1], false);
+  for (const list of LINE_INDEX.values()) list.sort((a, b) => (b.video - a.video) || (a.rare - b.rare) || (a.ru.length - b.ru.length));
+  return LINE_INDEX;
+};
+let ROW_OF = null;
+const rowOf = (ru) => {
+  if (!ROW_OF) { ROW_OF = new Map(); for (const row of SPEECH.rows || []) ROW_OF.set(fold(row[0]), row); }
+  return ROW_OF.get(fold(ru));
+};
+
+export function personalTargets(st, now = Date.now()) {
+  const seen = st.seen || {};
+  const aside = st.lowPriority || {};
+  const cards = [];
+  for (const b in seen) {
+    const card = cardFor(seen[b]);
+    if (!card || aside[b]) continue;
+    const due = typeof card.dueAt === "number" ? card.dueAt : Infinity;
+    cards.push({ b, overdue: due <= now ? now - due : -1, score: familiarity(card, rankOf(b)) || 0 });
+  }
+  cards.sort((a, b) => (b.overdue - a.overdue) || (a.score - b.score));
+  const targets = [], used = new Set();
+  for (const c of cards.slice(0, PERSONAL_SCAN)) {
+    if (targets.length >= PERSONAL_SENTENCES) break;
+    if (/\s/.test(c.b)) {
+      const row = rowOf(c.b);
+      if (row && row[1] && hasRealAudio(row[0]) && buildable(row[0]) && !used.has(row[0])) {
+        used.add(row[0]); targets.push(targetOf({ ru: row[0], en: row[1] }));
+      }
+      continue;
+    }
+    const i = (IX[fold(c.b)] || []).find((k) => L[k] && L[k].b === c.b);
+    if (i === undefined) continue;
+    const line = (lineIndex().get(i) || []).find((l) => !used.has(l.ru));
+    if (!line) continue;
+    used.add(line.ru);
+    const t = targetOf(line);
+    targets.push({ ...t, words: t.words.map((w) => (w.i === i ? { ...w, want: true } : w)) });
+  }
+  return targets;
+}
+
+/* What a playlist id plays: an episode number, a sentence drive's id, "mine"
+   (your cards), "studied", "trouble" or "learned:N". */
 export function playlistOf(st, id) {
+  if (id === "mine") {
+    const targets = personalTargets(st);
+    return targets.length ? { id, sentences: true, personal: true, title: "Your cards", video: "", targets } : null;
+  }
+  if (/^[vf]:/.test(String(id))) return sentenceEpisodes().find((e) => e.id === id) || null;
   if (id === "studied" || id === "trouble" || /^learned:\d+$/.test(String(id))) {
     const groups = ownPlaylist(st, id);
     const title = id === "trouble" ? "Trouble words" : id === "studied" ? "Your words"
@@ -202,10 +332,67 @@ export function DriveList({ navigation, route }) {
     [eps, prefsKey]);
   const countOf = (groups) => groups.reduce((s, g) => s + g.items.length, 0);
   const plural = (n, noun) => `${n} ${noun}${n === 1 ? "" : "s"}`;
+  const [tab, setTab] = useState("sentences");
+  const sents = useMemo(() => sentenceEpisodes(), []);
+  const sentMinutes = useMemo(
+    () => Object.fromEntries(sents.map((e) => [e.id, Math.max(1, Math.round(driveLength(sentenceDrive(e.targets, prefs)) / 60000))])),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [sents, prefsKey]);
+  const hasMine = useMemo(() => ready && personalTargets(st).length > 0,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [ready]);
+  const sentNext = (sents.find((e) => !done[e.id]) || {}).id;
+  const sentRow = (e) => (
+    <Row key={e.id} testID={`drive-sentences-${e.id}`} onPress={() => open(e.id)}>
+      <Thumb n={e.part} done={!!done[e.id]} tone={e.id === sentNext ? "brand" : undefined} />
+      <RowText title={e.film ? e.video : `${e.title}${e.parts > 1 ? ` · ${e.part}` : ""}`}
+               sub={`${plural(e.targets.length, "sentence")} · ${sentMinutes[e.id]} min`} />
+    </Row>
+  );
+  const tabs = <SegmentTabs testID="drive-tabs" value={tab} onPick={setTab}
+                            options={[{ id: "sentences", name: "Sentences" }, { id: "words", name: "Words" }]} />;
+  const options = cog ? <DriveOptions prefs={prefs} onChange={(next) => update((p) => ({ ...p, drivePrefs: next }))}
+                                      onClose={() => setCog(false)} /> : null;
+
+  if (tab === "sentences") {
+    return (
+      <Screen>
+        {tabs}
+        <View style={{ marginTop: 16 }}><List>
+          <Row testID="drive-mine" onPress={hasMine ? () => open("mine") : undefined} disabled={!hasMine}>
+            <Thumb id="drive" tone="info" />
+            <RowText title="Your cards" sub={hasMine ? "Sentences for today's review" : "Study some cards first"} />
+          </Row>
+        </List></View>
+        {STAGES.map((s, k) => {
+          const mine = sents.filter((e) => e.chapter === k + 1);
+          if (!mine.length) return null;
+          return (
+            <View key={s.n} testID={`drive-sentences-chapter-${k + 1}`}>
+              <SectionLabel gap>{`Chapter ${k + 1}${s.title ? ` · ${s.title}` : ""}`}</SectionLabel>
+              <List>{mine.map(sentRow)}</List>
+            </View>
+          );
+        })}
+        {Object.keys(FILMS).map((fid) => {
+          const mine = sents.filter((e) => e.film === fid);
+          if (!mine.length) return null;
+          return (
+            <View key={fid} testID={`drive-film-${fid}`}>
+              <SectionLabel gap>{FILMS[fid].title}</SectionLabel>
+              <List>{mine.map(sentRow)}</List>
+            </View>
+          );
+        })}
+        {options}
+      </Screen>
+    );
+  }
 
   return (
     <Screen>
-      <SectionLabel>Your playlists</SectionLabel>
+      {tabs}
+      <SectionLabel gap>Your playlists</SectionLabel>
       <List>
         <Row testID="drive-own-studied" onPress={own.studied.length ? () => open("studied") : undefined}
              disabled={!own.studied.length}>
@@ -246,8 +433,7 @@ export function DriveList({ navigation, route }) {
           </View>
         );
       })}
-      {cog ? <DriveOptions prefs={prefs} onChange={(next) => update((p) => ({ ...p, drivePrefs: next }))}
-                           onClose={() => setCog(false)} /> : null}
+      {options}
     </Screen>
   );
 }
@@ -319,7 +505,7 @@ function focusChoices(entry) {
 
 /* One episode, played. Chains into the next without letting the lock screen
    go, so a locked phone carries on from episode to episode. */
-export function DriveEpisode({ route }) {
+export function DriveEpisode({ route, navigation }) {
   const t = useTheme();
   const { st, ready, update } = useSession();
   const prefs = drivePrefs(st.drivePrefs);
@@ -327,14 +513,26 @@ export function DriveEpisode({ route }) {
   const list = useMemo(() => (ready ? playlistOf(st, id) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [ready, id]);
-  const groups = useMemo(() => (list ? withSentences(list.groups) : []), [list]);
-  const script = useMemo(() => driveScript(groups, prefs),
+  const groups = useMemo(() => (list && list.groups ? withSentences(list.groups) : []), [list]);
+  const script = useMemo(() => (list && list.sentences ? sentenceDrive(list.targets, { ...prefs, has: hasRealAudio }) : driveScript(groups, prefs)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [groups, JSON.stringify(prefs)]);
+    [list, groups, JSON.stringify(prefs)]);
   const [state, setState] = useState("idle");          // idle | playing | paused | done
   const stateRef = useRef("idle");
   const go = (s) => { stateRef.current = s; setState(s); };
   const [now, setNow] = useState(null);                // { item, group, at, of }
+  /* The answer is not on screen until it is said (the owner, 2026-11-30:
+     "make the answer/response fade in rather than being there by default"):
+     `answer` is which side is the answer, `shown` whether it has been given. */
+  const [answer, setAnswer] = useState({ side: null, shown: true });
+  const answerRef = useRef(null);
+  const fade = useRef(new Animated.Value(1)).current;
+  const reveal = () => {
+    if (!answerRef.current) return;
+    answerRef.current = null;
+    setAnswer((a) => ({ ...a, shown: true }));
+    Animated.timing(fade, { toValue: 1, duration: 450, useNativeDriver: true }).start();
+  };
   const [focus, setFocus] = useState(null);            // { only, choices } while the word's tables play
   const focusRef = useRef(null);                       // { script, only }
   const [looping, setLooping] = useState(false);
@@ -350,7 +548,7 @@ export function DriveEpisode({ route }) {
   const markAt = useRef(0);                            // the current mark in the main script
   const chain = useRef(false);                         // the next episode should start on its own
   const live = useRef({});
-  live.current = { script, groups };
+  live.current = { script, groups, list };
   const voice = useRef(prefs.voice);
   voice.current = prefs.voice;
   const voiceDown = useRef(false);                     // this sitting's recogniser refused: no more tries
@@ -364,21 +562,38 @@ export function DriveEpisode({ route }) {
   const active = () => (focusRef.current ? focusRef.current.script : live.current.script);
   const marksOf = (sc) => sc.map((s, k) => (s.t === "mark" ? k : -1)).filter((k) => k >= 0);
 
-  const show = (k) => {
+  const show = (k, hide) => {
     const sc = active();
     const s = sc[k];
     const ms = marksOf(sc);
     const gs = live.current.groups;
     const group = s.focus ? (focusRef.current ? focusRef.current.entry.w || focusRef.current.entry.b : "")
-      : gs[s.group] ? gs[s.group].name : "";
+      : s.label ? s.label : gs[s.group] ? gs[s.group].name : "";
     setNow({ item: s.item, group, at: ms.indexOf(k), of: ms.length });
+    // Playing, the answer waits for its turn; a piece being built or an item
+    // stepped to while paused shows whole.
+    const side = hide && !s.build ? (s.hear ? "en" : "ru") : null;
+    answerRef.current = side;
+    fade.stopAnimation();
+    fade.setValue(side ? 0 : 1);
+    setAnswer({ side, shown: !side });
   };
 
   const finish = () => {
-    if (typeof id === "number") update((p) => ({ ...p, driveDone: { ...(p.driveDone || {}), [id]: today() } }));
-    const next = typeof id === "number" && prefs.next ? id + 1 : null;
+    const mine = live.current.list;
+    const episode = typeof id === "number" || !!(mine && mine.sentences);
+    if (episode) update((p) => ({ ...p, driveDone: { ...(p.driveDone || {}), [id]: today() } }));
+    // The next one: the next number, or the next sentence drive of the same
+    // video or film (a drive towards one video does not run on into another).
+    let next = null;
+    if (prefs.next && typeof id === "number") next = episodes().some((e) => e.id === id + 1) ? id + 1 : null;
+    else if (prefs.next && mine && mine.sentences) {
+      const all = sentenceEpisodes();
+      const after = all[all.findIndex((e) => e.id === id) + 1];
+      next = after && after.videoId === mine.videoId ? after.id : null;
+    }
     focusRef.current = null; setFocus(null); setLoop(false);
-    if (next && episodes().some((e) => e.id === next)) {
+    if (next) {
       chain.current = true;
       markAt.current = 0; at.current = 0;
       setNow(null);
@@ -442,10 +657,13 @@ export function DriveEpisode({ route }) {
         if (k !== at.current && (loop.current || onceMore.current)) { onceMore.current = false; k = at.current; continue; }
         at.current = k;
         if (!focusRef.current) markAt.current = k;
-        show(k);
+        show(k, true);
       } else if (s.t === "gap") await gapWithEar(s.ms, gone);
-      else if (s.t === "en") await speakLine(s.text, { lang: "en" });
-      else if (s.t === "ru") { await say(s.text, { repeat: false, speed: prefs.speed }); await whenIdle(); }
+      else if (s.t === "en") { if (answerRef.current === "en") reveal(); await speakLine(s.text, { lang: "en" }); }
+      else if (s.t === "ru") {
+        if (answerRef.current === "ru") reveal();
+        await say(s.text, { repeat: false, speed: prefs.speed }); await whenIdle();
+      }
       k++;
     }
   };
@@ -648,7 +866,9 @@ export function DriveEpisode({ route }) {
   if (!list) return <Screen><Muted testID="drive-empty">Nothing to play here yet.</Muted></Screen>;
   const minutes = Math.max(1, Math.round(driveLength(script) / 60000));
   const playing = state === "playing";
-  const heading = typeof id === "number" ? `Episode ${id} · ${list.title}` : list.title;
+  const heading = typeof id === "number" ? `Episode ${id} · ${list.title}`
+    : list.sentences && !list.film && list.parts > 1 ? `${list.title} · ${list.part}` : list.title;
+  const empty = !script.length;
   const micState = !prefs.voice || voiceDown.current || rec.block ? "off" : rec.phase === "listening" ? "listening" : "on";
   const sleepLeft = sleep ? Math.max(1, Math.ceil((sleep - Date.now()) / 60000)) : null;
   const blockNote = rec.block ? {
@@ -665,13 +885,15 @@ export function DriveEpisode({ route }) {
             <Mic state={micState} onPress={toggleVoice} />
           </View>
           <Muted testID="drive-length">
-            {now ? `${now.at + 1} of ${now.of}` : `${groups.length} ${groups.length === 1 ? "group" : "groups"} · about ${minutes} min`}
+            {now ? `${now.at + 1} of ${now.of}`
+              : list.sentences ? `${list.targets.length} ${list.targets.length === 1 ? "sentence" : "sentences"} · about ${minutes} min`
+              : `${groups.length} ${groups.length === 1 ? "group" : "groups"} · about ${minutes} min`}
           </Muted>
           {blockNote ? <MicNote testID="drive-voice-note" note={blockNote} /> : null}
         </View>
 
         <View style={{ alignItems: "center", gap: 12 }}>
-          {!groups.length ? (
+          {empty ? (
             <Muted testID="drive-empty">Nothing to play here yet.</Muted>
           ) : state === "done" ? (
             <>
@@ -681,13 +903,25 @@ export function DriveEpisode({ route }) {
           ) : now ? (
             <>
               {now.group ? <Text testID="drive-group" style={{ color: t.brand, fontSize: T.body, fontWeight: "700" }}>{now.group}</Text> : null}
-              <Text testID="drive-en" style={{ color: t.ink2, fontSize: T.title, textAlign: "center" }}>
-                {now.item.en}
-              </Text>
-              <Text testID="drive-ru" style={{ color: t.ink, fontSize: T.hero, fontWeight: "700", textAlign: "center" }}>
-                {now.item.ru}
-              </Text>
+              <Animated.View testID="drive-en-wrap" style={{ opacity: answer.side === "en" ? fade : 1 }}>
+                <Text testID="drive-en" style={{ color: t.ink2, fontSize: T.title, textAlign: "center" }}>
+                  {now.item.en}
+                </Text>
+              </Animated.View>
+              <Animated.View testID="drive-ru-wrap" style={{ opacity: answer.side === "ru" ? fade : 1 }}>
+                <Text testID="drive-ru" style={{ color: t.ink, fontSize: now.item.kind === "word" ? T.hero : T.title,
+                                                 fontWeight: "700", textAlign: "center" }}>
+                  {now.item.ru}
+                </Text>
+              </Animated.View>
             </>
+          ) : list.sentences ? (
+            <View testID="drive-targets" style={{ alignItems: "center", gap: 10 }}>
+              <Muted style={{ textAlign: "center" }} numberOfLines={2}>{list.video}</Muted>
+              {list.targets.map((s, k) => (
+                <Text key={k} style={{ color: t.ink2, fontSize: T.body, textAlign: "center" }}>{s.ru}</Text>
+              ))}
+            </View>
           ) : (
             <View testID="drive-groups" style={{ alignItems: "center", gap: 6 }}>
               {groups.map((g, k) => (
@@ -699,9 +933,14 @@ export function DriveEpisode({ route }) {
           <Muted testID="drive-heard" style={{ minHeight: 20, color: t.brand }}>{heard || " "}</Muted>
         </View>
 
-        {!groups.length ? null : state === "done" ? (
-          <View style={{ alignItems: "center" }}>
-            <Btn testID="drive-again" kind="pri" label="Again" onPress={again} />
+        {empty ? null : state === "done" ? (
+          <View style={{ alignItems: "center", gap: 10 }}>
+            {list.videoId && navigation ? (
+              <Btn testID="drive-watch" kind="pri" label="Watch the video"
+                   onPress={() => navigation.navigate("Immerse", { screen: "VideoSummary", initial: false,
+                                                               params: { videoId: list.videoId } })} />
+            ) : null}
+            <Btn testID="drive-again" kind={list.videoId ? "plain" : "pri"} label="Again" onPress={again} />
           </View>
         ) : (
           <View style={{ gap: 10 }}>

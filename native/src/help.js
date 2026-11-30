@@ -112,7 +112,8 @@ export const HELP = {
     ["Afterwards", "Every line, tappable, in its own voice"],
   ] },
   Drive: { title: "Drive mode", lines: [
-    ["Episodes", "Each chapter's words, about fifty an episode"],
+    ["Sentences", "A few sentences from a unit's video or the film, built up"],
+    ["Words", "Each chapter's words, about fifty an episode"],
     ["Your playlists", "Your studied words, trouble words, a chapter's learned words"],
     ["Options", "Sliders, top right: prompt, pause, speed, voice, next episode"],
   ] },

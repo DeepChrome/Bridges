@@ -305,7 +305,7 @@ export const COMMANDS = [
   { id: "repeat", does: "Keep repeating this one", say: ["repeat", "keep repeating", "loop", "повторяй"] },
   { id: "continue", does: "Stop repeating; back to the lesson", say: ["continue", "carry on", "go on", "keep going", "resume", "продолжай"] },
   { id: "answer", does: "Give me the answer", say: ["answer", "tell me", "i don't know", "show me", "give up", "не знаю", "ответ", "скажи"] },
-  { id: "remove", does: "Take this one out for good", say: ["remove", "remove it", "delete", "drop it", "i know this", "убери", "удали"] },
+  { id: "remove", does: "Set this one aside as low priority", say: ["remove", "remove it", "delete", "drop it", "i know this", "убери", "удали"] },
   { id: "feedback", does: "Check my answers, on or off", say: ["feedback", "interactive", "check me", "проверка"] },
   { id: "slower", does: "Slower Russian", say: ["slower", "slow down", "медленнее"] },
   { id: "faster", does: "Normal speed", say: ["faster", "speed up", "быстрее"] },

@@ -492,8 +492,9 @@ function Key({ label, on, onPress, testID, style, size = "normal", children, hin
                      paddingHorizontal: 8, gap: 4 }}>
         {children}
         {label ? (
-          <Text selectable={false} style={{ color: on ? t.brandInk : t.ink, fontSize: big ? T.title : T.head,
-                                            fontWeight: "700", textAlign: "center" }}>{label}</Text>
+          <Text selectable={false} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}
+                style={{ color: on ? t.brandInk : t.ink, fontSize: big ? T.title : T.head,
+                         fontWeight: "700", textAlign: "center" }}>{label}</Text>
         ) : null}
       </View>
     </Lift>
@@ -585,12 +586,16 @@ export function DriveEpisode({ route, navigation }) {
      `answer` is which side is the answer, `shown` whether it has been given. */
   const [answer, setAnswer] = useState({ side: null, shown: true });
   const answerRef = useRef(null);
-  const fade = useRef(new Animated.Value(1)).current;
+  /* One value a side, each bound to its own view for good. One shared value
+     moved between the two views left the wrong side hidden on a device: the
+     native driver had already set the view it was leaving (emulator, 2026-11-30). */
+  const fades = useRef({ en: new Animated.Value(1), ru: new Animated.Value(1) }).current;
   const reveal = () => {
-    if (!answerRef.current) return;
+    const side = answerRef.current;
+    if (!side) return;
     answerRef.current = null;
     setAnswer((a) => ({ ...a, shown: true }));
-    Animated.timing(fade, { toValue: 1, duration: 450, useNativeDriver: true }).start();
+    Animated.timing(fades[side], { toValue: 1, duration: 450, useNativeDriver: true }).start();
   };
   const [focus, setFocus] = useState(null);            // { only, choices } while the word's tables play
   const focusRef = useRef(null);                       // { script, only }
@@ -645,8 +650,7 @@ export function DriveEpisode({ route, navigation }) {
     // stepped to while paused shows whole.
     const side = hide && !s.build ? (s.hear ? "en" : "ru") : null;
     answerRef.current = side;
-    fade.stopAnimation();
-    fade.setValue(side ? 0 : 1);
+    for (const which of ["en", "ru"]) { fades[which].stopAnimation(); fades[which].setValue(which === side ? 0 : 1); }
     setAnswer({ side, shown: !side });
   };
 
@@ -1082,12 +1086,12 @@ export function DriveEpisode({ route, navigation }) {
           ) : now ? (
             <>
               {now.group ? <Text testID="drive-group" style={{ color: t.brand, fontSize: T.body, fontWeight: "700" }}>{now.group}</Text> : null}
-              <Animated.View testID="drive-en-wrap" style={{ opacity: answer.side === "en" ? fade : 1 }}>
+              <Animated.View testID="drive-en-wrap" style={{ opacity: fades.en }}>
                 <Text testID="drive-en" style={{ color: t.ink2, fontSize: T.title, textAlign: "center" }}>
                   {now.item.en}
                 </Text>
               </Animated.View>
-              <Animated.View testID="drive-ru-wrap" style={{ opacity: answer.side === "ru" ? fade : 1 }}>
+              <Animated.View testID="drive-ru-wrap" style={{ opacity: fades.ru }}>
                 {/* Every word a link (the sheet, then More); touching one pauses the drive. */}
                 <View onStartShouldSetResponderCapture={() => { if (stateRef.current === "playing") pause(false); return false; }}>
                   <Linked testID="drive-ru" text={now.item.ru} size={now.item.kind === "word" ? T.hero : T.title}

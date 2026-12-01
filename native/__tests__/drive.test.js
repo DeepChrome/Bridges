@@ -136,6 +136,13 @@ it("leaves out what is mastered or set aside, when asked to", () => {
   expect(words(trimmed(st, ep, true))).toContain(c.b);
   expect(words(trimmed(st, ep, false))).toContain(a.b);
   expect(words(trimmed(st, ep, false))).not.toContain(b.b);
+  /* Well learned is the card's own memory, not the score a word shows: a
+     word whose cases nobody has drilled shows about half, and was never
+     skipped (the owner, 2026-11-30). */
+  const cardOnly = { recognise: held.recognise };
+  expect(words(trimmed({ ...base, seen: { [a.b]: cardOnly } }, ep, true))).not.toContain(a.b);
+  const fresh = { recognise: { ...held.recognise, s: 1, reps: 2 } };
+  expect(words(trimmed({ ...base, seen: { [a.b]: fresh } }, ep, true))).toContain(a.b);
   // A sentence drive: a sentence set aside goes whole, a mastered word is not taught.
   const sd = sentenceEpisodes().find((e) => e.targets.length > 1 && e.targets[1].words.length > 0);
   const w = sd.targets[1].words[0];

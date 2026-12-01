@@ -116,7 +116,8 @@ export const HELP = {
   Drive: { title: "Drive mode", lines: [
     ["Sentences", "A few sentences from a unit's video or the film, built up"],
     ["Words", "Each chapter's words, about fifty an episode"],
-    ["Your playlists", "Your studied words, trouble words, a chapter's learned words"],
+    ["Review", "Your studied words, weakest first; trouble words"],
+    ["Skip what I know well", "In Options: words and sentences you hold are left out"],
     ["Options", "Sliders, top right: prompt, pause, speed, voice, next episode"],
   ] },
   DriveEpisode: { title: "An episode", lines: [

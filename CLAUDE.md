@@ -8719,6 +8719,16 @@ From the portal (reports of 2026-11-29 and 30):
   another. The player kept its rate through pause, resume and seek in the
   probe, so what reset it on the phone was not found.
 
+- **Drive skips what the learner holds well, by the card** (`WELL_LEARNED`
+  60, `trimmed` in Drive.js; the option reads "Skip what I know well").
+  It read `wordScore`, which counts forms and use, so a word whose cases
+  were never drilled showed about half and was never skipped: he kept
+  hearing words he knew. A drive asks meaning and sound, which is the card.
+- **The Words tab is a row a line**: the groups, "48 words · 18 min". "Part
+  2 of 3" and the "Words you've learned" row under every chapter are gone
+  (*"Everything here is sort of confusing"*); Your words, under Review, is
+  the one review of what has been studied.
+
 ## 31. Verification
 
 `node tools/smoke.js` loads the *built* `site/index.html` in jsdom and drives it: boots,

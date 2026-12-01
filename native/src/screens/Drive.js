@@ -48,7 +48,7 @@ import { useTheme, type as T, radius } from "../theme";
 import { Screen, Text, Muted, Btn, Sheet, SectionLabel, List,
          ToggleRow, Row, RowText, Thumb, Lift, Bubble, MicNote, OptionRow, SegmentTabs } from "../ui";
 import { useHeaderOptions } from "../headermenu";
-import { L, IX, SPEECH, STAGES, rankOf, videoLines, wordScore, isLowPriority } from "../data";
+import { L, IX, SPEECH, STAGES, rankOf, videoLines, isLowPriority } from "../data";
 import { Linked, useWords } from "../words";
 import { FILMS, partsOf } from "../films";
 import { troubleWords } from "../studycards";
@@ -57,7 +57,6 @@ import { say, speakLine, stop, whenIdle, hasRealAudio, warmClips, cue, startCarr
 import { useRecognizer, LANG, LANG_EN } from "../speech";
 import { compare } from "@core/compare";
 import { sayPassed, closestTranscript } from "@core/speech";
-import { MASTERED_AT } from "@core/queue";
 import { useRemote } from "../remote";
 import { driveScript, sentenceDrive, sentenceParts, buildable, driveLength, drivePrefs, buildEpisodes, focusScript, focusTables,
          focusTableName, parseCommand, COMMANDS, FOCUS, COMMAND_WORDS, SLEEP_MINUTES,
@@ -282,13 +281,21 @@ export function playlistOf(st, id) {
 }
 
 /* A playlist without what the learner has set aside as low priority, and —
-   with "Skip mastered" on (the owner, 2026-11-30: "the option to remove
+   with "Skip what I know well" on (the owner, 2026-11-30: "the option to remove
    mastered words/sentences that way it's more efficient") — without the words
-   and sentence cards held at MASTERED_AT or better. */
+   and sentence cards the learner holds well (WELL_LEARNED). */
+/* Well learned, for a drive: the card's own memory at WELL_LEARNED or better.
+   Not the score a word shows (wordScore), which counts its forms and its use:
+   that keeps a word nobody has drilled the cases of near 50 for ever, so the
+   option skipped almost nothing (the owner, 2026-11-30: "ensure words that
+   are considered well learned by the learner aren't repeated in isolation…
+   Same with well learned sentences"). A drive asks what a word means and how
+   it is said, which is what the card remembers. */
+export const WELL_LEARNED = 60;
 export function trimmed(st, list, skipMastered) {
   const seen = st.seen || {};
   const gone = (key) => !!key && (isLowPriority(st, key)
-    || (skipMastered && !!seen[key] && (wordScore(seen[key], key) || 0) >= MASTERED_AT));
+    || (skipMastered && !!seen[key] && (familiarity(cardFor(seen[key]), rankOf(key)) || 0) >= WELL_LEARNED));
   if (list.targets) {
     const targets = list.targets.filter((s) => !gone(s.ru))
       .map((s) => ({ ...s, words: s.words.filter((w) => w.want || !gone(w.b)) }));
@@ -323,7 +330,7 @@ function DriveOptions({ prefs, onChange, onClose }) {
         ))}
         <ToggleRow title="Voice commands" value={o.voice} onValueChange={set("voice")} testID="drive-opt-voice" />
         <ToggleRow title="Check my answers" value={o.interactive} onValueChange={set("interactive")} testID="drive-opt-interactive" />
-        <ToggleRow title="Skip mastered" value={o.mastered} onValueChange={set("mastered")} testID="drive-opt-mastered" />
+        <ToggleRow title="Skip what I know well" value={o.mastered} onValueChange={set("mastered")} testID="drive-opt-mastered" />
         <ToggleRow title="Play the next episode" value={o.next} onValueChange={set("next")} testID="drive-opt-next" />
         <ToggleRow title="Russian twice" value={o.twice} onValueChange={set("twice")} testID="drive-opt-twice" />
         <ToggleRow title="Sentences" value={o.sentences} onValueChange={set("sentences")} testID="drive-opt-sentences" />
@@ -342,7 +349,11 @@ const minutesOf = (groups, prefs) => {
   return Math.max(1, Math.round(ms / 60000));
 };
 
-/* The playlist: your own two, then each chapter's episodes. */
+/* The playlist: your own two, then each chapter's episodes. A row is what it
+   holds and how long it is, nothing else: "Part 2 of 3" beside a numbered
+   badge, and a "Words you've learned" row under every chapter, read as
+   clutter (the owner, 2026-11-30: "Everything here is sort of confusing").
+   Your words, at the top, is the one review of what has been studied. */
 export function DriveList({ navigation, route }) {
   const { st, ready, update } = useSession();
   const prefs = drivePrefs(st.drivePrefs);
@@ -352,8 +363,7 @@ export function DriveList({ navigation, route }) {
   const eps = useMemo(() => episodes(), []);
   const own = useMemo(() => (ready ? {
     studied: ownPlaylist(st, "studied"), trouble: ownPlaylist(st, "trouble"),
-    learned: STAGES.map((s, k) => ownPlaylist(st, `learned:${k + 1}`)),
-  } : { studied: [], trouble: [], learned: STAGES.map(() => []) }),
+  } : { studied: [], trouble: [] }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [ready]);
   const done = st.driveDone || {};
@@ -433,13 +443,13 @@ export function DriveList({ navigation, route }) {
   return (
     <Screen>
       {tabs}
-      <SectionLabel gap>Your playlists</SectionLabel>
+      <SectionLabel gap>Review</SectionLabel>
       <List>
         <Row testID="drive-own-studied" onPress={own.studied.length ? () => open("studied") : undefined}
              disabled={!own.studied.length}>
           <Thumb id="drive" tone="info" />
           <RowText title="Your words"
-                   sub={own.studied.length ? own.studied.map((g) => g.name).join(" · ") : "Study some words first"} />
+                   sub={own.studied.length ? plural(countOf(own.studied), "word") : "Study some words first"} />
         </Row>
         <Row testID="drive-own-trouble" onPress={own.trouble.length ? () => open("trouble") : undefined}
              disabled={!own.trouble.length}>
@@ -451,7 +461,6 @@ export function DriveList({ navigation, route }) {
 
       {STAGES.map((s, k) => {
         const mine = eps.filter((e) => e.chapter === k + 1);
-        const learned = own.learned[k];
         if (!mine.length) return null;
         return (
           <View key={s.n} testID={`drive-chapter-${k + 1}`}>
@@ -461,15 +470,9 @@ export function DriveList({ navigation, route }) {
                 <Row key={e.id} testID={`drive-episode-${e.id}`} onPress={() => open(e.id)}>
                   <Thumb n={e.id} done={!!done[e.id]} tone={e.id === upNext ? "brand" : undefined} />
                   <RowText title={e.title}
-                           sub={`${e.parts > 1 ? `Part ${e.part} of ${e.parts} · ` : ""}${e.words} words · ${lengths[e.id - 1]} min`} />
+                           sub={`${e.words} words · ${lengths[e.id - 1]} min`} />
                 </Row>
               ))}
-              {learned.length ? (
-                <Row testID={`drive-learned-${k + 1}`} onPress={() => open(`learned:${k + 1}`)}>
-                  <Thumb id="drive" tone="info" />
-                  <RowText title="Words you've learned" sub={`${plural(countOf(learned), "word")} · ${plural(learned.length, "group")}`} />
-                </Row>
-              ) : null}
             </List>
           </View>
         );

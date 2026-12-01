@@ -8788,6 +8788,21 @@ From the portal (reports of 2026-11-29 and 30):
   buttons leave a title about nine letters.
 - **Locked, a drive keeps playing** (emulator, Feedback on, three minutes
   locked: item 22 of 27). What stops is the microphone.
+- **A chapter's progress is dots on a line** (Drive.js `stops`; the owner:
+  *"rather than words, try and use symbols… green dot is complete, orange is
+  in progress, red is not complete"*): green done, amber the next up, red to
+  do; the count is the accessibility label. Reach for a symbol before a word.
+- **Immerse → News** (core/news.js, screens/News.js): today's headlines read
+  live from each outlet's own feed, nothing harvested or stored. Every row
+  says **State** (TASS, RIA, the Kremlin's videos) or **Independent** (BBC,
+  DW, Meduza, Radio Svoboda, Current Time); headlines and summaries are
+  `Linked`; Read or Watch opens the outlet. `NEWS_PER_SOURCE` keeps TASS's
+  hundred items from being the list. Feeds must be https (`checkNews`):
+  kremlin.ru's own feed is http-only and times out on https, so the Kremlin
+  is its YouTube channel's feed. Reuters has no Russian service. A YouTube
+  channel feed (`feeds/videos.xml?user=`) needs no key and is not bot-checked.
+  Not in the Play listing's data answers yet: the phone contacts those
+  outlets directly (docs/privacy.md says so). "Recommended" is "Picks".
 ## 31. Verification
 
 `node tools/smoke.js` loads the *built* `site/index.html` in jsdom and drives it: boots,

@@ -50,6 +50,12 @@ stays on your phone unless you turn on Sync. Your voice never leaves your phone.
 - **Dictionary look-ups outside the app's own dictionary** fetch the entry from
   Wiktionary when you ask for it. **Photographs and links** open in your
   browser when you tap them.
+- **News** (Immerse → News) is read from each outlet's own public feed when
+  you open that tab: the BBC, Deutsche Welle, Meduza, Radio Svoboda, TASS,
+  RIA Novosti, and YouTube for the outlets' videos. Each of those requests
+  goes straight from your phone to the outlet, which sees your internet
+  address as any website would. Ya sends them nothing else and keeps none of
+  it. If you never open the tab, no request is made.
 
 ## What we do not do
 

@@ -131,6 +131,12 @@ export async function translate({ ru, en }, deps = {}) {
   return post(ru ? { ru } : { en }, deps, "/v1/translate", TIMEOUT_MS);
 }
 
+/* A few lines of a text, each read into English (the news reader): the reply
+   is { en: [...] }, one for each line, in order. */
+export async function translateLines(lines, deps = {}) {
+  return post({ lines }, deps, "/v1/translate", TALK_TIMEOUT_MS);
+}
+
 /* A question asked from any screen about what is on it (2026-10-08,
    backend/src/ask.js): the question, the screen, what the screen is showing
    (about.js), the learner's level and chapter, and the sheet's earlier turns.

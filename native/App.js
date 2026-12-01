@@ -41,6 +41,8 @@ import Credits from "./src/screens/Credits";
 import { UnitScreen, LessonScreen } from "./src/screens/Unit";
 import Summary from "./src/screens/Summary";
 import { Immerse, VideoHistory } from "./src/screens/Immerse";
+import { Article } from "./src/screens/Article";
+import { NewsVideo } from "./src/screens/NewsVideo";
 import { Video } from "./src/screens/Video";
 import { VideoSummary } from "./src/screens/VideoSummary";
 import { Mark } from "./src/mark";
@@ -352,6 +354,9 @@ function ImmerseStack() {
     <Stack.Navigator screenOptions={withMe}>
       <Stack.Screen name="Episodes" component={Immerse} options={{ title: "Immerse" }} />
       <Stack.Screen name="VideoHistory" component={VideoHistory} options={titled("History")} />
+      {/* The news: an article read in the app, a news video in its player (2026-12-01). */}
+      <Stack.Screen name="Article" component={Article} options={titled("Article")} />
+      <Stack.Screen name="NewsVideo" component={NewsVideo} options={titled("News")} />
       <Stack.Screen name="Video" component={Video} options={titled("Episode")} />
       <Stack.Screen name="VideoSummary" component={VideoSummary} options={titled("Video summary")} />
       <Stack.Screen name="VideoQuiz" component={VideoQuizFlow} options={titled("Video questions")} />

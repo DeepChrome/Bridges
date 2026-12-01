@@ -101,6 +101,8 @@ export const HELP = {
     ["Under a video", "The words it says, each playable"],
     ["Films", "A film in parts, pausing on key lines"],
     ["News", "Today's headlines; every row says State or Independent"],
+    ["An article", "Listen reads it aloud; EN adds English under each line"],
+    ["A news video", "Captions in Russian or English under the picture"],
     ["Picks", "Films, series, music and channels worth your time"],
   ] },
   Words: { title: "Search", lines: [

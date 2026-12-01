@@ -108,6 +108,74 @@ export function ago(at, now = Date.now()) {
   return `${Math.round(min / 1440)} d`;
 }
 
+/* What a row is: something to read or something to watch. */
+export const NEWS_TYPES = [
+  { id: "all", name: "All" },
+  { id: "article", name: "Articles" },
+  { id: "video", name: "Videos" },
+];
+/* How often the list is read again while the tab is open. */
+export const NEWS_REFRESH_MS = 5 * 60000;
+
+/* **An article's own text**, read out of its page on the phone the way a
+   browser's reader view does: the paragraphs of the page's `<article>` (or
+   `<main>`, or the whole body), with everything that is not prose taken out
+   first. Nothing is fetched by a server of ours and nothing is kept. A page
+   that yields under ARTICLE_MIN paragraphs was not read (a paywall, a script-
+   built page), and the screen says so and offers the outlet's own page. */
+export const ARTICLE_MIN = 2;
+export const ARTICLE_MAX = 60;
+const HAS_RU = /[А-Яа-яЁё]{3}/;
+// A page's own furniture that arrives as a paragraph.
+const NOT_PROSE = /Нажмите, чтобы|Эта ссылка открывает|Подпишитесь|Подписывайтесь|cookie|Все права защищены|Читайте также/i;
+export function extractArticle(html) {
+  let text = String(html || "")
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/<(script|style|noscript|svg|nav|header|footer|aside|form|figure|button|iframe|template)[\s>][\s\S]*?<\/\1>/gi, " ");
+  const title = plain(tag(text, "h1")) || plain(tag(text, "title"));
+  const blocks = text.match(/<article[\s>][\s\S]*?<\/article>/gi) || text.match(/<main[\s>][\s\S]*?<\/main>/gi) || [text];
+  // The longest: a page may carry teasers of other articles as `<article>` too.
+  const body = blocks.slice().sort((a, b) => b.length - a.length)[0];
+  const paragraphs = [];
+  const seen = new Set();
+  const take = (list) => {
+    for (const m of list || []) {
+      const p = plain(m);
+      if (p.length < 40 || !HAS_RU.test(p) || seen.has(p) || NOT_PROSE.test(p)) continue;
+      seen.add(p);
+      paragraphs.push(p);
+      if (paragraphs.length >= ARTICLE_MAX) break;
+    }
+  };
+  take(body.match(/<p[\s>][\s\S]*?<\/p>/gi));
+  // Some outlets (RIA) set their prose in classed blocks, not paragraphs.
+  if (paragraphs.length < ARTICLE_MIN) {
+    take(text.match(/<div[^>]*class="[^"]*(?:article__text|article-text|paragraph)[^"]*"[^>]*>[\s\S]*?<\/div>/gi));
+  }
+  return { title, paragraphs };
+}
+
+/* A paragraph → its sentences: a stop, then a space and a capital, a quote or
+   a dash. An initial («В. Путин») or a short abbreviation does not end one. */
+export function sentencesOf(text) {
+  const out = [];
+  let from = 0;
+  const s = String(text || "");
+  const re = /[.!?…]+[»")]?\s+(?=[А-ЯЁA-Z«"—–-])/g;
+  let m;
+  while ((m = re.exec(s))) {
+    const end = m.index + m[0].length;
+    const piece = s.slice(from, end).trim();
+    const last = piece.split(/\s+/).pop() || "";
+    if (/^[А-ЯЁA-Z]\.$/.test(last) || piece.length < 12) continue;
+    out.push(piece);
+    from = end;
+  }
+  const rest = s.slice(from).trim();
+  if (rest) out.push(rest);
+  return out;
+}
+
 export function checkNews() {
   const errors = [];
   const ids = new Set();

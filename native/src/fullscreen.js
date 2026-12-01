@@ -42,6 +42,8 @@ export const RUNS = [
   "Video",        // an episode, which wants the whole screen
   "VideoSummary", // what the episode holds, on the way to it
   "VideoQuiz",    // the episode's five questions
+  "Article",      // a news article, with its read-aloud bar at the foot
+  "NewsVideo",    // a news video in the player
   "ListCards",    // a lesson's or a video's words as one flashcard round
   "FormCards",    // flashcards of forms, graded by the learner (flows/FormCards.js)
 ];

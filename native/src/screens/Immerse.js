@@ -441,7 +441,7 @@ export function Immerse({ navigation }) {
     return (
       <Screen>
         <View style={{ marginBottom: 12 }}>{tabs}</View>
-        <News />
+        <News navigation={navigation} />
       </Screen>
     );
   }

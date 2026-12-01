@@ -77,7 +77,32 @@ Reply with JSON only, no prose around it:
    sends both, and one rule is better than a 400 nobody can act on. */
 export const direction = (b) => (typeof b.ru === "string" && b.ru.trim() ? "ru" : "en");
 
+/* **A text read in English, line by line** (2026-12-01, the news reader: "
+   written pieces also need a translation option"). `lines` is a few
+   paragraphs or sentences of an article; the reply is one English line for
+   each, in order, so the screen can put each under its own Russian. One
+   request is one unit of the translation counter however many lines it
+   carries, capped at READ_LINES and READ_CHARS so a request stays a page. */
+export const READ_LINES = 12;
+export const READ_CHARS = 3600;
+export const SYSTEM_READ = `You translate Russian news text into English for someone learning Russian. You are given numbered lines of one article. Translate each line on its own: faithfully, in plain natural English, names as they are usually written in English. Do not merge, split, drop, reorder or summarise lines, and add no comment. Reply with JSON only, no prose: {"en": ["...", "..."]}, exactly one string per numbered line, in order.`;
+export const isRead = (b) => Array.isArray(b && b.lines);
+export function checkRead(b) {
+  const lines = b.lines;
+  if (!lines.length || lines.length > READ_LINES) return `lines: 1 to ${READ_LINES}`;
+  if (!lines.every((l) => isStr(l) && l.trim())) return "lines: each a non-empty string";
+  if (lines.join("").length > READ_CHARS) return `lines: over ${READ_CHARS} characters`;
+  return null;
+}
+export function validateRead(raw, n) {
+  if (!raw || typeof raw !== "object" || !Array.isArray(raw.en)) return { ok: false, errors: ["en: not a list"] };
+  if (raw.en.length !== n) return { ok: false, errors: [`en: ${raw.en.length} lines for ${n}`] };
+  if (!raw.en.every((l) => isStr(l) && l.trim())) return { ok: false, errors: ["en: an empty line"] };
+  return { ok: true, value: { en: raw.en.map((l) => plain(l)) } };
+}
+
 export function translateMessage(b) {
+  if (isRead(b)) return b.lines.map((l, k) => `${k + 1}. ${String(l).trim()}`).join("\n");
   const from = direction(b);
   return `Transcript: ${String(b[from] || "").trim()}`;
 }

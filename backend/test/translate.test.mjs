@@ -8,7 +8,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { validateTranslate, translateMessage, SYSTEM_TRANSLATE, SYSTEM_TRANSLATE_EN } from "../src/translate.js";
+import { validateTranslate, translateMessage, SYSTEM_TRANSLATE, SYSTEM_TRANSLATE_EN, validateRead, checkRead, READ_LINES } from "../src/translate.js";
 import { handle } from "../src/index.js";
 
 const TOKEN = "test-app-token-0123456789";
@@ -111,4 +111,25 @@ test("it counts against the feedback cap", async () => {
   assert.equal((await handle(req({ ru: "чай" }, auth), e, { fetch: up.fetch })).status, 200);
   const second = await handle(req({ ru: "чай" }, auth), e, { fetch: up.fetch });
   assert.equal(second.status, 429);
+});
+
+test("an article's lines come back one English line each, or not at all", async () => {
+  assert.equal(checkRead({ lines: [] }) !== null, true);
+  assert.equal(checkRead({ lines: Array.from({ length: READ_LINES + 1 }, () => "а") }) !== null, true);
+  assert.equal(checkRead({ lines: ["Первая строка.", "Вторая."] }), null);
+  assert.equal(validateRead({ en: ["One."] }, 2).ok, false);          // a line dropped
+  assert.equal(validateRead({ en: ["One.", ""] }, 2).ok, false);
+  assert.deepEqual(validateRead({ en: ["One.", "Two."] }, 2).value, { en: ["One.", "Two."] });
+  assert.equal(translateMessage({ lines: ["Раз.", "Два."] }), "1. Раз.\n2. Два.");
+  const up = upstream(['{"en":["First line.","Second."]}']);
+  const e = env();
+  const res = await handle(req({ lines: ["Первая строка.", "Вторая."] }, auth), e, { fetch: up.fetch, now: () => new Date("2026-12-01T10:00:00Z") });
+  const out = await res.json();
+  assert.equal(res.status, 200);
+  assert.deepEqual(out.en, ["First line.", "Second."]);
+  assert.match(JSON.stringify(up.calls[0].system), /numbered lines/);
+  // A refused shape is a 400, and costs nothing upstream.
+  const bad = await handle(req({ lines: [""] }, auth), e, { fetch: up.fetch, now: () => new Date("2026-12-01T10:00:00Z") });
+  assert.equal(bad.status, 400);
+  assert.equal(up.calls.length, 1);
 });

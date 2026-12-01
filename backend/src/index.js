@@ -23,7 +23,8 @@ import { validate, extractJson } from "./schema.js";
 import { SYSTEM, userMessage, RETRY_NUDGE } from "./prompt.js";
 import { SYSTEM_TALK, talkMessage, validateTalk, SYSTEM_HINT, hintMessage, validateHint,
          SYSTEM_REVIEW, reviewMessage, validateReview } from "./talk.js";
-import { SYSTEM_TRANSLATE, SYSTEM_TRANSLATE_EN, translateMessage, validateTranslate, direction } from "./translate.js";
+import { SYSTEM_TRANSLATE, SYSTEM_TRANSLATE_EN, translateMessage, validateTranslate, direction,
+         SYSTEM_READ, isRead, checkRead, validateRead } from "./translate.js";
 import { SYSTEM_EXPLAIN, explainMessage, validateExplain } from "./explain.js";
 import { SYSTEM_ASK, SYSTEM_APP, askMessage, checkAsk, validateAsk } from "./ask.js";
 import { SYSTEM_TUTOR, tutorMessage, validateTutor } from "./tutor.js";
@@ -286,14 +287,19 @@ const ROUTES = {
   "/v1/translate": {
     kind: "translate", counter: "count", cap: (env) => parseInt(env.DAILY_CAP, 10) || DEFAULT_CAP,
     maxTokens: 300, system: SYSTEM_TRANSLATE,
-    check: (b) => ((typeof b.ru === "string" && b.ru.trim()) || (typeof b.en === "string" && b.en.trim())
-      ? null : "ru or en is required"),
+    check: (b) => (isRead(b) ? checkRead(b)
+      : (typeof b.ru === "string" && b.ru.trim()) || (typeof b.en === "string" && b.en.trim())
+        ? null : "ru or en is required"),
     message: (b) => translateMessage(b),
     validate: (parsed) => validateTranslate(parsed, "en"),
     capMessage: (cap) => `Daily limit of ${cap} reached; resets at 00:00 UTC.`,
     /* The other way round (2026-09-23): English in, Russian out, for the
        Russian speaker on the other side of the phone. Same counter. */
-    variant: (b) => (direction(b) === "en" ? {
+    /* A few lines of an article, each read into English (translate.js
+       SYSTEM_READ, the news reader). Same counter: one request, one unit. */
+    variant: (b) => (isRead(b) ? {
+      system: SYSTEM_READ, maxTokens: 2600, validate: (parsed) => validateRead(parsed, b.lines.length),
+    } : direction(b) === "en" ? {
       system: SYSTEM_TRANSLATE_EN, validate: (parsed) => validateTranslate(parsed, "ru"),
     } : null),
   },

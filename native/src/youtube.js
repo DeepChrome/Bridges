@@ -144,13 +144,17 @@ const page = (videoId, captions) => `<!doctype html>
     var stage = document.getElementById("stage");
     if (stage) stage.style.top = stage.style.bottom = (wantCaptions ? 0 : -${CROP}) + "px";
   }
+  /* The captions' language: the video's own Russian, or YouTube's translation
+     of it into English (a news video, which has no transcript of ours). */
+  var wantLang = "ru";
   function applyCaptions() {
     cropStage();
     if (!player || !player.setOption) return;
     try {
       if (wantCaptions) {
         if (player.loadModule) player.loadModule("captions");
-        player.setOption("captions", "track", { languageCode: "ru" });
+        player.setOption("captions", "track", wantLang === "ru" ? { languageCode: "ru" }
+          : { languageCode: "ru", translationLanguage: { languageCode: wantLang } });
       } else {
         player.setOption("captions", "track", {});
         if (player.unloadModule) player.unloadModule("captions");
@@ -279,6 +283,7 @@ const page = (videoId, captions) => `<!doctype html>
     pace = null;
     if (player && player.setPlaybackRate) player.setPlaybackRate(rate);
   };
+  window.brCaptionLang = function (lang) { wantLang = lang === "en" ? "en" : "ru"; if (wantCaptions) applyCaptions(); };
   /* Captions on or off from the app's settings cog. */
   window.brCaptions = function (on) {
     wantCaptions = !!on;
@@ -370,6 +375,11 @@ export const YouTube = forwardRef(function YouTube(
       if (!web.current) return;
       if (!isReady.current) { queuedCc.current = !!on; return; }
       web.current.injectJavaScript(`window.brCaptions(${on ? "true" : "false"}); true;`);
+    },
+    /* The captions in Russian, or in YouTube's English translation of them. */
+    captionLang(lang) {
+      if (!web.current || !isReady.current) return;
+      web.current.injectJavaScript(`window.brCaptionLang(${JSON.stringify(lang)}); true;`);
     },
     /* To a moment, as the scrubber asks, without changing play or pause. */
     seekTo(ms) {

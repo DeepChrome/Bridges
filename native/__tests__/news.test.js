@@ -1,10 +1,28 @@
 /* Immerse → News (core/news.js, screens/News.js): the feeds are read live, so
    the test feeds the screen two outlets' XML and reads what it draws. */
 import React from "react";
-import { Linking } from "react-native";
 import { render, screen, fireEvent, act, waitFor } from "@testing-library/react-native";
 import { News, resetNews } from "../src/screens/News";
-import { parseFeed, mergeNews, checkNews, plain, clip, ago, NEWS_SOURCES } from "@core/news";
+import { Article } from "../src/screens/Article";
+import { parseFeed, mergeNews, checkNews, plain, clip, ago, extractArticle, sentencesOf, NEWS_SOURCES } from "@core/news";
+
+jest.mock("../src/lib/feedback", () => ({
+  ...jest.requireActual("../src/lib/feedback"),
+  config: () => ({ url: "https://w.example/v1/translate", base: "https://w.example", token: "t" }),
+  translateLines: jest.fn(async (lines) => ({ ok: true, en: lines.map((l, k) => `EN ${k}: ${l.length}`) })),
+}));
+// A voice that is still speaking, so the line being read stays the line being read.
+jest.mock("../src/audio", () => ({
+  ...jest.requireActual("../src/audio"),
+  speakLine: jest.fn(() => new Promise(() => {})),
+}));
+const nav = { navigate: jest.fn() };
+const PAGE = `<html><head><title>x</title><script>var a = "<p>не текст, а код, которого здесь быть не должно вовсе</p>";</script></head><body>
+  <nav><p>Меню сайта, которое не является текстом статьи вообще</p></nav>
+  <article><h1>Заголовок статьи</h1>
+  <p>Первое предложение статьи о событиях. Второе предложение идёт сразу за ним!</p>
+  <p>Нажмите, чтобы скопировать ссылку в буфер обмена вашего устройства</p>
+  <p>Третье предложение начинает новый абзац текста. В. Путин сказал об этом вчера.</p></article></body></html>`;
 
 const RSS = (title, link, when) => `<rss><channel><title>Feed</title>
   <item><title><![CDATA[${title}]]></title><description><![CDATA[<p>Первое предложение. Второе &laquo;слово&raquo;.</p>]]></description>
@@ -33,8 +51,7 @@ it("reads RSS and Atom, and keeps only what is an item", () => {
   expect(merged.filter((x) => x.source === "tass").length).toBe(8);
 });
 
-it("draws both kinds, says which is which, filters, and opens the outlet", async () => {
-  const open = jest.spyOn(Linking, "openURL").mockResolvedValue(true);
+it("draws both kinds, says which is which, filters, and opens a row in the app", async () => {
   global.fetch = jest.fn(async (url) => {
     const src = NEWS_SOURCES.find((s) => s.url === url);
     const body = src.id === "bbc" ? RSS("Новость дня", "https://bbc.example/a", "Tue, 01 Dec 2026 09:00:00 GMT")
@@ -42,17 +59,70 @@ it("draws both kinds, says which is which, filters, and opens the outlet", async
       : src.id === "kremlin-video" ? ATOM : null;
     return body ? { ok: true, text: async () => body } : { ok: false, text: async () => "" };
   });
-  await render(<News />);
+  await render(<News navigation={nav} />);
   await waitFor(() => expect(screen.getByTestId("news-bbc")).toBeTruthy());
   expect(screen.getByTestId("news-tass")).toBeTruthy();
   expect(screen.getByTestId("news-kremlin-video")).toBeTruthy();
   expect(screen.getAllByTestId("news-kind-state").length).toBe(2);
   expect(screen.getAllByTestId("news-kind-independent").length).toBe(1);
+  // An article opens in the reader, a video in the player.
+  await act(async () => { fireEvent.press(screen.getByTestId("news-open-bbc")); });
+  expect(nav.navigate).toHaveBeenCalledWith("Article", expect.objectContaining({ item: expect.objectContaining({ link: "https://bbc.example/a?a=1&b=2" }) }));
+  await act(async () => { fireEvent.press(screen.getByTestId("news-open-kremlin-video")); });
+  expect(nav.navigate).toHaveBeenCalledWith("NewsVideo", expect.objectContaining({ item: expect.objectContaining({ videoId: "abc123XYZ_-" }) }));
+  // Whose: independent only. What: videos only, which leaves the Kremlin's out too.
+  await act(async () => { fireEvent.press(screen.getByTestId("news-kind")); });
   await act(async () => { fireEvent.press(screen.getByTestId("news-filter-independent")); });
   expect(screen.queryByTestId("news-tass")).toBeNull();
   expect(screen.getByTestId("news-bbc")).toBeTruthy();
-  await act(async () => { fireEvent.press(screen.getByTestId("news-open-bbc")); });
-  expect(open).toHaveBeenCalledWith("https://bbc.example/a?a=1&b=2");
+  await act(async () => { fireEvent.press(screen.getByTestId("news-kind")); });
+  await act(async () => { fireEvent.press(screen.getByTestId("news-filter-all")); });
+  await act(async () => { fireEvent.press(screen.getByTestId("news-type")); });
+  await act(async () => { fireEvent.press(screen.getByTestId("news-type-video")); });
+  expect(screen.queryByTestId("news-bbc")).toBeNull();
+  expect(screen.getByTestId("news-kremlin-video")).toBeTruthy();
+});
+
+it("lifts an article's prose out of its page, a sentence at a time", () => {
+  const a = extractArticle(PAGE);
+  expect(a.title).toBe("Заголовок статьи");
+  // The script, the menu and the page's own furniture are not the article.
+  expect(a.paragraphs.length).toBe(2);
+  expect(a.paragraphs[0]).toMatch(/^Первое предложение/);
+  const s = a.paragraphs.flatMap(sentencesOf);
+  expect(s).toEqual(["Первое предложение статьи о событиях.", "Второе предложение идёт сразу за ним!",
+    "Третье предложение начинает новый абзац текста.", "В. Путин сказал об этом вчера."]);
+  // Prose set in classed blocks (RIA) is read when there are no paragraphs.
+  const ria = extractArticle(`<div class="article__text">Первый блок текста статьи, достаточно длинный для абзаца.</div><div class="article__text">Второй блок текста статьи, тоже достаточно длинный.</div>`);
+  expect(ria.paragraphs.length).toBe(2);
+});
+
+it("reads an article in the app: its lines, English under them, and the line being read", async () => {
+  const { translateLines } = require("../src/lib/feedback");
+  global.fetch = jest.fn(async () => ({ ok: true, text: async () => PAGE }));
+  const item = { title: "Заголовок статьи", link: "https://bbc.example/a", name: "BBC", kind: "independent", summary: "Кратко." };
+  await render(<Article route={{ params: { item } }} navigation={nav} />);
+  await waitFor(() => expect(screen.getByTestId("article-line-3")).toBeTruthy());
+  expect(screen.queryByTestId("article-line-4")).toBeNull();
+  expect(screen.queryByTestId("article-en-0")).toBeNull();
+  await act(async () => { fireEvent.press(screen.getByTestId("article-en")); });
+  await waitFor(() => expect(screen.getByTestId("article-en-0")).toBeTruthy());
+  expect(translateLines).toHaveBeenCalledTimes(1);
+  expect(translateLines.mock.calls[0][0].length).toBe(4);
+  expect(screen.getByTestId("article-en-note")).toHaveTextContent("Machine translation");
+  // Listen: the first line is the one being read, tinted.
+  await act(async () => { fireEvent.press(screen.getByTestId("article-listen")); });
+  const flat = (node) => [].concat(node.props.style || []).reduce((a, s) => ({ ...a, ...(s || {}) }), {});
+  await waitFor(() => expect(flat(screen.getByTestId("article-line-0")).backgroundColor).not.toBe("transparent"));
+  await act(async () => { fireEvent.press(screen.getByTestId("article-listen")); });
+});
+
+it("a page that gives up no text shows the summary and says where the rest is", async () => {
+  global.fetch = jest.fn(async () => ({ ok: true, text: async () => "<html><body><div id=app></div></body></html>" }));
+  const item = { title: "Заголовок", link: "https://tass.example/a", name: "ТАСС", kind: "state", summary: "Краткое изложение новости." };
+  await render(<Article route={{ params: { item } }} navigation={nav} />);
+  await waitFor(() => expect(screen.getByTestId("article-unread")).toBeTruthy());
+  expect(screen.getByTestId("article-line-0")).toBeTruthy();
 });
 
 it("says so when nothing could be fetched", async () => {

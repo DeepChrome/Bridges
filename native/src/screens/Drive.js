@@ -402,7 +402,8 @@ export function DriveList({ navigation, route }) {
      each; a chapter is its own screen, pushed, so Back returns to the list. */
   const chapter = at.chapter || null, film = at.film || null;
   useEffect(() => {
-    const title = chapter ? ((STAGES[chapter - 1] || {}).title || `Chapter ${chapter}`) : film ? (FILMS[film] || {}).title : null;
+    // Short: six header buttons leave a title room for about nine letters.
+    const title = chapter ? `Chapter ${chapter}` : film ? (FILMS[film] || {}).title : null;
     if (title && navigation.setOptions) navigation.setOptions({ title });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chapter, film]);

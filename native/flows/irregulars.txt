@@ -20,17 +20,17 @@ shot:s03-question
 tap:^Show choices$
 wait:2
 shot:s04-choices
-tap:^Home
+# Pick a wrong option by eye (tapxy) to see the verdict and its rule tag.
+# Home leaves the drill open under the Practice tab: the back arrow leaves it.
+tapxy:74 202
 wait:2
 
-tap:^(Practice|Drill)$
-wait:2
 tap:^Drive$
 wait:3
-shot:s05-drive-list
 tap:^Words$
 wait:2
-tap:^Episode 1
+# The first episode row, then Feedback: the Reveal answer key, every key on screen.
+tapxy:540 1190
 wait:3
 tap:^Feedback$
 wait:2

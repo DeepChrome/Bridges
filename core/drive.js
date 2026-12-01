@@ -274,6 +274,34 @@ export const buildable = (ru, max = 10) => {
   return n >= 2 && n <= max;
 };
 
+/* **A sentence worth driving** (the owner, 2026-12-01: "really lazy stuff and
+   sentences being the focus… blended sentences between multiple parties. Or
+   complex sentences. Focus on what's important for the learner. Useful
+   phrases. Common words. Digestible"). One short thing one person says: two
+   to `max` words, one sentence, at most one comma, no dialogue dash, no
+   figure or Latin, and no word said twice — «Нет, он не капитан, он
+   профессор» is a question's answer and its correction run together, and the
+   repeated word is how that shows. */
+export const DIGEST_WORDS = 7;
+export function digestible(ru, max = DIGEST_WORDS) {
+  const text = String(ru || "").replace(/[̀́]/g, "").trim();
+  if (!text || /[0-9A-Za-z:;«»"]/.test(text)) return false;
+  if (/(^|\s)[—–-](\s|$)/.test(text)) return false;
+  if ((text.match(/,/g) || []).length > 1) return false;
+  if (/[.!?…]\s*[А-Яа-яЁё]/.test(text)) return false;
+  // A name: a capital inside the sentence, or the corpus's Tom and Mary at its head.
+  if (/\s[А-ЯЁ]/.test(text) || /^(Том|Мэри)[а-яё]*[\s,]/.test(text)) return false;
+  const words = text.split(/\s+/).map(bareTok).filter(Boolean);
+  if (words.length < 2 || words.length > max) return false;
+  return new Set(words.map((w) => w.replace(/ё/g, "е"))).size === words.length;
+}
+/* The daily drive's block: how many sentences come from the cards under
+   review, from the chapter being worked on, and from just ahead. A sentence
+   driven in the last DRIVE_FRESH_DAYS is not offered again while others are. */
+export const DAILY = { review: 2, current: 2, fresh: 1 };
+export const DRIVE_FRESH_DAYS = 4;
+export const DRIVE_HEARD_KEPT = 400;
+
 /* Everything a sentence drive says that is not already a pool sentence: the
    pieces of each buildable video line (with the unit whose video it is), and a
    film's key lines and their pieces. What the audio tools buy and pack. */

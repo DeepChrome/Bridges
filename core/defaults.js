@@ -73,6 +73,8 @@ export const DEFAULTS = {
   drivePrefs: {},
   // Drive episodes heard to the end: episode number -> day.
   driveDone: {},
+  // Sentences a drive has said, and the day: tomorrow's drive passes them over.
+  driveHeard: {},
   /* The last wrong answers, newest first, as { kind, prompt, answer, said, at }
      (Run.js): what the tutor is handed so "drill me on what I get wrong" has
      something to go on. Capped at MISSES_KEPT. */

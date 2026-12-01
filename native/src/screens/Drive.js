@@ -48,7 +48,7 @@ import { useTheme, type as T, radius } from "../theme";
 import { Screen, Text, Muted, Btn, Sheet, SectionLabel, List,
          ToggleRow, Row, RowText, Thumb, Lift, Bubble, MicNote, OptionRow, SegmentTabs } from "../ui";
 import { useHeaderOptions } from "../headermenu";
-import { L, IX, SPEECH, STAGES, rankOf, videoLines, isLowPriority } from "../data";
+import { L, IX, SPEECH, STAGES, rankOf, videoLines, isLowPriority, routePosition } from "../data";
 import { Linked, useWords } from "../words";
 import { FILMS, partsOf } from "../films";
 import { troubleWords } from "../studycards";
@@ -58,7 +58,7 @@ import { useRecognizer, LANG, LANG_EN } from "../speech";
 import { compare } from "@core/compare";
 import { sayPassed, closestTranscript } from "@core/speech";
 import { useRemote } from "../remote";
-import { driveScript, sentenceDrive, sentenceParts, buildable, driveLength, drivePrefs, buildEpisodes, focusScript, focusTables,
+import { driveScript, sentenceDrive, sentenceParts, digestible, DAILY, DRIVE_FRESH_DAYS, DRIVE_HEARD_KEPT, driveLength, drivePrefs, buildEpisodes, focusScript, focusTables,
          focusTableName, parseCommand, COMMANDS, FOCUS, COMMAND_WORDS, SLEEP_MINUTES,
          DRIVE_OPTIONS, REVIEW_GROUPS, VIDEO_SENTENCES, FEEDBACK_TRIES } from "@core/drive";
 import { cardFor, familiarity } from "@core/scheduler";
@@ -163,22 +163,82 @@ const rarity = (ru) => Math.max(0, ...(String(ru).match(CYRILLIC) || []).map((to
    piece is a bought clip, and one whose chapter pack has not been fetched yet
    answers "no" today and "yes" tomorrow, while these lists are built once.
    Opening a drive asks for its packs (warmClips). */
-const usableLines = (u) => videoLines(u).filter((l) => l.en && buildable(l.ru));
+/* **The lines a drive may build towards** (the owner, 2026-12-01: "focus a
+   little better on selecting common words… Useful phrases. Common words.
+   Digestible"): a video's line or a pool sentence that is one short thing one
+   person says (core/drive.js digestible) and is made only of words the course
+   studies, none rarer than COMMON_MAX. «А тут такос и начос» is a line its
+   video says and not one a learner needs. Each knows the chapter it belongs
+   to and how rare its rarest word is. Built once. */
+export const COMMON_MAX = 2500;
+let LINES = null;
+export function driveLines() {
+  if (LINES) return LINES;
+  LINES = [];
+  const seen = new Set();
+  const add = (ru, en, video, chapter, unit, t) => {
+    if (!ru || !en || seen.has(fold(ru)) || !digestible(ru)) return;
+    const rare = rarity(ru);
+    if (rare > COMMON_MAX) return;
+    seen.add(fold(ru));
+    const idxs = [...new Set((String(ru).match(CYRILLIC) || []).map((tok) => (IX[fold(tok)] || [])[0]).filter((i) => i !== undefined))];
+    LINES.push({ ru, en, video, chapter, unit, t: t || 0, rare, idxs });
+  };
+  STAGES.forEach((s, k) => {
+    for (const u of [s.core].concat(s.branches)) {
+      for (const l of videoLines(u)) add(l.ru, l.en, true, k + 1, u.id, l.t);
+    }
+  });
+  STAGES.forEach((s, k) => {
+    for (const u of [s.core].concat(s.branches)) {
+      for (const r of (SPEECH.speak[u.id] || []).concat(SPEECH.listen[u.id] || [])) {
+        const row = SPEECH.rows[r];
+        if (row) add(row[0], row[1], false, k + 1, u.id, 0);
+      }
+    }
+  });
+  return LINES;
+}
+// Commonest words first, then the shorter line.
+const easier = (a, b) => (a.rare - b.rare) || (a.ru.length - b.ru.length);
+/* A few lines that are not the same line again: a pool holds «Я читаю книгу»
+   six ways, and four of them is not a drive. One line for each rarest word
+   (`rare` is that word's lemma), and none a word apart from one chosen. */
+const wordsIn = (ru) => new Set((String(ru).match(CYRILLIC) || []).map((w) => fold(w)));
+const nearCopy = (a, b) => {
+  const x = wordsIn(a), y = wordsIn(b);
+  let shared = 0; for (const w of x) if (y.has(w)) shared++;
+  return shared >= Math.max(x.size, y.size) - 1;
+};
+function varied(lines, n, chosen = []) {
+  const out = [];
+  for (const l of lines) {
+    if (out.length >= n) break;
+    const all = chosen.concat(out);
+    // Two lines a rarest word at most: a unit's own word may lead more than one.
+    if (all.filter((c) => c.rare === l.rare).length >= 2 || all.some((c) => nearCopy(c.ru, l.ru))) continue;
+    out.push(l);
+  }
+  return out;
+}
 
 let SENTENCE_EPISODES = null;
 export function sentenceEpisodes() {
   if (SENTENCE_EPISODES) return SENTENCE_EPISODES;
   const out = [];
+  const all = driveLines();
   STAGES.forEach((s, k) => {
     for (const u of [s.core].concat(s.branches)) {
-      // Of the video's lines, the ones made of the commonest words (the
-      // owner, 2026-11-30: "focus on the most common words"), in its order.
-      const lines = usableLines(u).sort((a, b) => rarity(a.ru) - rarity(b.ru)).slice(0, VIDEO_SENTENCES)
-        .sort((a, b) => a.t - b.t);
+      /* The video's own lines first, in its order; a unit whose video says
+         too few good ones is made up from its pool, easiest first. */
+      const mine = all.filter((l) => l.unit === u.id);
+      const video = varied(mine.filter((l) => l.video).sort(easier), VIDEO_SENTENCES);
+      const pool = varied(mine.filter((l) => !l.video).sort(easier), Math.max(0, VIDEO_SENTENCES - video.length), video);
+      const lines = video.sort((a, b) => a.t - b.t).concat(pool);
       const parts = sentenceParts(lines);
       parts.forEach((ls, p) => out.push({
-        id: `v:${u.id}:${p + 1}`, sentences: true, chapter: k + 1, title: u.name, video: u.v.title,
-        videoId: u.v.id, part: p + 1, parts: parts.length, targets: ls.map(targetOf),
+        id: `v:${u.id}:${p + 1}`, sentences: true, chapter: k + 1, title: u.name, video: u.v ? u.v.title : "",
+        videoId: u.v ? u.v.id : null, part: p + 1, parts: parts.length, targets: ls.map(targetOf),
       }));
     }
   });
@@ -193,35 +253,36 @@ export function sentenceEpisodes() {
   return (SENTENCE_EPISODES = out);
 }
 
-/* **Your cards** (the owner, 2026-11-30: *"a personal mode… focused on the
-   current flashcards for the learner"*): a sentence drive made for the cards
-   the review holds right now — the most overdue first, then the weakest. A
-   sentence card with a recording is a target as it stands; a word card
-   brings a sentence that uses it, a video's line before a pool sentence
-   (a video line has its pieces recorded), short and common first. The card's
-   word is taught before any other word of its sentence. */
-export const PERSONAL_SENTENCES = 5;
+/* **Today** (the owner, 2026-12-01: "it's the same exact options as
+   yesterday. Each day should be somewhat similar to the flashcard reviews
+   where it has some review concept, some current chapter work and some novel
+   items to help build more… different avenues to learn the same material at a
+   pace appropriate to the learner and curated for the learner"). A block is
+   DAILY's mix:
+
+     review   a sentence for a card the review holds now, most overdue first,
+              then weakest (a sentence card as it stands; a word card brings
+              a line that uses it, and is taught first);
+     current  a line of the chapter being worked on, made of words already met;
+     fresh    a line from here or the next chapter with one or two words not
+              yet met, the commonest such word first.
+
+   A sentence driven in the last DRIVE_FRESH_DAYS (st.driveHeard) is passed
+   over while there are others, which is what makes tomorrow's drive not
+   today's. Short of a bucket, the block is made up from the others. */
 // Cards looked at for a sentence: wide, since many cards have no short one.
 const PERSONAL_SCAN = 400;
-let LINE_INDEX = null;                    // lemma index → [{ ru, en, video }]
+export const PERSONAL_SENTENCES = DAILY.review + DAILY.current + DAILY.fresh;
+let LINE_INDEX = null;                    // lemma index → lines, easiest first
 const lineIndex = () => {
   if (LINE_INDEX) return LINE_INDEX;
   LINE_INDEX = new Map();
-  const seen = new Set();
-  const add = (ru, en, video) => {
-    if (!ru || !en || seen.has(ru) || !buildable(ru, 8)) return;
-    seen.add(ru);
-    const line = { ru, en, video, rare: rarity(ru) };
-    for (const tok of new Set(String(ru).match(CYRILLIC) || [])) {
-      const i = (IX[fold(tok)] || [])[0];
-      if (i === undefined) continue;
+  for (const line of driveLines().slice().sort((a, b) => (b.video - a.video) || easier(a, b))) {
+    for (const i of line.idxs) {
       if (!LINE_INDEX.has(i)) LINE_INDEX.set(i, []);
       LINE_INDEX.get(i).push(line);
     }
-  };
-  STAGES.forEach((s) => { for (const u of [s.core].concat(s.branches)) for (const l of usableLines(u)) add(l.ru, l.en, true); });
-  for (const row of SPEECH.rows || []) add(row[0], row[1], false);
-  for (const list of LINE_INDEX.values()) list.sort((a, b) => (b.video - a.video) || (a.rare - b.rare) || (a.ru.length - b.ru.length));
+  }
   return LINE_INDEX;
 };
 let ROW_OF = null;
@@ -232,35 +293,71 @@ const rowOf = (ru) => {
 
 export function personalTargets(st, now = Date.now(), skip = null) {
   const seen = st.seen || {};
-  const aside = st.lowPriority || {};
+  const heard = st.driveHeard || {};
+  const day = today();
+  const used = new Set(skip || []);
+  const blocked = (ru) => used.has(ru) || isLowPriority(st, ru);
+  const stale = (ru) => typeof heard[ru] === "number" && day - heard[ru] < DRIVE_FRESH_DAYS;
+  const out = [];
+  // One sentence for each rarest word in a block, and none a word apart from another.
+  const clash = (ru) => { const r = rarity(ru); return out.some((x) => x.rare === r || nearCopy(x.ru, ru)); };
+  const take = (target, from) => { used.add(target.ru); out.push({ ...target, from, rare: rarity(target.ru) }); };
+  const met = (i) => !!(L[i] && seen[L[i].b]);
+
+  // Review: the cards the schedule holds now.
   const cards = [];
   for (const b in seen) {
     const card = cardFor(seen[b]);
-    if (!card || aside[b]) continue;
+    if (!card || isLowPriority(st, b)) continue;
     const due = typeof card.dueAt === "number" ? card.dueAt : Infinity;
     cards.push({ b, overdue: due <= now ? now - due : -1, score: familiarity(card, rankOf(b)) || 0 });
   }
   cards.sort((a, b) => (b.overdue - a.overdue) || (a.score - b.score));
-  // `skip`: sentences this sitting has already driven (the drive runs on).
-  const targets = [], used = new Set(skip || []);
-  for (const c of cards.slice(0, PERSONAL_SCAN)) {
-    if (targets.length >= PERSONAL_SENTENCES) break;
-    if (/\s/.test(c.b)) {
-      const row = rowOf(c.b);
-      if (row && row[1] && buildable(row[0]) && !used.has(row[0])) {
-        used.add(row[0]); targets.push(targetOf({ ru: row[0], en: row[1] }));
+  const review = (fresh) => {
+    for (const c of cards.slice(0, PERSONAL_SCAN)) {
+      if (out.filter((x) => x.from === "review").length >= DAILY.review) break;
+      if (/\s/.test(c.b)) {
+        const row = rowOf(c.b);
+        if (row && row[1] && digestible(row[0], 10) && !blocked(row[0]) && !clash(row[0]) && !(fresh && stale(row[0]))) {
+          take(targetOf({ ru: row[0], en: row[1] }), "review");
+        }
+        continue;
       }
-      continue;
+      const i = (IX[fold(c.b)] || []).find((k) => L[k] && L[k].b === c.b);
+      if (i === undefined) continue;
+      const line = (lineIndex().get(i) || []).find((l) => !blocked(l.ru) && !clash(l.ru) && !(fresh && stale(l.ru)));
+      if (!line) continue;
+      const t = targetOf(line);
+      take({ ...t, words: t.words.map((w) => (w.i === i ? { ...w, want: true } : w)) }, "review");
     }
-    const i = (IX[fold(c.b)] || []).find((k) => L[k] && L[k].b === c.b);
-    if (i === undefined) continue;
-    const line = (lineIndex().get(i) || []).find((l) => !used.has(l.ru));
-    if (!line) continue;
-    used.add(line.ru);
-    const t = targetOf(line);
-    targets.push({ ...t, words: t.words.map((w) => (w.i === i ? { ...w, want: true } : w)) });
+  };
+  review(true);
+  if (!out.length) review(false);
+
+  // The chapter being worked on, and what lies just ahead of the learner.
+  const chapter = routePosition(st).stage + 1;
+  const unmet = (l) => l.idxs.filter((i) => !met(i));
+  const pick = (from, n, lines) => {
+    for (const fresh of [true, false]) {
+      for (const l of lines) {
+        if (out.filter((x) => x.from === from).length >= n) return;
+        if (blocked(l.ru) || clash(l.ru) || (fresh && stale(l.ru))) continue;
+        take(targetOf(l), from);
+      }
+    }
+  };
+  const all = driveLines();
+  pick("current", DAILY.current,
+    all.filter((l) => l.chapter === chapter && !unmet(l).length).sort(easier));
+  pick("fresh", DAILY.fresh,
+    all.filter((l) => l.chapter <= chapter + 1 && unmet(l).length >= 1 && unmet(l).length <= 2)
+      .sort((a, b) => (Math.min(...unmet(a)) - Math.min(...unmet(b))) || easier(a, b)));
+  // Short of a bucket (a new learner has no cards; a finished one nothing
+  // ahead): the easiest lines up to here.
+  if (out.length < PERSONAL_SENTENCES) {
+    pick("more", PERSONAL_SENTENCES - out.length, all.filter((l) => l.chapter <= chapter).sort(easier));
   }
-  return targets;
+  return out;
 }
 
 /* What a playlist id plays: an episode number, a sentence drive's id, "mine"
@@ -268,7 +365,7 @@ export function personalTargets(st, now = Date.now(), skip = null) {
 export function playlistOf(st, id) {
   if (id === "mine") {
     const targets = personalTargets(st);
-    return targets.length ? { id, sentences: true, personal: true, title: "Your cards", video: "", targets } : null;
+    return targets.length ? { id, sentences: true, personal: true, title: "Today", video: "", targets } : null;
   }
   if (/^[vf]:/.test(String(id))) return sentenceEpisodes().find((e) => e.id === id) || null;
   if (id === "studied" || id === "trouble" || /^learned:\d+$/.test(String(id))) {
@@ -490,16 +587,16 @@ export function DriveList({ navigation, route }) {
       <Screen>
         {tabs}
         <View style={{ marginTop: 16 }}><List>
+          <Row testID="drive-mine" onPress={hasMine ? () => open("mine") : undefined} disabled={!hasMine}>
+            <Thumb id="drive" tone="brand" />
+            <RowText title="Today" sub={hasMine ? "Review · your chapter · new" : "Nothing yet"} />
+          </Row>
           {nextUp ? (
-            <Row testID="drive-continue" onPress={() => open(nextUp.id)}>
-              <Thumb id="drive" tone="brand" />
-              <RowText title="Continue" sub={nextUp.film ? nextUp.video : `${nextUp.title}${nextUp.parts > 1 ? ` · ${nextUp.part}` : ""}`} />
+            <Row testID="drive-resume" onPress={() => open(nextUp.id)}>
+              <Thumb id="drive" tone="info" />
+              <RowText title="Continue the course" sub={nextUp.film ? nextUp.video : `${nextUp.title}${nextUp.parts > 1 ? ` · ${nextUp.part}` : ""}`} />
             </Row>
           ) : null}
-          <Row testID="drive-mine" onPress={hasMine ? () => open("mine") : undefined} disabled={!hasMine}>
-            <Thumb id="drive" tone="info" />
-            <RowText title="Your cards" sub={hasMine ? "Sentences for today's review" : "Study some cards first"} />
-          </Row>
         </List></View>
         <SectionLabel gap>Chapters</SectionLabel>
         <List>{chapterRows(sents, sentNext, (e) => sentMinutes[e.id], "drive-sentences-chapter")}</List>
@@ -639,15 +736,15 @@ export function DriveEpisode({ route, navigation }) {
     if (id === "mine") {
       let targets = personalTargets(st, Date.now(), driven.current);
       if (!targets.length && driven.current.size) { driven.current = new Set(); targets = personalTargets(st); }
-      base = targets.length ? { id, sentences: true, personal: true, title: "Your cards", video: "", targets } : null;
+      base = targets.length ? { id, sentences: true, personal: true, title: "Today", video: "", targets } : null;
     } else base = playlistOf(st, id);
     return base ? trimmed(st, base, prefs.mastered) : null;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, id, round, prefs.mastered]);
   const groups = useMemo(() => (list && list.groups ? withSentences(list.groups) : []), [list]);
   const script = useMemo(() => (list && list.sentences
-    // Your cards can bring a pool sentence, whose pieces were never recorded.
-    ? sentenceDrive(list.targets, list.personal ? { ...prefs, has: hasRealAudio } : prefs) : driveScript(groups, prefs)),
+    // A pool sentence's pieces may not be recorded: a piece without a clip is left out.
+    ? sentenceDrive(list.targets, { ...prefs, has: hasRealAudio }) : driveScript(groups, prefs)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [list, groups, JSON.stringify(prefs)]);
   // The packs this drive's recordings are in, asked for as it opens.
@@ -733,7 +830,15 @@ export function DriveEpisode({ route, navigation }) {
   const finish = () => {
     const mine = live.current.list;
     const episode = typeof id === "number" || !!(mine && mine.sentences);
-    if (episode) update((p) => ({ ...p, driveDone: { ...(p.driveDone || {}), [id]: today() } }));
+    /* What was driven today, so tomorrow's drive is not today's (personalTargets). */
+    const said = mine && mine.targets ? mine.targets.map((s) => s.ru) : [];
+    update((p) => {
+      const heard = { ...(p.driveHeard || {}) };
+      for (const ru of said) heard[ru] = today();
+      const kept = Object.entries(heard).sort((a, b) => b[1] - a[1]).slice(0, DRIVE_HEARD_KEPT);
+      return { ...p, driveHeard: Object.fromEntries(kept),
+               driveDone: episode ? { ...(p.driveDone || {}), [id]: today() } : (p.driveDone || {}) };
+    });
     // The next one: the next number, or the next sentence drive of the same
     // video or film (a drive towards one video does not run on into another).
     let next = null;
@@ -741,7 +846,10 @@ export function DriveEpisode({ route, navigation }) {
     else if (prefs.next && mine && mine.sentences) {
       const all = sentenceEpisodes();
       const after = all[all.findIndex((e) => e.id === id) + 1];
-      next = after && after.videoId === mine.videoId ? after.id : null;
+      // On into the next block, whatever video it works towards (the owner,
+      // 2026-12-01: "automatically continue to the next block if it completes");
+      // a film stays inside the film.
+      next = after && (after.film || null) === (mine.film || null) ? after.id : null;
     }
     focusRef.current = null; setFocus(null); setLoop(false);
     if (mine && mine.personal) {

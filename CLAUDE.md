@@ -8749,6 +8749,45 @@ From the portal (reports of 2026-11-29 and 30):
 - `docs/REVIEW-ROADMAP.md` is the proposed module-by-module review: five
   gates a module, ten modules, awaiting the owner's validation.
 
+## 30dn. Drive: a daily mix, lines worth driving, a list in two levels (2026-12-01)
+
+- **A broken tab from one line of App.js.** Two `<Stack.Screen>` on one line
+  leave the spaces between them as a text child of the navigator, and React
+  Navigation throws the moment that stack first draws: the whole Practice tab
+  was "Something broke" on Ya-d9314c115. No suite mounts the real navigator;
+  `routes.test.js` reads App.js for it now.
+- **Today** (`personalTargets` in Drive.js, id still `mine`; the owner: *"the
+  same exact options as yesterday. Each day should be… some review concept,
+  some current chapter work and some novel items"*). A block is `DAILY` (2
+  review, 2 current, 1 fresh): a sentence for a card the review holds now; a
+  line of the chapter being worked on made of words already met; a line from
+  here or the next chapter with one or two unmet words, the commonest first.
+  `st.driveHeard` (sentence → day, the newest `DRIVE_HEARD_KEPT`) is written
+  as each block ends, and a sentence driven in the last `DRIVE_FRESH_DAYS` is
+  passed over while there are others. A block never holds two sentences on
+  the same rarest word, or a word apart. A learner with no cards still gets
+  one (the chapter's easiest lines).
+- **What a drive may build towards** (`driveLines`, `digestible` in
+  core/drive.js; *"really lazy stuff… blended sentences between multiple
+  parties. Or complex sentences… Useful phrases. Common words. Digestible"*):
+  a video line or a pool sentence of two to seven words, one sentence, at most
+  one comma, no dialogue dash, no figure, no name (a capital inside it, or
+  Tatoeba's Tom and Mary), **no word said twice** (which is how a question's
+  answer run into its correction shows), every word studied and none past
+  `COMMON_MAX` (2,500). A unit's course drives are its video's lines that
+  pass, made up from its pool, at most two a rarest word (`varied`). Read the
+  dump after touching either: a jest scratch test printing
+  `sentenceEpisodes()` and three days of `personalTargets` is the instrument.
+  **A pool sentence has no bought pieces**, so it is heard whole and asked
+  whole, not built from its end (`has` is passed on every sentence drive).
+- **A finished block goes on to the next** whatever video it works towards; a
+  film stays inside the film.
+- **The Drive list is two levels**: Today, Continue the course, a row a
+  chapter (progress and minutes), Films; a chapter is `Drive` pushed with
+  `{ chapter, tab }`, a film with `{ film }`. Titled "Chapter N": six header
+  buttons leave a title about nine letters.
+- **Locked, a drive keeps playing** (emulator, Feedback on, three minutes
+  locked: item 22 of 27). What stops is the microphone.
 ## 31. Verification
 
 `node tools/smoke.js` loads the *built* `site/index.html` in jsdom and drives it: boots,

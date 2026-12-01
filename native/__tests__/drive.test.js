@@ -92,10 +92,19 @@ it("offers sentence drives towards each unit's video and each part of the film",
   expect(screen.getByTestId("drive-ru")).toHaveTextContent(first.targets[0].ru);
 });
 
-it("makes a drive of the learner's current cards: the most overdue first, each with a sentence that uses it", async () => {
-  const { personalTargets, PERSONAL_SENTENCES, playlistOf, sentenceEpisodes } = require("../src/screens/Drive");
-  expect(personalTargets(base)).toEqual([]);
-  expect(playlistOf(base, "mine")).toBeNull();
+it("makes today's drive: review from the cards, the chapter, something new, and not yesterday's again", async () => {
+  const { personalTargets, PERSONAL_SENTENCES, playlistOf, sentenceEpisodes, driveLines } = require("../src/screens/Drive");
+  const { digestible } = require("@core/drive");
+  // A learner with no cards still has a drive: the easiest lines of chapter 1.
+  const blank = personalTargets(base);
+  expect(blank.length).toBe(PERSONAL_SENTENCES);
+  expect(blank.every((s) => s.from !== "review")).toBe(true);
+  // Every line a drive may use is one short thing one person says.
+  expect(driveLines().length).toBeGreaterThan(500);
+  expect(driveLines().every((l) => digestible(l.ru) && l.en)).toBe(true);
+  expect(digestible("Нет, он не капитан, он профессор.")).toBe(false);
+  expect(digestible("Том не хочет идти в школу.")).toBe(false);
+  expect(digestible("Я не знаю.")).toBe(true);
   const now = Date.now();
   const card = (dueAt) => ({ recognise: { s: 3, d: 5, state: 2, reps: 4, lapses: 0, dueAt, lastAt: now - 5 * 86400000 } });
   // The words of chapter 1's video sentences, one of them long overdue, one set aside.
@@ -114,7 +123,18 @@ it("makes a drive of the learner's current cards: the most overdue first, each w
   expect(targets.every((s) => s.ru && s.en)).toBe(true);
   // A card set aside as low priority brings no sentence of its own.
   expect(targets.some((s) => (s.words.find((w) => w.want) || {}).b === aside)).toBe(false);
-  expect(playlistOf(st, "mine").title).toBe("Your cards");
+  expect(playlistOf(st, "mine").title).toBe("Today");
+  // The mix: cards under review first, then the chapter, then something ahead.
+  expect(targets.filter((s) => s.from === "review").length).toBeGreaterThan(0);
+  expect(targets.some((s) => s.from !== "review")).toBe(true);
+  // No two sentences of a block are a word apart, or lead on the same rarest word.
+  expect(new Set(targets.map((s) => s.rare)).size).toBe(targets.length);
+  // Tomorrow: what was driven today is passed over.
+  const { today } = require("@core/util");
+  const heard = Object.fromEntries(targets.map((s) => [s.ru, today()]));
+  const tomorrow = personalTargets({ ...st, driveHeard: heard }, now);
+  expect(tomorrow.length).toBe(PERSONAL_SENTENCES);
+  expect(tomorrow.some((s) => heard[s.ru] !== undefined)).toBe(false);
   // The drive runs on: the next round leaves out what this sitting has driven.
   const next = personalTargets(st, now, new Set(targets.map((s) => s.ru)));
   expect(next.some((s) => targets.some((x) => x.ru === s.ru))).toBe(false);
@@ -178,7 +198,7 @@ it("lists a row a chapter, and a chapter's drives one tap in", async () => {
   await screen.findByTestId("drive-sentences-chapter-1");
   expect(screen.getByTestId(`drive-sentences-chapter-${STAGES.length}`)).toBeTruthy();
   expect(screen.queryByTestId("drive-sentences-v:core1:1")).toBeNull();
-  await act(async () => { fireEvent.press(screen.getByTestId("drive-continue")); });
+  await act(async () => { fireEvent.press(screen.getByTestId("drive-resume")); });
   expect(nav.navigate).toHaveBeenCalledWith("DriveEpisode", { id: "v:core1:1" });
   await act(async () => { fireEvent.press(screen.getByTestId("drive-sentences-chapter-1")); });
   expect(nav.navigate).toHaveBeenCalledWith("Drive", { chapter: 1, tab: "sentences" });

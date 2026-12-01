@@ -136,7 +136,8 @@ describe("Immerse", () => {
   it("names the creators the first time the library opens, and again on request", async () => {
     const { CHANNELS } = require("../src/data");
     // Seven channels and the film studio whose Брат is the Films tab (2026-11-28).
-    expect(CHANNELS.length).toBe(8);
+    // Seven teaching channels, the film's studio, and seven on cybersecurity (2026-11-30).
+    expect(CHANNELS.length).toBe(15);
     expect(CHANNELS.filter((c) => c.patreon).length).toBeGreaterThanOrEqual(5);
     await withProfile(<Immerse navigation={nav} />);
     expect(await screen.findByTestId("creators-note")).toBeTruthy();

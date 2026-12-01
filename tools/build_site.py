@@ -1884,7 +1884,12 @@ def gather(lex_path, corpus_path, topics_path, n_lemmas, n_examples):
     # extremely rare forms… not test fringe use cases"). Folded form → count,
     # under the row the app opens for that spelling; core/formfreq.js reads it.
     form_freq = {}
-    for lem in heard.values():
+    # Not a subject channel's videos (cybersecurity): how a security engineer
+    # talks is not how often a learner will meet a form.
+    off_subject = {v["id"] for v in library if v.get("topic")}
+    for vid, lem in heard.items():
+        if vid in off_subject:
+            continue
         for bare, occ in lem.items():
             rows = rows_of_bare.get(bare)
             if not rows:
@@ -2065,6 +2070,8 @@ def gather(lex_path, corpus_path, topics_path, n_lemmas, n_examples):
             entry["ease"] = v["ease"]
         if v.get("cefr"):
             entry["cefr"] = v["cefr"]
+        if v.get("topic"):
+            entry["topic"] = v["topic"]    # a subject channel's video: the library's subject filter
         if v.get("upload"):
             entry["up"] = v["upload"]      # YYYYMMDD, for the library's "newest" order
         if v.get("chapters"):

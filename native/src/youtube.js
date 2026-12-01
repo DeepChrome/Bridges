@@ -97,6 +97,18 @@ const page = (videoId, captions) => `<!doctype html>
      before it exists does nothing — so the page applies the wanted state
      when the player is ready and again when playing starts. Verified against
      the real player by tools/yt_captions.mjs; run it after touching this. */
+  /* The speed the learner chose holds until they change it (the owner,
+     2026-11-30: "when I pause the video it appears to reset the playback
+     speed"). The player kept its rate through pause, resume and seek when
+     measured in a desktop browser, so what resets it on the phone was not
+     found; whatever it is, the chosen rate is put back whenever playing
+     starts, on every position report, and when the player reports another. */
+  var wantRate = 1;
+  function keepRate() {
+    try {
+      if (player && player.getPlaybackRate && player.getPlaybackRate() !== wantRate) player.setPlaybackRate(wantRate);
+    } catch (e) { /* the next report tries again */ }
+  }
   function cropStage() {
     var stage = document.getElementById("stage");
     if (stage) stage.style.top = stage.style.bottom = (wantCaptions ? 0 : -${CROP}) + "px";
@@ -146,6 +158,7 @@ const page = (videoId, captions) => `<!doctype html>
         },
         onStateChange: function (e) {
           if (e.data === YT.PlayerState.PLAYING && !wantCaptions) applyCaptions();
+          if (e.data === YT.PlayerState.PLAYING) keepRate();
           if (e.data === YT.PlayerState.ENDED) {
             post({ type: "ended" });
             /* YouTube covers a finished video with a grid of other videos.
@@ -160,7 +173,11 @@ const page = (videoId, captions) => `<!doctype html>
             post({ type: "state", playing: e.data === YT.PlayerState.PLAYING });
           }
         },
-        onPlaybackRateChange: function (e) { post({ type: "rate", rate: e.data }); },
+        onPlaybackRateChange: function (e) {
+          // Only the learner changes the speed. A rate the player took up by
+          // itself is put back (keepRate), and never reported as theirs.
+          if (e.data === wantRate) post({ type: "rate", rate: e.data }); else keepRate();
+        },
         onError: function (e) { post({ type: "error", code: e.data }); }
       }
     });
@@ -197,6 +214,7 @@ const page = (videoId, captions) => `<!doctype html>
     if (!on) return;
     ticker = setInterval(function () {
       if (!player || !player.getCurrentTime) return;
+      if (player.getPlayerState && player.getPlayerState() === YT.PlayerState.PLAYING) keepRate();
       post({ type: "time", at: Math.round(player.getCurrentTime() * 1000),
              len: player.getDuration ? Math.round(player.getDuration() * 1000) : 0 });
     }, 250);
@@ -222,6 +240,7 @@ const page = (videoId, captions) => `<!doctype html>
     else player.playVideo();
   };
   window.brRate = function (rate) {
+    wantRate = rate;
     if (player && player.setPlaybackRate) player.setPlaybackRate(rate);
   };
   /* Captions on or off from the app's settings cog. */

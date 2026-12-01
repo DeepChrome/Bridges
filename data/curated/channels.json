@@ -18,6 +18,19 @@
     { "_": "The film «Брат» (1997), which the studio itself has on YouTube in eight embeddable parts. `videos` names exactly those, in order: the channel is never listed. `film` keeps a part from ever being a unit's goal video and out of the frequency ranks the course is cut from; `cefr` is its level. Captions: parts 1 and 2 are cut from the full film's Russian track (aDaaCGZz-Ok, not embeddable; offsets 3.24 s and 621.31 s) because their own recognition is poor, and part 5's own track was detected as Ukrainian, so it is cut from the full film too (2699.16 s). A re-harvest with yt-dlp would not reproduce those three files; data/curated/films.json is the teaching content.",
       "handle": "CTBFilm", "name": "Кинокомпания СТВ", "site": "https://ctb.ru",
       "film": "brat", "cefr": "B2",
-      "videos": ["iw6cDYEd8Dw", "pbR2nGphkZM", "Nrzbk9-tumU", "36xOOiKcb8c", "4oTfFiPZCGM", "SMH7J3YUhBA", "wJ2yhlK6hG0", "PyG_xypLe4U"] }
+      "videos": ["iw6cDYEd8Dw", "pbR2nGphkZM", "Nrzbk9-tumU", "36xOOiKcb8c", "4oTfFiPZCGM", "SMH7J3YUhBA", "wJ2yhlK6hG0", "PyG_xypLe4U"] },
+    { "_": "Cybersecurity in Russian (the owner, 2026-11-30: 'get some cybersecurity videos in Russian. Ideally a lot of them. In the immerse section just like the others'). Native speakers talking to each other, not teaching: `topic` keeps a channel's videos off the course (never a unit's video, out of the frequency ranks and the form counts) and makes them findable by the subject; `cefr` is the level stated for all of them. Found by listing candidate handles with yt-dlp; a talk given in English has no Russian caption track and drops out by itself.",
+      "handle": "overbafer1", "name": "overbafer1", "max": 30, "min_sec": 180, "max_sec": 1200, "topic": "Cybersecurity", "cefr": "C1" },
+    { "handle": "SecLabNews", "name": "SecLab", "max": 30, "min_sec": 180, "max_sec": 1200, "topic": "Cybersecurity", "cefr": "C1",
+      "site": "https://www.securitylab.ru" },
+    { "handle": "CyberYozh", "name": "CyberYozh", "max": 25, "min_sec": 180, "max_sec": 1200, "topic": "Cybersecurity", "cefr": "C1" },
+    { "handle": "KasperskyRussia", "name": "Kaspersky Russia", "max": 15, "min_sec": 180, "max_sec": 1200, "topic": "Cybersecurity", "cefr": "C1",
+      "site": "https://www.kaspersky.ru" },
+    { "handle": "Standoff365", "name": "Standoff 365", "max": 12, "min_sec": 180, "max_sec": 1500, "topic": "Cybersecurity", "cefr": "C1",
+      "site": "https://standoff365.com" },
+    { "handle": "hackerdom", "name": "Хакердом", "max": 10, "min_sec": 180, "max_sec": 1500, "topic": "Cybersecurity", "cefr": "C1",
+      "site": "https://hackerdom.ru" },
+    { "handle": "OFFZONE_MOSCOW", "name": "OFFZONE", "max": 8, "min_sec": 180, "max_sec": 1500, "topic": "Cybersecurity", "cefr": "C1",
+      "site": "https://offzone.moscow" }
   ]
 }

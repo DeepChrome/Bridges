@@ -312,6 +312,8 @@ export function DrillFlow({ route, navigation }) {
   /* "Rule-breakers only" (2026-09-29) narrows the pool to the words that break
      the rules (data.js irregularWords). */
   const irregularOnly = !!prefs.irregular && IRREGULAR_DRILLS.includes(type);
+  // Top to bottom: the word to run again, or null for a new one.
+  const [sameWord, setSameWord] = useState(null);
   /* "Your words" are the words held at familiarity 40 or above
      (data.js knownPool), and nothing widens them (2026-10-08). It used to
      step along the route to the whole curriculum until a run filled, which
@@ -340,8 +342,18 @@ export function DrillFlow({ route, navigation }) {
     // The words whose skill this drill measures is weakest come up most
     // (data.js skillWeight) — the scores feeding the drills (2026-10-29).
     const skill = skillOfKind(type);
+    /* Top to bottom is one word a run (the owner, 2026-11-30: skip the word
+       suggested "like drawing a new card", and "run it back with the same
+       word" at the end): the word asked for again, else one drawn. */
+    if (type === "whole") {
+      const same = sameWord !== null ? Q.wordDrill(sameWord, "whole", { typed, n: 99 }) : [];
+      return same.length ? same
+        : Q.drillQuestions(type, 1, pool, undefined, typed, only, skill ? skillWeight(st, skill) : undefined);
+    }
     return Q.drillQuestions(type, undefined, pool, undefined, typed, only, skill ? skillWeight(st, skill) : undefined);
-  }, [type, seed, typed, only, chapters.join(","), irregularOnly, ready]);
+  }, [type, seed, typed, only, chapters.join(","), irregularOnly, ready, sameWord]);
+  const whole = type === "whole";
+  const newWord = () => { clearRun(`drill:${type}`); setSameWord(null); setResult(null); setSeed(seed + 1); };
   const mine = !chapters.length;
   const spec = DRILL_TYPES.find((d) => d.id === type);
   useAudioStopOnLeave();
@@ -389,7 +401,11 @@ export function DrillFlow({ route, navigation }) {
                 (result.helped ? ` · ${result.helped} with the table` : "")}
         score={result.score}
         passed={result.score >= DRILL_PASS}
-        onAgain={() => { setResult(null); setSeed(seed + 1); }}
+        onAgain={whole ? () => { setSameWord(steps[0].i); setResult(null); setSeed(seed + 1); }
+                       : () => { setResult(null); setSeed(seed + 1); }}
+        againLabel={whole ? "Same word" : undefined}
+        onContinue={whole ? newWord : undefined}
+        continueLabel={whole ? "New word" : undefined}
         onBack={() => navigation.goBack()}
       />
     );
@@ -400,6 +416,7 @@ export function DrillFlow({ route, navigation }) {
       <Runner
         key={seed}
         steps={steps}
+        aside={whole ? { label: "New word", onPress: newWord } : undefined}
         navigation={navigation}
         save={save}
         restore={resume.restore}

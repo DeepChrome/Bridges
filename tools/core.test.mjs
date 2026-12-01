@@ -41,7 +41,7 @@ import { LETTERS, VOWEL_PAIRS, VOWEL_CHART, TRAPS,
 import { TOPICS, checkGrammar, russianIn, topicFor } from "../core/grammar.js";
 import { wordFacts, conjugation, stemChange, nounStem, genderWhy, stressAt, irregularities, FACT_REFS } from "../core/facts.js";
 import { ENDINGS, checkEndings, rankEndings } from "../core/endings.js";
-import { quirks, QUIRK_GROUPS } from "../core/quirks.js";
+import { quirks, quirkOfForm, QUIRK_GROUPS } from "../core/quirks.js";
 import { ambiguousSpellings, spokenKey } from "./build_form_audio.mjs";
 import { sentenceLemmas, gradeAlignment, feedbackTags, nearMiss, alignmentCredit, SPEECH_SKIP_TOP,
          sayPassed, closestTranscript }
@@ -3406,6 +3406,11 @@ const COMPOSITE = new Set(["whole", "mixed", "quirks"]);
   ok(of("быть", "verb").every((id) => id !== "stem" && id !== "endings"), "quirks: «быть» has no present to conjugate");
   ok(of("читать", "verb").length === 0 && of("стол", "noun").length === 0, "quirks: a regular word has none");
   ok(of("лес", "noun").includes("locative") && of("город", "noun").includes("plural-a"), "quirks: «в лесу́», «города́»");
+  // The verdict under any answer names the rule its form shows (2026-11-29).
+  const word = (b, p) => L.find((x) => fold(x.b) === b && x.p === p);
+  ok((quirkOfForm(word("любить", "verb"), "люблю́") || {}).id === "l", "a form's quirk: «люблю́» is the added л");
+  ok(quirkOfForm(word("любить", "verb"), "лю́бишь") === null && quirkOfForm(word("стол", "noun"), "стола́") === null,
+     "a form's quirk: a plain form has none");
 }
 {
   const whole = Q.drillQuestions("whole");

@@ -126,7 +126,8 @@ def course_index(t):
 
 def load():
     t = json.loads(TRANSCRIPTS.read_text(encoding="utf-8"))
-    lib = [v for v in json.loads(VIDEOS.read_text(encoding="utf-8"))["videos"] if not v.get("film")]
+    lib = [v for v in json.loads(VIDEOS.read_text(encoding="utf-8"))["videos"]
+           if not v.get("film") and not v.get("topic")]
     return course_index(t), t["stats"], lib
 
 

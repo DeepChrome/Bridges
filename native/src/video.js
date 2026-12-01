@@ -139,6 +139,17 @@ export function searchVideos(videos, query, sort) {
    a channel harvested but not yet credited — or credited and not yet
    harvested — would put a filter on the screen that matches nothing. The
    count rides along, because "Easy Russian 147" says more than a name. */
+/* The subjects some channels share (a video's `topic`, from channels.json),
+   with how many videos each has. An id on the channel drop-down is a channel's
+   name, or this prefix and a subject's. */
+export const TOPIC_PREFIX = "topic:";
+export function topicsOf(list) {
+  const n = new Map();
+  for (const v of list) if (v.topic) n.set(v.topic, (n.get(v.topic) || 0) + 1);
+  return [...n].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+               .map(([name, count]) => ({ name, count }));
+}
+
 export function channelsOf(list) {
   const n = new Map();
   for (const v of list) if (v.ch) n.set(v.ch, (n.get(v.ch) || 0) + 1);

@@ -4,7 +4,7 @@
 
 import React from "react";
 import { render, screen, fireEvent, act } from "@testing-library/react-native";
-import { Transcript, lineAt, wordAt, soundLabel } from "../src/transcript";
+import { Transcript, lineAt, wordAt, soundLabel, FOLLOW_HOLD_MS } from "../src/transcript";
 import { transcriptOf, videos } from "../src/data";
 import { font } from "../src/theme";
 
@@ -28,17 +28,26 @@ describe("the transcript", () => {
     const onSeek = jest.fn();
     const { rerender } = await render(<Transcript lines={LINES} position={2600} onSeek={onSeek} />);
     expect(screen.getByTestId("transcript-word").props.children).toBe("мы");
-    expect(screen.getByTestId("transcript-follow").props.accessibilityState.selected).toBe(true);
-    // A finger on the list stops it following; the chip puts it back.
-    await act(async () => { fireEvent(screen.getByTestId("transcript-scroll"), "scrollBeginDrag"); });
-    expect(screen.getByTestId("transcript-follow").props.accessibilityState.selected).toBe(false);
-    await act(async () => { fireEvent.press(screen.getByTestId("transcript-follow")); });
-    expect(screen.getByTestId("transcript-follow").props.accessibilityState.selected).toBe(true);
+    // It always follows: there is no control for it (the owner, 2026-11-30).
+    expect(screen.queryByTestId("transcript-follow")).toBeNull();
     await act(async () => { fireEvent.press(screen.getByTestId("transcript-line-2")); });
     expect(onSeek).toHaveBeenCalledWith(5000);
     // The highlight moves with the position.
     await rerender(<Transcript lines={LINES} position={5100} onSeek={onSeek} />);
     expect(screen.getByTestId("transcript-word").props.children).toBe("о");
+  });
+
+  /* A scroll by hand holds the list for a few seconds, then it follows again. */
+  it("holds still for a reading finger, then follows again by itself", async () => {
+    jest.useFakeTimers();
+    try {
+      const { rerender } = await render(<Transcript lines={LINES} position={0} onSeek={jest.fn()} />);
+      await act(async () => { fireEvent(screen.getByTestId("transcript-scroll"), "scrollBeginDrag"); });
+      await rerender(<Transcript lines={LINES} position={5100} onSeek={jest.fn()} />);
+      await act(async () => { jest.advanceTimersByTime(FOLLOW_HOLD_MS + 50); });
+      // Still drawn and marking the line being said once the hold has run out.
+      expect(screen.getByTestId("transcript-word").props.children).toBe("о");
+    } finally { jest.useRealTimers(); }
   });
 
   /* The owner, 2026-10-01: "allow links to full entries for words found

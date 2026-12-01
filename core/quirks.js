@@ -213,6 +213,22 @@ function adjectiveQuirks(w, out) {
   }
 }
 
+/* The quirk a given form of the word shows, if any: what the verdict under
+   any answer names (the owner, 2026-11-29: "in the small little answer box,
+   there should be a flag for any irregulars or special rules that apply to
+   that specific answer that the user can click and review as a pop-up"). */
+export function quirkOfForm(w, form) {
+  const f = fold(form || "");
+  if (!f || !w) return null;
+  for (const k of quirks(w)) {
+    for (const c of k.cells) {
+      const forms = c.form ? [c.form] : all(c.table.rows[c.ri][c.ci]);
+      if (forms.some((x) => fold(x) === f)) return { id: k.id, label: k.label, note: k.note };
+    }
+  }
+  return null;
+}
+
 const memo = new WeakMap();
 export function quirks(w) {
   if (!w || typeof w !== "object") return [];

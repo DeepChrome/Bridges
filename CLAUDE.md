@@ -8670,6 +8670,55 @@ video. *"Completely remove all of those popups."*
 - Both probe tools lift the page out of youtube.js and pass it `SHRINK` and
   `CROP`, read from the source.
 
+## 30dm. A subject in the library, and the portal's last week (2026-11-30)
+
+The owner: *"get some cybersecurity videos in Russian. Ideally a lot of them.
+In the immerse section just like the others."*
+
+- **A channel may carry `topic`** (channels.json; with a `cefr` for all its
+  videos). Its videos are in the library like any other and **off the course
+  like a film's parts**: never a unit's video, out of the frequency ranks
+  (`off_course` in build_transcripts.py, `course_index`), out of the form
+  counts the drills weigh by (`off_subject` in build_site.py), and never one
+  of "For you". Native speakers talking shop would otherwise move what the
+  curriculum is cut from. The catalogue, the units and every older video
+  were diffed across the build: unchanged.
+- **Found by its subject**: the channel drop-down lists a subject above the
+  channels it is made of (`topicsOf`, `TOPIC_PREFIX` in video.js), and the
+  search finds it in either language (`TOPIC_WORDS` in build_videos.py).
+- **Seven channels, 86 videos with captions** of 130 listed: overbafer1,
+  SecLab, CyberYozh, Kaspersky Russia, Standoff 365, Хакердом, OFFZONE.
+  **YouTube refuses yt-dlp after about ninety videos from one address**
+  ("Sign in to confirm you're not a bot"): harvest one channel at a time and
+  come back another day for the rest; a cached video is never asked again.
+  `--channel X --out <elsewhere>` fetches without rewriting the catalogue;
+  `--no-fetch` then rebuilds it whole from the caches.
+- **Adding videos**: harvest → `build_transcripts.py --new-only` →
+  `build_videos.py` → `build_site.py` → `build_transcript_en.py` (it reads
+  the app's transcripts, so after a build) → `build_site.py` →
+  `build_video_quiz.mjs` → `build_site.py`. English cost $3.05 for 22,927
+  lines; the questions $2.16 for 46 videos before the API balance ran out,
+  so 40 security videos have no questions yet.
+
+From the portal (reports of 2026-11-29 and 30):
+
+- **The verdict names the rule the answer's form shows, on any question**
+  (`quirkOfForm` in core/quirks.js; verdict.js): the Irregulars drill's tag,
+  wherever a form of that kind is the answer.
+- **Top to bottom is one word a run**, with New word beside the count
+  (`aside` on the Runner) and, at the end, Same word or New word.
+- **The intonation re-buys can sound worse than what they replaced.** Four
+  words reported, four restored to their first clip with a person's `keep`
+  (бесплатный, выглядеть, университет, входить): the later rungs of the
+  ladder (the accented spelling, with dots) are where a word comes back
+  mispronounced. A falling pitch is not a correct word.
+- **The transcript always follows** (transcript.js): no control; a scroll by
+  hand holds it `FOLLOW_HOLD_MS`.
+- **The chosen speed holds** (youtube.js `keepRate`): put back whenever
+  playing starts, on every position report, and when the player reports
+  another. The player kept its rate through pause, resume and seek in the
+  probe, so what reset it on the phone was not found.
+
 ## 31. Verification
 
 `node tools/smoke.js` loads the *built* `site/index.html` in jsdom and drives it: boots,

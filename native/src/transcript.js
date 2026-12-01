@@ -5,10 +5,12 @@
  *
  * The shape the good players use: whole caption lines with their time, the
  * line being said lifted out of the rest and the word being said inside it
- * picked out, the list following the video — and following stops the moment
- * the learner scrolls it themselves, because a list that scrolls back out from
- * under a reading finger is a list nobody can read. "Follow" puts it back.
- * Tapping a line plays the video from there.
+ * picked out, the list following the video. It always follows (the owner,
+ * 2026-11-30: "it should always follow so just remove the control and make
+ * that default"); a finger scrolling the list holds it for FOLLOW_HOLD_MS, so
+ * the list does not scroll back out from under somebody reading, and then it
+ * goes back to the line being said by itself. Tapping a line plays the video
+ * from there.
  *
  * The position arrives from the player four times a second (youtube.js
  * `watch`), so the word lags by at most a quarter of a second. Lines are
@@ -22,6 +24,8 @@ import { Text, Muted, Chip } from "./ui";
 import { linkable } from "./words";
 
 export const PANEL_HEIGHT = 340;
+/* How long a scroll by hand keeps the list where the learner put it. */
+export const FOLLOW_HOLD_MS = 6000;
 
 const clock = (ms) => {
   const s = Math.floor(ms / 1000);
@@ -123,7 +127,15 @@ const Line = memo(function Line({ line, k, active, word, onSeek, onPlace, onWord
 /* `marks`: stops to show on their lines, each `{ at, label, done }` — `at` the
    moment the line is said. A mark sits on the last line that starts by then. */
 export function Transcript({ lines, position, onSeek, onWord, en, showEn, onToggleEn, fill, marks, onMark }) {
+  // False only for a few seconds after the learner scrolls the list by hand.
   const [follow, setFollow] = useState(true);
+  const hold = useRef(null);
+  const holdFollow = useCallback(() => {
+    if (hold.current) clearTimeout(hold.current);
+    setFollow(false);
+    hold.current = setTimeout(() => { hold.current = null; setFollow(true); }, FOLLOW_HOLD_MS);
+  }, []);
+  useEffect(() => () => { if (hold.current) clearTimeout(hold.current); }, []);
   const markOf = useMemo(() => {
     const out = new Map();
     (marks || []).forEach((m, k) => {
@@ -149,18 +161,17 @@ export function Transcript({ lines, position, onSeek, onWord, en, showEn, onTogg
   return (
     <View testID="transcript" style={fill ? { flex: 1, marginTop: 8 } : { marginTop: 12 }}>
       <View style={{ flexDirection: "row", justifyContent: "flex-end", alignItems: "center",
-                     gap: 8, marginBottom: 6 }}>
+                     gap: 8, marginBottom: en ? 6 : 0 }}>
         {/* Says where the English came from (rule 20.7's second allowance):
             a model translated YouTube's automatic captions. */}
         {en && showEn ? <Muted size={12} style={{ flex: 1 }}>Machine translation</Muted> : null}
         {en ? <Chip testID="transcript-en" on={!!showEn} label="English" onPress={onToggleEn} /> : null}
-        <Chip testID="transcript-follow" on={follow} label="Follow" onPress={() => setFollow(!follow)} />
       </View>
       {/* flexShrink so it scrolls inside its cap rather than growing to its
           content (§23); nested, since the screen around it scrolls too. */}
       <ScrollView ref={scroller} nestedScrollEnabled testID="transcript-scroll"
                   style={fill ? { flex: 1 } : { maxHeight: PANEL_HEIGHT, flexShrink: 1 }}
-                  onScrollBeginDrag={() => setFollow(false)}>
+                  onScrollBeginDrag={holdFollow} onScrollEndDrag={holdFollow}>
         {lines.map((ln, k) => (
           <Line key={k} line={ln} k={k} active={k === at} word={k === at ? word : -1}
                 onSeek={onSeek} onPlace={onPlace} onWord={onWord} mark={markOf.get(k)} onMark={onMark}

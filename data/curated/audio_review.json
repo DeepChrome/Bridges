@@ -1671,6 +1671,13 @@
      "at": "2026-11-18",
      "who": "intonation",
      "note": "rises at the end: +8.8 semitones over the lowest third, ending at 361 Hz (tools/audio_intonation.py)"
+    },
+    {
+     "verdict": "keep",
+     "id": "ad41247bb92953c4",
+     "at": "2026-11-30",
+     "who": "owner",
+     "note": "the re-bought clip was reported as bad pronunciation (portal, 2026-11-30); the first clip is kept"
     }
    ],
    "rebought": [
@@ -2395,6 +2402,13 @@
      "at": "2026-11-18",
      "who": "intonation",
      "note": "rises at the end: +8.4 semitones over the lowest third, ending at 303 Hz (tools/audio_intonation.py)"
+    },
+    {
+     "verdict": "keep",
+     "id": "377080070d157817",
+     "at": "2026-11-30",
+     "who": "owner",
+     "note": "the re-bought clip ends like «-тест» (portal, 2026-11-30); the first clip is kept"
     }
    ],
    "rebought": [

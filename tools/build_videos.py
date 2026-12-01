@@ -128,6 +128,8 @@ CEFR_RE = re.compile(r"\b([ABC][12])(\+?)\b")
 LEVEL_CEFR = {"beginner": "A1", "elementary": "A2", "intermediate": "B1",
               "upper-intermediate": "B2", "advanced": "C1"}
 CEFR_LEVEL = {code: level for level, code in LEVEL_CEFR.items()}
+# What a subject channel's videos are also found by (channels.json `topic`).
+TOPIC_WORDS = {"Cybersecurity": "cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом"}
 
 
 def cefr_of(title, level, ease):
@@ -256,6 +258,9 @@ def main():
         v["cefr"] = stated or cefr_of(v["title"], v["level"], v["ease"])
         v["kw"] = keywords(v, v["topics"], unit_name,
                            chapter_of.get(v["topics"][0]) if v["topics"] else None)
+        # A subject channel is found by its subject, in either language.
+        if v.get("topic"):
+            v["kw"] = (v["kw"] + " " + v["topic"] + " " + TOPIC_WORDS.get(v["topic"], "")).lower()
 
     # --- the video skeleton ---------------------------------------------------
     # **Each unit works towards one real video** (the owner, 2026-09-29: "the
@@ -300,7 +305,7 @@ def main():
     # A film's part is in the library and is never a unit's video: a unit works
     # towards an episode made to be followed at its level, and the film has a
     # module of its own (data/curated/films.json).
-    films = {v["id"] for v in rows if v.get("film")}
+    films = {v["id"] for v in rows if v.get("film") or v.get("topic")}
     named = sorted(films & (set(goal.values()) | set(lesson.values())))
     if named:
         sys.exit(f"skeleton.json names a film part as a unit's video: {', '.join(named)}")
@@ -360,8 +365,11 @@ def main():
                          "level": v["level"], "ease": v["ease"], "cefr": v.get("cefr"),
                          "upload": v.get("upload"),
                          "chapters": (v.get("chapters") or [])[:12]},
-                        **({"film": v["film"]} if v.get("film") else {}))
-                   for v in rows if heard.get(v["id"])],
+                        **({"film": v["film"]} if v.get("film") else {}),
+                        **({"topic": v["topic"]} if v.get("topic") else {}))
+                   # ...and its details: a video whose metadata never arrived has no
+                   # upload date, and often no length, to list it by.
+                   for v in rows if heard.get(v["id"]) and v.get("upload")],
     }
     args.out.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
 

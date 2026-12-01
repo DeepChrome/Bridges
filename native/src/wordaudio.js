@@ -21,10 +21,10 @@ export const PACKS = [
   {"id":"ch5-e28579336a","label":"ch5","chapter":5,"bytes":16614130,"count":2736},
   {"id":"ch6-4b74f49603","label":"ch6","chapter":6,"bytes":12971808,"count":2112},
   {"id":"ch7-489f948bee","label":"ch7","chapter":7,"bytes":13844360,"count":2322},
-  {"id":"ch8-862e16372e","label":"ch8","chapter":8,"bytes":11108846,"count":1768},
+  {"id":"ch8-20199cfded","label":"ch8","chapter":8,"bytes":11096786,"count":1767},
   {"id":"ch9-2824c06f2b","label":"ch9","chapter":9,"bytes":7699952,"count":1283},
   {"id":"ch10-271e4a732a","label":"ch10","chapter":10,"bytes":6643970,"count":1114},
-  {"id":"more1-935524892a","label":"more1","chapter":null,"bytes":14346432,"count":3200},
+  {"id":"more1-0c5661da87","label":"more1","chapter":null,"bytes":14357820,"count":3201},
 ];
 
 export const WORD_CLIPS = {
@@ -10349,7 +10349,7 @@ export const WORD_CLIPS = {
   "я вспоминаю свой выпускной бал ...": [4, "s-e83b9b739fd6"],
   "я встаю обычно в 7 утра.": [0, "s-8e1b1c66a7bd"],
   "я вступил в партию 'яблоко' после ее поражения на выборах 2003 года.": [7, "s-bb5d00de6f47"],
-  "я входила в состав официальной делегации.": [5, "s-ec2b7eea4db4"],
+  "я входила в состав официальной делегации.": [8, "s-ec2b7eea4db4"],
   "я вчера пошел в парк.": [0, "s-d485fe75012f"],
   "я выгляжу помолодевшей, меньше морщин, гладкая кожа.": require("../assets/words/s-fe9301413ba5.mp3"),
   "я выпью обычного томатного сока.": require("../assets/words/s-da054bdfc4c3.mp3"),

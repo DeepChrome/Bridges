@@ -13,7 +13,8 @@ import { libraryState, setLibraryState, watchHistory } from "../immerse";
 import { today } from "@core/util";
 import { familiarity, cardFor } from "@core/scheduler";
 import { talkLevelFor } from "./Talk";
-import { short, minutes, clock, isFave, toggleFave, VIDEO_SORTS, searchVideos, channelsOf, suggestVideos } from "../video";
+import { short, minutes, clock, isFave, toggleFave, VIDEO_SORTS, searchVideos, channelsOf, topicsOf, TOPIC_PREFIX,
+         suggestVideos } from "../video";
 
 /* ------------------------------------------------------------- immerse */
 
@@ -381,11 +382,17 @@ export function Immerse({ navigation }) {
   // A film's parts are the Films tab's: scene four of a B2 film is not a
   // video to come across between two beginner episodes.
   const all = useMemo(() => videos().filter((v) => !isFilmPart(v)), []);
+  /* A subject (cybersecurity: several channels on one thing, the owner,
+     2026-11-30) is offered above the channels it is made of, on the same
+     drop-down: it is the same question, "whose videos". */
   const channels = useMemo(() => [{ id: ALL_CHANNELS, name: "All channels", note: all.length }]
+    .concat(topicsOf(all).map((c) => ({ id: TOPIC_PREFIX + c.name, name: c.name, note: c.count })))
     .concat(channelsOf(all).map((c) => ({ id: c.name, name: c.name, note: c.count }))), [all.length]);
   const shown = useMemo(() => {
     const found = searchVideos(all, query, sort);
-    const byChannel = channel !== ALL_CHANNELS ? found.filter((v) => v.ch === channel) : found;
+    const byChannel = channel === ALL_CHANNELS ? found
+      : channel.startsWith(TOPIC_PREFIX) ? found.filter((v) => v.topic === channel.slice(TOPIC_PREFIX.length))
+      : found.filter((v) => v.ch === channel);
     return filter === "all" ? byChannel
       : filter === "faves" ? byChannel.filter((v) => isFave(st, v.id))
       : byChannel.filter((v) => videoWatched(st, v) === (filter === "watched"));
@@ -409,7 +416,8 @@ export function Immerse({ navigation }) {
      the learner's own cards — a word is known at KNOWN_AT, the drills' bar. */
   const [suggest, setSuggest] = useState(false);
   const [skip, setSkip] = useState(0);
-  const picks = useMemo(() => (suggest ? suggestVideos(all, {
+  // Never a subject channel's: native talk about security is not a pick for a learner's level.
+  const picks = useMemo(() => (suggest ? suggestVideos(all.filter((v) => !v.topic), {
     known: (w) => (familiarity(cardFor((st.seen || {})[w]), rankOf(w)) || 0) >= KNOWN_AT,
     stage: routePosition(st).stage, level: talkLevelFor(st), watched: (v) => videoWatched(st, v), skip,
   }) : []), [suggest, skip, st.seen, st.watched, st.unit]);   // eslint-disable-line react-hooks/exhaustive-deps

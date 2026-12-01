@@ -9,6 +9,7 @@ import { useTheme, type as T } from "./theme";
 import { Card, Btn, Pill, Speaker, Muted, Text } from "./ui";
 import { IrregularTag, QuirkTag } from "./rules";
 import { formFlags, GENDER_NAMES } from "@core/forms";
+import { quirkOfForm } from "@core/quirks";
 import { GuidePop } from "./guide";
 import { useEnter } from "./motion";
 import { answerAudioText } from "./audio";
@@ -45,6 +46,10 @@ export function Verdict({ q, qWord, verdict, at, usedHint, irregular, onNext }) 
     const g = qWord.p === "noun" && qWord.g && GENDER_NAMES[qWord.g];
     return g && !flags.includes(g) ? flags.concat([g]) : flags;
   })();
+  /* The rule the answer's own form shows, on any question: the Irregulars
+     drill names it on the question, and everywhere else it is read off the
+     word (core/quirks.js). A tap opens its one line. */
+  const quirk = q.quirk || (qWord && answerText && CYR.test(answerText) ? quirkOfForm(qWord, answerText) : null);
   const tone = !verdict || verdict.right === null ? null
     : verdict.right ? { bg: t.goodBg, line: t.good, btn: "good" }
     : partial ? { bg: t.brandBg, line: t.brand, btn: "pri" }
@@ -115,7 +120,7 @@ export function Verdict({ q, qWord, verdict, at, usedHint, irregular, onNext }) 
             ) : null}
             {/* The answer card says when the word breaks the rules
                 (2026-09-29), right or wrong. */}
-            {q.quirk ? <QuirkTag quirk={q.quirk} title={qWord ? qWord.w : undefined} testID="verdict-quirk" />
+            {quirk ? <QuirkTag quirk={quirk} title={qWord ? qWord.w : undefined} testID="verdict-quirk" />
               : irregular ? <IrregularTag word={qWord} testID="verdict-irregular" /> : null}
           </View>
         ) : null}

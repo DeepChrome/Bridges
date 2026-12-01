@@ -39,6 +39,41 @@
    "handle": "CTBFilm",
    "name": "Кинокомпания СТВ",
    "url": "https://www.youtube.com/channel/UCqkV9XN8eN32zED6oQ4rOSQ"
+  },
+  {
+   "handle": "overbafer1",
+   "name": "overbafer1",
+   "url": "https://www.youtube.com/channel/UCspfe9lef7ApJaHQsOcPC1A"
+  },
+  {
+   "handle": "SecLabNews",
+   "name": "SecLab",
+   "url": "https://www.youtube.com/channel/UCf8Yn-puvoxLsXscTuMBrmA"
+  },
+  {
+   "handle": "CyberYozh",
+   "name": "CyberYozh",
+   "url": "https://www.youtube.com/channel/UChtuZ83LdNqqtjkukGhcekg"
+  },
+  {
+   "handle": "KasperskyRussia",
+   "name": "Kaspersky Russia",
+   "url": "https://www.youtube.com/channel/UCiFPvAzHdUXchHHKb8YDb3Q"
+  },
+  {
+   "handle": "Standoff365",
+   "name": "Standoff 365",
+   "url": "https://www.youtube.com/channel/UCP50S-MEIMZVp-gjGNiHLFQ"
+  },
+  {
+   "handle": "hackerdom",
+   "name": "Хакердом",
+   "url": "https://www.youtube.com/channel/UCg7OyAkRMnGQurEsCzMoRYw"
+  },
+  {
+   "handle": "OFFZONE_MOSCOW",
+   "name": "OFFZONE",
+   "url": "https://www.youtube.com/channel/UCv-eZGMbMt-L6nHabgUasHQ"
   }
  ],
  "units": {
@@ -8530,6 +8565,2739 @@
    "upload": "20130412",
    "chapters": [],
    "film": "brat"
+  },
+  {
+   "id": "G_LvVAbYVZA",
+   "title": "Логический взлом Telegram-ботов: кнопка, которая взломает бот",
+   "ch": "overbafer1",
+   "dur": 830,
+   "kw": "telegram логический взлом ботов кнопка которая взломает бот advanced tech technology media city around town emotion feelings mind phones home overbafer postman inline cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "tech",
+    "city",
+    "emotion"
+   ],
+   "level": "advanced",
+   "ease": 0.598,
+   "cefr": "C1",
+   "upload": "20251230",
+   "chapters": [
+    {
+     "t": 0,
+     "title": "о чем это видео"
+    },
+    {
+     "t": 56,
+     "title": "приступаем к подготовке"
+    },
+    {
+     "t": 150,
+     "title": "телеграм лёг"
+    },
+    {
+     "t": 179,
+     "title": "знакомимся с кнопками, командами и софтом"
+    },
+    {
+     "t": 335,
+     "title": "БОЕВАЯ КНОПКА ГОТОВА"
+    },
+    {
+     "t": 366,
+     "title": "ТАК ДЕЛАТЬ НЕЛЬЗЯ #1"
+    },
+    {
+     "t": 402,
+     "title": "Отправил боевую кнопку другому юзеру"
+    },
+    {
+     "t": 447,
+     "title": "немного рассуждений"
+    },
+    {
+     "t": 463,
+     "title": "школьник взломал бот по пробиву"
+    },
+    {
+     "t": 518,
+     "title": "ТАК ДЕЛАТЬ НЕЛЬЗЯ #2"
+    },
+    {
+     "t": 551,
+     "title": "нашел скрытую кнопку с админкой"
+    },
+    {
+     "t": 634,
+     "title": "хацкеры-деанонщики взломали доксеров"
+    }
+   ],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "6N5nzse3QjA",
+   "title": "Log4shell - угрожает Minecraft или УЯЗВИМОСТЬ НУЛЕВОГО ДНЯ",
+   "ch": "overbafer1",
+   "dur": 772,
+   "kw": "log shell minecraft угрожает или уязвимость нулевого дня advanced tech technology media travel transport speech phones home overbafer explained vulnerability kali linux metasploit exploit java cve cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "tech",
+    "travel",
+    "speech"
+   ],
+   "level": "advanced",
+   "ease": 0.57,
+   "cefr": "C1",
+   "upload": "20220130",
+   "chapters": [],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "qhI3DjeFh2Y",
+   "title": "Купил 3 ватных диска в Сербии",
+   "ch": "overbafer1",
+   "dur": 741,
+   "kw": "купил ватных диска в сербии advanced travel transport work money time numbers talk clothes overbafer olx hetman hdd ssd cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "travel",
+    "work",
+    "time"
+   ],
+   "level": "advanced",
+   "ease": 0.558,
+   "cefr": "C1",
+   "upload": "20220111",
+   "chapters": [],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "dZvHT7kDtAA",
+   "title": "День открытых подъездов с помощью Chameleon",
+   "ch": "overbafer1",
+   "dur": 596,
+   "kw": "chameleon день открытых подъездов с помощью advanced tech technology media travel transport time numbers phones home overbafer vizit flipper zero nfc rfid arduino cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "tech",
+    "travel",
+    "time"
+   ],
+   "level": "advanced",
+   "ease": 0.601,
+   "cefr": "C1",
+   "upload": "20211220",
+   "chapters": [],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "qOc9XtcrVms",
+   "title": "Вирусология - УСТАНОВИЛ И УНИЧТОЖИЛ Windows 11 | Windows 11 Destruction",
+   "ch": "overbafer1",
+   "dur": 773,
+   "kw": "windows destruction вирусология установил и уничтожил advanced home tech technology media work money phones overbafer wannacry njrat zip bomb fork mrs major data scientist middle cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "home",
+    "tech",
+    "work"
+   ],
+   "level": "advanced",
+   "ease": 0.58,
+   "cefr": "C1",
+   "upload": "20211202",
+   "chapters": [],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "1mc3BMBZswQ",
+   "title": "CTF #4 - Спасибо Google! Попал в университет MIT (США) и в школу в Боснии",
+   "ch": "overbafer1",
+   "dur": 866,
+   "kw": "ctf google mit спасибо попал в университет сша и школу боснии advanced tech technology media speech emotion feelings mind phones home overbafer vulnhub dorking dork dorks linux raspberry rpi poisontap kali mame wnp skillbox cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "tech",
+    "speech",
+    "emotion"
+   ],
+   "level": "advanced",
+   "ease": 0.574,
+   "cefr": "C1",
+   "upload": "20211120",
+   "chapters": [],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "jL5zSM_8WJk",
+   "title": "ЧЕРНОБЫЛЬ - САМЫЙ СТРАШНЫЙ ВИРУС",
+   "ch": "overbafer1",
+   "dur": 812,
+   "kw": "чернобыль самый страшный вирус advanced tech technology media time numbers speech phones home overbafer stalker mydoom moris worm iloveyou mrs major petya conficker windows horror zip bomb wannacry bios njrat cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "tech",
+    "time",
+    "speech"
+   ],
+   "level": "advanced",
+   "ease": 0.575,
+   "cefr": "C1",
+   "upload": "20211105",
+   "chapters": [],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "5B2rXLC3bpA",
+   "title": "Вирусология - 1 час БЕЗ АНТИВИРУСА на Windows 10 | Windows 10 Destruction",
+   "ch": "overbafer1",
+   "dur": 805,
+   "kw": "windows destruction вирусология час без антивируса на advanced tech technology media speech emotion feelings mind phones home overbafer wannacry mrs major mrsmajor badusb petya winxp horror destructive zip bomb fork chilledwindows exe chilled bonzikill bonzi enter cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "tech",
+    "speech",
+    "emotion"
+   ],
+   "level": "advanced",
+   "ease": 0.581,
+   "cefr": "C1",
+   "upload": "20211009",
+   "chapters": [],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "wymjA2gQnio",
+   "title": "CYBERPRANK #3 - ДЕАНОН ВЛАДЕЛЬЦА МАЙНИНГ-ФЕРМЫ | САША-МАЙНЕР СЛОМАЛ КАМЕРУ",
+   "ch": "overbafer1",
+   "dur": 607,
+   "kw": "cyberprank деанон владельца майнинг-фермы саша-майнер сломал камеру advanced family tech technology media speech food overbafer njrat cyberpank osint maltego wayback machine rtx cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "family",
+    "tech",
+    "speech"
+   ],
+   "level": "advanced",
+   "ease": 0.594,
+   "cefr": "C1",
+   "upload": "20210923",
+   "chapters": [],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "AqM0i6vpyn8",
+   "title": "Фишинг: Как Тинькофф ворует аккаунты Telegram",
+   "ch": "overbafer1",
+   "dur": 441,
+   "kw": "telegram фишинг как тинькофф ворует аккаунты advanced tech technology media time numbers school phones home overbafer youtube steam cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "tech",
+    "time",
+    "school"
+   ],
+   "level": "advanced",
+   "ease": 0.561,
+   "cefr": "C1",
+   "upload": "20210912",
+   "chapters": [],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "kDLjXDPjqiY",
+   "title": "УЯЗВИМОСТИ КАМЕР ВИДЕОНАБЛЮДЕНИЯ | Kali Linux, Shodan, Censys, RouterSploit, Hydra и Google",
+   "ch": "overbafer1",
+   "dur": 740,
+   "kw": "kali linux shodan censys routersploit hydra google уязвимости камер видеонаблюдения и advanced tech technology media work money home phones overbafer skypro cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "tech",
+    "work",
+    "home"
+   ],
+   "level": "advanced",
+   "ease": 0.577,
+   "cefr": "C1",
+   "upload": "20210827",
+   "chapters": [],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "IapgzrCTkas",
+   "title": "Как узнать пароль от Windows через WiFi ?",
+   "ch": "overbafer1",
+   "dur": 484,
+   "kw": "windows wifi как узнать пароль от через advanced speech travel transport tech technology media talk clothes overbafer kali linux dumbazz njrat remcos metasploit termux dark comet cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "speech",
+    "travel",
+    "tech"
+   ],
+   "level": "advanced",
+   "ease": 0.593,
+   "cefr": "C1",
+   "upload": "20210814",
+   "chapters": [],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "Yi5EzaIoOw0",
+   "title": "КАК ИЗБЕЖАТЬ ВЗЛОМ КАМЕР ВИДЕОНАБЛЮДЕНИЯ ?",
+   "ch": "overbafer1",
+   "dur": 568,
+   "kw": "как избежать взлом камер видеонаблюдения advanced tech technology media law crime home phones overbafer hikka google dorking cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "tech",
+    "law",
+    "home"
+   ],
+   "level": "advanced",
+   "ease": 0.557,
+   "cefr": "C1",
+   "upload": "20210803",
+   "chapters": [],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "DqsYdrsWaqc",
+   "title": "КАК РАБОТАЕТ ЗАЩИТА .exe В ИГРАХ И ПРИЛОЖЕНИЯХ (Windows & Kali Linux)",
+   "ch": "overbafer1",
+   "dur": 437,
+   "kw": "exe windows kali linux как работает защита в играх и приложениях advanced tech technology media speech school phones home overbafer winrar ollydbg edb debugger cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "tech",
+    "speech",
+    "school"
+   ],
+   "level": "advanced",
+   "ease": 0.595,
+   "cefr": "C1",
+   "upload": "20210709",
+   "chapters": [
+    {
+     "t": 0,
+     "title": "вступление"
+    },
+    {
+     "t": 156,
+     "title": "практика на Windows"
+    },
+    {
+     "t": 248,
+     "title": "практика на Linux"
+    },
+    {
+     "t": 371,
+     "title": "пароль на архивах .rar .zip"
+    }
+   ],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "ECa1TlrGawE",
+   "title": "От червя Морриса до вредоносных ИИ-агентов: кто теперь управляет атакой?",
+   "ch": "SecLab",
+   "dur": 211,
+   "kw": "от червя морриса до вредоносных ии-агентов кто теперь управляет атакой advanced tech technology media city around town military conflict phones home seclab cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "tech",
+    "city",
+    "military"
+   ],
+   "level": "advanced",
+   "ease": 0.514,
+   "cefr": "C1",
+   "upload": "20261130",
+   "chapters": [],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "KOzk2bF1nWc",
+   "title": "Титаник затонул не из-за айсберга. Вот настоящая причина #титаник #пентест #угрозы #риски",
+   "ch": "SecLab",
+   "dur": 228,
+   "kw": "титаник затонул не из-за айсберга вот настоящая причина пентест угрозы риски advanced time numbers school town seclab cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "time",
+    "school"
+   ],
+   "level": "advanced",
+   "ease": 0.611,
+   "cefr": "C1",
+   "upload": "20260728",
+   "chapters": [],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "1iROBaesMeo",
+   "title": "В тренде VM Март 2025: уязвимости Microsoft, PAN-OS, СommuniGate и VM-ная загадка",
+   "ch": "SecLab",
+   "dur": 474,
+   "kw": "microsoft pan ommunigate в тренде март уязвимости с и ная загадка advanced time numbers tech technology media speech town seclab windows palo alto communigate pro linux cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "time",
+    "tech",
+    "speech"
+   ],
+   "level": "advanced",
+   "ease": 0.498,
+   "cefr": "C1",
+   "upload": "20250313",
+   "chapters": [
+    {
+     "t": 0,
+     "title": "Вступление"
+    },
+    {
+     "t": 41,
+     "title": "Уязвимость Elevation of Privilege - Windows Ancillary Function Driver for WinSock (CVE-2025-21418)"
+    },
+    {
+     "t": 82,
+     "title": "Уязвимость Elevation of Privilege - Windows Storage (CVE-2025-21391)"
+    },
+    {
+     "t": 124,
+     "title": "Уязвимость Authentication Bypass - PAN-OS (CVE-2025-0108)"
+    },
+    {
+     "t": 199,
+     "title": "Уязвимость Remote Code Execution - CommuniGate Pro (BDU:2025-01331)"
+    },
+    {
+     "t": 277,
+     "title": "VM-ная загадка: кто должен патчить хосты с развернутым прикладом"
+    },
+    {
+     "t": 441,
+     "title": "Про дайджест трендовых уязвимостей"
+    }
+   ],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "o7igvEFNR8o",
+   "title": "В тренде VM Февраль 2025: уязвимости Microsoft, Fortinet, 7-Zip и зачем VM-щику знать про DarkNet",
+   "ch": "SecLab",
+   "dur": 569,
+   "kw": "microsoft fortinet zip darknet в тренде февраль уязвимости и зачем щику знать про advanced time numbers tech technology media speech town seclab ldapnightmare rce ole outlook windows mic cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "time",
+    "tech",
+    "speech"
+   ],
+   "level": "advanced",
+   "ease": 0.485,
+   "cefr": "C1",
+   "upload": "20250221",
+   "chapters": [
+    {
+     "t": 0,
+     "title": "Вступление"
+    },
+    {
+     "t": 35,
+     "title": "Уязвимость Remote Code Execution – Windows Lightweight Directory Access Protocol (LDAP) (CVE-2024-49112)."
+    },
+    {
+     "t": 107,
+     "title": "Уязвимость Remote Code Execution – Microsoft Configuration Manager (CVE-2024-43468)."
+    },
+    {
+     "t": 170,
+     "title": "Уязвимость Remote Code Execution – Windows OLE (CVE-2025-21298)"
+    },
+    {
+     "t": 245,
+     "title": "Уязвимости Elevation of Privilege – Windows Hyper-V NT Kernel Integration VSP (CVE-2025-21333, CVE-2025-21334, CVE-2025-21335)"
+    },
+    {
+     "t": 313,
+     "title": "Уязвимость Authentication Bypass – FortiOS/FortiProxy (CVE-2024-55591)"
+    },
+    {
+     "t": 386,
+     "title": "Уязвимость Remote Code Execution – 7-Zip (CVE-2025-0411)"
+    },
+    {
+     "t": 460,
+     "title": "VM-щики и даркнет"
+    },
+    {
+     "t": 538,
+     "title": "Про дайджест трендовых уязвимостей"
+    }
+   ],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "KTPcS4Vep7U",
+   "title": "HACK ATT&CK. Defense Evasion: цифровые прятки. Часть вторая",
+   "ch": "SecLab",
+   "dur": 646,
+   "kw": "hack att defense evasion цифровые прятки часть вторая advanced time numbers speech travel transport town seclab mitre lolbins impair defenses process injection cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "time",
+    "speech",
+    "travel"
+   ],
+   "level": "advanced",
+   "ease": 0.518,
+   "cefr": "C1",
+   "upload": "20250116",
+   "chapters": [
+    {
+     "t": 0,
+     "title": "Дисклеймер"
+    },
+    {
+     "t": 5,
+     "title": "Начало"
+    },
+    {
+     "t": 79,
+     "title": "Техника T1218"
+    },
+    {
+     "t": 105,
+     "title": "LolBins"
+    },
+    {
+     "t": 138,
+     "title": "Space Pirates"
+    },
+    {
+     "t": 202,
+     "title": "Техника Impair Defenses"
+    },
+    {
+     "t": 250,
+     "title": "BlackLotus"
+    },
+    {
+     "t": 290,
+     "title": "AuKill"
+    },
+    {
+     "t": 362,
+     "title": "Техника Process Injection"
+    },
+    {
+     "t": 458,
+     "title": "Dynamic-Link Library Injectiom"
+    },
+    {
+     "t": 615,
+     "title": "Бэкстейдж"
+    }
+   ],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "iBd1rtu-QbI",
+   "title": "В тренде VM: топ уязвимостей ноября",
+   "ch": "SecLab",
+   "dur": 712,
+   "kw": "в тренде топ уязвимостей ноября advanced time numbers work money speech town seclab ntlm task scheduler microsoft patch tuesday fortijump fortimanager zyxel firewall pan ubuntu cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "time",
+    "work",
+    "speech"
+   ],
+   "level": "advanced",
+   "ease": 0.465,
+   "cefr": "C1",
+   "upload": "20241219",
+   "chapters": [
+    {
+     "t": 0,
+     "title": "Вступление"
+    },
+    {
+     "t": 33,
+     "title": "Уязвимость раскрытия хеша NTLMv2 в Windows (CVE-2024-43451)"
+    },
+    {
+     "t": 80,
+     "title": "Уязвимость повышения привилегий в Windows Task Scheduler (CVE-2024-49039)"
+    },
+    {
+     "t": 140,
+     "title": "Уязвимость подмены отправителя в Microsoft Exchange (CVE-2024-49040)"
+    },
+    {
+     "t": 187,
+     "title": "Уязвимости повышения привилегий в утилите needrestart (CVE-2024-48990)"
+    },
+    {
+     "t": 255,
+     "title": "Уязвимость удаленного выполнения кода в FortiManager (CVE-2024-47575)"
+    },
+    {
+     "t": 323,
+     "title": "Уязвимость обхода аутентификации в веб-интерфейсе PAN-OS (CVE-2024-0012)"
+    },
+    {
+     "t": 396,
+     "title": "Уязвимость повышения привилегий в PAN-OS (CVE-2024-9474)"
+    },
+    {
+     "t": 466,
+     "title": "Уязвимость обхода каталога в межсетевых экранах Zyxel (CVE-2024-11667)"
+    },
+    {
+     "t": 521,
+     "title": "Про управление уязвимостями без бюджета"
+    },
+    {
+     "t": 597,
+     "title": "Нужно ли указывать конкретный патч в задаче на устранение уязвимости"
+    },
+    {
+     "t": 655,
+     "title": "Полный дайджест с трендовыми уязвимостями"
+    }
+   ],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "n2V7mnJ3dAk",
+   "title": "В тренде VM: топ уязвимостей октября, «метод Форда» и «атака на жалобщика»",
+   "ch": "SecLab",
+   "dur": 562,
+   "kw": "в тренде топ уязвимостей октября метод форда и атака на жалобщика advanced speech travel transport tech technology media talk clothes seclab microsoft xwiki windows mshtml html cvss expert security center cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "speech",
+    "travel",
+    "tech"
+   ],
+   "level": "advanced",
+   "ease": 0.505,
+   "cefr": "C1",
+   "upload": "20241120",
+   "chapters": [
+    {
+     "t": 0,
+     "title": "Начало"
+    },
+    {
+     "t": 43,
+     "title": "Уязвимость повышения привилегий в Microsoft Streaming Service (CVE-2024-30090)"
+    },
+    {
+     "t": 113,
+     "title": "Уязвимость повышения привилегий в Windows Kernel-Mode Driver (CVE-2024-35250)"
+    },
+    {
+     "t": 163,
+     "title": "Уязвимость спуфинга в Windows MSHTML Platform (CVE-2024-43573)"
+    },
+    {
+     "t": 228,
+     "title": "Уязвимость удаленного выполнения кода в XWiki Platform (CVE-2024-31982)"
+    },
+    {
+     "t": 290,
+     "title": "Скандал с Linux"
+    },
+    {
+     "t": 328,
+     "title": "«Атака на жалобщика»"
+    },
+    {
+     "t": 401,
+     "title": "Идея по мотивации IT-специалистов"
+    },
+    {
+     "t": 490,
+     "title": "Читайте дайджест трендовых уязвимостей"
+    },
+    {
+     "t": 514,
+     "title": "Бэкстейдж"
+    }
+   ],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "AZ25huk9MI0",
+   "title": "В тренде VM: уязвимости сентября",
+   "ch": "SecLab",
+   "dur": 1022,
+   "kw": "в тренде уязвимости сентября advanced speech tech technology media time numbers travel talk clothes seclab positive technologies windows vmware vcenter veeam backup replication cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "speech",
+    "tech",
+    "time"
+   ],
+   "level": "advanced",
+   "ease": 0.482,
+   "cefr": "C1",
+   "upload": "20241108",
+   "chapters": [
+    {
+     "t": 0,
+     "title": "Дисклеймер"
+    },
+    {
+     "t": 7,
+     "title": "Начало"
+    },
+    {
+     "t": 58,
+     "title": "Уязвимость повышения привилегий в установщике Windows (CVE-2024-38014)"
+    },
+    {
+     "t": 169,
+     "title": "Уязвимость обхода функции безопасности Mark of the Web (MotW) в Windows (CVE-2024-38217)"
+    },
+    {
+     "t": 237,
+     "title": "Уязвимость в движке для обработки и отображения HTML-страниц Windows MSHTML Platform (CVE-2024-43461)"
+    },
+    {
+     "t": 314,
+     "title": "Уязвимость, связанная с удаленным выполнением кода в VMware vCenter и VMware Cloud Foundation (CVE-2024-38812)"
+    },
+    {
+     "t": 387,
+     "title": "Уязвимость удаленного выполнения кода в Veeam Backup & Replication (CVE-2024-40711)"
+    },
+    {
+     "t": 520,
+     "title": "Уязвимость в веб-клиенте для работы с электронной почтой Roundсube Webmail (CVE-2024-37383)"
+    },
+    {
+     "t": 578,
+     "title": "Уязвимость типа «SQL-инъекция» в плагине The Events Calendar для WordPress (CVE-2024-8275)"
+    },
+    {
+     "t": 640,
+     "title": "Человеческие уязвимости: фальшивая reCAPTCHA"
+    },
+    {
+     "t": 717,
+     "title": "Уязвимости реального мира: взрывы электронных устройств в Ливане"
+    },
+    {
+     "t": 893,
+     "title": "Практики процесса управления уязвимостями: привязать годовые премии IT-специалистов к выполнению SLA по устранению уязвимостей"
+    }
+   ],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "9XLbZxjDFiQ",
+   "title": "HACK ATT&CK. Defense Evasion: цифровые прятки",
+   "ch": "SecLab",
+   "dur": 668,
+   "kw": "hack att defense evasion цифровые прятки advanced speech military conflict work money travel talk clothes seclab lifting zmiy case cutting edge qakbot cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "speech",
+    "military",
+    "work"
+   ],
+   "level": "advanced",
+   "ease": 0.479,
+   "cefr": "C1",
+   "upload": "20241106",
+   "chapters": [
+    {
+     "t": 0,
+     "title": "Дисклеймер"
+    },
+    {
+     "t": 5,
+     "title": "Начало"
+    },
+    {
+     "t": 150,
+     "title": "Тактика Defense Evasion"
+    },
+    {
+     "t": 217,
+     "title": "Хакерская группировка Lifting Zmiy"
+    },
+    {
+     "t": 251,
+     "title": "Case 1"
+    },
+    {
+     "t": 307,
+     "title": "Cutting Edge"
+    },
+    {
+     "t": 321,
+     "title": "Case 2"
+    },
+    {
+     "t": 426,
+     "title": "Qakbot"
+    },
+    {
+     "t": 482,
+     "title": "Case 3"
+    },
+    {
+     "t": 550,
+     "title": "Техника Маскировка"
+    },
+    {
+     "t": 609,
+     "title": "Анонс"
+    },
+    {
+     "t": 627,
+     "title": "Финал"
+    }
+   ],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "OgA3leBF0YM",
+   "title": "В тренде VM: дайджест за август",
+   "ch": "SecLab",
+   "dur": 406,
+   "kw": "в тренде дайджест за август advanced time numbers speech town seclab securitylab windows wordpress expert security center cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "time",
+    "speech"
+   ],
+   "level": "advanced",
+   "ease": 0.514,
+   "cefr": "C1",
+   "upload": "20240914",
+   "chapters": [
+    {
+     "t": 0,
+     "title": "Дисклеймер"
+    },
+    {
+     "t": 7,
+     "title": "Начало"
+    },
+    {
+     "t": 48,
+     "title": "Remote Code Execution - Windows Remote Desktop Licensing Service \"MadLicense\" (CVE-2024-38077)"
+    },
+    {
+     "t": 142,
+     "title": "Security Feature Bypass - Windows Mark of the Web \"Copy2Pwn\" (CVE-2024-38213)"
+    },
+    {
+     "t": 203,
+     "title": "Elevation of Privilege - Windows Ancillary Function Driver for WinSock (CVE-2024-38193), Windows Kernel (CVE-2024-38106), Windows Power Dependency Coordinator (CVE-2024-38107)"
+    },
+    {
+     "t": 290,
+     "title": "Unauthenticated Elevation of Privilege - WordPress LiteSpeed Cache Plugin (CVE-2024-28000)"
+    },
+    {
+     "t": 365,
+     "title": "Финал"
+    },
+    {
+     "t": 385,
+     "title": "Бэкстейдж"
+    }
+   ],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "HKoUBQ8CuTk",
+   "title": "Exploit Public-Facing Application: защищающий режим",
+   "ch": "SecLab",
+   "dur": 616,
+   "kw": "exploit public facing application защищающии режим advanced politics society speech tech technology media sport seclab cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "politics",
+    "speech",
+    "tech"
+   ],
+   "level": "advanced",
+   "ease": 0.451,
+   "cefr": "C1",
+   "upload": "20240731",
+   "chapters": [
+    {
+     "t": 0,
+     "title": "Дисклеймер"
+    },
+    {
+     "t": 6,
+     "title": "Приветствие"
+    },
+    {
+     "t": 67,
+     "title": "Профилактика, инъекции"
+    },
+    {
+     "t": 129,
+     "title": "Профилактика, небезопасный дизайн архитектуры приложения"
+    },
+    {
+     "t": 185,
+     "title": "Профилактика, использование уязвимых или устаревших компонентов"
+    },
+    {
+     "t": 231,
+     "title": "Профилактика, ошибки идентификации и аутентификации"
+    },
+    {
+     "t": 294,
+     "title": "Профилактика, межсайтовый скриптинг (XSS)"
+    },
+    {
+     "t": 330,
+     "title": "Профилактика, ошибки логирования и мониторинга безопасности"
+    },
+    {
+     "t": 410,
+     "title": "Мониторинг, Web Application Firewalls"
+    },
+    {
+     "t": 483,
+     "title": "Мониторинг, процесс от родительского процесса веб-сервера"
+    },
+    {
+     "t": 510,
+     "title": "Мониторинг, разведка через процесс веб-сервера"
+    },
+    {
+     "t": 532,
+     "title": "Финал"
+    }
+   ],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "Z1JCfbIzZo4",
+   "title": "Exploit Public-Facing Application: атакующий режим",
+   "ch": "SecLab",
+   "dur": 652,
+   "kw": "exploit public facing application атакующии режим advanced tech technology media city around town emotion feelings mind phones home seclab phishing spearphishing attachment cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "tech",
+    "city",
+    "emotion"
+   ],
+   "level": "advanced",
+   "ease": 0.482,
+   "cefr": "C1",
+   "upload": "20240724",
+   "chapters": [
+    {
+     "t": 0,
+     "title": "Дисклеймер"
+    },
+    {
+     "t": 5,
+     "title": "Приветствие"
+    },
+    {
+     "t": 81,
+     "title": "Демо: подготовка"
+    },
+    {
+     "t": 250,
+     "title": "Демо атаки SQL-injection"
+    },
+    {
+     "t": 370,
+     "title": "Демо атаки Stored HTML Injection"
+    },
+    {
+     "t": 498,
+     "title": "Демо атаки OS Command Injection"
+    },
+    {
+     "t": 581,
+     "title": "Финал"
+    },
+    {
+     "t": 618,
+     "title": "Бэкстейдж"
+    }
+   ],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "8bmFOIuOd2E",
+   "title": "Как стать безопасником?",
+   "ch": "SecLab",
+   "dur": 631,
+   "kw": "как стать безопасником advanced school speech work money art nature seclab positive technologies cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "school",
+    "speech",
+    "work"
+   ],
+   "level": "advanced",
+   "ease": 0.518,
+   "cefr": "C1",
+   "upload": "20240722",
+   "chapters": [
+    {
+     "t": 0,
+     "title": "Где и чему учиться, чтобы стать безопасником?"
+    },
+    {
+     "t": 40,
+     "title": "Важность английского языка. Английский язык — универсальный ключ к профессиональному общению и обучению."
+    },
+    {
+     "t": 65,
+     "title": "Научитесь работать в команде. Уважение, конструктивная критика и взаимовыручка — важные качества для успешной работы в команде."
+    },
+    {
+     "t": 95,
+     "title": "Этика специалиста по безопасности и CISSP."
+    },
+    {
+     "t": 117,
+     "title": "Навыки выступлений. Развитие навыков выступлений для эффективного общения с коллегами и клиентами."
+    },
+    {
+     "t": 161,
+     "title": "Понимание людей важно для роста. Умение делегировать задачи, понимать людей и их потребности, MBTI."
+    },
+    {
+     "t": 193,
+     "title": "Операционные системы. Изучение Unix, Windows, MacOS, файловых систем, протоколов, служебных команд, процессов и демонов."
+    },
+    {
+     "t": 248,
+     "title": "Изучите сетевые технологии. Курс PT START подойдет и лучше запросить у эксперта расписать программу обучения."
+    },
+    {
+     "t": 281,
+     "title": "Программирование и анализ вредоносного кода в дизассемблере и отладчике. Освоение Java, Python, C++, анализ трафика, пентесты, системы обнаружения вторжений, IDA, SoftIce."
+    },
+    {
+     "t": 318,
+     "title": "Криптография. Симметричное и асимметричное шифрование, хэш функции, протоколы."
+    },
+    {
+     "t": 337,
+     "title": "Изучите утилиты. Wireshark, nmap, metasploit"
+    },
+    {
+     "t": 356,
+     "title": "OSINT. Google Hacking, haveibeenpwned.com"
+    }
+   ],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "ugGDEnelo9s",
+   "title": "Холодильники взламывают хакеры: что случилось в Германии и Франции",
+   "ch": "CyberYozh",
+   "dur": 414,
+   "kw": "холодильники взламывают хакеры что случилось в германии и франции advanced tech technology media speech city around town phones home cyberyozh anonymous ddos vpn scammers python ruby bash academy cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "tech",
+    "speech",
+    "city"
+   ],
+   "level": "advanced",
+   "ease": 0.616,
+   "cefr": "C1",
+   "upload": "20261127",
+   "chapters": [
+    {
+     "t": 0,
+     "title": "Вступление: пауза в серии про сети"
+    },
+    {
+     "t": 17,
+     "title": "Что произошло: взлом холодильников в Европе"
+    },
+    {
+     "t": 27,
+     "title": "Германия: супермаркеты в трёх землях"
+    },
+    {
+     "t": 50,
+     "title": "Франция, Бельгия, Швеция"
+    },
+    {
+     "t": 59,
+     "title": "Французская служба крови EFS"
+    },
+    {
+     "t": 113,
+     "title": "Как это вообще возможно"
+    },
+    {
+     "t": 157,
+     "title": "Разбор с Reddit: почему холодильники онлайн"
+    },
+    {
+     "t": 184,
+     "title": "Единый контроллер охлаждения"
+    },
+    {
+     "t": 215,
+     "title": "Управление у подрядчиков и выход в интернет"
+    },
+    {
+     "t": 230,
+     "title": "Почему защиту не сделали"
+    },
+    {
+     "t": 264,
+     "title": "Стандартные пароли и скрытый код доступа"
+    },
+    {
+     "t": 277,
+     "title": "Сигнализация отключалась программно"
+    }
+   ],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "bOQOCvda5q4",
+   "title": "Как уйти от слежки Google: свой приватный поисковик SearXNG на Linux",
+   "ch": "CyberYozh",
+   "dur": 458,
+   "kw": "google searxng linux как уйти от слежки свой приватный поисковик на advanced tech technology media home speech phones cyberyozh anonymous ddos vpn scammers python ruby bash deepfake academy cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "tech",
+    "home",
+    "speech"
+   ],
+   "level": "advanced",
+   "ease": 0.639,
+   "cefr": "C1",
+   "upload": "20261116",
+   "chapters": [
+    {
+     "t": 0,
+     "title": "Вступление: почему важна приватность поиска"
+    },
+    {
+     "t": 27,
+     "title": "SearXNG: локальный поисковик"
+    },
+    {
+     "t": 47,
+     "title": "Как он работает: чистка трекеров и запросы в десятки систем"
+    },
+    {
+     "t": 102,
+     "title": "Установка Docker"
+    },
+    {
+     "t": 119,
+     "title": "Группа docker: запуск без sudo"
+    },
+    {
+     "t": 186,
+     "title": "Папка, docker-compose и .env"
+    },
+    {
+     "t": 205,
+     "title": "Правим .env: порт и адрес"
+    },
+    {
+     "t": 257,
+     "title": "Запуск docker compose up -d"
+    },
+    {
+     "t": 295,
+     "title": "SearXNG на localhost:8080"
+    },
+    {
+     "t": 319,
+     "title": "Первые поисковые запросы"
+    },
+    {
+     "t": 367,
+     "title": "Пользоваться ли им вместо Google"
+    }
+   ],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "WDwGP7xAadw",
+   "title": "Claude банит пользователей из России: почему VPN не помогает и что с Claude Skills",
+   "ch": "CyberYozh",
+   "dur": 603,
+   "kw": "claude vpn skills банит пользователей из россии почему не помогает и что с advanced speech tech technology media city around town travel talk clothes cyberyozh code agents nvidia security qwen ollama academy deepfake cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "speech",
+    "tech",
+    "city"
+   ],
+   "level": "advanced",
+   "ease": 0.685,
+   "cefr": "C1",
+   "upload": "20261112",
+   "chapters": [
+    {
+     "t": 0,
+     "title": "Вступление"
+    },
+    {
+     "t": 38,
+     "title": "Типичные уязвимости: DDoS, OWASP, SQL-инъекции"
+    },
+    {
+     "t": 57,
+     "title": "Новые проблемы из-за ИИ"
+    },
+    {
+     "t": 65,
+     "title": "Claude Skills: что это"
+    },
+    {
+     "t": 95,
+     "title": "Почему антивирус не видит вредоносные скилы"
+    },
+    {
+     "t": 177,
+     "title": "NVIDIA: сканер безопасности для AI-агентов"
+    },
+    {
+     "t": 200,
+     "title": "Как вредоносный скил ворует файлы и шантажирует"
+    },
+    {
+     "t": 271,
+     "title": "GitHub-репозиторий со скилами и плагинами"
+    },
+    {
+     "t": 294,
+     "title": "Блокировки ИИ-сервисов в России и Беларуси"
+    },
+    {
+     "t": 312,
+     "title": "Почему VPN не защищает аккаунт"
+    },
+    {
+     "t": 344,
+     "title": "Проверка: определит ли ИИ вашу страну"
+    },
+    {
+     "t": 391,
+     "title": "Что учитывать при работе с ИИ"
+    }
+   ],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "lWRbH0IF2P4",
+   "title": "Почему в играх и звонках используют UDP? TCP и UDP на практике в Netcat (Сети, часть 5)",
+   "ch": "CyberYozh",
+   "dur": 515,
+   "kw": "udp tcp netcat почему в играх и звонках используют на практике сети часть advanced speech tech technology media travel transport talk clothes cyberyozh ncat nvlp handshake syn ack quic http kali linux academy cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "speech",
+    "tech",
+    "travel"
+   ],
+   "level": "advanced",
+   "ease": 0.62,
+   "cefr": "C1",
+   "upload": "20261109",
+   "chapters": [
+    {
+     "t": 0,
+     "title": "Введение"
+    },
+    {
+     "t": 50,
+     "title": "TCP и UDP: два транспортных протокола"
+    },
+    {
+     "t": 67,
+     "title": "TCP: надёжная доставка и handshake"
+    },
+    {
+     "t": 110,
+     "title": "UDP: скорость без гарантий"
+    },
+    {
+     "t": 150,
+     "title": "Где что используется: сайты, почта, игры, звонки"
+    },
+    {
+     "t": 233,
+     "title": "Другие протоколы: SCTP, QUIC, ICMP"
+    },
+    {
+     "t": 278,
+     "title": "Практика: Netcat"
+    },
+    {
+     "t": 292,
+     "title": "TCP: слушаем порт 12345"
+    },
+    {
+     "t": 315,
+     "title": "Подключаемся и видим connection"
+    },
+    {
+     "t": 352,
+     "title": "ss: состояние ESTABLISHED"
+    },
+    {
+     "t": 377,
+     "title": "UDP в Netcat"
+    },
+    {
+     "t": 420,
+     "title": "Передаём текст без соединения"
+    }
+   ],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "ueB_Y9bUXWw",
+   "title": "Что такое DNS и как он работает: dig, nslookup и файл hosts (Сети, часть 4)",
+   "ch": "CyberYozh",
+   "dur": 574,
+   "kw": "dns dig nslookup hosts что такое и как он работает файл сети часть advanced tech technology media speech travel transport phones home cyberyozh whois etc localhost linux kali academy david cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "tech",
+    "speech",
+    "travel"
+   ],
+   "level": "advanced",
+   "ease": 0.656,
+   "cefr": "C1",
+   "upload": "20261104",
+   "chapters": [
+    {
+     "t": 0,
+     "title": "Введение"
+    },
+    {
+     "t": 21,
+     "title": "Что такое DNS"
+    },
+    {
+     "t": 66,
+     "title": "Аналогия с телефонной книгой"
+    },
+    {
+     "t": 87,
+     "title": "Типы записей: A, AAAA, CNAME, MX"
+    },
+    {
+     "t": 100,
+     "title": "Что происходит, когда открываешь сайт"
+    },
+    {
+     "t": 142,
+     "title": "DNS и безопасность: порт 53, spoofing, cache poisoning"
+    },
+    {
+     "t": 186,
+     "title": "Практика: ставим Apache в Linux"
+    },
+    {
+     "t": 204,
+     "title": "localhost и адрес 127.0.0.1"
+    },
+    {
+     "t": 260,
+     "title": "Файл /etc/hosts"
+    },
+    {
+     "t": 300,
+     "title": "Подменяем localhost на своё имя"
+    },
+    {
+     "t": 342,
+     "title": "Возвращаем hosts как было"
+    },
+    {
+     "t": 351,
+     "title": "Команда dig"
+    }
+   ],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "IlXGY6cIgZ8",
+   "title": "Как найти все устройства в своей сети: подсети, netdiscover и Nmap (Сети, часть 3)",
+   "ch": "CyberYozh",
+   "dur": 801,
+   "kw": "netdiscover nmap как найти все устройства в своей сети подсети и часть advanced time numbers speech tech technology media town cyberyozh cidr ipv kali linux metasploitable virtualbox academy david cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "time",
+    "speech",
+    "tech"
+   ],
+   "level": "advanced",
+   "ease": 0.672,
+   "cefr": "C1",
+   "upload": "20261021",
+   "chapters": [
+    {
+     "t": 0,
+     "title": "Третья часть курса по сетям"
+    },
+    {
+     "t": 11,
+     "title": "Что разбираем: IPv4, подсети и запись /24"
+    },
+    {
+     "t": 48,
+     "title": "Из чего состоит IPv4-адрес: 4 октета и 32 бита"
+    },
+    {
+     "t": 80,
+     "title": "Часть сети и часть хоста"
+    },
+    {
+     "t": 101,
+     "title": "Префикс CIDR: что значит число после слэша"
+    },
+    {
+     "t": 120,
+     "title": "Маска подсети: /24 это 255.255.255.0"
+    },
+    {
+     "t": 142,
+     "title": "Примеры /16 и /25"
+    },
+    {
+     "t": 156,
+     "title": "Считаем адреса: два в степени свободных бит"
+    },
+    {
+     "t": 197,
+     "title": "Проверяем формулу на /16"
+    },
+    {
+     "t": 226,
+     "title": "Почему для устройств доступны 254 адреса, а не 256"
+    },
+    {
+     "t": 256,
+     "title": "Зачем это нужно на практике"
+    },
+    {
+     "t": 279,
+     "title": "Шпаргалка по префиксам для собеседования"
+    }
+   ],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "wO-HWs-CflE",
+   "title": "Что видно в твоём трафике? Сети на практике в Wireshark (Часть 2)",
+   "ch": "CyberYozh",
+   "dur": 969,
+   "kw": "wireshark что видно в твоем трафике сети на практике часть advanced speech tech technology media travel transport talk clothes cyberyozh dns tcp syn ack http https tls man middle osi kali linux academy david cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "speech",
+    "tech",
+    "travel"
+   ],
+   "level": "advanced",
+   "ease": 0.685,
+   "cefr": "C1",
+   "upload": "20261015",
+   "chapters": [
+    {
+     "t": 0,
+     "title": "Вторая часть: ваш фидбек по первому видео"
+    },
+    {
+     "t": 33,
+     "title": "Как мы с компьютера доходим до сайта"
+    },
+    {
+     "t": 62,
+     "title": "Где лежит сайт: облако и виртуальные машины"
+    },
+    {
+     "t": 105,
+     "title": "Спускаемся по OSI: от браузера до кабеля"
+    },
+    {
+     "t": 134,
+     "title": "TCP-рукопожатие: SYN, SYN-ACK, ACK"
+    },
+    {
+     "t": 174,
+     "title": "Роутер, провайдер и кабели по всему миру"
+    },
+    {
+     "t": 218,
+     "title": "DNS: как домен превращается в IP-адрес"
+    },
+    {
+     "t": 241,
+     "title": "Смотрим сами: ifconfig и интерфейс eth0"
+    },
+    {
+     "t": 286,
+     "title": "Вкладка Network в браузере (F12)"
+    },
+    {
+     "t": 363,
+     "title": "Wireshark: перехватываем свой трафик"
+    },
+    {
+     "t": 375,
+     "title": "Ping 8.8.8.8 и протокол ICMP"
+    },
+    {
+     "t": 425,
+     "title": "Открываем сайт и ищем его пакеты"
+    }
+   ],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "7HaAr6LBcZk",
+   "title": "Хочешь в кибербезопасность? Начни с сетей (Полный план с нуля)",
+   "ch": "CyberYozh",
+   "dur": 687,
+   "kw": "хочешь в кибербезопасность начни с сетей полный план нуля advanced tech technology media speech school phones home cyberyozh osi tcp udp subnetting dns dhcp arp icmp junior networking academy david cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "tech",
+    "speech",
+    "school"
+   ],
+   "level": "advanced",
+   "ease": 0.645,
+   "cefr": "C1",
+   "upload": "20261005",
+   "chapters": [
+    {
+     "t": 0,
+     "title": "Вопрос из комментариев: сделай гайд по сетям"
+    },
+    {
+     "t": 19,
+     "title": "Почему сети нужны в любой профессии в ИБ"
+    },
+    {
+     "t": 37,
+     "title": "Как устроена серия: от простого к сложному"
+    },
+    {
+     "t": 101,
+     "title": "Что такое сети простыми словами"
+    },
+    {
+     "t": 136,
+     "title": "Кабели под океаном: как устроен интернет"
+    },
+    {
+     "t": 184,
+     "title": "OSI и TCP/IP — фундамент сетей"
+    },
+    {
+     "t": 204,
+     "title": "Ethernet, MAC-адрес и IP-адрес"
+    },
+    {
+     "t": 241,
+     "title": "TCP и UDP: в чём разница"
+    },
+    {
+     "t": 278,
+     "title": "Какой уровень за что отвечает"
+    },
+    {
+     "t": 311,
+     "title": "IP-адресация: IPv4 и IPv6"
+    },
+    {
+     "t": 350,
+     "title": "Subnet mask, gateway, broadcast, CIDR"
+    },
+    {
+     "t": 384,
+     "title": "Субнеттинг руками: зачем считать самому"
+    }
+   ],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "L5yW6lQ2UKk",
+   "title": "Как хакеры создают уязвимые машины? (Делаем свой CTF с нуля)",
+   "ch": "CyberYozh",
+   "dur": 716,
+   "kw": "ctf как хакеры создают уязвимые машины делаем свой с нуля advanced tech technology media emotion feelings mind speech phones home cyberyozh anonymous ddos vpn scammers python ruby bash david hackerpoint cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "tech",
+    "emotion",
+    "speech"
+   ],
+   "level": "advanced",
+   "ease": 0.633,
+   "cefr": "C1",
+   "upload": "20261001",
+   "chapters": [
+    {
+     "t": 0,
+     "title": "Как создают уязвимые машины для VulnHub (CTF)?"
+    },
+    {
+     "t": 46,
+     "title": "Скачиваем легкий Linux-дистрибутив (Lubuntu)"
+    },
+    {
+     "t": 95,
+     "title": "Настройка виртуальной машины в VirtualBox (Сетевой мост)"
+    },
+    {
+     "t": 199,
+     "title": "Установка Lubuntu на диск (Быстрый гайд)"
+    },
+    {
+     "t": 331,
+     "title": "Установка FTP-сервера (vsftpd)"
+    },
+    {
+     "t": 387,
+     "title": "Внедряем уязвимость: Включаем Anonymous Login в конфиге"
+    },
+    {
+     "t": 410,
+     "title": "Выдаем права и создаем тестовый файл мишени"
+    },
+    {
+     "t": 488,
+     "title": "Рестарт службы FTP и проверка IP-адреса"
+    },
+    {
+     "t": 532,
+     "title": "Тестируем нашу мишень с Kali Linux (Скан Nmap и FTP-доступ)"
+    },
+    {
+     "t": 584,
+     "title": "Твое домашнее задание: Усложни эту машину!"
+    },
+    {
+     "t": 618,
+     "title": "Как экспортировать уязвимую машину в файл .OVA"
+    }
+   ],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "EiajW8kjv0g",
+   "title": "GPT-6 Astra сам находит 0-day и взламывает системы (Критический уровень угрозы OpenAI)",
+   "ch": "CyberYozh",
+   "dur": 873,
+   "kw": "gpt astra day openai сам находит и взламывает системы критический уровень угрозы advanced time numbers tech technology media work money town cyberyozh sam altman exploitbench computer use academy python franklin cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "time",
+    "tech",
+    "work"
+   ],
+   "level": "advanced",
+   "ease": 0.499,
+   "cefr": "C1",
+   "upload": "20260928",
+   "chapters": [
+    {
+     "t": 0,
+     "title": "Первая модель с критическим уровнем угрозы"
+    },
+    {
+     "t": 95,
+     "title": "Рабочий 3D-шутер из одного промта за 30 минут"
+    },
+    {
+     "t": 155,
+     "title": "Клон покемона с готовой игровой механикой"
+    },
+    {
+     "t": 184,
+     "title": "Мегаполис в Блендере: пространственный интеллект"
+    },
+    {
+     "t": 217,
+     "title": "Лес на 388 000 деревьев и двигатель V8 в браузере"
+    },
+    {
+     "t": 324,
+     "title": "Computer use: у нейросети появились руки"
+    },
+    {
+     "t": 355,
+     "title": "Astra рисует портрет мышкой в Canva"
+    },
+    {
+     "t": 386,
+     "title": "Лендинг за один промт: что будет с фронтендом"
+    },
+    {
+     "t": 436,
+     "title": "Робототехника: 95% успешных захватов"
+    },
+    {
+     "t": 548,
+     "title": "Что значит критический уровень в протоколе OpenAI"
+    },
+    {
+     "t": 595,
+     "title": "Побег из песочницы и права root на хосте"
+    },
+    {
+     "t": 626,
+     "title": "100% на ExploitBench и два новых 0-day в Google V8"
+    }
+   ],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "eRT4XXqSb5s",
+   "title": "Телевизоры LG следят за вами. И не только LG (Скандал со Smart TV)",
+   "ch": "CyberYozh",
+   "dur": 373,
+   "kw": "smart телевизоры следят за вами и не только скандал со advanced tech technology media time numbers home phones cyberyozh gamers nexus webos acr academy spying david cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "tech",
+    "time",
+    "home"
+   ],
+   "level": "advanced",
+   "ease": 0.639,
+   "cefr": "C1",
+   "upload": "20260923",
+   "chapters": [
+    {
+     "t": 0,
+     "title": "Я поспешил с выводами"
+    },
+    {
+     "t": 18,
+     "title": "Скандал: телевизор LG вас слушает"
+    },
+    {
+     "t": 42,
+     "title": "LG опровергает слежку"
+    },
+    {
+     "t": 58,
+     "title": "Расследование Gamers Nexus"
+    },
+    {
+     "t": 92,
+     "title": "Запись звука при выключенном экране и сканирование Wi-Fi"
+    },
+    {
+     "t": 168,
+     "title": "Как защититься: только выдернуть из розетки?"
+    },
+    {
+     "t": 190,
+     "title": "Проблема не только LG"
+    },
+    {
+     "t": 253,
+     "title": "Кому уходят ваши данные"
+    },
+    {
+     "t": 278,
+     "title": "Не верьте мне на слово: проверьте сами"
+    },
+    {
+     "t": 305,
+     "title": "LG защищает свои функции"
+    },
+    {
+     "t": 333,
+     "title": "Итог: я был неправ"
+    }
+   ],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "-BwL0YuuAXQ",
+   "title": "ИИ взламывает сервер? Как использовать нейросети в пентесте (Без ChatGPT)",
+   "ch": "CyberYozh",
+   "dur": 595,
+   "kw": "chatgpt ии взламывает сервер как использовать нейросети в пентесте без advanced speech tech technology media emotion feelings mind travel talk clothes cyberyozh qwen kali linux metasploitable nmap metasploit framework samba academy root david cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "speech",
+    "tech",
+    "emotion"
+   ],
+   "level": "advanced",
+   "ease": 0.623,
+   "cefr": "C1",
+   "upload": "20260921",
+   "chapters": [
+    {
+     "t": 0,
+     "title": "Искусственный интеллект в кибербезопасности: За и Против"
+    },
+    {
+     "t": 53,
+     "title": "Настройка боевой лаборатории: Kali Linux и Metasploitable 2"
+    },
+    {
+     "t": 91,
+     "title": "Как правильно формулировать промпты для пентеста"
+    },
+    {
+     "t": 157,
+     "title": "ИИ объясняет параметры сканирования Nmap (-sC -sV)"
+    },
+    {
+     "t": 294,
+     "title": "Анализируем открытые порты вместе с локальной моделью Qwen"
+    },
+    {
+     "t": 377,
+     "title": "Поиск эксплойта для службы Samba"
+    },
+    {
+     "t": 431,
+     "title": "Настройка и запуск эксплойта в Metasploit Framework"
+    },
+    {
+     "t": 509,
+     "title": "Оставляем след: Доказательство получения Root-прав"
+    },
+    {
+     "t": 552,
+     "title": "Главное правило: Не будь Script Kiddie!"
+    }
+   ],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "by0ssZnCguA",
+   "title": "Слушает ли нас телефон? Анализ трафика смартфона через Wireshark  | Часть 2",
+   "ch": "CyberYozh",
+   "dur": 400,
+   "kw": "wireshark слушает ли нас телефон анализ трафика смартфона через часть advanced tech technology media speech time numbers phones home cyberyozh wifi mobile hotspot windows android academy david cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "tech",
+    "speech",
+    "time"
+   ],
+   "level": "advanced",
+   "ease": 0.673,
+   "cefr": "C1",
+   "upload": "20260917",
+   "chapters": [
+    {
+     "t": 0,
+     "title": "Введение: Что нужно для перехвата трафика?"
+    },
+    {
+     "t": 43,
+     "title": "Необходимое железо (Wi-Fi адаптер или ноутбук)"
+    },
+    {
+     "t": 94,
+     "title": "Установка сниффера Wireshark на Windows"
+    },
+    {
+     "t": 171,
+     "title": "Настройка Mobile Hotspot в Windows 11"
+    },
+    {
+     "t": 227,
+     "title": "Подключаем тестовый Android-смартфон к ПК"
+    },
+    {
+     "t": 265,
+     "title": "Демонстрация: Запускаем перехват пакетов в Wireshark"
+    },
+    {
+     "t": 315,
+     "title": "Фильтрация трафика по IP-адресу и подтверждение перехвата"
+    }
+   ],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "mR7xsPPdUN8",
+   "title": "Твой ChatGPT сливает данные. Запусти нейросеть локально! (Без интернета)",
+   "ch": "CyberYozh",
+   "dur": 524,
+   "kw": "chatgpt твой сливает данные запусти нейросеть локально без интернета advanced speech tech technology media time numbers travel talk clothes cyberyozh windows studio qwen huggingface academy python hello world llm deepseek cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "speech",
+    "tech",
+    "time"
+   ],
+   "level": "advanced",
+   "ease": 0.695,
+   "cefr": "C1",
+   "upload": "20260914",
+   "chapters": [
+    {
+     "t": 0,
+     "title": "Главная проблема облачных нейросетей (ChatGPT, DeepSeek)"
+    },
+    {
+     "t": 54,
+     "title": "Где брать локальные модели? (HuggingFace)"
+    },
+    {
+     "t": 76,
+     "title": "Установка и настройка LM Studio на Windows"
+    },
+    {
+     "t": 164,
+     "title": "Выбор и загрузка модели (Qwen) под ваше железо"
+    },
+    {
+     "t": 263,
+     "title": "Эксперимент: Отключаем интернет для 100% приватности"
+    },
+    {
+     "t": 293,
+     "title": "Тестируем генерацию кода на Python в оффлайн-режиме"
+    },
+    {
+     "t": 454,
+     "title": "Почему ИИ останется с нами и как использовать его безопасно"
+    }
+   ],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "26jpVffE3kg",
+   "title": "Удобные ответы про XDR | Что такое XDR и как мы его понимаем",
+   "ch": "Kaspersky Russia",
+   "dur": 296,
+   "kw": "xdr удобные ответы про что такое и как мы его понимаем advanced speech time numbers travel talk clothes kaspersky cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "speech",
+    "time"
+   ],
+   "level": "advanced",
+   "ease": 0.564,
+   "cefr": "C1",
+   "upload": "20261002",
+   "chapters": [
+    {
+     "t": 0,
+     "title": "Интро"
+    },
+    {
+     "t": 17,
+     "title": "О концепции XDR"
+    },
+    {
+     "t": 55,
+     "title": "В чём отличие от простого набора продуктов?"
+    },
+    {
+     "t": 90,
+     "title": "Что входит в XDR «Лаборатории Касперского»"
+    },
+    {
+     "t": 115,
+     "title": "XDR как органайзер"
+    },
+    {
+     "t": 135,
+     "title": "Технологии, языки и СУБД, на которых создаётся наш XDR"
+    },
+    {
+     "t": 189,
+     "title": "Почему бы не выбрать одну технологию, язык и СУБД?"
+    },
+    {
+     "t": 240,
+     "title": "Другие инструменты в стэке технологий создания XDR"
+    }
+   ],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "9gOSF8kz7cI",
+   "title": "Обзор продукта Kaspersky Password Manager для бизнеса",
+   "ch": "Kaspersky Russia",
+   "dur": 234,
+   "kw": "kaspersky password manager обзор продукта для бизнеса advanced work money tech technology media speech business feelings cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "work",
+    "tech",
+    "speech"
+   ],
+   "level": "advanced",
+   "ease": 0.563,
+   "cefr": "C1",
+   "upload": "20260817",
+   "chapters": [],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "HVGifYUrnBc",
+   "title": "Многое в малом #3 | Зомби, постапокалипсис и кибериммунитет",
+   "ch": "Kaspersky Russia",
+   "dur": 234,
+   "kw": "многое в малом зомби постапокалипсис и кибериммунитет advanced kaspersky kasperskyos cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [],
+   "level": "advanced",
+   "ease": 0.59,
+   "cefr": "C1",
+   "upload": "20260803",
+   "chapters": [],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "12bYBJl5XvQ",
+   "title": "Многое в малом #2 | Архитектура ОС по принципам космической станции",
+   "ch": "Kaspersky Russia",
+   "dur": 228,
+   "kw": "многое в малом архитектура ос по принципам космической станции advanced kaspersky kasperskyos cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [],
+   "level": "advanced",
+   "ease": 0.499,
+   "cefr": "C1",
+   "upload": "20260723",
+   "chapters": [],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "cLBTN-x7czM",
+   "title": "Многое в малом #1 | Что общего между стратегией Юлия Цезаря и безопасной ОС?",
+   "ch": "Kaspersky Russia",
+   "dur": 224,
+   "kw": "многое в малом что общего между стратегией юлия цезаря и безопасной ос advanced speech travel talk clothes kaspersky kasperskyos cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "speech"
+   ],
+   "level": "advanced",
+   "ease": 0.556,
+   "cefr": "C1",
+   "upload": "20260713",
+   "chapters": [],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "_HUIGXSRUGE",
+   "title": "Центр исследования угроз: Дмитрий Шмойлов о безопасности «по умолчанию»",
+   "ch": "Kaspersky Russia",
+   "dur": 921,
+   "kw": "центр исследования угроз дмитрий шмойлов о безопасности по умолчанию advanced speech work money time numbers travel talk clothes kaspersky secure design bug bounty cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "speech",
+    "work",
+    "time"
+   ],
+   "level": "advanced",
+   "ease": 0.59,
+   "cefr": "C1",
+   "upload": "20260407",
+   "chapters": [],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "V652lJysq1M",
+   "title": "Центр исследования угроз: Владимир Кусков о скрытых угрозах",
+   "ch": "Kaspersky Russia",
+   "dur": 957,
+   "kw": "центр исследования угроз владимир кусков о скрытых угрозах advanced work money speech tech technology media business feelings kaspersky ios app store fileless uefi cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "work",
+    "speech",
+    "tech"
+   ],
+   "level": "advanced",
+   "ease": 0.559,
+   "cefr": "C1",
+   "upload": "20260401",
+   "chapters": [],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "sh89b-y2Zh4",
+   "title": "Поздравительный ролик с 8 марта",
+   "ch": "Kaspersky Russia",
+   "dur": 559,
+   "kw": "поздравительный ролик с марта advanced kaspersky cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [],
+   "level": "advanced",
+   "ease": 0.092,
+   "cefr": "C1",
+   "upload": "20260306",
+   "chapters": [],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "gdfXJa0fy00",
+   "title": "IT смекаЛКа. Выпуск №4",
+   "ch": "Kaspersky Russia",
+   "dur": 1164,
+   "kw": "смекалка выпуск advanced city around town speech time numbers kaspersky cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "city",
+    "speech",
+    "time"
+   ],
+   "level": "advanced",
+   "ease": 0.55,
+   "cefr": "C1",
+   "upload": "20251211",
+   "chapters": [
+    {
+     "t": 0,
+     "title": "<Untitled Chapter 1>"
+    },
+    {
+     "t": 57,
+     "title": "Представление участников"
+    },
+    {
+     "t": 106,
+     "title": "Правила игры"
+    },
+    {
+     "t": 137,
+     "title": "1 раунд. Офисный шазам"
+    },
+    {
+     "t": 410,
+     "title": "2 раунд. Айтишные эмодзи"
+    },
+    {
+     "t": 756,
+     "title": "3 раунд. Ретроспектива"
+    },
+    {
+     "t": 1060,
+     "title": "Итоги игры"
+    },
+    {
+     "t": 1109,
+     "title": "Отзывы участников"
+    }
+   ],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "JvM4KRTFUYA",
+   "title": "Безопасная байка №1. Как взламывают лифтовое оборудование?",
+   "ch": "Kaspersky Russia",
+   "dur": 959,
+   "kw": "безопасная байка как взламывают лифтовое оборудование advanced speech time numbers work money travel talk clothes kaspersky fireside chat cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "speech",
+    "time",
+    "work"
+   ],
+   "level": "advanced",
+   "ease": 0.603,
+   "cefr": "C1",
+   "upload": "20250513",
+   "chapters": [],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "2Whes_8_T5Y",
+   "title": "Как создавать сильные пароли и где их хранить",
+   "ch": "Kaspersky Russia",
+   "dur": 229,
+   "kw": "как создавать сильные пароли и где их хранить advanced speech tech technology media travel talk clothes kaspersky password manager cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "speech",
+    "tech"
+   ],
+   "level": "advanced",
+   "ease": 0.544,
+   "cefr": "C1",
+   "upload": "20250502",
+   "chapters": [],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "w3CsseS6-Rc",
+   "title": "Как отразить кибератаку, которую отразить почти невозможно?",
+   "ch": "Kaspersky Russia",
+   "dur": 256,
+   "kw": "как отразить кибератаку которую почти невозможно advanced time numbers tech technology media speech town kaspersky microsoft exchange unified monitoring analysis platform kuma siem soc cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "time",
+    "tech",
+    "speech"
+   ],
+   "level": "advanced",
+   "ease": 0.49,
+   "cefr": "C1",
+   "upload": "20250422",
+   "chapters": [],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "5exHSzstVes",
+   "title": "Финал Standoff Hacks Moscow",
+   "ch": "Standoff 365",
+   "dur": 228,
+   "kw": "standoff hacks moscow финал advanced city around town time numbers work money cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "city",
+    "time",
+    "work"
+   ],
+   "level": "advanced",
+   "ease": 0.576,
+   "cefr": "C1",
+   "upload": "20260722",
+   "chapters": [],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "TJ1qS6E6D2s",
+   "title": "Автоматизируй это! Превращаем графы BloodHound в готовые команды",
+   "ch": "Standoff 365",
+   "dur": 662,
+   "kw": "bloodhound автоматизируй это превращаем графы в готовые команды advanced speech city around town time numbers travel talk clothes standoff active directory cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "speech",
+    "city",
+    "time"
+   ],
+   "level": "advanced",
+   "ease": 0.574,
+   "cefr": "C1",
+   "upload": "20260626",
+   "chapters": [],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "BNYEKqKUKbQ",
+   "title": "Нельзя просто так взять и... не использовать Obsidian в атаке",
+   "ch": "Standoff 365",
+   "dur": 788,
+   "kw": "obsidian нельзя просто так взять и не использовать в атаке advanced speech city around town home travel talk clothes standoff cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "speech",
+    "city",
+    "home"
+   ],
+   "level": "advanced",
+   "ease": 0.594,
+   "cefr": "C1",
+   "upload": "20260626",
+   "chapters": [],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "-26_fCat5p4",
+   "title": "Эксплуатация TLS DH: атака на слабые параметры через CADO-NFS",
+   "ch": "Standoff 365",
+   "dur": 726,
+   "kw": "tls cado nfs эксплуатация атака на слабые параметры через advanced emotion feelings mind speech time numbers work business standoff legacy cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "emotion",
+    "speech",
+    "time"
+   ],
+   "level": "advanced",
+   "ease": 0.549,
+   "cefr": "C1",
+   "upload": "20260626",
+   "chapters": [],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "9jqc6zQWbnU",
+   "title": "EvilPrinter — новый вектор принудительной NTLM-аутентификации через протоколы печати Windows",
+   "ch": "Standoff 365",
+   "dur": 749,
+   "kw": "evilprinter ntlm windows новый вектор принудительной аутентификации через протоколы печати advanced speech work money city around town travel talk clothes standoff ipp ntlmv cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "speech",
+    "work",
+    "city"
+   ],
+   "level": "advanced",
+   "ease": 0.544,
+   "cefr": "C1",
+   "upload": "20260626",
+   "chapters": [],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "JV1uQ8Odd5U",
+   "title": "Ломаем WAF — или как один лишний параметр может сделать его бесполезным",
+   "ch": "Standoff 365",
+   "dur": 851,
+   "kw": "waf ломаем или как один лишний параметр может сделать его бесполезным advanced time numbers city around town work money standoff content type cve mime multipart form data dsec solar cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "time",
+    "city",
+    "work"
+   ],
+   "level": "advanced",
+   "ease": 0.513,
+   "cefr": "C1",
+   "upload": "20260626",
+   "chapters": [],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "Z4MME4n9VcM",
+   "title": "Выжить любой ценой: автоматизация blue team против AI-агентов и киберроев",
+   "ch": "Standoff 365",
+   "dur": 908,
+   "kw": "blue team выжить любой ценой автоматизация против агентов и киберроев advanced speech time numbers work money travel talk clothes standoff hivetrace canary tokens cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "speech",
+    "time",
+    "work"
+   ],
+   "level": "advanced",
+   "ease": 0.554,
+   "cefr": "C1",
+   "upload": "20260626",
+   "chapters": [],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "ajlaQ09v9_I",
+   "title": "VenomC2: что видно в супергеройском сетевом трафике",
+   "ch": "Standoff 365",
+   "dur": 573,
+   "kw": "venomc что видно в супергеройском сетевом трафике advanced speech work money travel transport talk clothes standoff keepalive kaspersky cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "speech",
+    "work",
+    "travel"
+   ],
+   "level": "advanced",
+   "ease": 0.562,
+   "cefr": "C1",
+   "upload": "20260626",
+   "chapters": [],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "nGjGqJBm0QA",
+   "title": "Nuclei Fu II: не доверяй шаблонам",
+   "ch": "Standoff 365",
+   "dur": 919,
+   "kw": "nuclei не доверяй шаблонам advanced speech time numbers work money travel talk clothes standoff yaml flow dsl attack surface cyberok offensive tooling cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "speech",
+    "time",
+    "work"
+   ],
+   "level": "advanced",
+   "ease": 0.51,
+   "cefr": "C1",
+   "upload": "20260626",
+   "chapters": [],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "JwTZBnUFuek",
+   "title": "Не такой уж Secure Desktop: как DesktopRanger противостоит привилегированным кейлоггерам",
+   "ch": "Standoff 365",
+   "dur": 1047,
+   "kw": "secure desktop desktopranger не такой уж как противостоит привилегированным кейлоггерам advanced tech technology media speech home phones standoff windows default cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "tech",
+    "speech",
+    "home"
+   ],
+   "level": "advanced",
+   "ease": 0.547,
+   "cefr": "C1",
+   "upload": "20260626",
+   "chapters": [],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "aCNqUnuGQUc",
+   "title": "Как прошел Standoff Hacks в Шанхае",
+   "ch": "Standoff 365",
+   "dur": 212,
+   "kw": "standoff hacks как прошел в шанхае advanced work money business feelings bug bounty cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "work"
+   ],
+   "level": "advanced",
+   "ease": 0.593,
+   "cefr": "C1",
+   "upload": "20260522",
+   "chapters": [],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "6-FIzuZ91zs",
+   "title": "Как за год ворваться в топ-5 площадки BugBounty?",
+   "ch": "Standoff 365",
+   "dur": 608,
+   "kw": "bugbounty как за год ворваться в топ площадки advanced business finance speech city around town work feelings standoff cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "business",
+    "speech",
+    "city"
+   ],
+   "level": "advanced",
+   "ease": 0.541,
+   "cefr": "C1",
+   "upload": "20251024",
+   "chapters": [],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "u-OZdwMU0zA",
+   "title": "Теории и практики расследования киберпреступлений",
+   "ch": "Хакердом",
+   "dur": 1178,
+   "kw": "теории и практики расследования киберпреступлений advanced speech tech technology media time numbers travel talk clothes ructf information security cyber pandora group ddos malware del'iwa production cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "speech",
+    "tech",
+    "time"
+   ],
+   "level": "advanced",
+   "ease": 0.55,
+   "cefr": "C1",
+   "upload": "20220610",
+   "chapters": [
+    {
+     "t": 0,
+     "title": "<Untitled Chapter 1>"
+    },
+    {
+     "t": 31,
+     "title": "Наши продукты в рейтингах"
+    },
+    {
+     "t": 100,
+     "title": "Расследование киберпреступлений"
+    },
+    {
+     "t": 217,
+     "title": "Цикл расследования"
+    },
+    {
+     "t": 255,
+     "title": "Сбор цифровых улик"
+    },
+    {
+     "t": 331,
+     "title": "Пассивный сбор улик"
+    },
+    {
+     "t": 498,
+     "title": "Исследование сетевого ресурса"
+    },
+    {
+     "t": 580,
+     "title": "Распознавание лиц"
+    },
+    {
+     "t": 651,
+     "title": "Восстановление доступа"
+    },
+    {
+     "t": 678,
+     "title": "Телефонный номер"
+    },
+    {
+     "t": 725,
+     "title": "Малварь. Начало."
+    }
+   ],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "jETilF7SFOY",
+   "title": "Профессионалы за работой: пишем скрипты для IdaPro и делаем свою жизнь легче",
+   "ch": "Хакердом",
+   "dur": 1246,
+   "kw": "idapro профессионалы за работой пишем скрипты для и делаем свою жизнь легче advanced tech technology media travel transport speech phones home ructf conference information security ida api hashing python del'iwa production cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "tech",
+    "travel",
+    "speech"
+   ],
+   "level": "advanced",
+   "ease": 0.57,
+   "cefr": "C1",
+   "upload": "20220603",
+   "chapters": [],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "0BMjZs5Iw5M",
+   "title": "Демонстрация уязвимостей в GraphQL",
+   "ch": "Хакердом",
+   "dur": 905,
+   "kw": "graphql демонстрация уязвимостей в advanced tech technology media city around town travel transport phones home ructf conference api graphqlmap del'iwa production cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "tech",
+    "city",
+    "travel"
+   ],
+   "level": "advanced",
+   "ease": 0.511,
+   "cefr": "C1",
+   "upload": "20220528",
+   "chapters": [],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "W9M40MdlvSg",
+   "title": "TLS/SSL сертификаты и с чем их едят",
+   "ch": "Хакердом",
+   "dur": 1352,
+   "kw": "tls ssl сертификаты и с чем их едят advanced city around town tech technology media speech time aka zarix ructf ructfe mitm aliexpress cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "city",
+    "tech",
+    "speech"
+   ],
+   "level": "advanced",
+   "ease": 0.565,
+   "cefr": "C1",
+   "upload": "20211211",
+   "chapters": [],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "9EjnZ5x4cHI",
+   "title": "Вредные советы сисадминам или почему вас взломают",
+   "ch": "Хакердом",
+   "dur": 1098,
+   "kw": "вредные советы сисадминам или почему вас взломают advanced tech technology media speech time numbers phones home aka bay cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "tech",
+    "speech",
+    "time"
+   ],
+   "level": "advanced",
+   "ease": 0.583,
+   "cefr": "C1",
+   "upload": "20211209",
+   "chapters": [
+    {
+     "t": 0,
+     "title": "<Untitled Chapter 1>"
+    },
+    {
+     "t": 362,
+     "title": "Не используйте антивирус"
+    },
+    {
+     "t": 407,
+     "title": "Храните пароли на рабочем столе"
+    },
+    {
+     "t": 564,
+     "title": "Установите время жизни пароля"
+    }
+   ],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "2eLHm39RnJg",
+   "title": "Хакердом. Как мы делаем соревнования, в которые играет весь мир",
+   "ch": "Хакердом",
+   "dur": 988,
+   "kw": "хакердом как мы делаем соревнования в которые играет весь мир advanced city around town speech tech technology media time hackerdom ctf ructf ructfe cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "city",
+    "speech",
+    "tech"
+   ],
+   "level": "advanced",
+   "ease": 0.585,
+   "cefr": "C1",
+   "upload": "20211203",
+   "chapters": [],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "8fLU-FcH88M",
+   "title": "Zen — Reverse engineering of AVR microcontrollers",
+   "ch": "Хакердом",
+   "dur": 1457,
+   "kw": "zen reverse engineering avr microcontrollers advanced speech tech technology media school travel talk clothes ructf ructfe ctf capture flag hardware show possible approach start engineer stuff zen's blog cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "speech",
+    "tech",
+    "school"
+   ],
+   "level": "advanced",
+   "ease": 0.546,
+   "cefr": "C1",
+   "upload": "20210502",
+   "chapters": [],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "aN6FrMHeWO4",
+   "title": "nipnull — Lockpick Workshop",
+   "ch": "Хакердом",
+   "dur": 478,
+   "kw": "nipnull lockpick workshop advanced body health animals science ructf ructfe ctf capture flag here's small bonus last check first well cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "body"
+   ],
+   "level": "advanced",
+   "ease": 0.539,
+   "cefr": "C1",
+   "upload": "20210429",
+   "chapters": [],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "wo8l515TQPA",
+   "title": "Gal9 — Nothing special: Intel ME",
+   "ch": "Хакердом",
+   "dur": 953,
+   "kw": "gal nothing special intel advanced tech technology media speech work money phones home ructf ructfe ctf capture flag tell useful information partners conference free ton cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "tech",
+    "speech",
+    "work"
+   ],
+   "level": "advanced",
+   "ease": 0.573,
+   "cefr": "C1",
+   "upload": "20210401",
+   "chapters": [],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "verhihwh5Pk",
+   "title": "Астафиев Денис. За гранью биометрии: как открыть замок, не прикасаясь к сенсору (почти)",
+   "ch": "OFFZONE",
+   "dur": 1226,
+   "kw": "астафиев денис за гранью биометрии как открыть замок не прикасаясь к сенсору почти advanced speech tech technology media home travel talk clothes offzone cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "speech",
+    "tech",
+    "home"
+   ],
+   "level": "advanced",
+   "ease": 0.583,
+   "cefr": "C1",
+   "upload": "20260915",
+   "chapters": [],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "VccW4EvgMRU",
+   "title": "Егор Коледа. LoRa под угрозой: запускаем свой собственный код внутри чипов серии LR11xx от Semtech",
+   "ch": "OFFZONE",
+   "dur": 1198,
+   "kw": "lora semtech егор коледа под угрозой запускаем свой собственный код внутри чипов серии от advanced speech time numbers emotion feelings mind travel talk clothes offzone cve cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "speech",
+    "time",
+    "emotion"
+   ],
+   "level": "advanced",
+   "ease": 0.557,
+   "cefr": "C1",
+   "upload": "20260915",
+   "chapters": [],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "25WAeHGa0G0",
+   "title": "Динмухаммед Кабиден. Отслеживание повторно используемых wallet flow в Web3-скам-сайтах",
+   "ch": "OFFZONE",
+   "dur": 1448,
+   "kw": "wallet flow web динмухаммед кабиден отслеживание повторно используемых в скам-сайтах advanced speech tech technology media time numbers travel talk clothes offzone approval javascript cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "speech",
+    "tech",
+    "time"
+   ],
+   "level": "advanced",
+   "ease": 0.59,
+   "cefr": "C1",
+   "upload": "20260915",
+   "chapters": [],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "FLyatDEKu30",
+   "title": "Воронин Михаил. От расследования к автоматизации: LLM как аналитик антифрода",
+   "ch": "OFFZONE",
+   "dur": 1247,
+   "kw": "llm воронин михаил от расследования к автоматизации как аналитик антифрода advanced city around town time numbers speech offzone middle cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "city",
+    "time",
+    "speech"
+   ],
+   "level": "advanced",
+   "ease": 0.61,
+   "cefr": "C1",
+   "upload": "20260915",
+   "chapters": [],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "BDjho9hcW6A",
+   "title": "Георгий Кумуржи. Обходим ограничения современных SWG-шлюзов и ни в чем себе не отказываем",
+   "ch": "OFFZONE",
+   "dur": 836,
+   "kw": "swg георгий кумуржи обходим ограничения современных шлюзов и ни в чем себе не отказываем advanced speech time numbers tech technology media travel talk clothes offzone secure web gateway red team cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "speech",
+    "time",
+    "tech"
+   ],
+   "level": "advanced",
+   "ease": 0.526,
+   "cefr": "C1",
+   "upload": "20260915",
+   "chapters": [],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "FH2e2ApXOV4",
+   "title": "Ян Токарев. Как мы ловим DLL hijacking и при чем тут автоэнкодеры",
+   "ch": "OFFZONE",
+   "dur": 1388,
+   "kw": "dll hijacking ян токарев как мы ловим и при чем тут автоэнкодеры advanced time numbers speech city around town offzone production llm cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "time",
+    "speech",
+    "city"
+   ],
+   "level": "advanced",
+   "ease": 0.618,
+   "cefr": "C1",
+   "upload": "20260915",
+   "chapters": [],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "W8dyt7Vl8SU",
+   "title": "Закрытие Main track OFFZONE 2026",
+   "ch": "OFFZONE",
+   "dur": 883,
+   "kw": "main track offzone закрытие advanced emotion feelings mind speech work money business cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "emotion",
+    "speech",
+    "work"
+   ],
+   "level": "advanced",
+   "ease": 0.625,
+   "cefr": "C1",
+   "upload": "20260911",
+   "chapters": [],
+   "topic": "Cybersecurity"
+  },
+  {
+   "id": "axK60N485K8",
+   "title": "Открытие Main track OFFZONE 2026",
+   "ch": "OFFZONE",
+   "dur": 850,
+   "kw": "main track offzone открытие advanced time numbers tech technology media emotion feelings mind town cybersecurity cyber security infosec hacking hacker кибербезопасность безопасность хакер взлом",
+   "topics": [
+    "time",
+    "tech",
+    "emotion"
+   ],
+   "level": "advanced",
+   "ease": 0.591,
+   "cefr": "C1",
+   "upload": "20260911",
+   "chapters": [],
+   "topic": "Cybersecurity"
   }
  ]
 }

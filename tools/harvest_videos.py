@@ -222,6 +222,14 @@ def main():
             for k in ("film", "cefr"):
                 if named and ch.get(k):
                     row[k] = ch[k]
+            # A channel on a subject of its own (cybersecurity, 2026-11-30):
+            # in the library like any other, at the level the channel states,
+            # and off the course like a film - native talk on one subject
+            # would move the frequency ranks the curriculum is cut from.
+            if ch.get("topic"):
+                row["topic"] = ch["topic"]
+                if ch.get("cefr"):
+                    row["cefr"] = ch["cefr"]
             if row.get("film"):
                 # YouTube's automatic chapters on a film part are lines of its
                 # dialogue, the ending's among them.

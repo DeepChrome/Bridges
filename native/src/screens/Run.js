@@ -439,7 +439,8 @@ export function useAudioStopOnLeave() {
    after every answer, so it can be picked up where it was left; finishing
    clears it. `restore` is such a saved run to start from instead of `steps`. */
 export function Runner({ title, steps, onFinish, gradeWords = true, progress, recycle = true,
-                         allowBack = false, stepBack = false, navigation, save, restore, onAnswered, lesson = false }) {
+                         allowBack = false, stepBack = false, navigation, save, restore, onAnswered, lesson = false,
+                         aside }) {
   const { st, update } = useSession();
   const t = useTheme();
   /* A saved run is only started from while it is still saved: once that run
@@ -792,6 +793,10 @@ export function Runner({ title, steps, onFinish, gradeWords = true, progress, re
         <Pill tone="brand">
           {progress ? `${progress.at + 1}/${progress.total}` : `${at + 1}/${queue.length}`}
         </Pill>
+        {/* One more way on beside the count, where a run has one: Top to
+            bottom's "New word" (the owner, 2026-11-30: "the option to skip
+            the word suggested, sort of like drawing a new card"). */}
+        {aside ? <Btn kind="link" testID="run-aside" label={aside.label} onPress={aside.onPress} /> : null}
       </View>
 
       {/* The question takes the space above the answers rather than sitting on

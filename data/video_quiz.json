@@ -17764,6 +17764,2811 @@
      "at": 489290
     }
    ]
+  },
+  "dxMzh4gtFzE": {
+   "hash": "4fdae6b0a5a1a173",
+   "questions": [
+    {
+     "q": "In the first conversation, where does the caller say the car broke down?",
+     "options": [
+      "Right in the middle of the road",
+      "In a parking lot near home",
+      "At the entrance to a tunnel",
+      "Outside the repair shop"
+     ],
+     "at": 11880
+    },
+    {
+     "q": "How long does the worker think the help team will need to arrive?",
+     "options": [
+      "About half an hour",
+      "About ten minutes",
+      "About two hours",
+      "About one day"
+     ],
+     "at": 57420
+    },
+    {
+     "q": "At the gas station, what extra thing does the customer ask to buy besides gasoline?",
+     "options": [
+      "Windshield wiper fluid",
+      "Engine oil",
+      "A new battery",
+      "A car wash ticket"
+     ],
+     "at": 89280
+    },
+    {
+     "q": "When the customer asks about cleaning the windshield, what does the worker say about the price?",
+     "options": [
+      "It is free for customers",
+      "It costs a few rubles",
+      "It is included in the gasoline",
+      "It is double for big cars"
+     ],
+     "at": 115320
+    },
+    {
+     "q": "In the driving talk, what was the man's first car, which he bought used?",
+     "options": [
+      "A Mini",
+      "A Volkswagen",
+      "A Toyota",
+      "A Lada"
+     ],
+     "at": 154620
+    }
+   ]
+  },
+  "O1JxQ9OyJRQ": {
+   "hash": "681bf8c36b255d05",
+   "questions": [
+    {
+     "q": "At the start, who is the episode recorded together with?",
+     "options": [
+      "Their Dutch colleagues",
+      "Their Moscow students",
+      "Their Amsterdam teachers",
+      "Their Belgian friends"
+     ],
+     "at": 5040
+    },
+    {
+     "q": "The first woman talks about Dutch clothes and dances. What does she say people wear on their feet?",
+     "options": [
+      "Wooden little shoes",
+      "Leather boots",
+      "Warm felt slippers",
+      "Painted sandals"
+     ],
+     "at": 71860
+    },
+    {
+     "q": "Why does one woman say drugs come to mind first when she thinks of Holland?",
+     "options": [
+      "Many party districts, with people selling drugs",
+      "She saw it in a film",
+      "Her friends told her about it",
+      "The country is known for its factories"
+     ],
+     "at": 78640
+    },
+    {
+     "q": "One man says Holland made him imagine a ship with little wings. Which Russian phrase names it?",
+     "options": [
+      "летучий голландец",
+      "красный корабль",
+      "морской волк",
+      "белый парус"
+     ],
+     "at": 163540
+    },
+    {
+     "q": "When asked about Dutch artists, which painter does one man mention first, with an exhibition somewhere?",
+     "options": [
+      "Ван Гог",
+      "Рубенс",
+      "Рембрандт",
+      "Малевич"
+     ],
+     "at": 280060
+    }
+   ]
+  },
+  "Lw2Kc5BjY9o": {
+   "hash": "9c28377c685c61a1",
+   "questions": [
+    {
+     "q": "What is Misha's job in the story?",
+     "options": [
+      "He is a young musician",
+      "He is a village baker",
+      "He is a forest guide",
+      "He is a school teacher"
+     ],
+     "at": 17199
+    },
+    {
+     "q": "Where did Misha usually keep his family medallion?",
+     "options": [
+      "On his neck",
+      "In his balalaika case",
+      "Under his bed",
+      "In his coat pocket"
+     ],
+     "at": 53120
+    },
+    {
+     "q": "Why did Snegurochka go to the village?",
+     "options": [
+      "She heard Misha's music and loved it",
+      "She was looking for her lost grandfather",
+      "She wanted to buy a balalaika there",
+      "She was following a winter spirit"
+     ],
+     "at": 101600
+    },
+    {
+     "q": "In the teacher's explanation, what does the word озадачен tell us about a person?",
+     "options": [
+      "He does not know how to react",
+      "He is very happy about a gift",
+      "He is angry at someone",
+      "He is tired after a long trip"
+     ],
+     "at": 152879
+    },
+    {
+     "q": "What did Ded Moroz say the medallion was, when he saw it?",
+     "options": [
+      "A long-lost key to a treasury of ancient wisdom",
+      "A gift he once gave to Snegurochka",
+      "A map to the hidden winter village",
+      "A magic mirror for seeing the future"
+     ],
+     "at": 177879
+    }
+   ]
+  },
+  "w70VSjTbK8Q": {
+   "hash": "e2d6ca70380fffc6",
+   "questions": [
+    {
+     "q": "What were girls advised to do with their hair?",
+     "options": [
+      "Tie it up",
+      "Dye it dark",
+      "Cut it short",
+      "Cover it with a scarf"
+     ],
+     "at": 14400
+    },
+    {
+     "q": "Which imported product does the speaker give as an example of a sanctioned item?",
+     "options": [
+      "Chewing gum",
+      "Chocolate",
+      "Canned fish",
+      "Instant coffee"
+     ],
+     "at": 21600
+    },
+    {
+     "q": "Besides homosexuals and speculators, which group of athletes was criminally prosecuted?",
+     "options": [
+      "Bodybuilders",
+      "Boxers",
+      "Swimmers",
+      "Wrestlers"
+     ],
+     "at": 34360
+    },
+    {
+     "q": "What did a Soviet person need before going on vacation abroad?",
+     "options": [
+      "Permission from the authorities",
+      "An invitation from a relative",
+      "A large sum of money",
+      "A medical certificate"
+     ],
+     "at": 47440
+    },
+    {
+     "q": "In «куда популярнее», what does «куда» mean as it is used here?",
+     "options": [
+      "much, far",
+      "where to",
+      "almost",
+      "slightly"
+     ],
+     "at": 49559
+    }
+   ]
+  },
+  "EASi0Djlgv4": {
+   "hash": "11bc7cc4e1e4e62a",
+   "questions": [
+    {
+     "q": "The first speaker says one action toward a stranger on the street can start a conflict. Which action?",
+     "options": [
+      "Filming them up close on a phone",
+      "Asking them questions very loudly",
+      "Walking right behind them for a long time",
+      "Taking photos of the building next to them"
+     ],
+     "at": 33840
+    },
+    {
+     "q": "One woman says loud talking depends on the place. Which place does she give as an example?",
+     "options": [
+      "A temple she has just left",
+      "A railway station waiting hall",
+      "A museum with many visitors",
+      "A theatre before the show"
+     ],
+     "at": 211680
+    },
+    {
+     "q": "Why does one woman feel awkward talking on the phone when she rides the tram?",
+     "options": [
+      "Strangers hear things she didn't plan to share",
+      "The tram is too noisy to hear the caller",
+      "Her phone battery often runs out there",
+      "She gets dizzy when she looks at the screen"
+     ],
+     "at": 248280
+    },
+    {
+     "q": "Which Russian word does a speaker use for the home shoes offered to a guest?",
+     "options": [
+      "тапочки",
+      "валенки",
+      "кроссовки",
+      "сапоги"
+     ],
+     "at": 409120
+    },
+    {
+     "q": "The last speaker says doing graffiti in another country is risky. What could happen to you?",
+     "options": [
+      "You could be forced to leave the country",
+      "You could pay a very large fine",
+      "The police could take away your passport",
+      "Local people could report you to your embassy"
+     ],
+     "at": 878720
+    }
+   ]
+  },
+  "6N5nzse3QjA": {
+   "hash": "094653af08b79698",
+   "questions": [
+    {
+     "q": "Why was the speaker away from his channel for a long time?",
+     "options": [
+      "He switched to a different editing program",
+      "He was ill and stayed in hospital",
+      "He was travelling to another country",
+      "He was making a video for a sponsor"
+     ],
+     "at": 4410
+    },
+    {
+     "q": "Where does the VPN service he advertises say it is located?",
+     "options": [
+      "On the British Virgin Islands",
+      "In Belarus",
+      "In Switzerland",
+      "On the Cayman Islands"
+     ],
+     "at": 62579
+    },
+    {
+     "q": "What did the speaker see on the first page of search results for the log file?",
+     "options": [
+      "Videos about hacking Minecraft",
+      "News about banks being hacked",
+      "Guides for installing Docker",
+      "Videos about the Martian helicopter"
+     ],
+     "at": 206920
+    },
+    {
+     "q": "In the example with the Minecraft server, what opens for the user after the message?",
+     "options": [
+      "A calculator",
+      "A web browser",
+      "A text file",
+      "A video player"
+     ],
+     "at": 407210
+    },
+    {
+     "q": "At the end of the video, what does he say a hacker could do to the Martian helicopter?",
+     "options": [
+      "Hack the drone and control it",
+      "Switch off its cameras",
+      "Delete its photos",
+      "Change its landing place"
+     ],
+     "at": 695709
+    }
+   ]
+  },
+  "qOc9XtcrVms": {
+   "hash": "7f54c7053921d5f2",
+   "questions": [
+    {
+     "q": "At the start, what does she say she will make instead of network videos?",
+     "options": [
+      "Videos about viruses",
+      "Videos about Windows tips",
+      "Videos about data science",
+      "Videos about hacking games"
+     ],
+     "at": 16289
+    },
+    {
+     "q": "In the ad, what does she say you will build during the course?",
+     "options": [
+      "Machine learning models",
+      "Mobile phone apps",
+      "Websites for companies",
+      "Computer game engines"
+     ],
+     "at": 86040
+    },
+    {
+     "q": "When she complains about the new Windows, what does she say is doubled for no reason?",
+     "options": [
+      "The context menu",
+      "The start button",
+      "The desktop icons",
+      "The settings window"
+     ],
+     "at": 159700
+    },
+    {
+     "q": "Why does she say she opened the Task Manager and the resource monitor before the virus started?",
+     "options": [
+      "One of them might close and the other might not",
+      "To hide the virus from the system",
+      "To make the computer run faster",
+      "Because the virus needs them to start"
+     ],
+     "at": 240340
+    },
+    {
+     "q": "What does she say the virus really did while she was analyzing it?",
+     "options": [
+      "It deleted her own virus, not the other one",
+      "It stole all her saved passwords",
+      "It turned off her internet connection",
+      "It sent a message to the moderator"
+     ],
+     "at": 423470
+    }
+   ]
+  },
+  "dZvHT7kDtAA": {
+   "hash": "710546bff5366cfe",
+   "questions": [
+    {
+     "q": "Why does he say he wants to go away for some time?",
+     "options": [
+      "To improve his mental and physical health",
+      "To film videos in a brand-new country",
+      "To visit his family for the holidays",
+      "To work with a new team of hackers"
+     ],
+     "at": 32550
+    },
+    {
+     "q": "Why didn't he make the video about the virus that won the poll?",
+     "options": [
+      "Most of the information is in foreign sources needing translation",
+      "The virus was too dangerous to show on camera",
+      "His computer broke down the week before",
+      "Viewers changed their minds about the poll result"
+     ],
+     "at": 66000
+    },
+    {
+     "q": "Why can't the first device read the newer key when he tries it?",
+     "options": [
+      "Its firmware is old and has not been updated",
+      "Its batteries had run completely empty",
+      "The USB cable he used was broken",
+      "The key came from a different country"
+     ],
+     "at": 267030
+    },
+    {
+     "q": "How many different variations can the Chameleon save at the same time?",
+     "options": [
+      "Up to eight",
+      "Up to four",
+      "Up to twelve",
+      "Up to two"
+     ],
+     "at": 294810
+    },
+    {
+     "q": "At the end he says the small device looks like a regular брелок. What is a брелок?",
+     "options": [
+      "A key fob",
+      "A phone case",
+      "A flash drive",
+      "A small radio"
+     ],
+     "at": 499080
+    }
+   ]
+  },
+  "5B2rXLC3bpA": {
+   "hash": "04c22bbcdfd6aaee",
+   "questions": [
+    {
+     "q": "At the start, where does the host say he is filming right now?",
+     "options": [
+      "In his old office",
+      "In a new apartment",
+      "In a computer shop",
+      "In a school classroom"
+     ],
+     "at": 6660
+    },
+    {
+     "q": "What does the host say he is going to do with the old poster?",
+     "options": [
+      "Take it with him",
+      "Sell it online",
+      "Give it to a friend",
+      "Hang it in the new office"
+     ],
+     "at": 32759
+    },
+    {
+     "q": "Why does the host install a virtual machine before checking the spam emails?",
+     "options": [
+      "To forward the emails there and check them",
+      "To hide his name from the senders",
+      "To make his main computer run faster",
+      "To record the screen in better quality"
+     ],
+     "at": 220530
+    },
+    {
+     "q": "Which bank does he mention when he says he doesn't know what awaits him in the transfers?",
+     "options": [
+      "VTB",
+      "Sberbank",
+      "Tinkoff",
+      "Alfa-Bank"
+     ],
+     "at": 174209
+    },
+    {
+     "q": "What is the final state of the computer after the Avast scan and cleaning?",
+     "options": [
+      "It does not even boot",
+      "It works faster than before",
+      "It shows no more viruses",
+      "It asks for a payment"
+     ],
+     "at": 774370
+    }
+   ]
+  },
+  "qhI3DjeFh2Y": {
+   "hash": "a36798470a0f8e0b",
+   "questions": [
+    {
+     "q": "At the start, what problem stops him from making his usual videos?",
+     "options": [
+      "He has no internet",
+      "His camera is broken",
+      "He lost his voice",
+      "His computer was stolen"
+     ],
+     "at": 4560
+    },
+    {
+     "q": "What happened to him in the first four days after he flew to Serbia?",
+     "options": [
+      "He had a fever",
+      "He lost his luggage",
+      "He got lost in a city",
+      "He missed his flight"
+     ],
+     "at": 45480
+    },
+    {
+     "q": "When he says he brought back a couple of hard drives, which word means \"hard\"?",
+     "options": [
+      "жестких",
+      "ватных",
+      "цветочных",
+      "поврежденных"
+     ],
+     "at": 95670
+    },
+    {
+     "q": "What did most of the photos on the first drive show?",
+     "options": [
+      "Flowers",
+      "Cars",
+      "Cats",
+      "Mountains"
+     ],
+     "at": 362200
+    },
+    {
+     "q": "On the map, in which country was the flower business located?",
+     "options": [
+      "Sweden",
+      "Poland",
+      "Hungary",
+      "Slovakia"
+     ],
+     "at": 527370
+    }
+   ]
+  },
+  "1mc3BMBZswQ": {
+   "hash": "12e84f82932662d5",
+   "questions": [
+    {
+     "q": "At the very start, what was the speaker originally preparing a video about?",
+     "options": [
+      "A train",
+      "A drone",
+      "A router",
+      "A video game"
+     ],
+     "at": 0
+    },
+    {
+     "q": "In the example of a visitor at home, what does the buddy ask to do?",
+     "options": [
+      "Charge his smartphone from your computer",
+      "Borrow your computer to play a game",
+      "Copy a film onto his flash drive",
+      "Use your home Wi-Fi for a call"
+     ],
+     "at": 70080
+    },
+    {
+     "q": "How long is the free access to online courses that the educational platform offers?",
+     "options": [
+      "Seven days",
+      "Three days",
+      "Fourteen days",
+      "One month"
+     ],
+     "at": 158840
+    },
+    {
+     "q": "When he looks for an example from Bosnia, what kind of website does he show?",
+     "options": [
+      "An ordinary school",
+      "A local hospital",
+      "A city library",
+      "A small bank"
+     ],
+     "at": 425069
+    },
+    {
+     "q": "At the university site he says «надо заблюрить». What does he want to do?",
+     "options": [
+      "Cover part of the screen so it can't be seen",
+      "Close the browser window right away",
+      "Save the page into a file",
+      "Make the text on screen bigger"
+     ],
+     "at": 709560
+    }
+   ]
+  },
+  "wymjA2gQnio": {
+   "hash": "682d31bd9acadd2c",
+   "questions": [
+    {
+     "q": "Why did he visit the camera section of Shodan?",
+     "options": [
+      "Out of curiosity",
+      "Because a viewer asked him",
+      "To look for a new job",
+      "To test his own bot"
+     ],
+     "at": 22859
+    },
+    {
+     "q": "What work does Sasha, the owner of the camera, do?",
+     "options": [
+      "He repairs phones",
+      "He sells computers",
+      "He works in a bank",
+      "He teaches programming"
+     ],
+     "at": 176110
+    },
+    {
+     "q": "Which program on Linux found the correct login and password?",
+     "options": [
+      "Hydra (гидра)",
+      "Censys",
+      "A Telegram bot",
+      "A search engine"
+     ],
+     "at": 270710
+    },
+    {
+     "q": "In the phone call, who does the narrator pretend to be?",
+     "options": [
+      "A hosting company's technical department",
+      "A bank's security service",
+      "The police cyber unit",
+      "An internet provider's sales office"
+     ],
+     "at": 385250
+    },
+    {
+     "q": "Sasha «бросает трубку» during the call. What does he do?",
+     "options": [
+      "He hangs up",
+      "He drops the phone",
+      "He answers a call",
+      "He throws the phone away"
+     ],
+     "at": 486500
+    }
+   ]
+  },
+  "AqM0i6vpyn8": {
+   "hash": "0a2c074dc08ce0b1",
+   "questions": [
+    {
+     "q": "What does the speaker say this video is meant to be?",
+     "options": [
+      "A reminder to never forget information security",
+      "An excuse for not making a better video",
+      "A guide to trading cryptocurrency for beginners",
+      "A review of a new gaming service"
+     ],
+     "at": 12570
+    },
+    {
+     "q": "In the older video, how did scammers get into bloggers' accounts?",
+     "options": [
+      "They sent a trojan virus disguised as a gaming app",
+      "They guessed simple passwords from a public list",
+      "They called the bloggers and asked for codes",
+      "They bought the accounts from former owners"
+     ],
+     "at": 133520
+    },
+    {
+     "q": "What did the cat detective do after hacking channels?",
+     "options": [
+      "Only warned people about third-party platforms",
+      "Stole donations from the channel owners",
+      "Demanded money to give the channel back",
+      "Deleted the channels to teach a lesson"
+     ],
+     "at": 188209
+    },
+    {
+     "q": "When did the speaker get the message from a \"Tinkoff bank\" manager?",
+     "options": [
+      "Ten minutes before the first day of autumn",
+      "On a Monday morning after breakfast",
+      "Just after the New Year holidays",
+      "At noon on the last day of summer"
+     ],
+     "at": 211640
+    },
+    {
+     "q": "What word does the speaker use for the feeling that the message was a scam: «попахивает ...»?",
+     "options": [
+      "фишинга",
+      "дурачков",
+      "профита",
+      "рычага"
+     ],
+     "at": 233950
+    }
+   ]
+  },
+  "jL5zSM_8WJk": {
+   "hash": "fccb0d684d62014b",
+   "questions": [
+    {
+     "q": "Which hyped new film did he want to watch without leaving home?",
+     "options": [
+      "Dune",
+      "Avatar",
+      "Tenet",
+      "Joker"
+     ],
+     "at": 37140
+    },
+    {
+     "q": "What does he ask Alisa to play for him?",
+     "options": [
+      "A story by Edgar Allan Poe",
+      "A podcast about viruses",
+      "Music from a new film",
+      "A Russian audiobook about space"
+     ],
+     "at": 87450
+    },
+    {
+     "q": "He says you can simply «переустановить винду». What does «винду» mean here?",
+     "options": [
+      "The Windows system",
+      "The hard disk",
+      "A new computer",
+      "The floppy disk"
+     ],
+     "at": 242630
+    },
+    {
+     "q": "In which place did the virus first begin to spread?",
+     "options": [
+      "Taiwan",
+      "Germany",
+      "The USA",
+      "Russia"
+     ],
+     "at": 294440
+    },
+    {
+     "q": "Why does he ask viewers for their answers about scary viruses?",
+     "options": [
+      "He wants to create such a virus himself",
+      "He is choosing the topic of the next video",
+      "He is writing a book about viruses",
+      "He wants to give a prize to a viewer"
+     ],
+     "at": 785779
+    }
+   ]
+  },
+  "DqsYdrsWaqc": {
+   "hash": "9da4ba41c3ad95c7",
+   "questions": [
+    {
+     "q": "Why does the speaker say he has posted videos less often lately?",
+     "options": [
+      "Rules forced him to stop, so he had free time",
+      "He lost interest in YouTube and his audience",
+      "He was busy moving to a new office",
+      "His old channel was blocked for a while"
+     ],
+     "at": 30300
+    },
+    {
+     "q": "What did he do with his extra time?",
+     "options": [
+      "Studied the crypto market and started trading",
+      "Learned to program games",
+      "Traveled and met other bloggers",
+      "Started a business selling computers"
+     ],
+     "at": 39300
+    },
+    {
+     "q": "Which game does he use as the example to crack?",
+     "options": [
+      "Solitaire (Косынка)",
+      "Minesweeper (Сапёр)",
+      "The Witcher (Ведьмак)",
+      "Chess (Шахматы)"
+     ],
+     "at": 156000
+    },
+    {
+     "q": "In the Windows part, what password does the program show in the end?",
+     "options": [
+      "Привет",
+      "Нуб",
+      "Косынка",
+      "Пароль"
+     ],
+     "at": 221580
+    },
+    {
+     "q": "Why is the video short, according to the speaker at the end?",
+     "options": [
+      "It is terribly hot and the office is unbearable",
+      "His computer kept breaking while recording",
+      "He ran out of time before a trip",
+      "The game was too easy to explain"
+     ],
+     "at": 363419
+    }
+   ]
+  },
+  "kDLjXDPjqiY": {
+   "hash": "0278275f4b69de31",
+   "questions": [
+    {
+     "q": "Why did the author decide to make a second video about surveillance cameras?",
+     "options": [
+      "He wanted more practice and less theory",
+      "He wanted more beautiful pictures and transitions",
+      "The first video had too many views",
+      "Viewers asked him to explain Linux basics"
+     ],
+     "at": 25519
+    },
+    {
+     "q": "One factory camera looks like it is in Chelyabinsk. In which country is it really?",
+     "options": [
+      "Hungary",
+      "Vietnam",
+      "Ukraine",
+      "The United States"
+     ],
+     "at": 200879
+    },
+    {
+     "q": "He says «Шодан, их дофига». What does дофига mean here?",
+     "options": [
+      "Very many",
+      "Only a few",
+      "None at all",
+      "Exactly one"
+     ],
+     "at": 340560
+    },
+    {
+     "q": "Why does he pick a different camera before showing the picture on the TV?",
+     "options": [
+      "He doesn't want to disturb a sleeping man",
+      "The first camera asks for a password",
+      "The first picture is too dark",
+      "The first camera is in his own home"
+     ],
+     "at": 386479
+    },
+    {
+     "q": "When he scans his own router, what can an asterisk in the results mean?",
+     "options": [
+      "Either yes or no",
+      "The camera is turned off",
+      "The password is wrong",
+      "A new update exists"
+     ],
+     "at": 592360
+    }
+   ]
+  },
+  "Yi5EzaIoOw0": {
+   "hash": "16c3fff25923960c",
+   "questions": [
+    {
+     "q": "The video shows a small cube with a hidden camera. How can you notice that it is recording?",
+     "options": [
+      "With an infrared camera",
+      "By a small red light",
+      "By a quiet clicking sound",
+      "By its warm surface"
+     ],
+     "at": 48480
+    },
+    {
+     "q": "He searches the leak site for his name and finds an entry in Minecraft. What does he say about it?",
+     "options": [
+      "That it is not him",
+      "That he forgot about it",
+      "That it is an old friend",
+      "That he will delete it"
+     ],
+     "at": 121240
+    },
+    {
+     "q": "Which example does he give of something you must never do?",
+     "options": [
+      "Hacking a bank's Wi-Fi",
+      "Scanning a hotel's cameras",
+      "Copying a shop's website",
+      "Calling a bank's helpline"
+     ],
+     "at": 224519
+    },
+    {
+     "q": "A hacker scares a child by pretending to be a домовой. What is a домовой?",
+     "options": [
+      "A house spirit",
+      "A burglar",
+      "A plumber",
+      "A night guard"
+     ],
+     "at": 303560
+    },
+    {
+     "q": "He opens a camera that has no password. What does he see?",
+     "options": [
+      "Someone feeding a child",
+      "Someone washing a big dog",
+      "Someone cooking in a kitchen",
+      "Someone repairing a car"
+     ],
+     "at": 451560
+    }
+   ]
+  },
+  "ECa1TlrGawE": {
+   "hash": "41fd3727538ff8c5",
+   "questions": [
+    {
+     "q": "At the start, how does the worm describe how it looks in its first year?",
+     "options": [
+      "Simple: a few monochrome pixels, two eyes",
+      "Scary: a huge red monster with sharp teeth",
+      "Colorful: bright pixels and a smiling face",
+      "Strange: a metal robot with one big eye"
+     ],
+     "at": 5600
+    },
+    {
+     "q": "What happens to people because of the worm's many copies?",
+     "options": [
+      "Thousands of computers stop working",
+      "Their emails are sent to strangers",
+      "Their phones become very slow",
+      "Their photos are deleted from the web"
+     ],
+     "at": 13300
+    },
+    {
+     "q": "In the second era, the worm says it felt like a pedestrian where?",
+     "options": [
+      "On a racing track",
+      "On a busy bridge",
+      "In a crowded market",
+      "On a railway platform"
+     ],
+     "at": 51800
+    },
+    {
+     "q": "The worm says that behind it once stood one student. Who stands behind its descendants?",
+     "options": [
+      "Whole companies",
+      "Secret government agencies",
+      "A group of old friends",
+      "Thousands of lonely students"
+     ],
+     "at": 83500
+    },
+    {
+     "q": "What does the worm ask people to imagine it as in the future?",
+     "options": [
+      "A multi-headed hydra (гидра)",
+      "A giant spider with many legs",
+      "A flying dragon made of code",
+      "A swarm of tiny glowing bees"
+     ],
+     "at": 162792
+    }
+   ]
+  },
+  "KOzk2bF1nWc": {
+   "hash": "ff269631ade21612",
+   "questions": [
+    {
+     "q": "According to the video, what did the radio operators receive on the day of the sinking?",
+     "options": [
+      "Six warnings about ice from other ships",
+      "Two orders to change the ship's route",
+      "Six messages from the company's managers",
+      "A report about damage to the hull"
+     ],
+     "at": 25720
+    },
+    {
+     "q": "Why did nobody at the top slow the ship down after the warnings?",
+     "options": [
+      "They had not been trained to treat ice warnings as an alarm",
+      "They believed the ship could not sink",
+      "They never received the warnings from the radio room",
+      "They were afraid to disobey the company"
+     ],
+     "at": 36280
+    },
+    {
+     "q": "The video says the lifeboats followed the rules of the time. What was the real problem?",
+     "options": [
+      "There were enough for only half the people on board",
+      "Most of them were damaged before the trip",
+      "The crew did not know where they were kept",
+      "They were too heavy to lower into the water"
+     ],
+     "at": 69680
+    },
+    {
+     "q": "Why did the captain go full speed at night among ice?",
+     "options": [
+      "The company wanted to reach New York sooner",
+      "He wanted to avoid a storm that was coming",
+      "The passengers demanded a faster trip",
+      "He wanted to save fuel on the last day"
+     ],
+     "at": 97520
+    },
+    {
+     "q": "In the fourth decision, what word does she use for the walls that were supposed to keep the Titanic from sinking?",
+     "options": [
+      "переборки",
+      "шлюпки",
+      "прожекторы",
+      "палубы"
+     ],
+     "at": 112640
+    }
+   ]
+  },
+  "o7igvEFNR8o": {
+   "hash": "dda723286f432328",
+   "questions": [
+    {
+     "q": "What is the name of the presenter?",
+     "options": [
+      "Alexander Leonov",
+      "Alexei Petrov",
+      "Andrei Leontiev",
+      "Alexander Lebedev"
+     ],
+     "at": 15320
+    },
+    {
+     "q": "According to the presenter, what is the necessary condition for the first attack to work?",
+     "options": [
+      "The domain controller server must have internet access",
+      "The victim must open a special document",
+      "The attacker must have an admin account",
+      "The server must be running an old version"
+     ],
+     "at": 60600
+    },
+    {
+     "q": "What does the victim have to do for the attack in the email client to work?",
+     "options": [
+      "Only click on the message",
+      "Download and unpack an archive",
+      "Enter a password on a fake page",
+      "Restart the computer twice"
+     ],
+     "at": 209120
+    },
+    {
+     "q": "How does the attack on the archiver get around the warning about untrusted files?",
+     "options": [
+      "The malware is inside a nested archive",
+      "The file is renamed as a picture",
+      "The file is sent by email directly",
+      "The user turns off the defender"
+     ],
+     "at": 419039
+    },
+    {
+     "q": "What comparison does the presenter use to describe how attackers work?",
+     "options": [
+      "Commercial fishing with trawlers",
+      "Hunting in a forest",
+      "A big market with traders",
+      "A chess game between players"
+     ],
+     "at": 479560
+    }
+   ]
+  },
+  "iKx7aQgIVEU": {
+   "hash": "f08906d5f81ebf66",
+   "questions": [
+    {
+     "q": "Where was the speaker when the hack happened?",
+     "options": [
+      "In a village",
+      "At the seaside",
+      "In a big city",
+      "At a conference"
+     ],
+     "at": 799
+    },
+    {
+     "q": "The speaker zooms in on something unusual. Where could the Django admin password be seen?",
+     "options": [
+      "Right in the code",
+      "In a public chat post",
+      "On the login screen",
+      "In a hacked email"
+     ],
+     "at": 201680
+    },
+    {
+     "q": "Which Russian word did the man at the end of the FBK video use as an insult?",
+     "options": [
+      "крысой",
+      "предателем",
+      "шпионом",
+      "вором"
+     ],
+     "at": 232519
+    },
+    {
+     "q": "Which two places were the databases downloaded from?",
+     "options": [
+      "Primorsky Krai and St. Petersburg",
+      "Nizhny Novgorod and Kazan",
+      "Krasnodar Krai and Moscow",
+      "Novosibirsk and Yekaterinburg"
+     ],
+     "at": 533800
+    },
+    {
+     "q": "To explain the strange dates on the bank statement, what does he joke they use badly?",
+     "options": [
+      "Photoshop",
+      "Excel",
+      "a bank app",
+      "a phone camera"
+     ],
+     "at": 912079
+    }
+   ]
+  },
+  "KTPcS4Vep7U": {
+   "hash": "9591343216258e66",
+   "questions": [
+    {
+     "q": "What is the name of the presenter who introduces himself at the start?",
+     "options": [
+      "Сергей Щербаков",
+      "Сергей Шестаков",
+      "Алексей Щербаков",
+      "Андрей Щербинин"
+     ],
+     "at": 35840
+    },
+    {
+     "q": "What does «в противном случае» mean in the part about the dropper and the library?",
+     "options": [
+      "otherwise",
+      "in the end",
+      "for example",
+      "as a result"
+     ],
+     "at": 167400
+    },
+    {
+     "q": "Why can attackers also switch off updates, according to the video?",
+     "options": [
+      "So the latest fixes do not reach victims' systems",
+      "So the computer runs faster for them",
+      "So the victim cannot restart the system",
+      "So the logs take less disk space"
+     ],
+     "at": 236720
+    },
+    {
+     "q": "Why do attackers run their code inside browsers or office programs?",
+     "options": [
+      "Security tools quickly notice processes with unfamiliar names",
+      "Those programs have no protection at all",
+      "Those programs are always run by administrators",
+      "Those programs delete their own logs"
+     ],
+     "at": 384319
+    },
+    {
+     "q": "What will the next episodes move on to?",
+     "options": [
+      "Practice, and learning to defend against such actions",
+      "Writing your own malware step by step",
+      "The history of the MITRE matrix",
+      "Reviews of different antivirus programs"
+     ],
+     "at": 594360
+    }
+   ]
+  },
+  "iBd1rtu-QbI": {
+   "hash": "ce73b43530169ad6",
+   "questions": [
+    {
+     "q": "In the first story, the victim barely touches the harmful file. What action is enough for the attack?",
+     "options": [
+      "Right-click on the file",
+      "Open the file in an email",
+      "Copy the file to a USB stick",
+      "Rename the file on the desktop"
+     ],
+     "at": 55559
+    },
+    {
+     "q": "In the mail server problem, what can the attacker make his address look like to the victim?",
+     "options": [
+      "The address of a work colleague",
+      "The address of a local bank",
+      "The address of a delivery service",
+      "The address of the victim's own boss"
+     ],
+     "at": 155800
+    },
+    {
+     "q": "Canonical released a bulletin about Ubuntu. How many privilege escalation vulnerabilities did it describe?",
+     "options": [
+      "Five",
+      "Three",
+      "Seven",
+      "Nine"
+     ],
+     "at": 193159
+    },
+    {
+     "q": "When he talks about the attacks on Palo Alto devices, in which countries were most hosts compromised?",
+     "options": [
+      "The USA and India",
+      "Germany and China",
+      "Brazil and Turkey",
+      "Japan and Canada"
+     ],
+     "at": 450000
+    },
+    {
+     "q": "Near the end, he says using only free tools gives a «слепое пятно». What does that mean here?",
+     "options": [
+      "Systems where vulnerabilities are not detected",
+      "Systems that have been switched off for good",
+      "Systems where updates keep failing to install",
+      "Systems bought without any money at all"
+     ],
+     "at": 571120
+    }
+   ]
+  },
+  "1iROBaesMeo": {
+   "hash": "49cf2f450fe18354",
+   "questions": [
+    {
+     "q": "How many trending vulnerabilities does he say he will start with?",
+     "options": [
+      "Four",
+      "Three",
+      "Five",
+      "Seven"
+     ],
+     "at": 30519
+    },
+    {
+     "q": "What does he say the system driver is critical for?",
+     "options": [
+      "Network communication processes",
+      "Storing passwords safely",
+      "Showing images on screen",
+      "Starting the computer quickly"
+     ],
+     "at": 48199
+    },
+    {
+     "q": "In the Palo Alto part, what happened the day after the vendor's bulletin came out?",
+     "options": [
+      "A proof-of-concept exploit appeared",
+      "The vendor removed the bulletin",
+      "The first attack victims were named",
+      "A second update was released"
+     ],
+     "at": 157280
+    },
+    {
+     "q": "Why is the corporate communications platform often chosen, according to the presenter?",
+     "options": [
+      "It is a Russian-made product",
+      "It is free for companies",
+      "It has no known bugs",
+      "It runs without a server"
+     ],
+     "at": 220360
+    },
+    {
+     "q": "When he talks about describing decisions in advance, what does «крайний» mean?",
+     "options": [
+      "The person who gets the blame",
+      "The last person in the queue",
+      "The newest team member",
+      "The head of the company"
+     ],
+     "at": 424160
+    }
+   ]
+  },
+  "9XLbZxjDFiQ": {
+   "hash": "e922a2a6214686bf",
+   "questions": [
+    {
+     "q": "What does she ask viewers to write in the comments?",
+     "options": [
+      "Which methods they use to protect personal devices",
+      "Which hacker groups they have heard about",
+      "Whether they were ever attacked themselves",
+      "Which topic the next episode should cover"
+     ],
+     "at": 133800
+    },
+    {
+     "q": "She says the evasion tactic has «более полусотни» techniques. About how many is that?",
+     "options": [
+      "More than fifty",
+      "More than five hundred",
+      "About fifteen",
+      "Exactly five"
+     ],
+     "at": 193080
+    },
+    {
+     "q": "In the first case, what did the process do after launch to make detection harder?",
+     "options": [
+      "It deleted itself",
+      "It renamed itself",
+      "It copied itself to other computers",
+      "It stopped working for a week"
+     ],
+     "at": 267040
+    },
+    {
+     "q": "In case two, why was moving around the internal network an easy task for the attackers?",
+     "options": [
+      "Administrators used short dictionary passwords",
+      "Administrators left the firewall switched off",
+      "The network had no administrators at all",
+      "The computers were very old and slow"
+     ],
+     "at": 334479
+    },
+    {
+     "q": "When she explains how some attackers mask service names, what do they add to the name?",
+     "options": [
+      "A non-breaking space",
+      "A capital letter",
+      "A number at the end",
+      "An extra hyphen"
+     ],
+     "at": 577360
+    }
+   ]
+  },
+  "AZ25huk9MI0": {
+   "hash": "d9432ad4f3359d14",
+   "questions": [
+    {
+     "q": "Besides the trending vulnerabilities, what new thing does the host add to this episode?",
+     "options": [
+      "Examples of social engineering",
+      "Interviews with security researchers",
+      "A live hacking demonstration",
+      "Reviews of antivirus programs"
+     ],
+     "at": 42160
+    },
+    {
+     "q": "How many trending vulnerabilities were there in September?",
+     "options": [
+      "Seven",
+      "Five",
+      "Nine",
+      "Twelve"
+     ],
+     "at": 51000
+    },
+    {
+     "q": "In the July vulnerability, which characters did attackers add to a file name to hide its extension?",
+     "options": [
+      "Braille font characters",
+      "Invisible Cyrillic letters",
+      "Extra dots and slashes",
+      "Emoji at the start"
+     ],
+     "at": 280160
+    },
+    {
+     "q": "Why do people so easily follow the strange instructions of a fake captcha?",
+     "options": [
+      "Real captcha services trained them to do odd things",
+      "The window looks just like an antivirus alert",
+      "Websites pay users to complete the task",
+      "The instructions appear in their own language"
+     ],
+     "at": 650920
+    },
+    {
+     "q": "About the pager case, he says hidden features were missed due to халатность. What does it mean?",
+     "options": [
+      "Negligence",
+      "Bad luck",
+      "A secret order",
+      "Lack of money"
+     ],
+     "at": 839639
+    }
+   ]
+  },
+  "OgA3leBF0YM": {
+   "hash": "bbe625dcb519de89",
+   "questions": [
+    {
+     "q": "How often will these video digests now come out?",
+     "options": [
+      "Every month",
+      "Every week",
+      "Every two weeks",
+      "Every day"
+     ],
+     "at": 32880
+    },
+    {
+     "q": "How many trending vulnerabilities does the presenter say there were in August?",
+     "options": [
+      "Six",
+      "Three",
+      "Ten",
+      "Two"
+     ],
+     "at": 44039
+    },
+    {
+     "q": "Why is the race-condition vulnerability harder to exploit?",
+     "options": [
+      "The attacker has to win a race condition",
+      "The attacker needs physical access to the host",
+      "The attacker needs a paid license",
+      "The attacker must first get admin rights"
+     ],
+     "at": 221599
+    },
+    {
+     "q": "Which known hacker group is named as exploiting the privilege escalation flaw?",
+     "options": [
+      "Lazarus",
+      "Sandworm",
+      "Fancy Bear",
+      "Equation"
+     ],
+     "at": 255000
+    },
+    {
+     "q": "According to the description, why can the plugin's hash be guessed in hours or days?",
+     "options": [
+      "Only a million values are possible",
+      "The hash is never changed",
+      "The site has no password limit",
+      "The plugin shows it publicly"
+     ],
+     "at": 341240
+    }
+   ]
+  },
+  "n2V7mnJ3dAk": {
+   "hash": "a0d1a19f91706704",
+   "questions": [
+    {
+     "q": "What does the presenter say the streaming-data framework is used for?",
+     "options": [
+      "Reading data from microphones or webcams into memory",
+      "Sending video calls between company offices",
+      "Saving backup copies of files to the cloud",
+      "Blocking viruses before they reach the browser"
+     ],
+     "at": 69240
+    },
+    {
+     "q": "What does he say is the only known fact about the spoofing vulnerability?",
+     "options": [
+      "It is already being used in real attacks",
+      "It was reported by a Russian researcher",
+      "It only affects very old computers",
+      "It was fixed in the June update"
+     ],
+     "at": 169920
+    },
+    {
+     "q": "How can you turn off the database search feature if you don't need it?",
+     "options": [
+      "By deleting its page",
+      "By installing a newer version",
+      "By blocking it in the firewall",
+      "By changing a user password"
+     ],
+     "at": 259040
+    },
+    {
+     "q": "When scammers write to the complainant, what does «в личку» mean?",
+     "options": [
+      "In a private message",
+      "In a public comment",
+      "In a video reply",
+      "In an email"
+     ],
+     "at": 367840
+    },
+    {
+     "q": "Which Russian word does he use for the unproven Henry Ford story?",
+     "options": [
+      "байка",
+      "новость",
+      "отчёт",
+      "урок"
+     ],
+     "at": 431080
+    }
+   ]
+  },
+  "HKoUBQ8CuTk": {
+   "hash": "8d9a77967d9e7849",
+   "questions": [
+    {
+     "q": "What did the previous episode include, as she reminds viewers near the start?",
+     "options": [
+      "A demonstration of an attack",
+      "An interview with an expert",
+      "A quiz for the viewers",
+      "A review of new software"
+     ],
+     "at": 25920
+    },
+    {
+     "q": "When she talks about protecting against injections, what is her third piece of advice?",
+     "options": [
+      "Give users the smallest set of access rights",
+      "Use a separate server for each user",
+      "Change the database name often",
+      "Make copies of all data every day"
+     ],
+     "at": 109000
+    },
+    {
+     "q": "At the end of her design advice, what should be limited on the server for each user and session?",
+     "options": [
+      "The amount of server resources",
+      "The number of daily logins",
+      "The size of uploaded files",
+      "The number of open pages"
+     ],
+     "at": 175599
+    },
+    {
+     "q": "She says «удаляйте неиспользуемые зависимости». What does «удаляйте» mean here?",
+     "options": [
+      "Remove",
+      "Download",
+      "Check",
+      "Copy"
+     ],
+     "at": 214200
+    },
+    {
+     "q": "In her last password tip, when should an account be blocked?",
+     "options": [
+      "After several failed login attempts",
+      "After a month without any login",
+      "After a password reset request",
+      "After a login from a new country"
+     ],
+     "at": 286440
+    }
+   ]
+  },
+  "8bmFOIuOd2E": {
+   "hash": "3163ec9d760e3aea",
+   "questions": [
+    {
+     "q": "What does Denis say he regrets about learning English?",
+     "options": [
+      "He understood its importance too late",
+      "He never practiced speaking it",
+      "He studied it only from books",
+      "He began it after his first job"
+     ],
+     "at": 60320
+    },
+    {
+     "q": "In the Mark Twain quote, which piece of clothing is the truth compared to?",
+     "options": [
+      "A flannel robe",
+      "A woolen scarf",
+      "A heavy winter coat",
+      "A leather jacket"
+     ],
+     "at": 92479
+    },
+    {
+     "q": "In «утечку кадров», what does the word «кадров» mean?",
+     "options": [
+      "Staff, employees",
+      "Video frames",
+      "Data files",
+      "Customers"
+     ],
+     "at": 113520
+    },
+    {
+     "q": "Why does he say the CISSP exam is so hard?",
+     "options": [
+      "Its questions use extremely complex English",
+      "It lasts for several whole days",
+      "It costs a very large sum",
+      "It is mostly made of math problems"
+     ],
+     "at": 397680
+    },
+    {
+     "q": "Which city's Polytechnic does he name among the universities he recommends?",
+     "options": [
+      "Saint Petersburg",
+      "Kazan",
+      "Novosibirsk",
+      "Yekaterinburg"
+     ],
+     "at": 505280
+    }
+   ]
+  },
+  "F8r1zkaf8f4": {
+   "hash": "e6a946bf0420be76",
+   "questions": [
+    {
+     "q": "At the start, what does the host's grandson believe his toy is planning?",
+     "options": [
+      "To take over the whole world",
+      "To run away from the house",
+      "To get his parents fired",
+      "To become a famous actor"
+     ],
+     "at": 23400
+    },
+    {
+     "q": "In the story about the Turkish student, where was the router hidden?",
+     "options": [
+      "In the sole of his shoe",
+      "In the strap of his watch",
+      "In the lining of his bag",
+      "In the cap of his pen"
+     ],
+     "at": 59960
+    },
+    {
+     "q": "According to the video, why do online harassment and condemnation flourish so much?",
+     "options": [
+      "People feel nobody can punish them",
+      "People have much more free time",
+      "People are angrier than before",
+      "People get paid for doing it"
+     ],
+     "at": 141959
+    },
+    {
+     "q": "Which Russian word does Korotkikh use for what was in the folder he cleaned out?",
+     "options": [
+      "хлам",
+      "мусор",
+      "барахло",
+      "отходы"
+     ],
+     "at": 313520
+    },
+    {
+     "q": "How much time do Lisa and the chatbot Dan spend chatting every day?",
+     "options": [
+      "At least half an hour",
+      "About two hours",
+      "Around ten minutes",
+      "The whole evening"
+     ],
+     "at": 617000
+    }
+   ]
+  },
+  "ugGDEnelo9s": {
+   "hash": "84e43270c7a48edf",
+   "questions": [
+    {
+     "q": "What happened to the food in the German supermarkets after the attack?",
+     "options": [
+      "Tons of it were thrown into the trash",
+      "Most of it was sold off cheaply",
+      "Shops gave it away to charities",
+      "Trucks delivered it far too late"
+     ],
+     "at": 44000
+    },
+    {
+     "q": "Who reported a cyberattack on one of its refrigeration equipment suppliers?",
+     "options": [
+      "The French blood service",
+      "A Swedish supermarket chain",
+      "A Belgian TV channel",
+      "A German food company"
+     ],
+     "at": 60800
+    },
+    {
+     "q": "Which kind of home refrigerator could be hacked, according to him?",
+     "options": [
+      "One with Wi-Fi and a screen",
+      "One with a very old motor",
+      "One bought in Germany or France",
+      "One that is completely full"
+     ],
+     "at": 128292
+    },
+    {
+     "q": "In «магазины обязаны вести журналы», what does «обязаны» mean?",
+     "options": [
+      "are required",
+      "are allowed",
+      "are afraid",
+      "are ready"
+     ],
+     "at": 205992
+    },
+    {
+     "q": "What does he suggest viewers try at home near the end of the video?",
+     "options": [
+      "Look for their fridge on the local network",
+      "Switch off the fridge's Wi-Fi for good",
+      "Call the shop that sold the fridge",
+      "Change the fridge's temperature remotely"
+     ],
+     "at": 359294
+    }
+   ]
+  },
+  "bOQOCvda5q4": {
+   "hash": "cadc5d5be15bda1b",
+   "questions": [
+    {
+     "q": "What does he say some big search companies did with people's data?",
+     "options": [
+      "They sold it",
+      "They lost it",
+      "They deleted it",
+      "They leaked it"
+     ],
+     "at": 24200
+    },
+    {
+     "q": "Why does he choose to run the program with Docker?",
+     "options": [
+      "It is the fastest method",
+      "It is the cheapest option",
+      "It is the safest option",
+      "It is the only way on Linux"
+     ],
+     "at": 41600
+    },
+    {
+     "q": "What does the system remove from the results before putting them on one page?",
+     "options": [
+      "Ads and tracking links",
+      "Pictures and long videos",
+      "Pages in other languages",
+      "Old or duplicate pages"
+     ],
+     "at": 90200
+    },
+    {
+     "q": "He says «не обязательно за мной вот так следить». What does «не обязательно» mean here?",
+     "options": [
+      "it is not necessary",
+      "it is not allowed",
+      "it is not possible",
+      "it is not safe"
+     ],
+     "at": 129292
+    },
+    {
+     "q": "On which computer does he plan to install it so it runs all the time?",
+     "options": [
+      "His gaming computer",
+      "His old work laptop",
+      "A small home server",
+      "His phone and tablet"
+     ],
+     "at": 390795
+    }
+   ]
+  },
+  "WDwGP7xAadw": {
+   "hash": "b0b6ace1284d7cd8",
+   "questions": [
+    {
+     "q": "How does he answer people who say they have downloaded free things for years and never had viruses?",
+     "options": [
+      "He asks how they know, since viruses can be well hidden",
+      "He says they were lucky because newer viruses are much worse",
+      "He says free downloads are safe only on old computers",
+      "He says they should scan their files with an antivirus"
+     ],
+     "at": 127732
+    },
+    {
+     "q": "Which Russian word does he use for threatening to share your files unless you pay?",
+     "options": [
+      "шантаж",
+      "взлом",
+      "подделка",
+      "слежка"
+     ],
+     "at": 248094
+    },
+    {
+     "q": "According to him, why can't a new VPN or proxy fix a ban?",
+     "options": [
+      "The companies store your address and know your location",
+      "The companies block every VPN service in Russia",
+      "A VPN makes the AI service run too slowly",
+      "The companies check your phone number every time"
+     ],
+     "at": 321134
+    },
+    {
+     "q": "Why does he advise against writing your questions in Russian?",
+     "options": [
+      "The language alone can show where you are",
+      "The AI understands Russian much worse than English",
+      "Russian questions are blocked by antivirus programs",
+      "The AI company charges more for Russian text"
+     ],
+     "at": 437335
+    },
+    {
+     "q": "Near the end, what does he suggest instead of using AI online?",
+     "options": [
+      "Install a model on your own computer and use it offline",
+      "Pay for a second account with another company",
+      "Use only the phone app of the same service",
+      "Ask the AI company to give your access back"
+     ],
+     "at": 499737
+    }
+   ]
+  },
+  "wO-HWs-CflE": {
+   "hash": "552cae614678e3f9",
+   "questions": [
+    {
+     "q": "What does the speaker say about the feedback on the first video?",
+     "options": [
+      "It was just magnificent",
+      "It was mostly negative",
+      "It was very short",
+      "It was confusing for him"
+     ],
+     "at": 11100
+    },
+    {
+     "q": "Where does the speaker say a website is usually located?",
+     "options": [
+      "In the cloud",
+      "In his office",
+      "In a bank",
+      "At the internet provider"
+     ],
+     "at": 64100
+    },
+    {
+     "q": "When he explains the levels, what is the very first thing he says we start from?",
+     "options": [
+      "Our browser",
+      "The cable",
+      "The server",
+      "The router"
+     ],
+     "at": 123392
+    },
+    {
+     "q": "Why does the lock appear next to the website address in the browser?",
+     "options": [
+      "Because of the site's certificate",
+      "Because the site is very old",
+      "Because he is using Kali Linux",
+      "Because the page is empty"
+     ],
+     "at": 688398
+    },
+    {
+     "q": "The speaker says the new model replaced the old one. How many levels does it have?",
+     "options": [
+      "Four",
+      "Seven",
+      "Three",
+      "Five"
+     ],
+     "at": 822299
+    }
+   ]
+  },
+  "7HaAr6LBcZk": {
+   "hash": "691da1e19b771cd5",
+   "questions": [
+    {
+     "q": "Why does the speaker say everyone in cybersecurity must learn networks first?",
+     "options": [
+      "It is the one thing that connects all the career paths",
+      "It is the easiest topic, so beginners can finish it fast",
+      "Employers only ask about it in the final interview",
+      "It is needed to get the certificates for every course"
+     ],
+     "at": 36120
+    },
+    {
+     "q": "What does the speaker say people once did to the cables under the ocean, and why are they protected?",
+     "options": [
+      "Sharks have bitten them",
+      "Ships have cut them with anchors",
+      "Storms have pulled them out of place",
+      "Thieves have stolen pieces of them"
+     ],
+     "at": 141400
+    },
+    {
+     "q": "Why does he say the seven-layer model is still taught even though it is outdated?",
+     "options": [
+      "Exams, certificates and courses still use it",
+      "Companies still build their networks that way",
+      "It is simpler than the newer model for new learners",
+      "The newer model has not been finished yet"
+     ],
+     "at": 200760
+    },
+    {
+     "q": "Why was a newer kind of address created, according to the speaker?",
+     "options": [
+      "There were not enough addresses in the whole world",
+      "The older addresses were too hard to type by hand",
+      "The older addresses could not be used on phones",
+      "The older addresses were too slow over long distance"
+     ],
+     "at": 329080
+    },
+    {
+     "q": "What does he say about two devices on the same local network?",
+     "options": [
+      "They can talk to each other without internet",
+      "They need a special cable between them to talk",
+      "They must both use the same program to talk",
+      "They can only talk if a server is switched on"
+     ],
+     "at": 390840
+    }
+   ]
+  },
+  "ueB_Y9bUXWw": {
+   "hash": "a15a757a14b92213",
+   "questions": [
+    {
+     "q": "What everyday object does the speaker compare DNS to, because it works by name?",
+     "options": [
+      "A telephone book",
+      "A street map",
+      "A postal service",
+      "A library catalogue"
+     ],
+     "at": 66080
+    },
+    {
+     "q": "He lists record types and says «это псевдонимы». What are «псевдонимы» here?",
+     "options": [
+      "Other names for the same domain",
+      "Servers that handle email",
+      "Numbers that identify a server",
+      "Copies of a website's pages"
+     ],
+     "at": 96280
+    },
+    {
+     "q": "When you open a website, what does the computer check first?",
+     "options": [
+      "Its local cache",
+      "The root servers",
+      "The browser history",
+      "The authoritative server"
+     ],
+     "at": 107000
+    },
+    {
+     "q": "Why does he change the hosts file back after the demo?",
+     "options": [
+      "So tomorrow he won't wonder why things don't work",
+      "Because it breaks the internet for everyone",
+      "Because the file deletes itself on restart",
+      "Because the video needs the original file"
+     ],
+     "at": 348080
+    },
+    {
+     "q": "Near the end, what does the whois output show that makes him say \"we're safe right now\"?",
+     "options": [
+      "When the domain's registration expires",
+      "Who owns the domain",
+      "Which country hosts the server",
+      "How many visitors it gets"
+     ],
+     "at": 506599
+    }
+   ]
+  },
+  "IlXGY6cIgZ8": {
+   "hash": "1a4a56a3fe861195",
+   "questions": [
+    {
+     "q": "When he explains the number after the slash, what does that number show?",
+     "options": [
+      "How many bits belong to the network part",
+      "How many devices are in the network",
+      "How many ports one address has",
+      "How many octets the address uses"
+     ],
+     "at": 107560
+    },
+    {
+     "q": "How does he check that the address he found in his network is real?",
+     "options": [
+      "He opens it in the browser",
+      "He pings it from another computer",
+      "He logs in to the router",
+      "He checks the virtual machine settings"
+     ],
+     "at": 463840
+    },
+    {
+     "q": "When he explains ports, what does he compare one address to?",
+     "options": [
+      "A gigantic building",
+      "A long street",
+      "A big library",
+      "A train station"
+     ],
+     "at": 494000
+    },
+    {
+     "q": "Which Russian verb does he use for what the scan does at each apartment door?",
+     "options": [
+      "стучись",
+      "звони",
+      "заходи",
+      "открывай"
+     ],
+     "at": 643880
+    },
+    {
+     "q": "What warning does he give just before the scan result appears?",
+     "options": [
+      "Scan only addresses you have the right to",
+      "Scan only after turning off the firewall",
+      "Scan only from a virtual machine",
+      "Scan only small home networks"
+     ],
+     "at": 665200
+    }
+   ]
+  },
+  "lWRbH0IF2P4": {
+   "hash": "2c000650139d6c5d",
+   "questions": [
+    {
+     "q": "Besides helping you understand practice, why does he say learning theory is important?",
+     "options": [
+      "Job interviews often ask about it",
+      "It makes your internet connection faster",
+      "School exams always include it",
+      "It helps you write programs quickly"
+     ],
+     "at": 16120
+    },
+    {
+     "q": "Without a proxy, what can websites quickly work out about you?",
+     "options": [
+      "Which country you are from",
+      "Which computer you are using",
+      "How old you are",
+      "Which language you speak"
+     ],
+     "at": 38800
+    },
+    {
+     "q": "In his building example, what does the word квартира stand for?",
+     "options": [
+      "A port on the computer",
+      "The computer itself",
+      "A network cable",
+      "A website address"
+     ],
+     "at": 307894
+    },
+    {
+     "q": "Which Russian word for an animal does he type as a test message?",
+     "options": [
+      "ёж",
+      "кот",
+      "волк",
+      "лиса"
+     ],
+     "at": 426535
+    },
+    {
+     "q": "In the second demo, what was missing that appeared in the first demo?",
+     "options": [
+      "A confirmed connection",
+      "Any typed text arriving",
+      "A local address and port",
+      "A second command window"
+     ],
+     "at": 432775
+    }
+   ]
+  },
+  "eRT4XXqSb5s": {
+   "hash": "8b65d517d8fbb587",
+   "questions": [
+    {
+     "q": "What does the speaker say happened a few days after he made his earlier video?",
+     "options": [
+      "A scandal came out about TVs listening to people",
+      "His channel was blocked by a big company",
+      "A TV company sent him a free television",
+      "Many viewers asked him to review new phones"
+     ],
+     "at": 20480
+    },
+    {
+     "q": "When he talks about the TV brand, how does he describe its televisions?",
+     "options": [
+      "It is the most popular brand, with very cheap models",
+      "It is the oldest brand, with very strong models",
+      "It is the newest brand, with very thin models",
+      "It is the biggest brand, with very large models"
+     ],
+     "at": 33200
+    },
+    {
+     "q": "According to the video, what can smart TVs still do when the screen is switched off?",
+     "options": [
+      "Record sound and watch other devices on the Wi-Fi",
+      "Download new apps and update themselves",
+      "Send photos of the room to the owner's phone",
+      "Turn on by themselves at night and play music"
+     ],
+     "at": 116360
+    },
+    {
+     "q": "What does the speaker say about the TV that he has at home?",
+     "options": [
+      "It is switched off and up for sale",
+      "It is broken and stored in the garage",
+      "It is in the kitchen and used every day",
+      "It is a gift that he gave to a friend"
+     ],
+     "at": 206680
+    },
+    {
+     "q": "In his example about advertising, what product ad do you get after talking about it in front of the TV?",
+     "options": [
+      "A guitar",
+      "A bicycle",
+      "A camera",
+      "A sofa"
+     ],
+     "at": 268560
+    }
+   ]
+  },
+  "L5yW6lQ2UKk": {
+   "hash": "045d89723326b1be",
+   "questions": [
+    {
+     "q": "Why does she say she prefers Ubuntu for this video?",
+     "options": [
+      "It is very easy for beginners",
+      "It is the fastest system to install",
+      "It is the system most hackers use",
+      "It runs well on old laptops"
+     ],
+     "at": 43320
+    },
+    {
+     "q": "When she changes the network settings, she says «вы не обязаны это делать». What does that mean?",
+     "options": [
+      "You don't have to do it",
+      "You are not allowed to do it",
+      "You are not able to do it",
+      "You should never do it"
+     ],
+     "at": 142840
+    },
+    {
+     "q": "During installation, what name does she choose for the user? It is a Russian animal word.",
+     "options": [
+      "ёж",
+      "кот",
+      "волк",
+      "лис"
+     ],
+     "at": 246040
+    },
+    {
+     "q": "What weakness does she deliberately build into the server on her machine?",
+     "options": [
+      "Login as anonymous user with no password",
+      "An old web server with a known bug",
+      "A very simple admin password",
+      "An open DNS service for everyone"
+     ],
+     "at": 339479
+    },
+    {
+     "q": "Before exporting the finished machine to share it, what must you do first?",
+     "options": [
+      "Turn the machine off",
+      "Delete the installation disk",
+      "Open the machine in Kali",
+      "Scan its open ports"
+     ],
+     "at": 651200
+    }
+   ]
+  },
+  "26jpVffE3kg": {
+   "hash": "671a57e04ab0d6f0",
+   "questions": [
+    {
+     "q": "What does the speaker say this video project will do besides telling about the product's capabilities?",
+     "options": [
+      "Clearly explain why you need a given function",
+      "Show how to install the product step by step",
+      "Compare the product with its competitors",
+      "Interview customers about their experience"
+     ],
+     "at": 7080
+    },
+    {
+     "q": "The speaker compares products in a security system to pieces of a puzzle. What is the risk with loose pieces?",
+     "options": [
+      "One careless move and everything falls apart",
+      "The pieces are too expensive to replace",
+      "The pieces never fit together in one picture",
+      "The pieces become outdated after a short time"
+     ],
+     "at": 73600
+    },
+    {
+     "q": "What does the speaker call the XDR platform when she explains it in detail, using the word «органайзер»?",
+     "options": [
+      "A convenient organizer with cybersecurity tools",
+      "A big box for storing old data",
+      "A calendar for planning company meetings",
+      "A folder for the team's documents"
+     ],
+     "at": 117880
+    },
+    {
+     "q": "Why did they recently rewrite the correlator in a different language?",
+     "options": [
+      "It suits stream processing and event matching better",
+      "It was cheaper for the programmers to learn",
+      "The old language stopped working on servers",
+      "Customers asked for a simpler interface"
+     ],
+     "at": 219320
+    },
+    {
+     "q": "According to the speaker, what do containers allow applications to do on the host system?",
+     "options": [
+      "Run in an isolated space",
+      "Share all files with other programs",
+      "Work without any internet connection",
+      "Start faster than the operating system"
+     ],
+     "at": 254040
+    }
+   ]
+  },
+  "by0ssZnCguA": {
+   "hash": "6f9b72631cd36b0f",
+   "questions": [
+    {
+     "q": "When he shows his own phone, why does he say he doesn't use it anymore?",
+     "options": [
+      "There is a line visible on it",
+      "Its battery stopped working",
+      "The camera no longer works",
+      "It is too old for the apps"
+     ],
+     "at": 86840
+    },
+    {
+     "q": "Why did he delete the program from his computer before filming?",
+     "options": [
+      "So the example would start from scratch",
+      "So the computer would run faster",
+      "Because the old version was broken",
+      "To free up space on the disk"
+     ],
+     "at": 117719
+    },
+    {
+     "q": "He says one device is прицеплён to the phone. What does прицеплён mean here?",
+     "options": [
+      "attached, connected",
+      "switched off",
+      "fully charged",
+      "blocked, banned"
+     ],
+     "at": 239480
+    },
+    {
+     "q": "What does he say would be unethical?",
+     "options": [
+      "Showing his neighbors on the screen",
+      "Sharing his own password online",
+      "Recording other people's calls",
+      "Testing someone else's phone"
+     ],
+     "at": 253959
+    },
+    {
+     "q": "Why did the computer show no traffic the first time he checked the site's address?",
+     "options": [
+      "He had not opened that site yet",
+      "The adapter was not plugged in",
+      "The program had just been installed",
+      "The phone was switched off"
+     ],
+     "at": 314160
+    }
+   ]
+  },
+  "9gOSF8kz7cI": {
+   "hash": "a6ed756d3973161c",
+   "questions": [
+    {
+     "q": "Who is Qwerty, who is introduced at the start of the video?",
+     "options": [
+      "The company's cat",
+      "The company's director",
+      "A software developer",
+      "A customer of the company"
+     ],
+     "at": 9520
+    },
+    {
+     "q": "According to the video, where do some employees keep their passwords so they don't have to remember them?",
+     "options": [
+      "In a file on the desktop",
+      "In a paper notebook",
+      "On sticky notes on the monitor",
+      "In a shared email folder"
+     ],
+     "at": 53000
+    },
+    {
+     "q": "Where is the product deployed, according to the first advantage?",
+     "options": [
+      "In the customer's own infrastructure",
+      "In a public cloud",
+      "On servers of a partner company",
+      "On the employees' phones only"
+     ],
+     "at": 86760
+    },
+    {
+     "q": "What would a criminal get if they reached the server, because of encryption?",
+     "options": [
+      "A useless encrypted file",
+      "A list of user names only",
+      "A copy of the master password",
+      "Only the old backup files"
+     ],
+     "at": 130600
+    },
+    {
+     "q": "In the autonomy part, what does the speaker say employees need to remember?",
+     "options": [
+      "One single master password",
+      "A new password every week",
+      "Ten different short passwords",
+      "The name of the server"
+     ],
+     "at": 156880
+    }
+   ]
+  },
+  "EiajW8kjv0g": {
+   "hash": "78b050538c198647",
+   "questions": [
+    {
+     "q": "What kind of game did the model build from one prompt on the first try?",
+     "options": [
+      "A working shooter",
+      "A racing game",
+      "A farming game",
+      "A platformer"
+     ],
+     "at": 122280
+    },
+    {
+     "q": "In the Blender test, the model was asked to build a megapolis in whose style?",
+     "options": [
+      "Futurama",
+      "Blade Runner",
+      "Star Wars",
+      "The Matrix"
+     ],
+     "at": 203800
+    },
+    {
+     "q": "How did the model make the portrait in the web editor?",
+     "options": [
+      "It used the tools itself and built it layer by layer",
+      "It traced the outline of a photo a human gave it",
+      "It asked a human to draw a first sketch",
+      "It wrote code that printed the portrait as text"
+     ],
+     "at": 376240
+    },
+    {
+     "q": "In the security tests, what does the word песочница mean in «пробила изоляцию песочницы»?",
+     "options": [
+      "An isolated test environment",
+      "A password database",
+      "A type of antivirus program",
+      "A backup server"
+     ],
+     "at": 606400
+    },
+    {
+     "q": "In the second protection layer, what happens if the model's work runs through a process?",
+     "options": [
+      "It stops instantly, with no explanation",
+      "It asks a human to confirm the action",
+      "It switches to a slower, safer model",
+      "It emails a warning to the developers"
+     ],
+     "at": 779839
+    }
+   ]
+  },
+  "12bYBJl5XvQ": {
+   "hash": "431529213947a5f5",
+   "questions": [
+    {
+     "q": "In the opening example, what kind of station would Elon Musk build?",
+     "options": [
+      "One with no compartments or partitions",
+      "One with only a single small door",
+      "One with very thin outer walls",
+      "One with no power or light inside"
+     ],
+     "at": 31080
+    },
+    {
+     "q": "According to the speaker, what could happen after a small meteorite hit such a station?",
+     "options": [
+      "Complete depressurization",
+      "A fire in the main cabin",
+      "Loss of radio contact",
+      "The station would drift away"
+     ],
+     "at": 46760
+    },
+    {
+     "q": "Why is the kernel the first target for attackers?",
+     "options": [
+      "It can do anything in the system",
+      "It is the largest part of the system",
+      "It is the oldest part of the code",
+      "It is easy to find and copy"
+     ],
+     "at": 76160
+    },
+    {
+     "q": "What does the speaker say makes up most of the kernel code in monolithic systems?",
+     "options": [
+      "Drivers",
+      "Games",
+      "Passwords",
+      "Updates"
+     ],
+     "at": 135640
+    },
+    {
+     "q": "Which word does the speaker use for the safe place where the drivers were moved?",
+     "options": [
+      "песочница",
+      "коробка",
+      "комната",
+      "крепость"
+     ],
+     "at": 161520
+    }
+   ]
+  },
+  "HVGifYUrnBc": {
+   "hash": "4f1aa939b40bb2d8",
+   "questions": [
+    {
+     "q": "In the opening, he says «по умолчанию». What does it mean there?",
+     "options": [
+      "Automatically, from the start",
+      "After a long careful test",
+      "Only when someone pays for it",
+      "With the help of a friend"
+     ],
+     "at": 24080
+    },
+    {
+     "q": "To explain things visually, what kind of game does he want to be in?",
+     "options": [
+      "A post-apocalypse strategy game",
+      "A space adventure on another planet",
+      "A detective game in an old city",
+      "A sports game at a big stadium"
+     ],
+     "at": 57040
+    },
+    {
+     "q": "Which part of the shelter do they make completely safe from attacks?",
+     "options": [
+      "The living rooms",
+      "The warehouse",
+      "The field",
+      "The front gates"
+     ],
+     "at": 140320
+    },
+    {
+     "q": "What extra protection does he suggest for the field and the warehouse?",
+     "options": [
+      "An extra bolt or a small fence",
+      "A deep ditch around them",
+      "Dogs and night guards",
+      "A tall stone wall"
+     ],
+     "at": 154160
+    },
+    {
+     "q": "He says they can save resources. What example does he give of something they can do without?",
+     "options": [
+      "A huge ballroom or cinema",
+      "A big library or museum",
+      "A swimming pool or sauna",
+      "A tall tower or bridge"
+     ],
+     "at": 190519
+    }
+   ]
+  },
+  "V652lJysq1M": {
+   "hash": "f140def0733b8efa",
+   "questions": [
+    {
+     "q": "According to Vladimir, what made the stealer his team wrote about special?",
+     "options": [
+      "It was the first mass stealer found in an app store",
+      "It was the first stealer to attack banks directly",
+      "It was the first stealer to spread by email",
+      "It was the first stealer written by a team of students"
+     ],
+     "at": 49360
+    },
+    {
+     "q": "How did his team find the group of suspicious apps?",
+     "options": [
+      "With a sandbox that they developed themselves",
+      "With a tip from a user who sent a complaint",
+      "With a tool bought from another company",
+      "With a report from the app store itself"
+     ],
+     "at": 63239
+    },
+    {
+     "q": "What did the trojan do with the photos from the device gallery?",
+     "options": [
+      "Looked in them for data to restore access to crypto wallets",
+      "Sent them to a server to sell them to advertisers",
+      "Used them to copy the user's face for a bank login",
+      "Changed them to hide code inside the pictures"
+     ],
+     "at": 123560
+    },
+    {
+     "q": "When Vladimir explains why they built their technologies from scratch, what is the first reason?",
+     "options": [
+      "They were often simply the first, with no one to take from",
+      "They found other technologies too expensive to buy",
+      "They wanted to hire more people for the lab",
+      "Their customers asked them to build everything alone"
+     ],
+     "at": 248879
+    },
+    {
+     "q": "In the part about the cloud sandbox, which Russian word does he use for \"customers\"?",
+     "options": [
+      "заказчики",
+      "покупатели",
+      "клиенты",
+      "пользователи"
+     ],
+     "at": 731160
+    }
+   ]
+  },
+  "cLBTN-x7czM": {
+   "hash": "c47d4a41ce28c8b4",
+   "questions": [
+    {
+     "q": "How did Julius Caesar treat the Gallic tribes, according to the speaker?",
+     "options": [
+      "He split them apart",
+      "He united them under one leader",
+      "He paid them to stay loyal",
+      "He moved them all to Rome"
+     ],
+     "at": 51640
+    },
+    {
+     "q": "In her memory example, what could a \"1\" in that cell mean?",
+     "options": [
+      "The user has admin rights",
+      "The memory is completely full",
+      "The program was deleted",
+      "The file is protected by password"
+     ],
+     "at": 136200
+    },
+    {
+     "q": "Why is the kernel often the main target of attacks?",
+     "options": [
+      "It lets you control everything",
+      "It is the oldest part of the system",
+      "It contains all the user passwords",
+      "It is the easiest part to copy"
+     ],
+     "at": 150720
+    },
+    {
+     "q": "Which Russian word does she use for the separate places outside the kernel where risky parts go?",
+     "options": [
+      "песочницы",
+      "ячейки",
+      "переменные",
+      "племена"
+     ],
+     "at": 169480
+    },
+    {
+     "q": "What does she promise to explain in the next episode?",
+     "options": [
+      "How they built their microkernel",
+      "How to build a profitable business",
+      "How hackers attack operating systems",
+      "How Caesar defeated the Gauls"
+     ],
+     "at": 203200
+    }
+   ]
+  },
+  "mR7xsPPdUN8": {
+   "hash": "37fa1efff3d093e2",
+   "questions": [
+    {
+     "q": "Besides work, why does he say many people use artificial intelligence?",
+     "options": [
+      "To get quick answers instead of using Google",
+      "To write school essays with less effort",
+      "To translate texts between languages faster",
+      "To keep company when they feel lonely"
+     ],
+     "at": 23640
+    },
+    {
+     "q": "How does he say you install the program after you download it?",
+     "options": [
+      "Click the file two times and it's done",
+      "Type a long command in the terminal",
+      "Ask the website to install it for you",
+      "Restart the computer and wait ten minutes"
+     ],
+     "at": 98040
+    },
+    {
+     "q": "What might happen if you install a model that is too heavy for a weak video card?",
+     "options": [
+      "It will lag and the computer might freeze",
+      "It will delete files from your computer",
+      "It will turn the internet back on",
+      "It will answer only in English"
+     ],
+     "at": 225720
+    },
+    {
+     "q": "He says his model is «не лучшая… но и не худшая». What does «худшая» mean here?",
+     "options": [
+      "worst",
+      "newest",
+      "cheapest",
+      "smallest"
+     ],
+     "at": 238360
+    },
+    {
+     "q": "What does he say annoys the people who hate artificial intelligence?",
+     "options": [
+      "Every second advertisement is about it",
+      "Every second website asks you to pay",
+      "Every second video is made by it",
+      "Every second app asks for a password"
+     ],
+     "at": 463960
+    }
+   ]
+  },
+  "_HUIGXSRUGE": {
+   "hash": "11f43f51d2f70cb0",
+   "questions": [
+    {
+     "q": "Which Russian word does he use for the dedicated security experts working inside the teams?",
+     "options": [
+      "чемпионов",
+      "наставников",
+      "стражей",
+      "лидеров"
+     ],
+     "at": 193560
+    },
+    {
+     "q": "Why are security products an interesting target for attackers?",
+     "options": [
+      "Attackers can get very high privileges",
+      "They store many users' passwords",
+      "They are installed on most computers",
+      "They are written in very old code"
+     ],
+     "at": 299400
+    },
+    {
+     "q": "What pushed the company's engineers to design their own operating system?",
+     "options": [
+      "The existing environment was sometimes weak in security",
+      "Licenses for other systems became too expensive",
+      "Customers kept asking for a new system",
+      "Hackers had stolen an older system"
+     ],
+     "at": 490320
+    },
+    {
+     "q": "In the second case, who found the error that the static analyzers missed?",
+     "options": [
+      "An expert",
+      "A customer",
+      "An outside researcher",
+      "A new program"
+     ],
+     "at": 827320
+    },
+    {
+     "q": "He says young people at interviews had «глаза горят». What does this tell us about them?",
+     "options": [
+      "They were very interested and eager",
+      "They were tired after a long day",
+      "They were nervous about the questions",
+      "They were already full experts"
+     ],
+     "at": 908200
+    }
+   ]
   }
  }
 }

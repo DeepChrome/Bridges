@@ -183,7 +183,7 @@
   "яйцо|noun": { "drop": ["testicle, ball, nut"] },
   "гулять|verb": { "drop": ["to cheat, to \"stray from\" or be unfaithful to one's spouse or partner", "to let alone, to stop bothering, get lost", "to stay awake", "to party", "to go with, to go out with someone"] },
   "секрет|noun": { "drop": ["secretion"] },
-  "относиться|verb": { "drop": ["to wear out (of clothing, shoes, etc.)", "to address officially"] },
+  "относиться|verb": { "drop": ["to wear out (of clothing, shoes, etc.)", "to address officially", "to express one's opinion"], "rename": {"=to treat": "to treat, to regard, to feel about", "to concern, to relate": "to relate to, to belong to, to concern", "to date from": "to date from (a time)"} },
   "концерт|noun": { "drop": ["quarrel accompanied by shouting"] },
   "сок|noun": { "drop": ["cum, semen"] },
   "кошка|noun": { "drop": ["cat-o'-nine-tails", "grapnel, drag", "grapple fork", "car, trolley, carriage", "spit, bar", "crampons, climbing irons, climbing grapplers"] },

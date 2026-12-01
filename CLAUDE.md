@@ -8803,6 +8803,18 @@ From the portal (reports of 2026-11-29 and 30):
   channel feed (`feeds/videos.xml?user=`) needs no key and is not bot-checked.
   Not in the Play listing's data answers yet: the phone contacts those
   outlets directly (docs/privacy.md says so). "Recommended" is "Picks".
+- **The video's speed: the player reports the chosen rate while the video
+  plays at 1** (the owner, twice: *"the speed setting resets to 1.0 even
+  though it stays displayed to .5"*, after a pause, a skip, a sheet, the
+  screen going dark). §30dm's `keepRate` asked the player its rate and so
+  found nothing to fix. youtube.js now sets the rate again **through another
+  rate** every time playing starts (`forceRate`: the player ignores a set to
+  the value it believes it has), and the position reports measure the video's
+  clock against the wall's and force it when that is not the chosen speed
+  (`checkPace`). `node tools/yt_rate.mjs` makes the fault in a real player
+  (the `<video>` element set to 1 behind the player's back) and measures the
+  speed after: 3 of 7 fail on the old page. What resets the element on the
+  phone is still not known.
 ## 31. Verification
 
 `node tools/smoke.js` loads the *built* `site/index.html` in jsdom and drives it: boots,
@@ -8837,6 +8849,7 @@ node tools/audit_links.mjs     # every word the app shows a working link, misses
 node tools/audit_answers.mjs   # no typed cue that marks a right answer wrong (§30ch)
 node tools/sample_triggers.mjs --counts   # case cards: sentences per trigger; drop --counts to read them (§30de)
 node tools/yt_captions.mjs     # after touching youtube.js: the real player obeys the subtitle switch (§30cx)
+node tools/yt_rate.mjs         # ...and the chosen speed survives the video dropping back to 1 (§30dn)
 node tools/patch_expo_audio.mjs --check   # expo-audio hands media keys to the app, and is built from source (§30cy)
 node tools/design.mjs          # scale, rhythm and depth: the arithmetic of looking designed (§30ax)
 node tools/release_check.mjs   # the built bundle: who signed it, size, permissions (§30ag)

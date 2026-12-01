@@ -103,11 +103,42 @@ const page = (videoId, captions) => `<!doctype html>
      measured in a desktop browser, so what resets it on the phone was not
      found; whatever it is, the chosen rate is put back whenever playing
      starts, on every position report, and when the player reports another. */
+  /* That was not enough (the owner, 2026-12-01: "every time I start and stop
+     the player… the speed setting resets to 1.0 even though it stays displayed
+     to .5"). On the phone the player goes on *reporting* the chosen rate while
+     the video itself plays at 1: asking it what its rate is finds nothing to
+     put back. So the rate is set again, through another rate so the player
+     cannot treat it as no change (forceRate), every time playing starts; and
+     the position reports measure how fast the video is really moving against
+     the clock and force it when that is not the chosen speed. */
   var wantRate = 1;
+  var forcing = false;
+  function forceRate() {
+    if (!player || !player.setPlaybackRate || forcing) return;
+    forcing = true;
+    try { player.setPlaybackRate(wantRate === 1 ? 0.75 : 1); } catch (e) { /* below */ }
+    setTimeout(function () {
+      try { player.setPlaybackRate(wantRate); } catch (e) { /* the next start tries again */ }
+      setTimeout(function () { forcing = false; }, 250);
+    }, 60);
+  }
   function keepRate() {
     try {
-      if (player && player.getPlaybackRate && player.getPlaybackRate() !== wantRate) player.setPlaybackRate(wantRate);
+      if (player && player.getPlaybackRate && player.getPlaybackRate() !== wantRate && !forcing) player.setPlaybackRate(wantRate);
     } catch (e) { /* the next report tries again */ }
+  }
+  /* How fast the video is really moving: its own clock against the wall's,
+     over about two seconds of steady playing. */
+  var pace = null;                          // { media, wall }
+  function checkPace() {
+    if (!player || !player.getCurrentTime || forcing) { pace = null; return; }
+    var media = player.getCurrentTime(), wall = Date.now();
+    if (!pace) { pace = { media: media, wall: wall }; return; }
+    var dw = (wall - pace.wall) / 1000, dm = media - pace.media;
+    if (dm < 0 || dm > dw * 3) { pace = { media: media, wall: wall }; return; }   // a seek
+    if (dw < 2) return;
+    pace = { media: media, wall: wall };
+    if (dm > 0.2 && Math.abs(dm / dw - wantRate) > 0.2) forceRate();
   }
   function cropStage() {
     var stage = document.getElementById("stage");
@@ -158,7 +189,9 @@ const page = (videoId, captions) => `<!doctype html>
         },
         onStateChange: function (e) {
           if (e.data === YT.PlayerState.PLAYING && !wantCaptions) applyCaptions();
-          if (e.data === YT.PlayerState.PLAYING) keepRate();
+          // Set again on every start, whatever the player says its rate is.
+          if (e.data === YT.PlayerState.PLAYING && wantRate !== 1) forceRate();
+          pace = null;
           if (e.data === YT.PlayerState.ENDED) {
             post({ type: "ended" });
             /* YouTube covers a finished video with a grid of other videos.
@@ -176,6 +209,7 @@ const page = (videoId, captions) => `<!doctype html>
         onPlaybackRateChange: function (e) {
           // Only the learner changes the speed. A rate the player took up by
           // itself is put back (keepRate), and never reported as theirs.
+          if (forcing) return;
           if (e.data === wantRate) post({ type: "rate", rate: e.data }); else keepRate();
         },
         onError: function (e) { post({ type: "error", code: e.data }); }
@@ -214,7 +248,8 @@ const page = (videoId, captions) => `<!doctype html>
     if (!on) return;
     ticker = setInterval(function () {
       if (!player || !player.getCurrentTime) return;
-      if (player.getPlayerState && player.getPlayerState() === YT.PlayerState.PLAYING) keepRate();
+      if (player.getPlayerState && player.getPlayerState() === YT.PlayerState.PLAYING) { keepRate(); checkPace(); }
+      else pace = null;
       post({ type: "time", at: Math.round(player.getCurrentTime() * 1000),
              len: player.getDuration ? Math.round(player.getDuration() * 1000) : 0 });
     }, 250);
@@ -241,6 +276,7 @@ const page = (videoId, captions) => `<!doctype html>
   };
   window.brRate = function (rate) {
     wantRate = rate;
+    pace = null;
     if (player && player.setPlaybackRate) player.setPlaybackRate(rate);
   };
   /* Captions on or off from the app's settings cog. */

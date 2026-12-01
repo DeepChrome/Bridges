@@ -171,28 +171,50 @@ it("keeps the learner's own playlists: studied words weakest first, trouble word
   expect(ownPlaylist({ ...base, seen }, "learned:2")).toEqual([]);
 });
 
-it("lists the playlists under their chapters and opens an episode", async () => {
+it("lists a row a chapter, and a chapter's drives one tap in", async () => {
   await seed();
-  await render(<SessionProvider><DriveList navigation={nav} /></SessionProvider>);
-  // The list opens on the sentence drives (2026-11-30): a unit's video, and the film.
-  await screen.findByTestId("drive-sentences-v:core1:1");
-  expect(within(screen.getByTestId("drive-film-brat")).getByTestId("drive-sentences-f:brat:1")).toBeTruthy();
-  await act(async () => { fireEvent.press(screen.getByTestId("drive-sentences-v:core1:1")); });
+  const first = await render(<SessionProvider><DriveList navigation={nav} /></SessionProvider>);
+  // The first screen: Continue, Your cards, a row a chapter, the film. No drive rows.
+  await screen.findByTestId("drive-sentences-chapter-1");
+  expect(screen.getByTestId(`drive-sentences-chapter-${STAGES.length}`)).toBeTruthy();
+  expect(screen.queryByTestId("drive-sentences-v:core1:1")).toBeNull();
+  await act(async () => { fireEvent.press(screen.getByTestId("drive-continue")); });
   expect(nav.navigate).toHaveBeenCalledWith("DriveEpisode", { id: "v:core1:1" });
+  await act(async () => { fireEvent.press(screen.getByTestId("drive-sentences-chapter-1")); });
+  expect(nav.navigate).toHaveBeenCalledWith("Drive", { chapter: 1, tab: "sentences" });
+  await act(async () => { fireEvent.press(screen.getByTestId("drive-film-brat")); });
+  expect(nav.navigate).toHaveBeenCalledWith("Drive", { film: "brat", tab: "sentences" });
   nav.navigate.mockClear();
   await act(async () => { fireEvent.press(screen.getByTestId("drive-tabs-words")); });
-  await screen.findByTestId("drive-episode-1");
-  const eps = episodes();
-  expect(screen.getByTestId(`drive-episode-${eps.length}`)).toBeTruthy();
-  expect(within(screen.getByTestId("drive-chapter-1")).getByTestId("drive-episode-1")).toBeTruthy();
-  expect(screen.getByTestId(`drive-chapter-${STAGES.length}`)).toBeTruthy();
-  await act(async () => { fireEvent.press(screen.getByTestId("drive-episode-3")); });
-  expect(nav.navigate).toHaveBeenCalledWith("DriveEpisode", { id: 3 });
-  // Nothing studied yet: the own playlists are there but have nothing to play,
-  // and no chapter offers its learned words.
+  await screen.findByTestId("drive-chapter-1");
+  expect(screen.queryByTestId("drive-episode-1")).toBeNull();
+  await act(async () => { fireEvent.press(screen.getByTestId("drive-chapter-2")); });
+  expect(nav.navigate).toHaveBeenCalledWith("Drive", { chapter: 2, tab: "words" });
+  // Nothing studied yet: the own playlists are there but have nothing to play.
+  nav.navigate.mockClear();
   await act(async () => { fireEvent.press(screen.getByTestId("drive-own-studied")); });
-  expect(nav.navigate).toHaveBeenCalledTimes(1);
-  expect(screen.queryByTestId("drive-learned-1")).toBeNull();
+  expect(nav.navigate).not.toHaveBeenCalled();
+  first.unmount();
+});
+
+it("a chapter's screen lists its drives under their units, and opens one", async () => {
+  await seed();
+  const a = await render(<SessionProvider><DriveList navigation={nav} route={{ params: { chapter: 1, tab: "sentences" } }} /></SessionProvider>);
+  await screen.findByTestId("drive-sentences-v:core1:1");
+  expect(screen.queryByTestId("drive-tabs")).toBeNull();
+  expect(screen.queryByTestId("drive-sentences-chapter-2")).toBeNull();
+  await act(async () => { fireEvent.press(screen.getByTestId("drive-sentences-v:core1:1")); });
+  expect(nav.navigate).toHaveBeenCalledWith("DriveEpisode", { id: "v:core1:1" });
+  a.unmount();
+});
+
+it("a chapter's words and a film's parts are screens of their own", async () => {
+  await seed();
+  const eps = episodes().filter((e) => e.chapter === 1);
+  const b = await render(<SessionProvider><DriveList navigation={nav} route={{ params: { chapter: 1, tab: "words" } }} /></SessionProvider>);
+  await screen.findByTestId(`drive-episode-${eps[0].id}`);
+  expect(screen.getAllByTestId(/^drive-episode-/).length).toBe(eps.length);
+  b.unmount();
 });
 
 it("plays the English first, holds the lock screen, pauses everything, and lets go on leaving", async () => {

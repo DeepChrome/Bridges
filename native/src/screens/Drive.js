@@ -379,7 +379,8 @@ export function DriveList({ navigation, route }) {
     [eps, prefsKey]);
   const countOf = (groups) => groups.reduce((s, g) => s + g.items.length, 0);
   const plural = (n, noun) => `${n} ${noun}${n === 1 ? "" : "s"}`;
-  const [tab, setTab] = useState("sentences");
+  const at = (route && route.params) || {};
+  const [tab, setTab] = useState(at.tab === "words" ? "words" : "sentences");
   const sents = useMemo(() => sentenceEpisodes(), []);
   const sentMinutes = useMemo(
     () => Object.fromEntries(sents.map((e) => [e.id, Math.max(1, Math.round(driveLength(sentenceDrive(e.targets, prefs)) / 60000))])),
@@ -394,48 +395,130 @@ export function DriveList({ navigation, route }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready]);
   const sentNext = (sents.find((e) => !done[e.id]) || {}).id;
-  const sentRow = (e) => (
+  /* Two levels (the owner, 2026-12-01, of forty rows in one scroll: "really
+     ugly… one topic and then more specific subtopics but allow the user to
+     navigate to the subtopic so it's not all just a slap in the face out the
+     gate"). The first screen is what to do now and the ten chapters, a row
+     each; a chapter is its own screen, pushed, so Back returns to the list. */
+  const chapter = at.chapter || null, film = at.film || null;
+  useEffect(() => {
+    const title = chapter ? ((STAGES[chapter - 1] || {}).title || `Chapter ${chapter}`) : film ? (FILMS[film] || {}).title : null;
+    if (title && navigation.setOptions) navigation.setOptions({ title });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chapter, film]);
+  const into = (params) => (navigation.push || navigation.navigate)("Drive", { ...params, tab });
+  const progress = (list, minutes) => {
+    const n = list.filter((e) => done[e.id]).length;
+    return `${n ? `${n} of ${list.length} done` : plural(list.length, "drive")} · ${minutes} min`;
+  };
+  const Chevron = () => <Muted style={{ fontSize: 20 }}>›</Muted>;
+  const sentRow = (e, title) => (
     <Row key={e.id} testID={`drive-sentences-${e.id}`} onPress={() => open(e.id)}>
       <Thumb n={e.part} done={!!done[e.id]} tone={e.id === sentNext ? "brand" : undefined} />
-      <RowText title={e.film ? e.video : `${e.title}${e.parts > 1 ? ` · ${e.part}` : ""}`}
-               sub={`${plural(e.targets.length, "sentence")} · ${sentMinutes[e.id]} min`} />
+      <RowText title={title} sub={`${plural(e.targets.length, "sentence")} · ${sentMinutes[e.id]} min`} />
     </Row>
   );
   const tabs = <SegmentTabs testID="drive-tabs" value={tab} onPick={setTab}
                             options={[{ id: "sentences", name: "Sentences" }, { id: "words", name: "Words" }]} />;
   const options = cog ? <DriveOptions prefs={prefs} onChange={(next) => update((p) => ({ ...p, drivePrefs: next }))}
                                       onClose={() => setCog(false)} /> : null;
+  const sum = (list, of) => list.reduce((s, e) => s + (of(e) || 0), 0);
+
+  // One film: its parts.
+  if (film) {
+    const mine = sents.filter((e) => e.film === film);
+    return (
+      <Screen>
+        <List>{mine.map((e) => sentRow(e, e.video))}</List>
+        {options}
+      </Screen>
+    );
+  }
+
+  // One chapter: its drives, under the unit each works towards.
+  if (chapter && tab === "sentences") {
+    const mine = sents.filter((e) => e.chapter === chapter);
+    const units = [...new Set(mine.map((e) => e.title))];
+    return (
+      <Screen>
+        {units.map((name, k) => (
+          <View key={name} testID={`drive-unit-${k}`}>
+            <SectionLabel gap={k > 0}>{name}</SectionLabel>
+            <List>{mine.filter((e) => e.title === name).map((e) => sentRow(e, `Part ${e.part}`))}</List>
+          </View>
+        ))}
+        {options}
+      </Screen>
+    );
+  }
+  if (chapter) {
+    const mine = eps.filter((e) => e.chapter === chapter);
+    return (
+      <Screen>
+        <List>
+          {mine.map((e) => (
+            <Row key={e.id} testID={`drive-episode-${e.id}`} onPress={() => open(e.id)}>
+              <Thumb n={e.id} done={!!done[e.id]} tone={e.id === upNext ? "brand" : undefined} />
+              <RowText title={e.title} sub={`${e.words} words · ${lengths[e.id - 1]} min`} />
+            </Row>
+          ))}
+        </List>
+        {options}
+      </Screen>
+    );
+  }
+
+  // The first screen: what to do now, then a row a chapter.
+  const chapterRows = (list, next, minutes, prefix) => STAGES.map((s, k) => {
+    const mine = list.filter((e) => e.chapter === k + 1);
+    if (!mine.length) return null;
+    return (
+      <Row key={s.n} testID={`${prefix}-${k + 1}`} onPress={() => into({ chapter: k + 1 })}>
+        <Thumb n={k + 1} done={mine.every((e) => done[e.id])}
+               tone={mine.some((e) => e.id === next) ? "brand" : undefined} />
+        <RowText title={s.title || `Chapter ${k + 1}`} sub={progress(mine, sum(mine, minutes))} />
+        <Chevron />
+      </Row>
+    );
+  });
 
   if (tab === "sentences") {
+    const nextUp = sents.find((e) => e.id === sentNext);
+    const films = Object.keys(FILMS).filter((fid) => sents.some((e) => e.film === fid));
     return (
       <Screen>
         {tabs}
         <View style={{ marginTop: 16 }}><List>
+          {nextUp ? (
+            <Row testID="drive-continue" onPress={() => open(nextUp.id)}>
+              <Thumb id="drive" tone="brand" />
+              <RowText title="Continue" sub={nextUp.film ? nextUp.video : `${nextUp.title}${nextUp.parts > 1 ? ` · ${nextUp.part}` : ""}`} />
+            </Row>
+          ) : null}
           <Row testID="drive-mine" onPress={hasMine ? () => open("mine") : undefined} disabled={!hasMine}>
             <Thumb id="drive" tone="info" />
             <RowText title="Your cards" sub={hasMine ? "Sentences for today's review" : "Study some cards first"} />
           </Row>
         </List></View>
-        {STAGES.map((s, k) => {
-          const mine = sents.filter((e) => e.chapter === k + 1);
-          if (!mine.length) return null;
-          return (
-            <View key={s.n} testID={`drive-sentences-chapter-${k + 1}`}>
-              <SectionLabel gap>{`Chapter ${k + 1}${s.title ? ` · ${s.title}` : ""}`}</SectionLabel>
-              <List>{mine.map(sentRow)}</List>
-            </View>
-          );
-        })}
-        {Object.keys(FILMS).map((fid) => {
-          const mine = sents.filter((e) => e.film === fid);
-          if (!mine.length) return null;
-          return (
-            <View key={fid} testID={`drive-film-${fid}`}>
-              <SectionLabel gap>{FILMS[fid].title}</SectionLabel>
-              <List>{mine.map(sentRow)}</List>
-            </View>
-          );
-        })}
+        <SectionLabel gap>Chapters</SectionLabel>
+        <List>{chapterRows(sents, sentNext, (e) => sentMinutes[e.id], "drive-sentences-chapter")}</List>
+        {films.length ? (
+          <>
+            <SectionLabel gap>Films</SectionLabel>
+            <List>
+              {films.map((fid) => {
+                const mine = sents.filter((e) => e.film === fid);
+                return (
+                  <Row key={fid} testID={`drive-film-${fid}`} onPress={() => into({ film: fid })}>
+                    <Thumb id="drive" done={mine.every((e) => done[e.id])} />
+                    <RowText title={FILMS[fid].title} sub={progress(mine, sum(mine, (e) => sentMinutes[e.id]))} />
+                    <Chevron />
+                  </Row>
+                );
+              })}
+            </List>
+          </>
+        ) : null}
         {options}
       </Screen>
     );
@@ -444,8 +527,7 @@ export function DriveList({ navigation, route }) {
   return (
     <Screen>
       {tabs}
-      <SectionLabel gap>Review</SectionLabel>
-      <List>
+      <View style={{ marginTop: 16 }}><List>
         <Row testID="drive-own-studied" onPress={own.studied.length ? () => open("studied") : undefined}
              disabled={!own.studied.length}>
           <Thumb id="drive" tone="info" />
@@ -458,26 +540,9 @@ export function DriveList({ navigation, route }) {
           <RowText title="Trouble words"
                    sub={own.trouble.length ? plural(countOf(own.trouble), "word") : "None right now"} />
         </Row>
-      </List>
-
-      {STAGES.map((s, k) => {
-        const mine = eps.filter((e) => e.chapter === k + 1);
-        if (!mine.length) return null;
-        return (
-          <View key={s.n} testID={`drive-chapter-${k + 1}`}>
-            <SectionLabel gap>{`Chapter ${k + 1}${s.title ? ` · ${s.title}` : ""}`}</SectionLabel>
-            <List>
-              {mine.map((e) => (
-                <Row key={e.id} testID={`drive-episode-${e.id}`} onPress={() => open(e.id)}>
-                  <Thumb n={e.id} done={!!done[e.id]} tone={e.id === upNext ? "brand" : undefined} />
-                  <RowText title={e.title}
-                           sub={`${e.words} words · ${lengths[e.id - 1]} min`} />
-                </Row>
-              ))}
-            </List>
-          </View>
-        );
-      })}
+      </List></View>
+      <SectionLabel gap>Chapters</SectionLabel>
+      <List>{chapterRows(eps, upNext, (e) => lengths[e.id - 1], "drive-chapter")}</List>
       {options}
     </Screen>
   );

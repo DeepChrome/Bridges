@@ -41,7 +41,7 @@ if (!videos.length) videos.push(DEFAULT_VIDEO);
    module; the module imports react-native, so the template is lifted out of
    the source text and rebuilt with the probe's own origin. */
 function pageBuilder() {
-  const src = readFileSync(SRC, "utf8");
+  const src = readFileSync(SRC, "utf8").replace(/\r\n/g, "\n");
   const m = src.match(/const page = \(videoId, captions\) => `([\s\S]*?)`;\n\nexport const YouTube/);
   if (!m) throw new Error("could not find the page template in " + SRC);
   // eslint-disable-next-line no-new-func

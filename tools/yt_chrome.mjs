@@ -41,7 +41,7 @@ const PHONE_UA = "Mozilla/5.0 (Linux; Android 15; Pixel 9 Build/AP3A.241005.015;
   + "(KHTML, like Gecko) Version/4.0 Chrome/131.0.6778.135 Mobile Safari/537.36";
 
 function pageBuilder() {
-  const src = readFileSync(SRC, "utf8");
+  const src = readFileSync(SRC, "utf8").replace(/\r\n/g, "\n");
   const m = src.match(/const page = \(videoId, captions\) => `([\s\S]*?)`;\n\nexport const YouTube/);
   if (!m) throw new Error("could not find the page template in " + SRC);
   // The page also reads two constants of the module (how far the player is shrunk).

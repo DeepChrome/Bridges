@@ -4890,8 +4890,20 @@ group("drive mode: a Pimsleur lesson, played");
   const numbers = { name: "Numbers", items: [w("один", "one"), w("два", "two"), w("три", "three"), w("четыре", "four")],
                     sentences: [{ ru: "Два кота.", en: "Two cats.", kind: "sentence" }] };
   const family = { name: "Family", items: [w("мама", "mom"), w("папа", "dad"), w("брат", "brother")], sentences: [] };
-  const sc = driveScript([numbers, family]);
+  // "full" is the fuller script these checks were written for; light is checked below.
+  const sc = driveScript([numbers, family], { repeat: "full" });
   const marks = sc.filter((s) => s.t === "mark");
+  {
+    /* Light, the default (2026-11-30: "a little TOO repetitive"): fewer
+       prompts, and the Russian twice only the first time a word is given. */
+    const light = driveScript([numbers, family]);
+    const lm = light.filter((s) => s.t === "mark");
+    ok(lm.length < marks.length, "light repetition asks less than full", `${lm.length} against ${marks.length}`);
+    ok(lm.filter((m) => m.first && m.item.kind === "word").length === 7, "…and still meets every word");
+    let once = true;
+    light.forEach((s, k) => { if (s.t === "mark" && !s.hear && !s.first) once = once && !(light[k + 4].t === "gap" && light[k + 5] && light[k + 5].t === "ru" && light[k + 5].text === s.item.ru); });
+    ok(once, "…with the Russian once on a recall");
+  }
   // Clusters, not a pile: every prompt of a group comes before the next group's name,
   // except the few carried over to open it.
   const famAt = sc.findIndex((s) => s.t === "group" && s.name === "Family");
@@ -4927,8 +4939,15 @@ group("drive mode: a Pimsleur lesson, played");
        && long.every((x) => x.endsWith("на учёт.")), "a long one in at most three pieces, each ending where it ends");
     const A = { ru: "Тут пицца и паста.", en: "Here there is pizza and pasta.", words: [w("тут", "here"), w("пицца", "pizza"), w("паста", "pasta")] };
     const B = { ru: "Да тут пицца.", en: "Yes, there is pizza here.", words: [w("да", "yes"), w("тут", "here"), w("пицца", "pizza")] };
-    const sd = sentenceDrive([A, B]);
+    const sd = sentenceDrive([A, B], { repeat: "full" });
     const sm = sd.filter((s) => s.t === "mark");
+    {
+      const light = sentenceDrive([A, B]);
+      const said = (list, text) => list.filter((s) => s.t === "ru" && s.text.includes(text)).length;
+      ok(said(light, "пицца") <= said(sd, "пицца") * 0.6, "light repetition: a word of a sentence is said far fewer times",
+         `${said(light, "пицца")} against ${said(sd, "пицца")}`);
+      ok(light.filter((s) => s.t === "mark" && s.item.ru === B.ru && !s.preview).length >= 2, "…and each sentence is still asked whole, and at the end");
+    }
     ok(sm[0].preview && sd[sd.indexOf(sm[0]) + 1].text === A.ru, "a sentence is heard whole before anything is asked");
     ok(sm.filter((m) => m.first && m.item.kind === "word").map((m) => m.item.ru).join() === "тут,пицца,паста,да",
        "only the sentences' own words are taught, each once");

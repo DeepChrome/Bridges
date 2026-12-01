@@ -8729,6 +8729,26 @@ From the portal (reports of 2026-11-29 and 30):
   (*"Everything here is sort of confusing"*); Your words, under Review, is
   the one review of what has been studied.
 
+- **Light repetition is the default** (`repeat` in core/drive.js; Drive
+  options → Repetition: Light / Full). The morning's "a little more
+  repetition" came to about seventeen sayings of one word per sentence, and
+  by evening: *"repeating тебе like 100 times is kinda nuts."* Light: twice
+  only the first time a thing is given, one recall (`LIGHT_RECALL`), a piece
+  of a sentence once, no third asking of a sentence. Full is the old script.
+- **A headset in drive mode** sends three things (an XM4: double tap, swipe
+  forward, swipe back) and they work with the screen locked, which voice
+  does not: forward is Next, or the answer while Feedback waits; back is
+  Previous; a pause and a resume inside `REMOTE_AGAIN_MS` is "again"
+  (`remotePlay` in Drive.js, not in remote.js: only the screen knows a
+  resume from a pause).
+- **A finished drive offers Flashcards and Questions** on what it held
+  (`drove`): the Study tab's list round, and `Recap` with `params.words`
+  (flows/Quiz.js), which is then not the day's recap. ListCards is opened
+  under the Study tab: on the Practice stack it would need WordDrill and
+  Video registered there too (routes.test.js said so).
+- `docs/REVIEW-ROADMAP.md` is the proposed module-by-module review: five
+  gates a module, ten modules, awaiting the owner's validation.
+
 ## 31. Verification
 
 `node tools/smoke.js` loads the *built* `site/index.html` in jsdom and drives it: boots,

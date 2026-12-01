@@ -132,17 +132,22 @@ export function RecapFlow({ route, navigation }) {
   const { st, update, ready } = useSession();
   const [result, setResult] = useState(null);
   const [seed, setSeed] = useState(0);
+  const given = route && route.params && Array.isArray(route.params.words) ? route.params.words : null;
   /* Drawn once a run, not on every grade — the run's own answers change `st`.
      Not before the profile has loaded, or the store's empty defaults would
      decide there was nothing to recap and nothing would ask again. */
   const steps = useMemo(() => {
     if (!ready) return null;
+    // A list handed in (the words of a drive just finished, Drive.js): the
+    // same questions over those words, not over the day.
+    if (given) return Q.recapQuestions({ words: given, focus: [] });
     const work = todaysWork(st);
     return Q.recapQuestions({ words: work.words.concat(work.missed), focus: work.focus });
   }, [seed, ready]);   // eslint-disable-line react-hooks/exhaustive-deps
   useAudioStopOnLeave();
   // Today's only: yesterday's recap is not where anyone left off.
-  const save = { key: recapKey(), route: "Recap", params: {}, title: "Today's recap" };
+  const title = (given && route.params.title) || "Today's recap";
+  const save = { key: given ? "checkup" : recapKey(), route: "Recap", params: given ? { words: given, title } : {}, title };
   const resume = useResume(save.key, route && route.params);
   if (resume.prompt) return resume.prompt;
 
@@ -152,7 +157,7 @@ export function RecapFlow({ route, navigation }) {
   }
   if (result) {
     return (
-      <Done title="Today's recap" detail={`${result.right} of ${result.total} right`}
+      <Done title={title} detail={`${result.right} of ${result.total} right`}
             score={result.score} passed={result.score >= PASS_MARK}
             onAgain={() => { setResult(null); setSeed(seed + 1); }}
             onBack={() => navigation.goBack()} />
@@ -162,7 +167,8 @@ export function RecapFlow({ route, navigation }) {
     <Runner steps={steps} navigation={navigation} save={save} restore={resume.restore}
             onFinish={(r) => {
               const score = scoreOf(r);
-              update((prev) => bestOf(prev, recapKey(), score));
+              // A list handed in is not the day's recap, and leaves it to be done.
+              if (!given) update((prev) => bestOf(prev, recapKey(), score));
               setResult({ ...r, score });
             }} />
   );

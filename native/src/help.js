@@ -130,6 +130,8 @@ export const HELP = {
     ["Conjugate, Forms", "The word's tables; say a tense or a case"],
     ["Sleep", "Stops after the minutes you set"],
     ["Lock the phone", "It keeps playing; pause from the lock screen"],
+    ["Headset", "Next, previous, play/pause; pause then play quickly: again"],
+    ["At the end", "Flashcards or Questions on what you drove"],
   ] },
   Tutor: { title: "The tutor", lines: [
     ["First time", "A few questions; the tutor remembers them"],

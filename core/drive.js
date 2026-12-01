@@ -29,15 +29,26 @@
 export const DRIVE_GAP = { word: 3900, sentence: 6300 };
 export const DRIVE_REPEAT_GAP = 1400;                       // between the two readings
 export const DRIVE_BETWEEN = 1300;                          // after an item
-export const DRIVE_RECALL = [2, 5];                         // a word comes back this many words on, twice
+export const DRIVE_RECALL = [2, 5];                         // a word comes back this many words on, twice ("full")
+/* **How much is said again** (the owner, the evening of 2026-11-30, after the
+   morning's "a little more repetition": "a little TOO repetitive. A little
+   bit is fine especially with new words but repeating тебе like 100 times is
+   kinda nuts"). Counted on one sentence of a sentence drive, a word in it was
+   said about seventeen times. `repeat: "light"` is the default now: a new
+   word or sentence is given twice the first time and once after, a word comes
+   back once (LIGHT_RECALL words on), a piece of a sentence is said once, and
+   a sentence is not asked a third time after the one before it. "full" is
+   the morning's script, for a learner who wants it. */
+export const LIGHT_RECALL = [3];
 export const DRIVE_CARRY = 2;                               // words of the last group recalled at the next
 
 export const DRIVE_OPTIONS = {
   direction: [{ id: "say", name: "Say it" }, { id: "hear", name: "Understand it" }, { id: "mix", name: "Both" }],
   pause: [{ id: "short", name: "Short" }, { id: "normal", name: "Normal" }, { id: "long", name: "Long" }],
   speed: [{ id: "normal", name: "Normal" }, { id: "slower", name: "Slower" }],
+  repeat: [{ id: "light", name: "Light" }, { id: "full", name: "Full" }],
 };
-export const DRIVE_DEFAULTS = { direction: "say", pause: "normal", speed: "normal",
+export const DRIVE_DEFAULTS = { direction: "say", pause: "normal", speed: "normal", repeat: "light",
                                 twice: true, sentences: true, names: true, next: true, voice: true,
                                 // Feedback: the pause waits for the answer and checks it (below).
                                 interactive: false,
@@ -68,9 +79,12 @@ export function driveScript(groups, prefs = {}) {
   const scale = PAUSE_SCALE[o.pause] || 1;
   const gap = (it) => Math.round((DRIVE_GAP[it.kind] || DRIVE_GAP.word) * scale);
   const out = [];
+  const full = o.repeat === "full";
   let turn = 0;                                   // for "both": alternates prompt by prompt
   const prompt = (it, g, first) => {
     const hear = o.direction === "hear" || (o.direction === "mix" && turn++ % 2 === 1);
+    // Light: the Russian twice only the first time a thing is given.
+    const twice = o.twice && (full || first);
     out.push({ t: "mark", group: g, item: it, first, hear });
     // The Russian is given twice on every prompt, not only the first (the
     // owner, 2026-11-11: "state the word once and then repeat the translation
@@ -80,12 +94,12 @@ export function driveScript(groups, prefs = {}) {
       out.push({ t: "ru", text: it.ru });
       out.push({ t: "gap", ms: gap(it) });
       out.push({ t: "en", text: it.en });
-      if (o.twice) { out.push({ t: "gap", ms: DRIVE_REPEAT_GAP }); out.push({ t: "ru", text: it.ru }); }
+      if (twice) { out.push({ t: "gap", ms: DRIVE_REPEAT_GAP }); out.push({ t: "ru", text: it.ru }); }
     } else {
       out.push({ t: "en", text: it.en });
       out.push({ t: "gap", ms: gap(it), answer: it.ru });
       out.push({ t: "ru", text: it.ru });
-      if (o.twice) { out.push({ t: "gap", ms: DRIVE_REPEAT_GAP }); out.push({ t: "ru", text: it.ru }); }
+      if (twice) { out.push({ t: "gap", ms: DRIVE_REPEAT_GAP }); out.push({ t: "ru", text: it.ru }); }
     }
     out.push({ t: "gap", ms: DRIVE_BETWEEN });
   };
@@ -103,7 +117,7 @@ export function driveScript(groups, prefs = {}) {
     grp.items.forEach((it, k) => {
       for (const r of due.get(k) || []) prompt(grp.items[r], g, false);
       prompt(it, g, true);
-      for (const step of DRIVE_RECALL) {
+      for (const step of (full ? DRIVE_RECALL : LIGHT_RECALL)) {
         const at = k + step;
         if (at < grp.items.length) { if (!due.has(at)) due.set(at, []); due.get(at).push(k); }
       }
@@ -111,7 +125,7 @@ export function driveScript(groups, prefs = {}) {
     // The group once more, start to finish, nothing given first.
     grp.items.forEach((it) => prompt(it, g, false));
     if (o.sentences) for (const s of grp.sentences || []) prompt(s, g, true);
-    carry = grp.items.slice(-DRIVE_CARRY);
+    carry = grp.items.slice(full ? -DRIVE_CARRY : -1);
   });
   return out;
 }
@@ -183,6 +197,7 @@ export function sentenceDrive(targets, prefs = {}) {
   const scale = PAUSE_SCALE[o.pause] || 1;
   const gap = (it) => Math.round((DRIVE_GAP[it.kind === "word" ? "word" : "sentence"]) * scale);
   const out = [];
+  const full = o.repeat === "full";
   let turn = 0;
   // `of`: the sentence a mark is working towards, so a sentence taken out of
   // the drive ("remove") takes its words' prompts and its pieces with it.
@@ -192,7 +207,7 @@ export function sentenceDrive(targets, prefs = {}) {
     out.push(hear ? { t: "ru", text: it.ru } : { t: "en", text: it.en });
     out.push(hear ? { t: "gap", ms: gap(it) } : { t: "gap", ms: gap(it), answer: it.ru });
     out.push(hear ? { t: "en", text: it.en } : { t: "ru", text: it.ru });
-    if (o.twice) { out.push({ t: "gap", ms: DRIVE_REPEAT_GAP }); out.push({ t: "ru", text: it.ru }); }
+    if (o.twice && (full || first)) { out.push({ t: "gap", ms: DRIVE_REPEAT_GAP }); out.push({ t: "ru", text: it.ru }); }
     out.push({ t: "gap", ms: DRIVE_BETWEEN });
   };
   const taught = new Set();
@@ -215,7 +230,7 @@ export function sentenceDrive(targets, prefs = {}) {
     const keep = new Set(unmet.slice().sort((a, b) => order(a) - order(b)).slice(0, DRIVE_NEW_WORDS));
     const fresh = unmet.filter((w) => keep.has(w));
     for (const w of fresh) { taught.add(w.ru); prompt(w, label, true, s.ru); }
-    if (fresh.length > 1) for (const w of fresh) prompt(w, label, false, s.ru);
+    if (full && fresh.length > 1) for (const w of fresh) prompt(w, label, false, s.ru);
     // Built from its end: each piece heard, said back, heard, said back.
     for (const tail of buildTails(s.ru)) {
       // A piece with no recording is left out, never read by another voice.
@@ -225,15 +240,14 @@ export function sentenceDrive(targets, prefs = {}) {
       out.push({ t: "mark", item: { ru: tail, en: s.en, kind: "build" }, label, first: false, hear: true, build: true, of: s.ru });
       out.push({ t: "ru", text: tail });
       out.push({ t: "gap", ms: echo, answer: tail });
-      out.push({ t: "ru", text: tail });
-      out.push({ t: "gap", ms: echo });
+      if (full) { out.push({ t: "ru", text: tail }); out.push({ t: "gap", ms: echo }); }
     }
     // Whole, from its meaning; the one before it; whole again.
     prompt(whole, label, true, s.ru);
     if (k > 0) {
       const prev = targets[k - 1];
       prompt({ ru: prev.ru, en: prev.en, kind: "sentence" }, `Sentence ${k} of ${targets.length}`, false, prev.ru);
-      prompt(whole, label, false, s.ru);
+      if (full) prompt(whole, label, false, s.ru);
     }
   });
   // Every sentence once more, start to finish.

@@ -320,6 +320,7 @@ function DriveOptions({ prefs, onChange, onClose }) {
     ["Prompt", "direction", DRIVE_OPTIONS.direction],
     ["Pause to answer", "pause", DRIVE_OPTIONS.pause],
     ["Russian speed", "speed", DRIVE_OPTIONS.speed],
+    ["Repetition", "repeat", DRIVE_OPTIONS.repeat],
   ];
   return (
     <Sheet onClose={onClose} testID="drive-options" title="Drive options" maxHeight="88%"
@@ -486,6 +487,8 @@ export function DriveList({ navigation, route }) {
    lit in the brand tint while its state is on. */
 /* How many of an episode's groups the opening screen lists before "+ N more". */
 const GROUPS_SHOWN = 5;
+/* A pause from the headset followed by a resume inside this is "again". */
+const REMOTE_AGAIN_MS = 1500;
 
 function Key({ label, on, onPress, testID, style, size = "normal", children, hint }) {
   const t = useTheme();
@@ -1045,19 +1048,43 @@ export function DriveEpisode({ route, navigation }) {
     sleepRef.current = end; setSleep(end);
   };
 
+  // A pause from the headset, and a resume soon after it: "again".
+  const remotePausedAt = useRef(0);
+  const remotePause = () => { remotePausedAt.current = Date.now(); pause(false); };
+  const remotePlay = () => {
+    const again = Date.now() - remotePausedAt.current < REMOTE_AGAIN_MS;
+    remotePausedAt.current = 0;
+    if (again) onceAgain(); else start();
+  };
   /* A headset's or a car's keys, on the big keys: its play/pause is the play
      key, its skip keys are Previous and Next (src/remote.js). The carrier's
      own lock-screen play/pause still works beside it. */
   useRemote(!!list, list ? (typeof id === "number" ? `Episode ${id}` : list.title) : "",
             state === "playing", {
-    toggle: () => { if (stateRef.current === "playing") pause(false); else start(); },
-    play: () => { if (stateRef.current !== "playing") start(); },
-    pause: () => { if (stateRef.current === "playing") pause(false); },
-    forward: () => jump(1),
+    toggle: () => { if (stateRef.current === "playing") remotePause(); else remotePlay(); },
+    play: () => { if (stateRef.current !== "playing") remotePlay(); },
+    pause: () => { if (stateRef.current === "playing") remotePause(); },
+    /* Three things a headset can send (a Sony XM4: double tap, swipe forward,
+       swipe back), so they mean a little more here (the owner, 2026-11-30:
+       "can the phone take more complex inputs"). Forward while Feedback is
+       waiting gives the answer; otherwise it is Next. Paused and resumed from
+       the headset inside REMOTE_AGAIN_MS is "again": this item once more
+       (remotePlay). They work with the screen locked, which the voice
+       commands do not. */
+    forward: () => { if (pendingAnswer.current) settle({ giveUp: true }); else jump(1); },
     back: () => jump(-1),
   });
 
   if (!list) return <Screen><Muted testID="drive-empty">Nothing to play here yet.</Muted></Screen>;
+  // What this drive held, for the rounds offered at its end: the cards (words,
+  // and a sentence drive's sentences) and the words' rows.
+  const drove = (() => {
+    const cards = [], idxs = [];
+    const word = (b, i) => { if (b && !cards.includes(b)) { cards.push(b); if (typeof i === "number" && L[i]) idxs.push(i); } };
+    for (const g of list.groups || []) (g.items || []).forEach((it, k) => word(it.b, (g.idxs || [])[k]));
+    for (const s of list.targets || []) { for (const w of s.words || []) word(w.b, w.i); if (s.ru && !cards.includes(s.ru)) cards.push(s.ru); }
+    return { cards, idxs };
+  })();
   const minutes = Math.max(1, Math.round(driveLength(script) / 60000));
   const playing = state === "playing";
   const heading = typeof id === "number" ? `Episode ${id} · ${list.title}`
@@ -1140,6 +1167,22 @@ export function DriveEpisode({ route, navigation }) {
                                                                params: { videoId: list.videoId } })} />
             ) : null}
             <Btn testID="drive-again" kind={list.videoId ? "plain" : "pri"} label="Again" onPress={again} />
+            {/* What was driven, checked: nothing in a drive is graded, so its
+                words as flashcards or as questions is where it counts (the
+                owner, 2026-11-30: "the option of doing flashcards or questions
+                after the exercise to validate knowledge and increase mastery").
+                Both are the app's own rounds, graded as they always are. */}
+            {navigation && drove.cards.length ? (
+              <View style={{ flexDirection: "row", gap: 8 }}>
+                <Btn testID="drive-cards" kind="plain" label="Flashcards"
+                     onPress={() => navigation.navigate("Study", { screen: "ListCards", initial: false,
+                       params: { round: "list", words: drove.cards, title: list.title } })} />
+                {drove.idxs.length >= 3 ? (
+                  <Btn testID="drive-questions" kind="plain" label="Questions"
+                       onPress={() => navigation.navigate("Recap", { words: drove.idxs, title: list.title })} />
+                ) : null}
+              </View>
+            ) : null}
           </View>
         ) : (
           <View style={{ gap: 10 }}>

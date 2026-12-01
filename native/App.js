@@ -299,7 +299,8 @@ function PracticeStack() {
       <Stack.Screen name="SceneList" component={ScenesList} options={{ title: "Listening" }} />
       {/* A hands-free audio lesson for the car (core/drive.js, 2026-10-15). */}
       <Stack.Screen name="Drive" component={DriveList} options={{ title: "Drive mode" }} />
-      <Stack.Screen name="DriveEpisode" component={DriveEpisode} options={{ title: "Drive mode" }} />      <Stack.Screen name="Scenes" component={ListeningFlow} options={{ title: "Listening" }} />
+      <Stack.Screen name="DriveEpisode" component={DriveEpisode} options={{ title: "Drive mode" }} />
+      <Stack.Screen name="Scenes" component={ListeningFlow} options={{ title: "Listening" }} />
       <Stack.Screen name="Sounds" component={Sounds} options={{ title: "Alphabet" }} />
       {/* Beside Alphabet, and the same kind of thing: a reference that is open
           from the first screen and never scored (2026-09-27). */}

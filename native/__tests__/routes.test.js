@@ -177,3 +177,11 @@ test("every saved run names a route its stack registers", () => {
     expect([name, STACKS.get(`${tab}Stack`).has(name)]).toEqual([name, true]);
   }
 });
+
+/* Two screens on one line leave the spaces between them as a text child of
+   the navigator, and React Navigation throws on it the moment that stack is
+   first drawn: the whole Practice tab was "Something broke" (2026-11-30).
+   No suite mounts the real navigator, so the wiring is read here. */
+test("no navigator holds text between two screens", () => {
+  expect(APP.split("\n").filter((l) => /\/>[ \t]+<Stack\.Screen/.test(l))).toEqual([]);
+});

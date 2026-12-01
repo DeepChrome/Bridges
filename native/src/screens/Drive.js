@@ -453,6 +453,7 @@ const minutesOf = (groups, prefs) => {
    clutter (the owner, 2026-11-30: "Everything here is sort of confusing").
    Your words, at the top, is the one review of what has been studied. */
 export function DriveList({ navigation, route }) {
+  const t = useTheme();
   const { st, ready, update } = useSession();
   const prefs = drivePrefs(st.drivePrefs);
   const [cog, setCog] = useState(false);
@@ -505,9 +506,28 @@ export function DriveList({ navigation, route }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chapter, film]);
   const into = (params) => (navigation.push || navigation.navigate)("Drive", { ...params, tab });
-  const progress = (list, minutes) => {
+  /* A chapter's drives as stops on a line (the owner, 2026-12-01: "rather than
+     words, try and use symbols… little dots connected like the metro where a
+     green dot is complete, orange is in progress, red is not complete"). The
+     words are kept for a screen reader. */
+  const stops = (list, next) => {
     const n = list.filter((e) => done[e.id]).length;
-    return `${n ? `${n} of ${list.length} done` : plural(list.length, "drive")} · ${minutes} min`;
+    return (
+      <View testID="drive-stops" accessible accessibilityLabel={`${n} of ${list.length} done`}
+            style={{ flexDirection: "row", alignItems: "center", marginTop: 8 }}>
+        {list.map((e, k) => {
+          const state = done[e.id] ? "done" : e.id === next ? "next" : "todo";
+          const hue = state === "done" ? t.good : state === "next" ? t.warn : t.bad;
+          return (
+            <React.Fragment key={e.id}>
+              {k > 0 ? <View style={{ width: 14, height: 2, backgroundColor: t.line }} /> : null}
+              <View testID={`drive-stop-${state}`}
+                    style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: hue }} />
+            </React.Fragment>
+          );
+        })}
+      </View>
+    );
   };
   const Chevron = () => <Muted style={{ fontSize: 20 }}>›</Muted>;
   const sentRow = (e, title) => (
@@ -520,7 +540,6 @@ export function DriveList({ navigation, route }) {
                             options={[{ id: "sentences", name: "Sentences" }, { id: "words", name: "Words" }]} />;
   const options = cog ? <DriveOptions prefs={prefs} onChange={(next) => update((p) => ({ ...p, drivePrefs: next }))}
                                       onClose={() => setCog(false)} /> : null;
-  const sum = (list, of) => list.reduce((s, e) => s + (of(e) || 0), 0);
 
   // One film: its parts.
   if (film) {
@@ -567,14 +586,14 @@ export function DriveList({ navigation, route }) {
   }
 
   // The first screen: what to do now, then a row a chapter.
-  const chapterRows = (list, next, minutes, prefix) => STAGES.map((s, k) => {
+  const chapterRows = (list, next, prefix) => STAGES.map((s, k) => {
     const mine = list.filter((e) => e.chapter === k + 1);
     if (!mine.length) return null;
     return (
       <Row key={s.n} testID={`${prefix}-${k + 1}`} onPress={() => into({ chapter: k + 1 })}>
         <Thumb n={k + 1} done={mine.every((e) => done[e.id])}
                tone={mine.some((e) => e.id === next) ? "brand" : undefined} />
-        <RowText title={s.title || `Chapter ${k + 1}`} sub={progress(mine, sum(mine, minutes))} />
+        <RowText title={s.title || `Chapter ${k + 1}`}>{stops(mine, next)}</RowText>
         <Chevron />
       </Row>
     );
@@ -599,7 +618,7 @@ export function DriveList({ navigation, route }) {
           ) : null}
         </List></View>
         <SectionLabel gap>Chapters</SectionLabel>
-        <List>{chapterRows(sents, sentNext, (e) => sentMinutes[e.id], "drive-sentences-chapter")}</List>
+        <List>{chapterRows(sents, sentNext, "drive-sentences-chapter")}</List>
         {films.length ? (
           <>
             <SectionLabel gap>Films</SectionLabel>
@@ -609,7 +628,7 @@ export function DriveList({ navigation, route }) {
                 return (
                   <Row key={fid} testID={`drive-film-${fid}`} onPress={() => into({ film: fid })}>
                     <Thumb id="drive" done={mine.every((e) => done[e.id])} />
-                    <RowText title={FILMS[fid].title} sub={progress(mine, sum(mine, (e) => sentMinutes[e.id]))} />
+                    <RowText title={FILMS[fid].title}>{stops(mine, sentNext)}</RowText>
                     <Chevron />
                   </Row>
                 );
@@ -640,7 +659,7 @@ export function DriveList({ navigation, route }) {
         </Row>
       </List></View>
       <SectionLabel gap>Chapters</SectionLabel>
-      <List>{chapterRows(eps, upNext, (e) => lengths[e.id - 1], "drive-chapter")}</List>
+      <List>{chapterRows(eps, upNext, "drive-chapter")}</List>
       {options}
     </Screen>
   );

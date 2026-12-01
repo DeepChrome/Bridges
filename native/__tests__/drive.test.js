@@ -198,6 +198,11 @@ it("lists a row a chapter, and a chapter's drives one tap in", async () => {
   await screen.findByTestId("drive-sentences-chapter-1");
   expect(screen.getByTestId(`drive-sentences-chapter-${STAGES.length}`)).toBeTruthy();
   expect(screen.queryByTestId("drive-sentences-v:core1:1")).toBeNull();
+  // Progress is stops on a line, not words: one in progress, the rest to do.
+  const row = within(screen.getByTestId("drive-sentences-chapter-1"));
+  expect(row.getAllByTestId("drive-stop-next").length).toBe(1);
+  expect(row.getAllByTestId("drive-stop-todo").length).toBeGreaterThan(0);
+  expect(row.queryByText(/done|drives/)).toBeNull();
   await act(async () => { fireEvent.press(screen.getByTestId("drive-resume")); });
   expect(nav.navigate).toHaveBeenCalledWith("DriveEpisode", { id: "v:core1:1" });
   await act(async () => { fireEvent.press(screen.getByTestId("drive-sentences-chapter-1")); });

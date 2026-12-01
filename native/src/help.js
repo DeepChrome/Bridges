@@ -100,6 +100,8 @@ export const HELP = {
     ["History", "What you opened, newest first"],
     ["Under a video", "The words it says, each playable"],
     ["Films", "A film in parts, pausing on key lines"],
+    ["News", "Today's headlines; every row says State or Independent"],
+    ["Picks", "Films, series, music and channels worth your time"],
   ] },
   Words: { title: "Search", lines: [
     ["Any form", "«книгу» finds «книга»"],
@@ -119,6 +121,7 @@ export const HELP = {
     ["Today", "A new mix each day: review, your chapter, something new"],
     ["Continue the course", "The next drive you have not finished"],
     ["A chapter", "Tap it for its drives"],
+    ["Dots", "Green done, orange next, red still to do"],
     ["Review", "Your studied words, weakest first; trouble words"],
     ["Skip what I know well", "In Options: words and sentences you hold are left out"],
     ["Options", "Sliders, top right: prompt, pause, speed, voice, next episode"],

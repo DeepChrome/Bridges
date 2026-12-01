@@ -2875,6 +2875,20 @@ group("media beyond the app");
      "films, cartoons, music, channels, tools and books");
 }
 
+/* News (core/news.js): both kinds of outlet to read and to watch, every feed
+   https, and a feed's text read into items. */
+group("the news sources");
+{
+  const N = await import("../core/news.js");
+  const errs = N.checkNews();
+  ok(!errs.length, "a state and an independent source to read and to watch, each https", errs.join("; "));
+  const items = N.parseFeed("<rss><item><title>A &amp; B</title><link>https://x.example/1</link><pubDate>Tue, 01 Dec 2026 09:00:00 GMT</pubDate></item><item><title>no link</title></item></rss>");
+  ok(items.length === 1 && items[0].title === "A & B" && items[0].at > 0, "an item is a title, a link and a time; anything less is dropped");
+  const D = await import("../core/drive.js");
+  ok(D.digestible("Я не знаю.") && !D.digestible("Нет, он не капитан, он профессор.") && !D.digestible("Том не хочет идти в школу."),
+     "a drive's line is one short thing one person says, with no name in it");
+}
+
 /* The owner, 2026-11-23: rare words ("to treat") came back day after day.
    How common a word is weighs in the review's draw, and "Common words"
    weighs it again. */

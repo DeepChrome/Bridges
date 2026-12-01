@@ -8,6 +8,7 @@ import { useTheme, type as T } from "../theme";
 import { Screen, List, Row, Btn, Pill, Muted, SearchField, SectionLabel, Sheet, Dropdown, Text, SegmentTabs, RowText, Thumb, Chip, IconButton, Bubble } from "../ui";
 import { FILMS, partsOf, isFilmPart } from "../films";
 import { MEDIA } from "@core/media";
+import { News } from "./News";
 import { videos, videoById, videoWatched, unitById, CHANNELS, routePosition, rankOf, KNOWN_AT } from "../data";
 import { libraryState, setLibraryState, watchHistory } from "../immerse";
 import { today } from "@core/util";
@@ -320,7 +321,8 @@ function Films({ navigation, st }) {
 const HAS_FILMS = Object.keys(FILMS).length > 0;
 const IMMERSE_TABS = [{ id: "videos", name: "Videos" }]
   .concat(HAS_FILMS ? [{ id: "films", name: "Films" }] : [])
-  .concat([{ id: "picks", name: "Recommended" }]);
+  // Today's headlines, from outlets the state runs and outlets it does not (News.js).
+  .concat([{ id: "news", name: "News" }, { id: "picks", name: "Picks" }]);
 
 /* One row of the library. Memoised, because the list is drawn a page at a
    time (LIBRARY_PAGE) and a row already on screen must not be drawn again for
@@ -432,6 +434,14 @@ export function Immerse({ navigation }) {
       <Screen>
         <View style={{ marginBottom: 16 }}>{tabs}</View>
         <Films navigation={navigation} st={st} />
+      </Screen>
+    );
+  }
+  if (tab === "news") {
+    return (
+      <Screen>
+        <View style={{ marginBottom: 12 }}>{tabs}</View>
+        <News />
       </Screen>
     );
   }

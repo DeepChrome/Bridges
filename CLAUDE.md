@@ -8636,6 +8636,40 @@ babushek. All of em."*
   directly, not through `tap`: `tap` cancels the recogniser first, and a
   cancel that reported silence would be counted as a missed try.
 
+## 30dl. YouTube's own marks on the picture (2026-11-30)
+
+The owner, with a screenshot: the title and channel, a pause mark, the
+YouTube logo, a share arrow and a card for another video over a playing
+video. *"Completely remove all of those popups."*
+
+- **§30di was wrong that the player draws nothing.** It draws nothing on a
+  *pause*. For about four seconds after every **resume** and every **seek**
+  it draws all five, with no touch involved, at any player size and under a
+  phone or a desktop user agent. That measurement had looked only at the
+  paused state.
+- **Nothing in the API turns them off.** `hideVideoInfo()` does nothing;
+  `vq` and `setPlaybackQuality` are ignored; the frame is cross-origin.
+- **They are drawn at fixed pixel sizes**, so youtube.js lays the player out
+  `SHRINK` (6) times larger than the picture and scales it back with a CSS
+  transform: the video is unchanged and the marks are a sixth the size. The
+  `#stage` is also `CROP` (12) px taller than the page above and below,
+  which letterboxes the video inside it and puts the title strip and the
+  logo row outside the visible page. What is left with subtitles off is a
+  dot in the middle for a few seconds.
+- **Not cropped while YouTube's captions are on** (`cropStage`): they sit
+  at the foot of the player and the strip cut their last line. Then the
+  corner marks show, at a sixth of their size.
+- **The cost: YouTube picks its quality from the player's laid-out size**,
+  so a video now streams at its best quality (1080p where it was 720p),
+  about twice the data. It cannot be capped.
+- `node tools/yt_chrome.mjs [id] [--captions]` drives the app's own page as
+  a phone gets it and writes `tools/shots/yt-chrome.png`: six states on one
+  sheet. **Read the sheet**; the marks are in elements the tool cannot find
+  in the DOM, so it passes nothing. The emulator cannot show this at all:
+  its player is a black box in a screenshot.
+- Both probe tools lift the page out of youtube.js and pass it `SHRINK` and
+  `CROP`, read from the source.
+
 ## 31. Verification
 
 `node tools/smoke.js` loads the *built* `site/index.html` in jsdom and drives it: boots,

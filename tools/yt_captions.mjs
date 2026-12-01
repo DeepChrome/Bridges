@@ -45,7 +45,10 @@ function pageBuilder() {
   const m = src.match(/const page = \(videoId, captions\) => `([\s\S]*?)`;\n\nexport const YouTube/);
   if (!m) throw new Error("could not find the page template in " + SRC);
   // eslint-disable-next-line no-new-func
-  return new Function("videoId", "captions", "ORIGIN", "return `" + m[1] + "`;");
+  // The page also reads two constants of the module (how far the player is shrunk).
+  const num = (name) => Number((src.match(new RegExp("const " + name + " = (\\d+);")) || [])[1]);
+  const make = new Function("videoId", "captions", "ORIGIN", "SHRINK", "CROP", "return `" + m[1] + "`;");
+  return (videoId, captions, origin) => make(videoId, captions, origin, num("SHRINK"), num("CROP"));
 }
 
 let pass = 0, fail = 0;

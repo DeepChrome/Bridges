@@ -46,6 +46,11 @@ const REASON = {
   150: "The owner does not allow this video to be embedded.",
 };
 
+/* How much larger than the picture the player is laid out, and how many CSS
+   pixels of it are cut off above and below (see the stylesheet). */
+const SHRINK = 6;
+const CROP = 12;
+
 const page = (videoId, captions) => `<!doctype html>
 <html>
 <head>
@@ -53,11 +58,26 @@ const page = (videoId, captions) => `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <style>
   html, body { margin:0; padding:0; height:100%; background:#000; overflow:hidden; }
-  #player { width:100%; height:100%; border:0; }
+  /* YouTube draws its own title, pause mark, logo, share arrow and a card for
+     another video over the picture for about four seconds after every resume
+     and every seek, whoever asked for them, and nothing in the IFrame API
+     turns that off (the owner, 2026-11-30: "extremely distracting… completely
+     remove all of those popups"; measured with tools/yt_chrome.mjs). They are
+     drawn at fixed pixel sizes whatever the player's size. So the player is
+     laid out SHRINK times larger than the picture and scaled back down: the
+     video looks the same and the marks are a sixth of the size. The stage is
+     also a little taller than the picture, which letterboxes the video inside
+     it, and the strips above and below, where the title and the logo row now
+     sit, are outside the visible page. Not while YouTube's own captions are
+     on: they are drawn at the foot of the player, and the strip would cut
+     their last line (cropStage below). */
+  #stage { position:absolute; left:0; right:0; top:-${captions ? 0 : CROP}px; bottom:-${captions ? 0 : CROP}px; overflow:hidden; }
+  #player { width:${SHRINK * 100}%; height:${SHRINK * 100}%; border:0;
+            transform:scale(${1 / SHRINK}); transform-origin:0 0; }
 </style>
 </head>
 <body>
-<div id="player"></div>
+<div id="stage"><div id="player"></div></div>
 <script>
   var player = null;
   var holdTimer = null;
@@ -77,7 +97,12 @@ const page = (videoId, captions) => `<!doctype html>
      before it exists does nothing — so the page applies the wanted state
      when the player is ready and again when playing starts. Verified against
      the real player by tools/yt_captions.mjs; run it after touching this. */
+  function cropStage() {
+    var stage = document.getElementById("stage");
+    if (stage) stage.style.top = stage.style.bottom = (wantCaptions ? 0 : -${CROP}) + "px";
+  }
   function applyCaptions() {
+    cropStage();
     if (!player || !player.setOption) return;
     try {
       if (wantCaptions) {

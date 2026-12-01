@@ -8815,6 +8815,29 @@ From the portal (reports of 2026-11-29 and 30):
   (the `<video>` element set to 1 behind the player's back) and measures the
   speed after: 3 of 7 fail on the old page. What resets the element on the
   phone is still not known.
+- **News, second round the same day** (*"continuously source… very similar
+  to the other videos where there's a live translation at the bottom that
+  tracks… written pieces also need a translation option and a narration
+  option with the scrolling highlight"*). The list reads itself again every
+  `NEWS_REFRESH_MS` and on coming back to the app; two drop-downs filter
+  Articles / Videos and whose. **An article opens in the app** (Article.js):
+  the phone fetches the outlet's page and `extractArticle` lifts its prose
+  the way a reader view does (paragraphs of `<article>`; RIA's classed
+  blocks as a fallback; TASS serves a script shell and falls back to the
+  feed's summary). A sentence to a line, every word a link; **Listen** reads
+  it in the phone's voice with the sentence being read tinted and kept in
+  view (a sentence's number reads from there); **EN** asks the Worker for
+  English ten sentences at a time (`/v1/translate` with `lines`, one unit of
+  the translation counter a request; `translateLines`). **A news video opens
+  in the app's player** (NewsVideo.js) with YouTube's own captions in
+  Russian or in YouTube's English translation (`brCaptionLang`, verified in
+  the real player) — not a transcript of ours: a video an hour old has none,
+  and the unofficial ways to fetch YouTube's captions from the phone were
+  refused by the permission gate and should stay unused. A tappable,
+  tracking transcript for news videos means running the build-time pipeline
+  (yt-dlp, the translation) on a schedule and serving the result from the dl
+  host; not built. Full article text is shown, not stored: fine for a
+  side-loaded build, and a thing to look at again before a Play listing.
 ## 31. Verification
 
 `node tools/smoke.js` loads the *built* `site/index.html` in jsdom and drives it: boots,

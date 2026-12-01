@@ -20,7 +20,7 @@
  * patterns; RSS (`item`) and Atom (`entry`, YouTube's) are the two shapes. */
 
 export const NEWS_KINDS = [
-  { id: "all", name: "All" },
+  { id: "all", name: "All sources" },
   { id: "independent", name: "Independent" },
   { id: "state", name: "State" },
 ];
@@ -110,7 +110,7 @@ export function ago(at, now = Date.now()) {
 
 /* What a row is: something to read or something to watch. */
 export const NEWS_TYPES = [
-  { id: "all", name: "All" },
+  { id: "all", name: "Everything" },
   { id: "article", name: "Articles" },
   { id: "video", name: "Videos" },
 ];

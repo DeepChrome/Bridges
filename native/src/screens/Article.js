@@ -160,11 +160,11 @@ export function Article({ route, navigation }) {
       <View style={{ flexDirection: "row", gap: 8, paddingHorizontal: space.pad, paddingTop: 8,
                      paddingBottom: 10 + (insets.bottom || 0), borderTopWidth: 1, borderTopColor: t.lineSoft,
                      backgroundColor: t.bg }}>
-        <Btn testID="article-listen" kind="pri" label={reading ? "Pause" : "Listen"} style={{ flex: 1 }}
+        <Btn testID="article-listen" kind="pri" label={reading ? "Pause" : "Listen"} style={{ flex: 1, minWidth: 0 }}
              disabled={!lines.length} onPress={() => (reading ? pause() : read(Math.max(0, at)))} />
         <Btn testID="article-en" kind="plain" label={showEn ? "RU" : "EN"} disabled={!lines.length}
-             onPress={() => setShowEn(!showEn)} />
-        <Btn testID="article-open" kind="plain" label="Source"
+             style={{ flex: 1, minWidth: 0 }} onPress={() => setShowEn(!showEn)} />
+        <Btn testID="article-open" kind="plain" label="Source" style={{ flex: 1, minWidth: 0 }}
              onPress={() => { Linking.openURL(item.link).catch(() => {}); }} />
       </View>
     </View>

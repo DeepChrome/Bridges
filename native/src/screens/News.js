@@ -7,8 +7,8 @@
 
 import React, { useEffect, useState } from "react";
 import { View, Image, ActivityIndicator, AppState } from "react-native";
-import { useTheme, radius } from "../theme";
-import { Text, Muted, Pill, Btn, Card, Dropdown } from "../ui";
+import { useTheme, radius, look } from "../theme";
+import { Text, Muted, Pill, Btn, Card, Dropdown, Lift } from "../ui";
 import { Linked } from "../words";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { NEWS_SOURCES, NEWS_KINDS, NEWS_TYPES, NEWS_REFRESH_MS, parseFeed, mergeNews, when } from "@core/news";
@@ -102,6 +102,36 @@ const thumb = (id) => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
 function NewsRow({ item, en, navigation }) {
   const t = useTheme();
   const open = () => { if (navigation) navigation.navigate(item.videoId ? "NewsVideo" : "Article", { item: { ...item, en } }); };
+  /* Night: the row is the control and the headline is plain type. Every word
+     underlined, a summary under it and a Read link under that made a list of
+     headlines read as a wall; the words are links in the reader, one press on. */
+  if (look.bare) {
+    return (
+      <Lift testID={`news-${item.source}`} r={radius.lg} fill={t.surface} edge={t.surface}
+            label={item.title} onPress={open} style={{ marginBottom: 10 }}>
+        <View testID={`news-open-${item.source}`} style={{ padding: 16 }}>
+          {item.videoId ? (
+            <Image source={{ uri: thumb(item.videoId) }} accessibilityIgnoresInvertColors
+                   style={{ width: "100%", aspectRatio: 16 / 9, borderRadius: radius.md, marginBottom: 12,
+                            backgroundColor: t.surface2 }} resizeMode="cover" />
+          ) : null}
+          <Text style={{ color: t.ink, fontSize: 17, lineHeight: 24, fontWeight: "600" }}>{item.title}</Text>
+          {en ? <Muted testID={`news-en-${item.source}`} style={{ marginTop: 4 }}>{en}</Muted> : null}
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 12 }}>
+            <View testID={`news-kind-${item.kind}`}
+                  style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: item.kind === "state" ? t.warn : t.good }} />
+            <Text style={{ color: t.ink2, fontSize: 12, fontWeight: "600" }}>
+              {item.name + " · " + (item.kind === "state" ? "State" : "Independent")}
+            </Text>
+            {item.topic ? <Muted testID="news-topic" style={{ fontSize: 12 }}>{item.topic}</Muted> : null}
+            {item.script ? <Pill testID="news-script" tone="brand">Transcript</Pill> : null}
+            <View style={{ flex: 1 }} />
+            <Muted style={{ fontSize: 12 }}>{when(item.at)}</Muted>
+          </View>
+        </View>
+      </Lift>
+    );
+  }
   return (
     <Card testID={`news-${item.source}`} style={{ marginBottom: 10 }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 8 }}>

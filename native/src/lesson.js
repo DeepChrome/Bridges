@@ -26,7 +26,7 @@
 
 import React from "react";
 import { Animated, View } from "react-native";
-import { useTheme, radius, type as T } from "./theme";
+import { useTheme, radius, type as T, look } from "./theme";
 import { Card, Bar, Pill, Speaker, Muted, List, Row, Senses, Text, Btn, ActionChip } from "./ui";
 import { RuleCard, IrregularNotes } from "./rules";
 import { Linked, GrammarLine, navRef } from "./words";
@@ -287,11 +287,14 @@ export function WordCard({ i, at, total, unit }) {
           {/* What the word is, right under it, as everywhere else (words.js
               GrammarLine) — the card used to show "noun · f" chips below the
               meaning, the last place a bare gender code survived. */}
+          {/* Night: the meaning sits right under the word, what the word is and
+              its actions after it; the answer to "what is this?" comes first. */}
+          {look.bare ? <Senses e={w.e} size={T.body + 1} max={4} style={{ marginTop: 6, marginBottom: 12 }} /> : null}
           <GrammarLine lemma={w} center style={{ marginTop: 2, marginBottom: 6, alignSelf: "stretch" }} />
           <CardActions word={w.b} />
 
           {/* Four is enough on a teaching card; the rest are counted, not hidden. */}
-          <Senses e={w.e} size={T.body + 1} max={4} style={{ marginTop: 10 }} />
+          {look.bare ? null : <Senses e={w.e} size={T.body + 1} max={4} style={{ marginTop: 10 }} />}
 
           {/* Where a word breaks the pattern, it is said here, where the word
               is first taught (the owner, 2026-10-05: «ребёнок» on the card and

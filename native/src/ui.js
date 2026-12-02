@@ -367,7 +367,8 @@ export function ToggleRow({ title, sub, value, onValueChange, testID, disabled, 
       <RowText title={title} sub={sub} bold={false}>{children}</RowText>
       <Switch testID={testID} value={!!value} disabled={disabled} onValueChange={onValueChange}
               accessibilityLabel={typeof title === "string" ? title : undefined}
-              trackColor={{ true: t.good, false: t.surface3 }} />
+              trackColor={{ true: look.bare ? t.brand : t.good, false: t.surface3 }}
+              thumbColor={look.bare ? (value ? t.ink : t.ink3) : undefined} />
     </Row>
   );
 }
@@ -407,7 +408,10 @@ export function Card({ children, style, testID }) {
   return (
     <View testID={testID}
           style={[{ backgroundColor: t.surface, borderColor: look.bare ? t.surface : look.flat ? t.line : t.lineSoft, borderWidth: 1,
-                    borderRadius: radius.lg, padding: 16 }, raised, style]}>
+                    borderRadius: radius.lg, padding: 16 }, raised, style,
+                  // Night: a card is its fill; a caller's outline colour is not drawn
+                  // (an accent edge on one side, `borderLeftColor`, still is).
+                  look.bare ? { borderColor: "transparent" } : null]}>
       {children}
     </View>
   );
@@ -1111,7 +1115,7 @@ export function Stepper({ value, onChange, min = 0, max = 999, step = 1, testID,
         returnKeyType="done"
         accessibilityLabel={label}
         style={{ minWidth: 72, textAlign: "center", color: t.ink, fontSize: 17, fontWeight: "600",
-                 backgroundColor: t.surface, borderColor: t.line, borderWidth: 1,
+                 backgroundColor: look.bare ? t.surface2 : t.surface, borderColor: look.bare ? t.surface2 : t.line, borderWidth: 1,
                  borderRadius: radius.md, paddingVertical: 10, paddingHorizontal: 12 }}
       />
       {btn("+", clamp(value + step), "plus")}
@@ -1276,8 +1280,8 @@ export function SearchField({ value, onChangeText, placeholder, label, testID, s
         autoFocus={autoFocus}
         returnKeyType="search"
         accessibilityLabel={label}
-        style={{ flex: 1, backgroundColor: t.surface, borderColor: t.line, borderWidth: 1,
-                 borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 12,
+        style={{ flex: 1, backgroundColor: t.surface, borderColor: look.bare ? t.surface : t.line, borderWidth: 1,
+                 borderRadius: look.bare ? radius.lg : radius.md, paddingHorizontal: look.bare ? 18 : 14, paddingVertical: 12,
                  paddingRight: 14 + right, fontSize: 16, color: t.ink }}
       />
       {value ? (
@@ -1405,7 +1409,7 @@ export function Flag({ children, tone, testID, onPress, label }) {
   const form = tone === "form";
   const odd = tone === "irregular";
   const box = { backgroundColor: form ? t.brandBg : odd ? t.surface : t.surface2, borderRadius: radius.sm,
-                borderWidth: odd ? 2 : 1, borderColor: form ? t.brandDim : odd ? t.warn : t.line,
+                borderWidth: odd ? 2 : look.bare ? 0 : 1, borderColor: form ? t.brandDim : odd ? t.warn : t.line,
                 paddingHorizontal: 8, paddingVertical: 3 };
   const text = (
     <Text style={{ color: form ? t.brandInk : odd ? t.ink : t.ink2, fontSize: 12, fontWeight: "700",
@@ -1545,8 +1549,8 @@ export function ChatTurn({ side = "left", avatar, children, below, testID, width
   const t = useTheme();
   const right = side === "right";
   const bubble = right
-    ? { backgroundColor: t.brandBg, borderColor: t.brand, borderBottomRightRadius: 4 }
-    : { backgroundColor: t.surface, borderColor: t.line, borderBottomLeftRadius: 4 };
+    ? { backgroundColor: t.brandBg, borderColor: look.bare ? t.brandBg : t.brand, borderBottomRightRadius: 4 }
+    : { backgroundColor: t.surface, borderColor: look.bare ? t.surface : t.line, borderBottomLeftRadius: 4 };
   const indent = right ? { marginRight: CHAT_FACE + 8 } : { marginLeft: CHAT_FACE + 8 };
   return (
     <View testID={testID} style={{ alignItems: right ? "flex-end" : "flex-start", marginBottom: 12 }}>

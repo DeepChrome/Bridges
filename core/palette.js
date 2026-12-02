@@ -96,7 +96,7 @@ export const mono = {
    the dark/yellowish that we used compare to this green"). Night keeps its
    shapes and layouts and wears the classic dark's colours: the ink-dark blue
    and the lamp-gold accent, green only for "right". */
-export const night = { ...dark };
+export const night = { ...dark, line: "#2B3140" };   // a quieter hairline: Night draws places by their fill
 
 export const palette = (scheme) => (scheme === "dark" ? dark : light);
 

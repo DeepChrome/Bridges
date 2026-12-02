@@ -233,6 +233,8 @@ function LearnStack() {
   return (
     <Stack.Navigator screenOptions={withMe}>
       <Stack.Screen name="Path" component={Learn} options={{ title: "Learn" }} />
+      {/* The path itself, for a theme whose home is "today first" (Today.js). */}
+      <Stack.Screen name="Map" component={Learn} initialParams={{ map: true }} options={{ title: "Map" }} />
       <Stack.Screen name="Unit" component={UnitScreen} options={unitTitled} />
       <Stack.Screen name="Lesson" component={LessonScreen}
                     options={titled((p) => `Lesson ${(p.index || 0) + 1}`)} />

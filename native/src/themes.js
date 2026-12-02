@@ -42,7 +42,8 @@ export const THEMES = [
      with no lip under them, one accent. */
   { id: "night", name: "Night", scheme: "dark", palettes: { light: night, dark: night },
     radius: { sm: 10, md: 16, lg: 22, xl: 28 }, swatch: [night.bg, night.brand, night.info],
-    look: { flat: true } },
+    // The home screen is "today first" (screens/Today.js); the path is its Map.
+    look: { flat: true, path: "today" } },
   { id: "classic", name: "Classic", palettes: { light, dark }, swatch: [dark.bg, dark.brand, light.bg] },
   { id: "paper", name: "Paper", scheme: "light", palettes: { light: paper, dark: paper },
     radius: { sm: 4, md: 6, lg: 8, xl: 10 }, face: "serif", swatch: [paper.bg, paper.brand, paper.pen] },

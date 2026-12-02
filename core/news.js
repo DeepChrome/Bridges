@@ -68,7 +68,56 @@ export function clip(text, max = SUMMARY_CHARS) {
   return `${cut.slice(0, cut.lastIndexOf(" "))}…`;
 }
 
-/* A feed's text → [{ title, link, summary, at, videoId }], as the feed orders
+/* **What a piece is about, in English** (the owner, 2026-12-01: "you need to
+   have some stuff in English to help the learner navigate… titles, dates and
+   genres"). An outlet's own category, read into one of a few plain labels;
+   one this table does not know is left unlabelled, never guessed. */
+const TOPICS = [
+  [/политик|власть|кремл|государств/i, "Politics"],
+  [/в мире|мир\b|за рубежом|international|world/i, "World"],
+  [/экономик|бизнес|финанс|рынк/i, "Economy"],
+  [/армия|оборон|безопасност|войн|спецопер/i, "Security"],
+  [/происшеств|криминал|чп\b/i, "Incidents"],
+  [/обществ|россия|страна/i, "Society"],
+  [/наук|космос|технолог/i, "Science"],
+  [/спорт/i, "Sport"],
+  [/культур|кино|музык|шоу|звезд/i, "Culture"],
+  [/здоров|туризм|путешеств|авто|недвижим|образ жизни|еда|религ/i, "Lifestyle"],
+];
+export function topicOf(category) {
+  const c = String(category || "");
+  if (!c) return "";
+  for (const [re, name] of TOPICS) if (re.test(c)) return name;
+  return "";
+}
+
+/* **Significant news, not filler** (the owner: "articles should focus on more
+   significant news pieces rather than dietary suggestions for how many
+   mandarins one should eat"). A piece is left out when its topic is sport,
+   culture or lifestyle, or when its headline is the advice-and-celebrity kind
+   («врач назвал…», «диетолог рассказал…», a horoscope, a recipe), unless the
+   headline also names something of state. A general feed carries both, and
+   nothing in it says which is which but the words. */
+const LIGHT_TOPICS = new Set(["Sport", "Culture", "Lifestyle"]);
+const LIGHT = /диетолог|врач(и|а)?\s+(назвал|рассказал|объяснил|предупредил)|гастроэнтеролог|терапевт|рецепт|гороскоп|мандарин|похуде|лайфхак|питани[ея]|звезд[аы]\s|актрис|певиц|блогер|сериал|примет[аы]|назвал[аи]?\s+(способ|продукт|привычк)|полезн|вредн|погод[аеу]|синоптик|дачник|хозяйк/i;
+const WEIGHTY = /Путин|Кремл|Трамп|Зеленск|Украин|войн|переговор|санкци|удар|обстрел|НАТО|Евросоюз|\bЕС\b|выбор|закон|суд\b|арест|правительств|президент|министр|ООН|Китай|Иран|Израил|Госдум|бюджет|ракет|беспилотник|БПЛА|договор|саммит/i;
+export function significant(item) {
+  const title = String(item.title || "");
+  if (WEIGHTY.test(title)) return true;
+  if (LIGHT_TOPICS.has(item.topic)) return false;
+  return !LIGHT.test(title);
+}
+
+/* When, for a row: how long ago inside a day, the date after it. */
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+export function when(at, now = Date.now()) {
+  if (!at) return "";
+  if (now - at < 24 * 3600000) return `${ago(at, now)} ago`;
+  const d = new Date(at);
+  return `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+}
+
+/* A feed's text → [{ title, link, summary, at, videoId, topic }], as the feed orders
    them. An item with no title or no link is not an item. */
 export function parseFeed(xml) {
   const text = String(xml || "");
@@ -83,7 +132,8 @@ export function parseFeed(xml) {
     const summary = videoId ? "" : clip(plain(tag(b, "description") || tag(b, "summary")));
     const when = plain(tag(b, "pubDate") || tag(b, "published") || tag(b, "dc:date") || tag(b, "updated"));
     const at = when ? Date.parse(when) : NaN;
-    out.push({ title, link, summary: summary === title ? "" : summary, at: Number.isFinite(at) ? at : 0, videoId });
+    const topic = topicOf(plain(tag(b, "category")));
+    out.push({ title, link, summary: summary === title ? "" : summary, at: Number.isFinite(at) ? at : 0, videoId, topic });
   }
   return out;
 }
@@ -92,7 +142,10 @@ export function parseFeed(xml) {
 export function mergeNews(bySource, per = NEWS_PER_SOURCE) {
   const out = [];
   for (const src of NEWS_SOURCES) {
-    for (const it of (bySource[src.id] || []).slice(0, per)) {
+    // A video channel's feed is its own choice of what matters; an outlet's
+    // general feed is everything it printed, so that is where filler is cut.
+    const kept = (bySource[src.id] || []).filter((it) => src.video || significant(it));
+    for (const it of kept.slice(0, per)) {
       out.push({ ...it, source: src.id, name: src.name, kind: src.kind, video: !!src.video });
     }
   }

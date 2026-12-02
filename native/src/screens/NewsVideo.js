@@ -9,9 +9,9 @@
  * taps, the bar and the speed are the library player's own pieces (Video.js). */
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { View, Linking } from "react-native";
+import { View } from "react-native";
 import { useTheme, space, radius, type as T } from "../theme";
-import { Text, Muted, Btn, Pill, SegmentTabs } from "../ui";
+import { Text, Muted, Pill, SegmentTabs } from "../ui";
 import { Linked } from "../words";
 import { useSession } from "../session";
 import { YouTube } from "../youtube";
@@ -63,11 +63,8 @@ export function NewsVideo({ route }) {
         <Pill tone={item.kind === "state" ? "irregular" : "good"}>{item.kind === "state" ? "State" : "Independent"}</Pill>
       </View>
       <Linked text={item.title || ""} size={T.head} />
+      {item.en ? <Muted testID="news-video-en" style={{ marginTop: 4 }}>{item.en}</Muted> : null}
       {cc === "en" ? <Muted style={{ marginTop: 10, fontSize: 12 }}>YouTube's machine translation</Muted> : null}
-      <View style={{ flexDirection: "row", marginTop: 12 }}>
-        <Btn kind="link" testID="news-video-youtube" label="YouTube"
-             onPress={() => { Linking.openURL(item.link).catch(() => {}); }} />
-      </View>
       {cog ? <VideoSettings videoId={item.videoId} at={at.current} captions={cc !== "off"}
                             onCaptions={(on) => pick(on ? "ru" : "off")} onClose={() => setCog(false)}
                             player={player} rate={rate} onRate={setRate}

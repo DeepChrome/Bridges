@@ -4,7 +4,7 @@ import React from "react";
 import { render, screen, fireEvent, act, waitFor } from "@testing-library/react-native";
 import { News, resetNews } from "../src/screens/News";
 import { Article } from "../src/screens/Article";
-import { parseFeed, mergeNews, checkNews, plain, clip, ago, extractArticle, sentencesOf, NEWS_SOURCES } from "@core/news";
+import { parseFeed, mergeNews, checkNews, plain, clip, ago, when, significant, topicOf, extractArticle, sentencesOf, NEWS_SOURCES } from "@core/news";
 
 jest.mock("../src/lib/feedback", () => ({
   ...jest.requireActual("../src/lib/feedback"),
@@ -65,6 +65,9 @@ it("draws both kinds, says which is which, filters, and opens a row in the app",
   expect(screen.getByTestId("news-kremlin-video")).toBeTruthy();
   expect(screen.getAllByTestId("news-kind-state").length).toBe(2);
   expect(screen.getAllByTestId("news-kind-independent").length).toBe(1);
+  // Each headline has its English under it, asked for once.
+  await waitFor(() => expect(screen.getByTestId("news-en-bbc")).toBeTruthy());
+  expect(require("../src/lib/feedback").translateLines).toHaveBeenCalledTimes(1);
   // An article opens in the reader, a video in the player.
   await act(async () => { fireEvent.press(screen.getByTestId("news-open-bbc")); });
   expect(nav.navigate).toHaveBeenCalledWith("Article", expect.objectContaining({ item: expect.objectContaining({ link: "https://bbc.example/a?a=1&b=2" }) }));
@@ -83,6 +86,22 @@ it("draws both kinds, says which is which, filters, and opens a row in the app",
   expect(screen.getByTestId("news-kremlin-video")).toBeTruthy();
 });
 
+it("keeps significant news and says what a piece is about, in English", () => {
+  expect(topicOf("Политика")).toBe("Politics");
+  expect(topicOf("В мире")).toBe("World");
+  expect(topicOf("Нечто иное")).toBe("");
+  expect(significant({ title: "Диетолог рассказал, сколько мандаринов можно съесть", topic: "" })).toBe(false);
+  expect(significant({ title: "Матч завершился вничью", topic: "Sport" })).toBe(false);
+  expect(significant({ title: "Путин провёл переговоры в Кремле", topic: "" })).toBe(true);
+  expect(significant({ title: "В городе открыли новый мост", topic: "Society" })).toBe(true);
+  // Filler never reaches the list; a video channel's own feed is not filtered.
+  const merged = mergeNews({ ria: [{ title: "Врач назвал полезный продукт", link: "https://r/1", at: 5 },
+                                   { title: "Правительство утвердило бюджет", link: "https://r/2", at: 4 }] });
+  expect(merged.map((x) => x.link)).toEqual(["https://r/2"]);
+  expect(when(Date.now() - 2 * 3600000)).toBe("2 h ago");
+  expect(when(Date.parse("2026-11-20T10:00:00Z"), Date.parse("2026-12-01T10:00:00Z"))).toBe("20 Nov");
+});
+
 it("lifts an article's prose out of its page, a sentence at a time", () => {
   const a = extractArticle(PAGE);
   expect(a.title).toBe("Заголовок статьи");
@@ -99,6 +118,7 @@ it("lifts an article's prose out of its page, a sentence at a time", () => {
 
 it("reads an article in the app: its lines, English under them, and the line being read", async () => {
   const { translateLines } = require("../src/lib/feedback");
+  translateLines.mockClear();
   global.fetch = jest.fn(async () => ({ ok: true, text: async () => PAGE }));
   const item = { title: "Заголовок статьи", link: "https://bbc.example/a", name: "BBC", kind: "independent", summary: "Кратко." };
   await render(<Article route={{ params: { item } }} navigation={nav} />);

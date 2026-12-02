@@ -32,6 +32,7 @@ import Svg, { Circle, Path } from "react-native-svg";
 import { useSession } from "../session";
 import { useTheme, space, radius, look } from "../theme";
 import { MetroMap, MetroHero } from "./MetroMap";
+import { TodayHome } from "./Today";
 import { smartStart, smartHome } from "../smart";
 import { Screen, Btn, Pill, UnitIcon, Muted, SectionLabel, Text } from "../ui";
 import {
@@ -467,21 +468,25 @@ function Fork({ stage, chapterOpen, onOpen }) {
   );
 }
 
-export default function Learn({ navigation }) {
+export default function Learn({ navigation, route }) {
   const { st, update, ready } = useSession();
+  /* Night's home is "today first" (Today.js); the path map is then a screen
+     of its own, this component again with `map` set (route `Map`). */
+  const asMap = !!(route && route.params && route.params.map);
+  const todayFirst = look.path === "today" && !asMap;
   const t = useTheme();
   /* A run left part-way, offered once each time the app is opened (resume.js;
      the owner, 2026-10-02: "if the app restarts it can prompt them if they'd
      like to continue where they left off or start again"). */
   const [offer, setOffer] = useState(null);
-  useEffect(() => { if (ready) setOffer(launchOffer()); }, [ready]);
+  useEffect(() => { if (ready && !asMap) setOffer(launchOffer()); }, [ready]);   // eslint-disable-line react-hooks/exhaustive-deps
   /* A newer build on the download host, asked for once a launch (update.js;
      the owner, 2026-11-12: "detects the latest upgrade each time it's
      launched"). Shown after the resume sheet, if there is one: a learner
      halfway through a quiz is offered the quiz first. */
   const [upd, setUpd] = useState(null);
   useEffect(() => {
-    if (!ready) return undefined;
+    if (!ready || asMap) return undefined;
     let alive = true;
     launchUpdate().then((u) => { if (!u) return; if (alive) setUpd(u); else putBackUpdate(); });
     return () => { alive = false; };
@@ -595,7 +600,8 @@ export default function Learn({ navigation }) {
           Every established learning app puts one primary call to action on
           the screen and makes the secondary one a text link; two equal
           buttons in a row only work with one-word labels. */}
-      {ready ? (
+      {ready && todayFirst ? <TodayHome navigation={navigation} done={done} recapDue={recapDue} /> : null}
+      {ready && !todayFirst ? (
         <View testID="path-actions" style={{ alignItems: "center", gap: 6, marginTop: 12 }}>
           {next && !metro ? (
             // Straight to the next undone step of the next lesson — a question
@@ -624,7 +630,7 @@ export default function Learn({ navigation }) {
 
       {metro ? <MetroMap navigation={navigation} /> : null}
       <View style={{ alignItems: "center" }}>
-        {metro ? null : STAGES.map((stage, i) => {
+        {metro || todayFirst ? null : STAGES.map((stage, i) => {
           const open = stageUnlocked(st, i);
           return (
             <View key={stage.core.id} style={{ alignItems: "center", alignSelf: "stretch" }}>
@@ -653,7 +659,7 @@ export default function Learn({ navigation }) {
             </View>
           );
         })}
-        {st.dev || STAGES.every((s) => !!unitState(st, s.core.id).done) ? (
+        {todayFirst ? null : st.dev || STAGES.every((s) => !!unitState(st, s.core.id).done) ? (
           <FinalRow best={((st.drills || {}).final || {}).best}
                      onOpen={() => navigation.navigate("Final")} />
         ) : null}

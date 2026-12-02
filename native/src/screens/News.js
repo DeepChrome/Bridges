@@ -10,7 +10,9 @@ import { View, Image, ActivityIndicator, AppState } from "react-native";
 import { useTheme, radius } from "../theme";
 import { Text, Muted, Pill, Btn, Card, Dropdown } from "../ui";
 import { Linked } from "../words";
-import { NEWS_SOURCES, NEWS_KINDS, NEWS_TYPES, NEWS_REFRESH_MS, parseFeed, mergeNews, ago } from "@core/news";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { NEWS_SOURCES, NEWS_KINDS, NEWS_TYPES, NEWS_REFRESH_MS, parseFeed, mergeNews, when } from "@core/news";
+import { translateLines, config } from "../lib/feedback";
 
 const FETCH_MS = 9000;
 const FRESH_MS = 2 * 60000;             // a second look inside this is the same list
@@ -42,15 +44,51 @@ export async function loadNews(force) {
   kept = { at: Date.now(), items: mergeNews(bySource), failed };
   return kept;
 }
-export function resetNews() { kept = null; }
+export function resetNews() { kept = null; english = null; }
+
+/* **Headlines in English** (the owner, 2026-12-01: "super confusing for an
+   English speaker learning the language… article titles… can be in English").
+   Asked of the Worker a dozen at a time, the rows on screen first, and kept on
+   the phone by headline so a headline is paid for once. A request is one unit
+   of the translation counter, so a load asks for EN_BATCHES at most; a
+   headline still without English shows its Russian alone. */
+const EN_KEY = "rb.news.en";
+const EN_KEPT = 400;
+const EN_BATCH = 12;
+const EN_BATCHES = 2;
+let english = null;                     // Map: headline → English
+async function englishCache() {
+  if (english) return english;
+  english = new Map();
+  try {
+    const raw = await AsyncStorage.getItem(EN_KEY);
+    for (const [k, v] of JSON.parse(raw || "[]")) english.set(k, v);
+  } catch (e) { /* unreadable: start empty */ }
+  return english;
+}
+export async function englishFor(items) {
+  const cache = await englishCache();
+  if (!config()) return cache;
+  const want = [...new Set(items.map((it) => it.title))].filter((title) => !cache.has(title));
+  for (let b = 0; b < EN_BATCHES && b * EN_BATCH < want.length; b++) {
+    const lines = want.slice(b * EN_BATCH, (b + 1) * EN_BATCH);
+    // eslint-disable-next-line no-await-in-loop
+    const r = await translateLines(lines);
+    if (!r || !r.ok || !Array.isArray(r.en) || r.en.length !== lines.length) break;
+    lines.forEach((title, k) => cache.set(title, r.en[k]));
+  }
+  const keep = [...cache.entries()].slice(-EN_KEPT);
+  AsyncStorage.setItem(EN_KEY, JSON.stringify(keep)).catch(() => {});
+  return cache;
+}
 
 const thumb = (id) => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
 
 /* A row opens in the app: an article in the reader (Article.js), a video in
    the player (NewsVideo.js). The outlet's own page is one press from either. */
-function NewsRow({ item, navigation }) {
+function NewsRow({ item, en, navigation }) {
   const t = useTheme();
-  const open = () => { if (navigation) navigation.navigate(item.videoId ? "NewsVideo" : "Article", { item }); };
+  const open = () => { if (navigation) navigation.navigate(item.videoId ? "NewsVideo" : "Article", { item: { ...item, en } }); };
   return (
     <Card testID={`news-${item.source}`} style={{ marginBottom: 10 }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 8 }}>
@@ -59,8 +97,9 @@ function NewsRow({ item, navigation }) {
         <Pill testID={`news-kind-${item.kind}`} tone={item.kind === "state" ? "irregular" : "good"}>
           {item.kind === "state" ? "State" : "Independent"}
         </Pill>
+        {item.topic ? <Pill testID="news-topic">{item.topic}</Pill> : null}
         <View style={{ flex: 1 }} />
-        <Muted style={{ fontSize: 12 }}>{ago(item.at)}</Muted>
+        <Muted style={{ fontSize: 12 }}>{when(item.at)}</Muted>
       </View>
       {item.videoId ? (
         <Image source={{ uri: thumb(item.videoId) }} accessibilityIgnoresInvertColors
@@ -68,6 +107,8 @@ function NewsRow({ item, navigation }) {
                         backgroundColor: t.surface2 }} resizeMode="cover" />
       ) : null}
       <Linked text={item.title} size={17} />
+      {/* What it says, for finding your way: the Russian above is the thing to read. */}
+      {en ? <Muted testID={`news-en-${item.source}`} style={{ marginTop: 4 }}>{en}</Muted> : null}
       {item.summary ? <View style={{ marginTop: 6 }}><Linked text={item.summary} size={14} color={t.ink2} /></View> : null}
       <View style={{ flexDirection: "row", marginTop: 8 }}>
         <Btn kind="link" testID={`news-open-${item.source}`} label={item.videoId ? "Watch" : "Read"} onPress={open} />
@@ -99,6 +140,15 @@ export function News({ navigation }) {
   const shown = state.items
     .filter((it) => (kind === "all" || it.kind === kind) && (type === "all" || (type === "video") === !!it.videoId))
     .slice(0, SHOWN);
+  const [en, setEn] = useState({});
+  const shownKey = shown.map((it) => it.title).join("|");
+  useEffect(() => {
+    if (!shown.length) return undefined;
+    let alive = true;
+    englishFor(shown).then((cache) => { if (alive) setEn(Object.fromEntries(shown.map((it) => [it.title, cache.get(it.title)]))); });
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shownKey]);
   return (
     <View testID="news">
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 12, alignItems: "center" }}>
@@ -113,7 +163,7 @@ export function News({ navigation }) {
       {!state.busy && !state.items.length ? (
         <Muted testID="news-empty" style={{ textAlign: "center", marginTop: 24 }}>No connection</Muted>
       ) : null}
-      {shown.map((it) => <NewsRow key={`${it.source}:${it.link}`} item={it} navigation={navigation} />)}
+      {shown.map((it) => <NewsRow key={`${it.source}:${it.link}`} item={it} en={en[it.title]} navigation={navigation} />)}
     </View>
   );
 }

@@ -131,6 +131,7 @@ export function Article({ route, navigation }) {
           <Pill tone={item.kind === "state" ? "irregular" : "good"}>{item.kind === "state" ? "State" : "Independent"}</Pill>
         </View>
         <Linked text={item.title || ""} size={T.title} />
+        {item.en ? <Muted testID="article-title-en" style={{ marginTop: 6 }}>{item.en}</Muted> : null}
         {state.busy ? <ActivityIndicator testID="article-loading" color={t.brand} style={{ marginTop: 24 }} /> : null}
         {unread ? <Muted testID="article-unread" style={{ marginTop: 14 }}>The full text opens at the outlet</Muted> : null}
         <View style={{ marginTop: 14 }}>

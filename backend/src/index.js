@@ -89,7 +89,7 @@ function legacyCaps(caps) {
   if (!caps) return null;
   if (!("feedback" in caps || "talk" in caps) || "conversation" in caps) return caps;
   const short = caps.feedback, talk = caps.talk;
-  return { conversation: talk, review: talk, explain: short, feedback: short, translate: short };
+  return { conversation: talk, review: talk, explain: short, feedback: short, translate: short, read: short };
 }
 
 /* A number is a number, including zero. `parseInt(v) || dflt` read a ceiling
@@ -296,9 +296,10 @@ const ROUTES = {
     /* The other way round (2026-09-23): English in, Russian out, for the
        Russian speaker on the other side of the phone. Same counter. */
     /* A few lines of an article, each read into English (translate.js
-       SYSTEM_READ, the news reader). Same counter: one request, one unit. */
+       SYSTEM_READ, the news reader). Its own counter, `read`: one request,
+       one unit, and never the Translate tool's allowance. */
     variant: (b) => (isRead(b) ? {
-      system: SYSTEM_READ, maxTokens: 2600, validate: (parsed) => validateRead(parsed, b.lines.length),
+      kind: "read", system: SYSTEM_READ, maxTokens: 2600, validate: (parsed) => validateRead(parsed, b.lines.length),
     } : direction(b) === "en" ? {
       system: SYSTEM_TRANSLATE_EN, validate: (parsed) => validateTranslate(parsed, "ru"),
     } : null),

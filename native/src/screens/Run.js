@@ -9,7 +9,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { View, Alert, Animated } from "react-native";
 import { useSession } from "../session";
-import { useTheme, radius, type as T } from "../theme";
+import { useTheme, radius, look, type as T } from "../theme";
 import Svg, { Path } from "react-native-svg";
 import { markOutOfFive } from "../appearance";
 import { Screen, Btn, Bar, Pill, Speaker, Muted, Lift, Text, BulbButton } from "../ui";
@@ -166,17 +166,24 @@ function Option({ o, i, answered, picked, onPick, centred }) {
     <Animated.View style={answered && o.right ? reveal : null}>
       <Lift edge={edge} fill={bg} border={border} r={radius.md}
             disabled={answered} onPress={() => onPick(i, o)}>
-        <View style={{ paddingVertical: 15, paddingHorizontal: 16, minHeight: 54,
-                       justifyContent: "center",
-                       alignItems: centred ? "center" : "flex-start" }}>
+        <View style={[{ paddingVertical: 15, paddingHorizontal: 16, minHeight: 54,
+                        justifyContent: "center",
+                        alignItems: centred ? "center" : "flex-start" },
+                      // Night: an answer reads from the left, a tick at its end once it is shown right.
+                      look.bare ? { flexDirection: "row", alignItems: "center", justifyContent: "space-between",
+                                    paddingHorizontal: 20, minHeight: 58 } : null]}>
           {/* Weight 600, not regular: an answer is a label on a control, not
               body copy, and the reference sets its buttons heavy. */}
           {/* A short Russian answer is the thing being read, so it takes the
               title size: «в» and «вы» at body size sat lost in a full-width box
               under a larger English prompt (the walkthrough, 2026-09-30).
               English options and sentences stay at body size. */}
-          <Text style={{ color: t.ink, fontSize: o.cyr && centred ? T.title : 16, fontWeight: "600",
-                         textAlign: centred ? "center" : "left" }}>{o.label}</Text>
+          <Text style={{ color: look.bare && show ? (o.right ? t.good : t.bad) : t.ink,
+                         fontSize: o.cyr && centred ? (look.bare ? T.head : T.title) : (look.bare ? 17 : 16), fontWeight: "600",
+                         flexShrink: 1, textAlign: centred && !look.bare ? "center" : "left" }}>{o.label}</Text>
+          {look.bare && show && o.right ? (
+            <Text testID="option-tick" style={{ color: t.good, fontSize: 17, fontWeight: "700", marginLeft: 12 }}>✓</Text>
+          ) : null}
         </View>
       </Lift>
     </Animated.View>
@@ -781,6 +788,8 @@ export function Runner({ title, steps, onFinish, gradeWords = true, progress, re
   const questionIn = useSwap(`${at}:${q.kind}:${q.prompt}`);
   // A question with a prompt, or one whose speaker is the prompt.
   const headed = !!q.prompt || q.kind === "listen";
+  // Night lays a chosen-answer question out from the left; a typed one keeps its stack.
+  const left = !!look.bare && headed && !hasInput(q);
   const answerIn = useSwap(`${at}:answer`, { distance: 22 });
 
   return (
@@ -839,10 +848,14 @@ export function Runner({ title, steps, onFinish, gradeWords = true, progress, re
           question, so the speaker floats in the room above the answers. */}
       <Animated.View testID="question-block"
                      style={[questionIn, { flexGrow: hasInput(q) || !headed ? 0 : 1,
-                                           justifyContent: "center",
-                                           alignItems: "center", marginBottom: 20 }]}>
-        <Text style={{ color: t.ink3, fontSize: 12, fontWeight: "600", marginBottom: 12,
-                       textAlign: "center" }}>
+                                           justifyContent: left ? "flex-end" : "center",
+                                           alignItems: left ? "flex-start" : "center",
+                                           paddingHorizontal: left ? 4 : 0, marginBottom: left ? 24 : 20 }]}>
+        {/* Night (drawn in Paper, 2026-12-02): the question reads from the left,
+            large, and sits directly on its answers; the air is above it. */}
+        <Text style={[{ color: t.ink3, fontSize: 12, fontWeight: "600", marginBottom: 12,
+                        textAlign: left ? "left" : "center" },
+                      left ? { letterSpacing: 0.9, textTransform: "uppercase" } : null]}>
           {q.ask}
         </Text>
         {/* The question's Russian is word-linked like Russian everywhere else
@@ -854,15 +867,15 @@ export function Runner({ title, steps, onFinish, gradeWords = true, progress, re
         {q.prompt ? (
           CYR.test(q.prompt) && (/_/.test(q.prompt) || answered) ? (
             <Linked testID="prompt-linked" text={q.prompt} size={promptSize(q)}
-                    style={{ fontWeight: "600", textAlign: "center", lineHeight: promptSize(q) + 8 }} />
+                    style={{ fontWeight: left ? "700" : "600", textAlign: left ? "left" : "center", lineHeight: promptSize(q) + 8 }} />
           ) : (
-            <Text style={{ color: t.ink, fontWeight: "600", textAlign: "center",
+            <Text style={{ color: t.ink, fontWeight: left ? "700" : "600", textAlign: left ? "left" : "center",
                            fontSize: promptSize(q), lineHeight: promptSize(q) + 8 }}>
               {q.prompt}
             </Text>
           )
         ) : null}
-        {q.sub ? <Muted style={{ marginTop: 6, textAlign: "center" }}>{q.sub}</Muted> : null}
+        {q.sub ? <Muted style={{ marginTop: 6, textAlign: left ? "left" : "center" }}>{q.sub}</Muted> : null}
         {/* Whatever Russian the question shows can be heard (the owner,
             2026-09-23). `say` where the generator named it; otherwise the
             prompt itself when it is Russian and whole — a gapped sentence
@@ -875,7 +888,7 @@ export function Runner({ title, steps, onFinish, gradeWords = true, progress, re
             headermenu.js); the sparkle is in the header above. */}
         {/* 48 dp and spaced wide (the owner, 2026-10-09: "too small. Make
             them larger and space them out a little bit more horizontally"). */}
-        <View style={{ marginTop: 14, flexDirection: "row", gap: TOOL_GAP, justifyContent: "center" }}>
+        <View style={{ marginTop: 14, flexDirection: "row", gap: left ? 12 : TOOL_GAP, justifyContent: left ? "flex-start" : "center" }}>
           {promptSpeech(q) ? <Speaker text={promptSpeech(q)} size={TOOL_SIZE} /> : null}
           {/* The smaller help beside the whole reference: one more piece of
               the answer each press, a form's root first (the owner,

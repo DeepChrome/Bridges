@@ -10,6 +10,10 @@ import { NEWS_SOURCES } from "@core/news";
 import { setTheme, resetAppearance } from "../src/appearance";
 import { Card, ToggleRow, SearchField, List } from "../src/ui";
 import { palette } from "../src/theme";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { SessionProvider } from "../src/session";
+import { flushState } from "../src/store";
+import { Runner } from "../src/screens/Run";
 
 jest.mock("../src/lib/feedback", () => ({
   ...jest.requireActual("../src/lib/feedback"),
@@ -41,6 +45,41 @@ it("a news row is one control: a plain headline, its English, and a press that o
   await waitFor(() => expect(screen.getByTestId("news-en-bbc")).toBeTruthy());
   await act(async () => { fireEvent.press(screen.getByTestId("news-bbc")); });
   expect(nav.navigate).toHaveBeenCalledWith("Article", expect.objectContaining({ item: expect.objectContaining({ link: "https://bbc.example/a" }) }));
+});
+
+/* The quiz (drawn in Paper): the question reads from the left and sits on its
+   answers; an answer reads from the left and the right one gains a tick. A
+   typed question keeps its stack from the top, keyboard and all (§30u). */
+describe("a question in a run", () => {
+  const flat = (s) => StyleSheet.flatten(s) || {};
+  const choice = { kind: "choose-en", ask: "What does this mean?", prompt: "книга", cyr: true,
+                   options: [{ label: "book", right: true }, { label: "table" }, { label: "chair" }, { label: "lamp" }] };
+  const typed = { kind: "type", ask: "Type it", prompt: "book", cyr: false, typed: true, target: "книга", answer: "книга" };
+  const withRunner = async (steps) => {
+    await AsyncStorage.setItem("rb.accounts", JSON.stringify({
+      list: [{ id: "p1", name: "Jared", avatar: "yuri", placed: null }], active: "p1" }));
+    return render(<SessionProvider><Runner steps={steps} onFinish={jest.fn()} gradeWords={false} /></SessionProvider>);
+  };
+  afterEach(async () => { await flushState(); await AsyncStorage.clear(); });
+
+  it("reads from the left and sits on its answers", async () => {
+    await withRunner([choice]);
+    const block = flat((await screen.findByTestId("question-block")).props.style);
+    expect(block.alignItems).toBe("flex-start");
+    expect(block.justifyContent).toBe("flex-end");
+    expect(block.flexGrow).toBe(1);
+    expect(screen.queryByTestId("option-tick")).toBeNull();
+    await act(async () => { fireEvent.press(screen.getByText("table")); });
+    // The wrong pick is shown, and the right answer carries the tick.
+    expect(screen.getByTestId("option-tick")).toBeTruthy();
+  });
+
+  it("leaves a typed question stacked from the top", async () => {
+    await withRunner([typed]);
+    const block = flat((await screen.findByTestId("question-block")).props.style);
+    expect(block.flexGrow).toBe(0);
+    expect(block.alignItems).toBe("center");
+  });
 });
 
 it("a card draws no outline, whatever colour its caller asked for", async () => {

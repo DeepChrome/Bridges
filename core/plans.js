@@ -29,11 +29,15 @@
  *   explain        why a wrong answer was wrong
  *   feedback       what a spoken sentence got wrong (asked only on a miss)
  *   translate      Translate, either way
+ *   read           a dozen news headlines or article lines read into English
+ *                  (its own counter since 2026-12-02: on the translate counter a
+ *                  morning of headlines used the day up and the English under
+ *                  them stopped appearing, with nothing said)
  */
 
 export const PLANS = {
-  free: { conversation: 12, review: 12, explain: 3, feedback: 3, translate: 5 },
-  premium: { conversation: 45, review: 45, explain: 60, feedback: 50, translate: 60 },
+  free: { conversation: 12, review: 12, explain: 3, feedback: 3, translate: 5, read: 20 },
+  premium: { conversation: 45, review: 45, explain: 60, feedback: 50, translate: 60, read: 80 },
 };
 
 export const PLAN_NAMES = { free: "Free", premium: "Premium" };
@@ -42,7 +46,7 @@ export const PLAN_NAMES = { free: "Free", premium: "Premium" };
    it is the tutor's time — and the tutor's own turn is too. */
 export const COUNTER_OF = {
   talk: "conversation", hint: "conversation", tutor: "conversation",
-  review: "review", explain: "explain", feedback: "feedback", translate: "translate",
+  review: "review", explain: "explain", feedback: "feedback", translate: "translate", read: "read",
   // A question asked of the AI from any screen (ask.js) is an explanation too.
   ask: "explain",
 };
@@ -57,4 +61,5 @@ export const ALLOWANCE_LINES = [
   ["explain", "questions to Teddy"],
   ["feedback", "spoken-answer checks"],
   ["translate", "translations"],
+  ["read", "news readings"],
 ];

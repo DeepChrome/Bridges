@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { View, Switch, Pressable } from "react-native";
 import { useSession } from "../session";
-import { useTheme, radius, type as T } from "../theme";
+import { useTheme, radius, look, type as T } from "../theme";
 import { Screen, List, Row, Btn, Pill, Muted, Avatar, SectionLabel, Sheet, Text, Thumb, RowText } from "../ui";
 import { plan as askPlan, setPlan } from "../lib/feedback";
 import { PLANS, PLAN_NAMES, ALLOWANCE_LINES, planOf } from "@core/plans";
@@ -86,7 +86,7 @@ function Stat({ value, label, first, onPress, testID }) {
                         borderLeftWidth: first ? 0 : 1, borderLeftColor: t.lineSoft }}>
       <Text style={{ color: onPress ? t.brandInk : t.ink, fontSize: 26, fontWeight: "700",
                      letterSpacing: -0.5 }}>{value}</Text>
-      <Muted size={12} style={{ textAlign: "center", marginTop: 2 }}>{label}</Muted>
+      <Muted size={12} numberOfLines={1} style={{ textAlign: "center", marginTop: 2 }}>{label}</Muted>
     </Pressable>
   );
 }
@@ -107,7 +107,7 @@ function Tile({ icon, tone, count, label, onPress, testID }) {
                accessibilityLabel={count === undefined ? label : `${label}: ${count}`}
                style={({ pressed }) => ({ flexBasis: "47%", flexGrow: 1, padding: 14, gap: 10,
                  borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1,
-                 borderColor: t.line, opacity: pressed ? 0.7 : 1 })}>
+                 borderColor: look.bare ? t.surface : t.line, opacity: pressed ? 0.7 : 1 })}>
       <Thumb id={icon} tone={tone} />
       {/* A tile without a number (Statistics — the band above already shows
           the obvious one) carries its name where the number would be, so the
@@ -211,7 +211,9 @@ function PlanRow({ navigation }) {
               too; only the counts are left off. */}
           {(
             <List>
-              {ALLOWANCE_LINES.filter(([counter]) => !unlimited || AUTO_SPEND[counter]).map(([counter, label]) => {
+              {ALLOWANCE_LINES.filter(([counter]) => !unlimited || AUTO_SPEND[counter])
+                // A Worker older than a counter does not report it: leave the line out, never a NaN.
+                .filter(([counter]) => !info || unlimited || Number.isFinite(caps[counter])).map(([counter, label]) => {
                 const left = info && !unlimited ? Math.max(0, caps[counter] - (info.used[counter] || 0)) : null;
                 const key = AUTO_SPEND[counter];
                 const on = key ? st[key] !== false : true;
@@ -300,16 +302,16 @@ export default function You({ navigation }) {
 
       <View style={{ flexDirection: "row", marginTop: 26, paddingVertical: 4 }}>
         {/* The streak opens the statistics, which open on the days studied. */}
-        <Stat first testID="stat-streak" value={String(st.streak || 0)} label="day streak"
+        <Stat first testID="stat-streak" value={String(st.streak || 0)} label={look.bare ? "streak" : "day streak"}
               onPress={() => navigation.navigate("Stats")} />
-        <Stat testID="stat-learned" value={learned.toLocaleString("en-US")} label="words learned"
+        <Stat testID="stat-learned" value={learned.toLocaleString("en-US")} label={look.bare ? "words" : "words learned"}
               onPress={() => setShowing("learned")} />
-        <Stat testID="stat-lessons" value={String(lessons)} label="lessons cleared"
+        <Stat testID="stat-lessons" value={String(lessons)} label={look.bare ? "lessons" : "lessons cleared"}
               onPress={() => setShowing("lessons")} />
         {/* "due now" said nothing about what was due (the owner, 2026-09-29).
             It is the flashcards waiting today — the Study badge's number — and
             a tap goes there. */}
-        <Stat testID="stat-due" value={due.toLocaleString("en-US")} label="cards to review"
+        <Stat testID="stat-due" value={due.toLocaleString("en-US")} label={look.bare ? "to review" : "cards to review"}
               onPress={() => toCards(undefined)} />
       </View>
       {/* What the app has learned about this learner, as four tiles: the

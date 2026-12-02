@@ -163,3 +163,29 @@ test("a hand-minted token with the old caps keeps them under the new counters", 
   assert.equal(body.caps.explain, 2);
   assert.equal(body.caps.conversation, 9);
 });
+
+test("news readings spend their own allowance, never the Translate tool's", async () => {
+  const e = env();
+  const token = await install(e, "free");
+  const read = async () => new Response(JSON.stringify({
+    content: [{ type: "text", text: JSON.stringify({ en: ["One.", "Two."] }) }],
+    usage: { input_tokens: 10, output_tokens: 5 }, stop_reason: "end_turn" }), { status: 200 });
+  const one = async () => new Response(JSON.stringify({
+    content: [{ type: "text", text: JSON.stringify({ en: "Hello." }) }],
+    usage: { input_tokens: 10, output_tokens: 5 }, stop_reason: "end_turn" }), { status: 200 });
+  const lines = { lines: ["Раз.", "Два."] };
+  // More readings than the Translate tool has turns, and every one answered.
+  for (let i = 0; i < PLANS.free.translate + 3; i++) {
+    assert.equal((await handle(post("/v1/translate", token, lines), e, { fetch: read, now })).status, 200);
+  }
+  // The tool's own allowance is untouched by them.
+  for (let i = 0; i < PLANS.free.translate; i++) {
+    assert.equal((await handle(post("/v1/translate", token, { ru: "Привет." }), e, { fetch: one, now })).status, 200);
+  }
+  assert.equal((await handle(post("/v1/translate", token, { ru: "Привет." }), e, { fetch: one, now })).status, 429);
+  // And the readings have a cap of their own.
+  for (let i = PLANS.free.translate + 3; i < PLANS.free.read; i++) await handle(post("/v1/translate", token, lines), e, { fetch: read, now });
+  const refused = await handle(post("/v1/translate", token, lines), e, { fetch: read, now });
+  assert.equal(refused.status, 429);
+  assert.equal((await refused.json()).counter, "read");
+});

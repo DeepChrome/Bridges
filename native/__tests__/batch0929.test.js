@@ -18,7 +18,7 @@ import { Q } from "../src/questions";
 import { L, UN, irregularWords } from "../src/data";
 import { isIrregular } from "@core/facts";
 import { fold } from "@core/util";
-import { PLANS } from "@core/plans";
+import { PLANS, ALLOWANCE_LINES } from "@core/plans";
 
 const nav = { navigate: jest.fn(), goBack: jest.fn(), push: jest.fn(), setParams: jest.fn(),
               addListener: jest.fn(() => () => {}), dispatch: jest.fn() };
@@ -130,7 +130,7 @@ describe("the profile and its settings", () => {
     expect(await screen.findByTestId("plan-sheet")).toBeTruthy();
     expect(screen.getByTestId("plan-conversation")).toBeTruthy();
     // No Worker in the test build, so today's use is unknown and said as such.
-    expect(screen.getAllByText("–").length).toBe(4);
+    expect(screen.getAllByText("–").length).toBe(ALLOWANCE_LINES.length);
     expect(screen.getByText(/^Renews at /)).toBeTruthy();
     await act(async () => { fireEvent.press(screen.getByTestId("sheet-backdrop")); });
     expect(screen.queryByTestId("plan-sheet")).toBeNull();

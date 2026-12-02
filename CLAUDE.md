@@ -8939,6 +8939,17 @@ From the portal (reports of 2026-11-29 and 30):
   on the dimmed page, not Back: Back at the root leaves the app), or every
   later tap lands in a resumed lesson. A stray tap on prose selects it, and
   the grey selection bar looks like a layout bug in a screenshot.
+- **The third walk** (fifteen more screens: map, lesson steps, a turned card,
+  the Cases tab and hub, the rules and a rule page, Translate, Talk, the quiz
+  builder, Films, Picks, the tutor, a video summary). What it found: a page
+  laid out to its foot with no tab bar under it sat on the gesture bar
+  (Translate's two labels), so `Screen` pads a non-scrolling, footerless run
+  by the bottom inset; a chosen `Chip` kept a gold outline; the video summary
+  had two filled buttons, so Flashcards is the plain one under Night.
+- **The drawings are on the Claude design canvas** now
+  (https://claude.ai/artifact/VATd2G7DzGGCAyyMBZxU2F, boards `Built*`: quiz,
+  word card, unit, Immerse, Settings, Drive), generated from the same HTML as
+  the Paper set, since Paper is locked for two days.
 - **Left as they were, on purpose**: the six header buttons (his fixed set,
   §30df), the red dots for drives not done (his words), the Immerse filter
   row (his three drop-downs, §30bb).

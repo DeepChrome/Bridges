@@ -12,7 +12,7 @@
 import React from "react";
 import { View, Pressable } from "react-native";
 import Svg, { Path } from "react-native-svg";
-import { useTheme } from "./theme";
+import { useTheme, look } from "./theme";
 import { Btn, Muted, SectionLabel, Speaker, Text, Fold, Pill, Heading, Subheading, IconButton } from "./ui";
 import { Linked } from "./words";
 import { ScoreRing } from "./skills";
@@ -168,7 +168,7 @@ export function PrepList({ words, seen, unit, focusWord, onJump, onCards, lines,
       <SectionLabel gap>{label}</SectionLabel>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 6 }}>
         <Muted testID="prep-met" style={{ flex: 1 }}>{`${met} of ${words.length} met`}</Muted>
-        <Btn kind="pri" testID="prep-cards" label="Flashcards" onPress={() => onCards(words)} />
+        <Btn kind={look.bare ? "plain" : "pri"} testID="prep-cards" label="Flashcards" onPress={() => onCards(words)} />
       </View>
       <WordSections words={words} renderWords={(ws) => ws.map((w, k) => (
         <WordRow key={w} word={w} seen={seen} first={k === 0}

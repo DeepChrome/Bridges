@@ -48,7 +48,7 @@ import { useTheme, type as T, radius, look } from "../theme";
 import { Screen, Text, Muted, Btn, Sheet, SectionLabel, List,
          ToggleRow, Row, RowText, Thumb, Lift, Bubble, MicNote, OptionRow, SegmentTabs } from "../ui";
 import { useHeaderOptions } from "../headermenu";
-import { L, IX, SPEECH, STAGES, rankOf, videoLines, isLowPriority, routePosition } from "../data";
+import { L, IX, SPEECH, STAGES, rankOf, videoLines, isLowPriority, routePosition, DRIVE_SKIP } from "../data";
 import { Linked, useWords } from "../words";
 import { FILMS, partsOf } from "../films";
 import { troubleWords } from "../studycards";
@@ -60,7 +60,7 @@ import { sayPassed, closestTranscript } from "@core/speech";
 import { useRemote } from "../remote";
 import { driveScript, sentenceDrive, sentenceParts, digestible, DAILY, DRIVE_FRESH_DAYS, DRIVE_HEARD_KEPT, driveLength, drivePrefs, buildEpisodes, focusScript, focusTables,
          focusTableName, parseCommand, COMMANDS, FOCUS, COMMAND_WORDS, SLEEP_MINUTES,
-         DRIVE_OPTIONS, REVIEW_GROUPS, VIDEO_SENTENCES, FEEDBACK_TRIES } from "@core/drive";
+         DRIVE_OPTIONS, DRIVE_RATES, REVIEW_GROUPS, VIDEO_SENTENCES, FEEDBACK_TRIES } from "@core/drive";
 import { cardFor, familiarity } from "@core/scheduler";
 import { firstSense, fold, today } from "@core/util";
 
@@ -152,6 +152,8 @@ const wordsOfLine = (ru) => {
   return out;
 };
 const targetOf = (line) => ({ ru: line.ru, en: line.en, words: wordsOfLine(line.ru) });
+// A speed id → the rate both languages play at; an old profile's unknown id is relaxed.
+const rateOf = (id) => DRIVE_RATES[id] || DRIVE_RATES.relaxed;
 /* How rare a line's rarest word is (the lemma index is the frequency order;
    a word the course does not study counts as rarer than any it does). */
 const UNSTUDIED = 1e5;
@@ -177,7 +179,7 @@ export function driveLines() {
   LINES = [];
   const seen = new Set();
   const add = (ru, en, video, chapter, unit, t) => {
-    if (!ru || !en || seen.has(fold(ru)) || !digestible(ru)) return;
+    if (!ru || !en || seen.has(fold(ru)) || DRIVE_SKIP.has(fold(ru)) || !digestible(ru)) return;
     const rare = rarity(ru);
     if (rare > COMMON_MAX) return;
     seen.add(fold(ru));
@@ -318,7 +320,7 @@ export function personalTargets(st, now = Date.now(), skip = null) {
       if (out.filter((x) => x.from === "review").length >= DAILY.review) break;
       if (/\s/.test(c.b)) {
         const row = rowOf(c.b);
-        if (row && row[1] && digestible(row[0], 10) && !blocked(row[0]) && !clash(row[0]) && !(fresh && stale(row[0]))) {
+        if (row && row[1] && digestible(row[0], 10) && !DRIVE_SKIP.has(fold(row[0])) && !blocked(row[0]) && !clash(row[0]) && !(fresh && stale(row[0]))) {
           take(targetOf({ ru: row[0], en: row[1] }), "review");
         }
         continue;
@@ -965,8 +967,8 @@ export function DriveEpisode({ route, navigation }) {
       }
       if (n === FEEDBACK_TRIES || !canCheck()) return;
       setHeard(got ? "Try again" : "Once more");
-      if (asked && asked.t === "en") await speakLine(asked.text, { lang: "en" });
-      else if (asked && asked.t === "ru") { await say(asked.text, { repeat: false, speed: speed.current }); await whenIdle(); }
+      if (asked && asked.t === "en") await speakLine(asked.text, { lang: "en", rate: rateOf(speed.current) });
+      else if (asked && asked.t === "ru") { await say(asked.text, { repeat: false, rate: rateOf(speed.current) }); await whenIdle(); }
       if (gone()) return;
     }
   };
@@ -1008,10 +1010,10 @@ export function DriveEpisode({ route, navigation }) {
         if (s.answer && canCheck()) await answerGap(sc, k, gone);
         else await gapWithEar(s.ms, gone);
       }
-      else if (s.t === "en") { if (answerRef.current === "en") reveal(); await speakLine(s.text, { lang: "en" }); }
+      else if (s.t === "en") { if (answerRef.current === "en") reveal(); await speakLine(s.text, { lang: "en", rate: rateOf(speed.current) }); }
       else if (s.t === "ru") {
         if (answerRef.current === "ru") reveal();
-        await say(s.text, { repeat: false, speed: speed.current }); await whenIdle();
+        await say(s.text, { repeat: false, rate: rateOf(speed.current) }); await whenIdle();
       }
       k++;
     }

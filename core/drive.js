@@ -45,10 +45,15 @@ export const DRIVE_CARRY = 2;                               // words of the last
 export const DRIVE_OPTIONS = {
   direction: [{ id: "say", name: "Say it" }, { id: "hear", name: "Understand it" }, { id: "mix", name: "Both" }],
   pause: [{ id: "short", name: "Short" }, { id: "normal", name: "Normal" }, { id: "long", name: "Long" }],
-  speed: [{ id: "normal", name: "Normal" }, { id: "slower", name: "Slower" }],
+  speed: [{ id: "relaxed", name: "Relaxed" }, { id: "normal", name: "Normal" }, { id: "slower", name: "Slower" }],
   repeat: [{ id: "light", name: "Light" }, { id: "full", name: "Full" }],
 };
-export const DRIVE_DEFAULTS = { direction: "say", pause: "normal", speed: "normal", repeat: "light",
+/* The rate each speed plays at, Russian and English alike. Relaxed is the
+   default (the owner, 2026-12-02: "it speaks a little too fast in drive
+   mode"): a car is not a desk, and a learner repeating aloud wants the line a
+   little slower than the flashcards play it. */
+export const DRIVE_RATES = { relaxed: 0.88, normal: 1.0, slower: 0.78 };
+export const DRIVE_DEFAULTS = { direction: "say", pause: "normal", speed: "relaxed", repeat: "light",
                                 twice: true, sentences: true, names: true, next: true, voice: true,
                                 // Feedback: the pause waits for the answer and checks it (below).
                                 interactive: false,

@@ -477,8 +477,10 @@ function rateFor(text, opts) {
   const slow = opts.slow !== undefined ? !!opts.slow : (repeat && !last.slow);
   if (opts.repeat !== false) last = { text, at: now, slow };
   // A caller may name a speed of its own (the Talk tutor has one) instead of the setting.
+  // Or a rate outright (drive mode has its own scale).
   const chosen = opts.speed ? SPEEDS.find((x) => x.id === opts.speed) : null;
-  return (chosen ? chosen.rate : prefs.rate) * (slow ? REPEAT_RATE : 1);
+  const base = typeof opts.rate === "number" ? opts.rate : chosen ? chosen.rate : prefs.rate;
+  return base * (slow ? REPEAT_RATE : 1);
 }
 
 export function speakTTS(text, opts = {}) {

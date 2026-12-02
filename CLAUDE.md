@@ -8931,6 +8931,14 @@ From the portal (reports of 2026-11-29 and 30):
   `npx wrangler deploy` in backend/ the Worker still counts them as
   translations. The app leaves out an allowance line the Worker does not
   report rather than print NaN.
+- **A drive builds only towards lines a learner would say or hear** (the
+  owner, 2026-12-02: *"«Что ты за человек!»… unimportant and sounds weird"*).
+  `tools/review_drive_lines.mjs` has a model read every pooled sentence a drive
+  may use (1,994, $0.65) into `data/curated/drive_lines.json`; the 593 passed
+  over ship as `driveSkip` and stay everywhere else in the app. Re-run it after
+  the pools change. **And drive speaks slower by default**: `DRIVE_RATES`
+  (relaxed 0.88, the default; normal; slower) apply to the Russian clips and
+  the English alike, through `say`'s new numeric `rate`.
 - **Paper's free plan has a weekly limit on what an agent may do**, and the
   redraw hit it part-way: the old artboards were deleted first and only the
   quiz was drawn again. Draw new artboards before deleting old ones, and do

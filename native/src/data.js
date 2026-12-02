@@ -74,6 +74,9 @@ export const AUDIO = (DATA.audio && DATA.audio.files) || {};
 /* The speaking and listening pools (CLAUDE.md §30b): one shared row list, and per
    unit the rows each activity may draw from. */
 export const SPEECH = DATA.speech || { rows: [], speak: {}, listen: {} };
+/* Folded sentences drive mode passes over: correct, but not what a learner
+   would say or hear in daily life (tools/review_drive_lines.mjs). */
+export const DRIVE_SKIP = new Set(DATA.driveSkip || []);
 /* The written lesson passages (§30l), keyed "unitId:lessonIndex": four or five
    sentences on one subject, using only what that lesson has taught. Small enough
    to sit in data.json, and the lesson quiz asks for one before it has drawn a

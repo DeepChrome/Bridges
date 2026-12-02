@@ -270,6 +270,20 @@ def load_rejected():
 REJECTED = load_rejected()
 
 
+def load_drive_skip():
+    """The short sentences drive mode passes over (the owner, 2026-12-02:
+    "«Что ты за человек!»… unimportant and sounds weird"): correct but not
+    something a learner would say or hear in daily life, judged by
+    tools/review_drive_lines.mjs into data/curated/drive_lines.json. Unlike
+    REJECTED they stay everywhere else; only a drive will not spend two
+    minutes on one."""
+    path = ROOT / "data" / "curated" / "drive_lines.json"
+    if not path.exists():
+        return []
+    reviewed = json.loads(path.read_text(encoding="utf-8")).get("reviewed", {})
+    return sorted(k for k, why in reviewed.items() if why)
+
+
 def load_off_sense():
     """Example sentences that use a word in a meaning it is not taught in
     (the owner, 2026-10-05: «вилка» is taught as "fork", and its gap-fill was
@@ -2268,7 +2282,8 @@ def gather(lex_path, corpus_path, topics_path, n_lemmas, n_examples):
             "scripts": scripts, "senses": senses,
             "pairs": {str(k): v for k, v in pairs.items()},
             "ff": {str(i): d for i, d in sorted(form_freq.items())},
-            "films": load_films(video_list, stats)}
+            "films": load_films(video_list, stats),
+            "driveSkip": load_drive_skip()}
 
 
 def film_check_problem(m):

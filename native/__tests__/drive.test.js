@@ -12,9 +12,10 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import { SessionProvider } from "../src/session";
 import { flushState } from "../src/store";
-import { DriveList, DriveEpisode, episodes, ownPlaylist } from "../src/screens/Drive";
-import { L, STAGES } from "../src/data";
-import { EPISODE_WORDS } from "@core/drive";
+import { DriveList, DriveEpisode, episodes, ownPlaylist, driveLines } from "../src/screens/Drive";
+import { L, STAGES, DRIVE_SKIP } from "../src/data";
+import { EPISODE_WORDS, DRIVE_DEFAULTS, DRIVE_RATES } from "@core/drive";
+import { fold } from "@core/util";
 
 const base = { v: 9, seen: {}, trouble: {}, pinned: [], sets: [], drills: {}, unit: {},
   speech: { attempts: [], tagCounts: {} }, streak: 0, dev: false, flash: ["recognise"] };
@@ -287,4 +288,15 @@ it("keeps its options", async () => {
   const saved = await global.__db.saved("p1");
   expect(saved.drivePrefs).toMatchObject({ direction: "hear", next: false });
   await act(async () => { fireEvent.press(screen.getByTestId("drive-apply")); });
+});
+
+/* The owner, 2026-12-02: "«Что ты за человек!»… unimportant and sounds weird",
+   and "it speaks a little too fast". A sentence the drive review passed over
+   is never built towards, and a fresh drive plays at the relaxed rate. */
+test("a drive passes over the sentences judged not worth driving, and plays relaxed", () => {
+  expect(DRIVE_SKIP.size).toBeGreaterThan(100);
+  expect(DRIVE_SKIP.has(fold("Что ты за человек!"))).toBe(true);
+  for (const l of driveLines()) expect(DRIVE_SKIP.has(fold(l.ru))).toBe(false);
+  expect(DRIVE_DEFAULTS.speed).toBe("relaxed");
+  expect(DRIVE_RATES.relaxed).toBeLessThan(1);
 });

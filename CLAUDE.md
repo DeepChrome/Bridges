@@ -8890,6 +8890,25 @@ From the portal (reports of 2026-11-29 and 30):
   card, unit, Immerse, Settings, Drive). Draw there first, read the
   screenshot, then build. Its Inter is not the app's patched one, so a stress
   mark sits after its letter in a drawing; that is the drawing, not the app.
+- **Night wears the classic dark's colours** (the same day: *"I really like
+  the old color scheme with the dark/yellowish… compare to this green"*):
+  `night = { ...dark, line }` in core/palette.js, the hairline a step quieter.
+  Night is shapes and layouts now, not a palette. Green is "right" only.
+- **The redesign pass** (his goal for the night: *"modern looking, clean…
+  organized with less clutter everywhere"*), read off a hidden-emulator walk
+  of every tab and fixed at the shared pieces: under `bare`, `Card` draws no
+  outline whatever colour a caller asked for (an accent edge on one side
+  stays), and the search field, stepper, flags and chat bubbles are their
+  fill; switches wear the accent. A news row is one control: the headline in
+  plain type (every word underlined read as a wall; the words are links in the
+  reader), its English, a dot for State or Independent, no summary and no Read
+  link. A lesson's word card puts the meaning right under the word.
+  **Settings is in sections for every theme** (Study, Russian, Look, Sound and
+  touch, About, Your data), and the five loose buttons at its foot are rows.
+  `nightlook.test.js` holds the Night branches, since the suite runs Classic.
+- **Left as they were, on purpose**: the six header buttons (his fixed set,
+  §30df), the quiz's centred question (§30ah), the red dots for drives not
+  done (his words), the Stat labels on the profile (a test names them).
 - **The owner's monitor wakes when a window opens.** At night: no installers,
   no `open_file`, the emulator with `-no-window`, builds hidden.
 

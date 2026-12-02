@@ -31,7 +31,7 @@ export function AudioPacksSection() {
       <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
         <Btn kind="plain" testID="packs-all" label="Download all" style={{ flex: 1 }}
              disabled={have === s.packs.length} onPress={() => downloadAllPacks()} />
-        <Btn kind="ghost" testID="packs-none" label="Remove downloaded" style={{ flex: 1 }}
+        <Btn kind="ghost" testID="packs-none" label="Remove all" style={{ flex: 1 }}
              disabled={!have} onPress={() => removeAllPacks()} />
       </View>
     </View>

@@ -205,7 +205,7 @@ export function NightHeader({ navigation, route, options, back }) {
     ? options.headerTitle({ children: label, tintColor: t.ink })
     : <HeaderTitle title={typeof options.headerTitle === "string" ? options.headerTitle : label} />;
   return (
-    <View testID="night-header" style={{ backgroundColor: t.bg, paddingTop: insets.top, paddingHorizontal: 16, paddingBottom: 10 }}>
+    <View testID="night-header" style={{ backgroundColor: t.bg, paddingTop: insets.top, paddingHorizontal: 16, paddingBottom: options.largeTitle === false ? 0 : 10 }}>
       <View style={{ height: 56, flexDirection: "row", alignItems: "center" }}>
         {back ? (
           <HeaderButton testID="header-back" label="Back" onPress={() => navigation.goBack()}>
@@ -215,7 +215,7 @@ export function NightHeader({ navigation, route, options, back }) {
         <View style={{ flex: 1 }} />
         {options.headerRight ? options.headerRight({ tintColor: t.ink }) : null}
       </View>
-      <HeaderLarge.Provider value>{title}</HeaderLarge.Provider>
+      {options.largeTitle === false ? null : <HeaderLarge.Provider value>{title}</HeaderLarge.Provider>}
     </View>
   );
 }

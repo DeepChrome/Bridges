@@ -112,23 +112,40 @@ describe("a question in a run", () => {
 
 /* The header: the same six controls in the same places (the owner's set), the
    five tools held in one capsule a step up from the page, the face beside it. */
-it("holds the header's five tools in one capsule, the bar itself the page", async () => {
-  const { HeaderTools } = require("../src/headermenu");
+/* Design A (2026-12-02; the owner: "the buttons at the top… look like ass and
+   are a little too narrow"): no capsule — each tool its own 44 px disc — and
+   the title large on its own line under them, laid out by NightHeader. */
+it("draws the header's tools as 44 px discs on their own row, the title large below", async () => {
+  const { HeaderTools, NightHeader } = require("../src/headermenu");
+  const { HeaderTitle } = require("../src/ui");
   const { chromeOf } = require("../src/theme");
   const { View } = require("react-native");
   const t = palette();
   const Stub = ({ id }) => <View testID={id} />;
+  const tools = () => (
+    <HeaderTools route={{ name: "Practice", key: "k" }} navigation={{}}
+                 AskButton={() => <Stub id="ask" />} HomeButton={() => <Stub id="home" />} />
+  );
+  const goBack = jest.fn();
   await render(
     <SessionProvider>
-      <HeaderTools route={{ name: "Practice", key: "k" }} navigation={{}}
-                   AskButton={() => <Stub id="ask" />} HomeButton={() => <Stub id="home" />} />
+      <NightHeader navigation={{ goBack }} route={{ name: "Practice", key: "k" }} back={{ title: "Learn" }}
+                   options={{ headerRight: tools, headerTitle: () => <HeaderTitle title="Practice" sub="Chapter 1" /> }} />
     </SessionProvider>
   );
-  const tools = screen.getByTestId("header-tools");
-  expect(StyleSheet.flatten(tools.props.style).backgroundColor).toBe(t.surface);
+  expect(StyleSheet.flatten(screen.getByTestId("header-tools").props.style).backgroundColor).toBeUndefined();
   for (const id of ["ask", "report-button", "help-button", "options-button", "home"]) {
     expect(screen.getByTestId(id)).toBeTruthy();
   }
+  for (const id of ["report-button", "help-button", "options-button"]) {
+    const s = StyleSheet.flatten(screen.getByTestId(id).props.style);
+    expect([s.width, s.height, s.borderRadius]).toEqual([44, 44, 22]);
+  }
+  // The title is large, under the tools.
+  const title = screen.getByText("Practice");
+  expect(StyleSheet.flatten(title.props.style).fontSize).toBe(30);
+  fireEvent.press(screen.getByTestId("header-back"));
+  expect(goBack).toHaveBeenCalled();
   expect(chromeOf(t).bg).toBe(t.bg);                    // no bar laid over the page
 });
 

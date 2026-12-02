@@ -1887,18 +1887,23 @@ export function Muted({ children, size = 13, style, testID, numberOfLines, selec
 /* A header that says where you are: what this screen is, and what it belongs to.
    "Lesson 3" over "Around Town" beats a bar that just reads "Lesson" — the same
    generic-naming problem as the units had, one level up. */
+/* Night's header draws the title large on a line of its own, under the tools
+   (headermenu.js NightHeader); the same HeaderTitle every screen hands it
+   reads this to know. */
+export const HeaderLarge = React.createContext(false);
 export function HeaderTitle({ title, sub }) {
   const t = useChrome();
+  const large = React.useContext(HeaderLarge);
   return (
     <View style={{ alignItems: look.bare ? "flex-start" : "center", justifyContent: "center" }}>
-      <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}
-            style={[{ color: t.ink, fontSize: 17, fontWeight: "600",
-                     letterSpacing: -0.2 }, capsStyle()]}>
+      <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={large ? 0.7 : 0.8}
+            style={[{ color: t.ink, fontSize: large ? 30 : 17, fontWeight: large ? "700" : "600",
+                     letterSpacing: large ? -0.4 : -0.2 }, capsStyle()]}>
         {title}
       </Text>
       {sub ? (
         <Text numberOfLines={1}
-              style={{ color: t.ink3, fontSize: 11, fontWeight: "500", marginTop: 1 }}>
+              style={{ color: t.ink3, fontSize: large ? 14 : 11, fontWeight: "500", marginTop: large ? 2 : 1 }}>
           {sub}
         </Text>
       ) : null}

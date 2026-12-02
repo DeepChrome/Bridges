@@ -258,7 +258,7 @@ export function AskButton() {
   const off = !aiOffered();
   return (
     <>
-      <HeaderButton testID="ask-button" label="Ask the AI about the Russian here" off={off}
+      <HeaderButton testID="ask-button" label="Ask the AI about the Russian here" off={off} tint
                     onPress={() => { if (off) return; th.open(); setOpen(true); }}>
         <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={chromeOf(t).accent}
              strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round">

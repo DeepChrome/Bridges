@@ -24,7 +24,7 @@ import { loadAppearance, useScheme, useThemeId } from "./src/appearance";
 import { hidesTabBar, profileDepth } from "./src/fullscreen";
 import { Loading, HeaderTitle, Text } from "./src/ui";
 import { AskButton } from "./src/askai";
-import { HeaderTools, HeaderButton } from "./src/headermenu";
+import { HeaderTools, HeaderButton, NightHeader } from "./src/headermenu";
 import { DRILL_TYPES, wordDrillSpec } from "./src/questions";
 import Talk from "./src/screens/Talk";
 import Tutor from "./src/screens/Tutor";
@@ -192,6 +192,8 @@ const withMe = ({ navigation, route }) => ({
   headerBackButtonDisplayMode: "minimal",
   animation: "slide_from_right",
   animationDuration: 260,
+  // Night lays the header out itself: tools on their own row, the title large below (design A).
+  ...(look.bare ? { header: (props) => <NightHeader {...props} /> } : null),
 });
 
 /* Night's header holds its tools in a wide capsule, and a title centred
@@ -569,7 +571,7 @@ function Shell() {
   return (
     <View style={{ flex: 1 }}>
     <StateBanner />
-    <Root.Navigator>
+    <Root.Navigator screenOptions={withMe}>
       <Root.Screen name="Tabs" component={TabShell} options={{ headerShown: false }} />
       <Root.Screen name="Word" component={WordScreen} options={wordTitled} />
       {/* The player above the tabs too, so an entry's "Heard in" row opens the

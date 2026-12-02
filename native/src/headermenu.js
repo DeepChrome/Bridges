@@ -16,9 +16,10 @@
 
 import React, { useEffect, useState } from "react";
 import { View, Pressable } from "react-native";
+import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import Svg, { Path, Circle } from "react-native-svg";
 import { useTheme, useChrome, look } from "./theme";
-import { Avatar } from "./ui";
+import { Avatar, HeaderLarge, HeaderTitle } from "./ui";
 import { useSession } from "./session";
 import { navRef } from "./words";
 import { HelpSheet, HELP } from "./help";
@@ -68,13 +69,21 @@ function useOptionsFor(route) {
 }
 
 const SLOT = { width: 32, height: 34, alignItems: "center", justifyContent: "center", marginLeft: 1 };
+/* Night (2026-12-02, design A on the canvas; the owner: "the buttons at the
+   top… look like ass and are a little too narrow"): each tool its own 44 px
+   disc on a row of its own, the title large underneath (NightHeader). */
+const DISC = 44;
+const discSlot = (t, tint) => ({ width: DISC, height: DISC, borderRadius: DISC / 2, alignItems: "center", justifyContent: "center",
+                                 backgroundColor: tint ? t.brandBg : t.surface2 });
 /* One header button: a glyph in a slot of fixed size, faint and inert when
    there is nothing for it to do here. */
-export function HeaderButton({ testID, label, onPress, children, off = false }) {
+export function HeaderButton({ testID, label, onPress, children, off = false, tint = false, bare = false }) {
+  const t = useTheme();
+  const slot = look.bare ? (bare ? { width: DISC, height: DISC, alignItems: "center", justifyContent: "center" } : discSlot(t, tint)) : SLOT;
   return (
-    <Pressable testID={testID} onPress={off ? undefined : onPress} hitSlop={6}
+    <Pressable testID={testID} onPress={off ? undefined : onPress} hitSlop={look.bare ? 2 : 6}
                accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: off }}
-               style={({ pressed }) => [SLOT, { opacity: off ? 0.3 : pressed ? 0.6 : 1 }]}>
+               style={({ pressed }) => [slot, { opacity: off ? 0.35 : pressed ? 0.6 : 1 }]}>
       {children}
     </Pressable>
   );
@@ -150,8 +159,8 @@ function ProfileButton({ navigation }) {
     else if (navRef.isReady && navRef.isReady()) navRef.navigate("Tabs", { screen: "Learn", params: { screen: "You" } });
   };
   return (
-    <HeaderButton testID="profile-button" label="Your profile" off={!account} onPress={() => { if (account) go(); }}>
-      {account ? <Avatar id={account.avatar} size={28} /> : null}
+    <HeaderButton testID="profile-button" label="Your profile" off={!account} bare onPress={() => { if (account) go(); }}>
+      {account ? <Avatar id={account.avatar} size={look.bare ? 42 : 28} /> : null}
     </HeaderButton>
   );
 }
@@ -163,11 +172,11 @@ export function HeaderTools({ navigation, route, AskButton, HomeButton }) {
   /* Night: the five tools are one object, a capsule a step up from the page,
      with the face beside it. Six loose glyphs along the bar read as clutter;
      the same six in the same places, held together, read as a toolbar. */
-  const group = look.bare
-    ? { backgroundColor: t.surface, borderRadius: 19, paddingHorizontal: 3, height: 38 }
-    : null;
+  /* …and since 2026-12-02 (design A) not a capsule: five discs, a little
+     apart, on the header's own row, which gives each the width it lacked. */
+  const group = look.bare ? { gap: 8 } : null;
   return (
-    <View style={{ flexDirection: "row", alignItems: "center", marginRight: 4, gap: look.bare ? 4 : 0 }}>
+    <View style={{ flexDirection: "row", alignItems: "center", marginRight: look.bare ? 0 : 4, gap: look.bare ? 8 : 0 }}>
       <View testID="header-tools" style={[{ flexDirection: "row", alignItems: "center" }, group]}>
         <AskButton />
         <FlagButton route={route} />
@@ -176,6 +185,37 @@ export function HeaderTools({ navigation, route, AskButton, HomeButton }) {
         <HomeButton off={!home} />
       </View>
       <ProfileButton navigation={navigation} />
+    </View>
+  );
+}
+
+/* Night's header (design A, 2026-12-02): the back button and the tools on a
+   row of their own, the title large on the line below. Every screen hands its
+   title and tools to the header as it always has (`headerTitle`,
+   `headerRight`); this only lays them out, so no screen knows. */
+const BackGlyph = ({ color }) => (
+  <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2}
+       strokeLinecap="round" strokeLinejoin="round"><Path d="M15 5l-7 7 7 7" /></Svg>
+);
+export function NightHeader({ navigation, route, options, back }) {
+  const t = useChrome();
+  const insets = React.useContext(SafeAreaInsetsContext) || { top: 0 };
+  const label = options.title !== undefined ? options.title : route.name;
+  const title = typeof options.headerTitle === "function"
+    ? options.headerTitle({ children: label, tintColor: t.ink })
+    : <HeaderTitle title={typeof options.headerTitle === "string" ? options.headerTitle : label} />;
+  return (
+    <View testID="night-header" style={{ backgroundColor: t.bg, paddingTop: insets.top, paddingHorizontal: 16, paddingBottom: 10 }}>
+      <View style={{ height: 56, flexDirection: "row", alignItems: "center" }}>
+        {back ? (
+          <HeaderButton testID="header-back" label="Back" onPress={() => navigation.goBack()}>
+            <BackGlyph color={t.ink} />
+          </HeaderButton>
+        ) : null}
+        <View style={{ flex: 1 }} />
+        {options.headerRight ? options.headerRight({ tintColor: t.ink }) : null}
+      </View>
+      <HeaderLarge.Provider value>{title}</HeaderLarge.Provider>
     </View>
   );
 }

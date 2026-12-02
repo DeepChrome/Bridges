@@ -110,6 +110,28 @@ describe("a question in a run", () => {
   });
 });
 
+/* The header: the same six controls in the same places (the owner's set), the
+   five tools held in one capsule a step up from the page, the face beside it. */
+it("holds the header's five tools in one capsule, the bar itself the page", async () => {
+  const { HeaderTools } = require("../src/headermenu");
+  const { chromeOf } = require("../src/theme");
+  const { View } = require("react-native");
+  const t = palette();
+  const Stub = ({ id }) => <View testID={id} />;
+  await render(
+    <SessionProvider>
+      <HeaderTools route={{ name: "Practice", key: "k" }} navigation={{}}
+                   AskButton={() => <Stub id="ask" />} HomeButton={() => <Stub id="home" />} />
+    </SessionProvider>
+  );
+  const tools = screen.getByTestId("header-tools");
+  expect(StyleSheet.flatten(tools.props.style).backgroundColor).toBe(t.surface);
+  for (const id of ["ask", "report-button", "help-button", "options-button", "home"]) {
+    expect(screen.getByTestId(id)).toBeTruthy();
+  }
+  expect(chromeOf(t).bg).toBe(t.bg);                    // no bar laid over the page
+});
+
 it("a card draws no outline, whatever colour its caller asked for", async () => {
   await render(<Card testID="c" style={{ borderColor: "#ff0000", borderLeftColor: "#00ff00" }} />);
   const s = StyleSheet.flatten(screen.getByTestId("c").props.style);

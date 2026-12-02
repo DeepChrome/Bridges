@@ -161,7 +161,11 @@ export const palette = (scheme) => paletteOf(themeNow(), scheme);
 /* The header's and tab bar's colours: the page's own, unless the look
    brings its own chrome (Metro's black bars). */
 export function chromeOf(p) {
-  return look.chrome || { bg: p.surface, ink: p.ink, ink2: p.ink2, ink3: p.ink3, line: p.line, accent: p.brand };
+  if (look.chrome) return look.chrome;
+  /* Night: the header and the tab bar are the page itself, not a bar laid over
+     it; a faint line is all that parts them from what scrolls under. */
+  if (look.bare) return { bg: p.bg, ink: p.ink, ink2: p.ink2, ink3: p.ink3, line: p.lineSoft, accent: p.brand };
+  return { bg: p.surface, ink: p.ink, ink2: p.ink2, ink3: p.ink3, line: p.line, accent: p.brand };
 }
 export function useChrome() { return chromeOf(useTheme()); }
 

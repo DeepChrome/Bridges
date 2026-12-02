@@ -17,7 +17,7 @@
 import React, { useEffect, useState } from "react";
 import { View, Pressable } from "react-native";
 import Svg, { Path, Circle } from "react-native-svg";
-import { useTheme, useChrome } from "./theme";
+import { useTheme, useChrome, look } from "./theme";
 import { Avatar } from "./ui";
 import { useSession } from "./session";
 import { navRef } from "./words";
@@ -159,13 +159,22 @@ function ProfileButton({ navigation }) {
 /* The header's right side, the same on every screen. */
 export function HeaderTools({ navigation, route, AskButton, HomeButton }) {
   const home = !route || route.name !== "Path";
+  const t = useTheme();
+  /* Night: the five tools are one object, a capsule a step up from the page,
+     with the face beside it. Six loose glyphs along the bar read as clutter;
+     the same six in the same places, held together, read as a toolbar. */
+  const group = look.bare
+    ? { backgroundColor: t.surface, borderRadius: 19, paddingHorizontal: 3, height: 38 }
+    : null;
   return (
-    <View style={{ flexDirection: "row", alignItems: "center", marginRight: 4 }}>
-      <AskButton />
-      <FlagButton route={route} />
-      <HelpButton route={route} />
-      <OptionsButton route={route} />
-      <HomeButton off={!home} />
+    <View style={{ flexDirection: "row", alignItems: "center", marginRight: 4, gap: look.bare ? 4 : 0 }}>
+      <View testID="header-tools" style={[{ flexDirection: "row", alignItems: "center" }, group]}>
+        <AskButton />
+        <FlagButton route={route} />
+        <HelpButton route={route} />
+        <OptionsButton route={route} />
+        <HomeButton off={!home} />
+      </View>
       <ProfileButton navigation={navigation} />
     </View>
   );

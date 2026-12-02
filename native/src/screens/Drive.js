@@ -44,7 +44,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { View, Pressable, AppState, Animated } from "react-native";
 import Svg, { Path, Line } from "react-native-svg";
 import { useSession } from "../session";
-import { useTheme, type as T, radius } from "../theme";
+import { useTheme, type as T, radius, look } from "../theme";
 import { Screen, Text, Muted, Btn, Sheet, SectionLabel, List,
          ToggleRow, Row, RowText, Thumb, Lift, Bubble, MicNote, OptionRow, SegmentTabs } from "../ui";
 import { useHeaderOptions } from "../headermenu";
@@ -672,13 +672,14 @@ const GROUPS_SHOWN = 5;
 /* A pause from the headset followed by a resume inside this is "again". */
 const REMOTE_AGAIN_MS = 1500;
 
-function Key({ label, on, onPress, testID, style, size = "normal", children, hint }) {
+function Key({ label, on, onPress, testID, style, size = "normal", children, hint, primary }) {
   const t = useTheme();
   const big = size === "big";
   return (
     <Lift testID={testID} onPress={onPress} label={hint} state={on === undefined ? undefined : { selected: !!on }}
-          edge={on ? t.brandDim : t.surface3} fill={on ? t.brandBg : t.surface2}
-          border={on ? t.brand : t.line} r={radius.lg} bw={1} style={[{ flex: 1 }, style]}>
+          edge={primary ? t.brandDim : on ? t.brandDim : t.surface3}
+          fill={primary ? t.brand : on ? t.brandBg : t.surface2}
+          border={primary ? t.brand : on ? t.brand : t.line} r={radius.lg} bw={1} style={[{ flex: 1 }, style]}>
       <View style={{ minHeight: big ? 96 : 68, alignItems: "center", justifyContent: "center",
                      paddingHorizontal: 8, gap: 4 }}>
         {children}
@@ -819,6 +820,8 @@ export function DriveEpisode({ route, navigation }) {
   const pendingAnswer = useRef(null);                  // resolves the attempt being listened to
   const removed = useRef(new Set());                   // taken out of this drive: a word's key or a sentence
   const [commandsOpen, setCommandsOpen] = useState(false);
+  const [menu, setMenu] = useState(false);          // Night: the keys not needed at the wheel
+  const night = !!look.bare;
   const words = useWords();
   const heardText = useRef("");
   const pausedListen = useRef(false);
@@ -1394,10 +1397,11 @@ export function DriveEpisode({ route, navigation }) {
               <Key testID="drive-back" hint="Previous" onPress={() => jump(-1)}>
                 <Glyph d="M6 5h2v14H6zM20 5v14L9 12z" color={t.ink2} />
               </Key>
-              <Key testID="drive-play" hint={playing ? "Pause" : "Play"} size="big" on={playing}
+              {/* Night (drawn in Paper): the play key is the one filled key. */}
+              <Key testID="drive-play" hint={playing ? "Pause" : "Play"} size="big" on={playing} primary={night}
                    onPress={playing ? () => pause(false) : start} style={{ flex: 1.6 }}>
                 <Glyph d={playing ? "M6 5h4v14H6zM14 5h4v14h-4z" : "M8 5v14l11-7z"} size={44}
-                       color={playing ? t.brandInk : t.ink} />
+                       color={night ? t.brandOn : playing ? t.brandInk : t.ink} />
               </Key>
               <Key testID="drive-next" hint="Next" onPress={() => jump(1)}>
                 <Glyph d="M16 5h2v14h-2zM4 5v14l11-7z" color={t.ink2} />
@@ -1408,12 +1412,17 @@ export function DriveEpisode({ route, navigation }) {
               <Key testID="drive-once" label="Again" onPress={tap(onceAgain)} />
               <Key testID="drive-sleep" label={sleepLeft ? `Sleep ${sleepLeft}m` : "Sleep"} on={!!sleep}
                    onPress={() => setSleepPick(true)} />
+              {/* Night: eleven keys were a wall. The three used while driving stay;
+                  the rest are one press away, behind this one. */}
+              {night ? <Key testID="drive-menu" label="More" on={inter} onPress={() => setMenu(true)} /> : null}
             </View>
+            {night ? null : (
             <View style={{ flexDirection: "row", gap: 10 }}>
               <Key testID="drive-feedback" label="Feedback" on={inter} onPress={tap(() => setFeedback(!inter))} />
               <Key testID="drive-commands" label="Commands" onPress={() => setCommandsOpen(true)} />
               <Key testID="drive-more" label="More" onPress={openCard} />
             </View>
+            )}
             {focus ? (
               <>
                 <View style={{ flexDirection: "row", gap: 10 }}>
@@ -1426,7 +1435,7 @@ export function DriveEpisode({ route, navigation }) {
                   ))}
                 </View>
               </>
-            ) : (
+            ) : night ? null : (
               <View style={{ flexDirection: "row", gap: 10 }}>
                 <Key testID="drive-conjugate" label="Conjugate" onPress={tap(() => enterFocus("conjugate"))} />
                 <Key testID="drive-forms" label="Forms" onPress={tap(() => enterFocus("forms"))} />
@@ -1444,6 +1453,23 @@ export function DriveEpisode({ route, navigation }) {
             <Row><RowText title="A tense or a case" sub="“Past”, “genitive”: drill just that" /></Row>
           </List>
         </Sheet>
+      ) : null}
+      {menu ? (
+        <Bubble testID="drive-menu-sheet" title="More" onClose={() => setMenu(false)}>
+          <View style={{ gap: 8 }}>
+            <View style={{ flexDirection: "row", gap: 8 }}>
+              <Key testID="drive-feedback" label="Feedback" on={inter} onPress={tap(() => setFeedback(!inter))} />
+              <Key testID="drive-commands" label="Commands" onPress={() => { setMenu(false); setCommandsOpen(true); }} />
+            </View>
+            <View style={{ flexDirection: "row", gap: 8 }}>
+              <Key testID="drive-conjugate" label="Conjugate" onPress={() => { setMenu(false); tap(() => enterFocus("conjugate"))(); }} />
+              <Key testID="drive-forms" label="Forms" onPress={() => { setMenu(false); tap(() => enterFocus("forms"))(); }} />
+            </View>
+            <View style={{ flexDirection: "row", gap: 8 }}>
+              <Key testID="drive-more" label="Word entry" onPress={() => { setMenu(false); openCard(); }} />
+            </View>
+          </View>
+        </Bubble>
       ) : null}
       {sleepPick ? (
         <Bubble testID="drive-sleep-pick" title="Sleep" onClose={() => setSleepPick(false)}>

@@ -9018,6 +9018,19 @@ environment variable `ELEVENLABS_API_KEY`.
   all — `hasRealAudio` says no for a word whose pack has not landed, and a
   list built once must not depend on a download).
 - **Drive plays relaxed at 0.95** now that its clips are bought at 0.9.
+- **One direction a drive, picked by the learner** (the owner: "flow in one
+  direction to keep the clusters clear… make the user select"): `DRIVE_OPTIONS.direction`
+  is English → Russian or Russian → English, "Both" is gone, and the first
+  Play asks (`directionChosen`; a stored "mix" counts as no pick). **The
+  answer is on screen with the prompt**: the fade-in from 2026-11-30 is
+  removed, not switched off. Drive tests seed a direction; the sheet has its
+  own test.
+- **Night's header is design C** (he picked it on the canvas): one line of
+  back, title, a gold Ask pill, More (•••) and the profile. More holds the
+  screen's options, help, a report and Home (`MoreButton` in headermenu.js);
+  `NightHeader` lays out what every screen already hands the header. The
+  home passes `largeTitle: false`, its own "Today" being the heading. Other
+  themes keep the five buttons.
 - **Sentences take turns among four native speakers** (he: "you can use more
   voices other than matilda", then left the choice to judgement):
   `SENTENCE_VOICES` in build_word_audio.mjs — Marina, Mariia, Stanislav, Oleg

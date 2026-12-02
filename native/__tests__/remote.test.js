@@ -41,7 +41,8 @@ async function withProfile(ui) {
     list: [{ id: "p1", name: "Jared", avatar: "yuri", placed: null }], active: "p1" }));
   await AsyncStorage.setItem("rb.state.p1", JSON.stringify({
     v: 10, seen: {}, trouble: {}, pinned: [], sets: [], drills: {}, unit: {}, watched: {},
-    speech: { attempts: [], tagCounts: {} }, streak: 0, notices: { immerse: 1 }, dev: false, flash: ["recognise"] }));
+    speech: { attempts: [], tagCounts: {} }, streak: 0, notices: { immerse: 1 }, dev: false, flash: ["recognise"],
+    drivePrefs: { direction: "say" } }));
   const r = await render(<SessionProvider><WhenReady>{ui}</WhenReady></SessionProvider>);
   await screen.findByTestId("screen-root");
   return r;

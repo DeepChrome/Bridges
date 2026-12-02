@@ -45,7 +45,11 @@ export const LIGHT_RECALL = [3];
 export const DRIVE_CARRY = 2;                               // words of the last group recalled at the next
 
 export const DRIVE_OPTIONS = {
-  direction: [{ id: "say", name: "Say it" }, { id: "hear", name: "Understand it" }, { id: "mix", name: "Both" }],
+  /* One direction a drive, chosen (the owner, 2026-12-02: "they should flow in
+     one direction to keep the clusters clear… make the user select English to
+     Russian or vice versa"). "Both", which alternated prompt by prompt, is gone;
+     a profile that held it is asked again (`directionChosen`). */
+  direction: [{ id: "say", name: "English → Russian" }, { id: "hear", name: "Russian → English" }],
   pause: [{ id: "short", name: "Short" }, { id: "normal", name: "Normal" }, { id: "long", name: "Long" }],
   speed: [{ id: "relaxed", name: "Relaxed" }, { id: "normal", name: "Normal" }, { id: "slower", name: "Slower" }],
   repeat: [{ id: "light", name: "Light" }, { id: "full", name: "Full" }],
@@ -80,6 +84,8 @@ export const PAUSE_SCALE = { short: 0.7, normal: 1, long: 1.5 };
 export const REVIEW_GROUPS = 5;
 
 export const drivePrefs = (p) => ({ ...DRIVE_DEFAULTS, ...(p || {}) });
+// Whether the learner has picked a direction (a stored "mix" is not a pick any more).
+export const directionChosen = (p) => !!p && DRIVE_OPTIONS.direction.some((d) => d.id === p.direction);
 
 /* groups: [{ name, items: [{ ru, en, kind: "word" }], sentences: [{ ru, en, kind: "sentence" }] }]
    → segments:
@@ -90,9 +96,8 @@ export function driveScript(groups, prefs = {}) {
   const gap = (it) => Math.round((DRIVE_GAP[it.kind] || DRIVE_GAP.word) * scale);
   const out = [];
   const full = o.repeat === "full";
-  let turn = 0;                                   // for "both": alternates prompt by prompt
   const prompt = (it, g, first) => {
-    const hear = o.direction === "hear" || (o.direction === "mix" && turn++ % 2 === 1);
+    const hear = o.direction === "hear";
     // Light: the Russian twice only the first time a thing is given.
     const twice = o.twice && (full || first);
     out.push({ t: "mark", group: g, item: it, first, hear });
@@ -208,11 +213,10 @@ export function sentenceDrive(targets, prefs = {}) {
   const gap = (it) => Math.round((DRIVE_GAP[it.kind === "word" ? "word" : "sentence"]) * scale);
   const out = [];
   const full = o.repeat === "full";
-  let turn = 0;
   // `of`: the sentence a mark is working towards, so a sentence taken out of
   // the drive ("remove") takes its words' prompts and its pieces with it.
   const prompt = (it, label, first, of) => {
-    const hear = o.direction === "hear" || (o.direction === "mix" && turn++ % 2 === 1);
+    const hear = o.direction === "hear";
     out.push({ t: "mark", item: it, label, first, hear, of });
     out.push(hear ? { t: "ru", text: it.ru } : { t: "en", text: it.en });
     out.push(hear ? { t: "gap", ms: gap(it) } : { t: "gap", ms: gap(it), answer: it.ru });

@@ -41,7 +41,7 @@
  */
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { View, Pressable, AppState, Animated } from "react-native";
+import { View, Pressable, AppState } from "react-native";
 import Svg, { Path, Line } from "react-native-svg";
 import { useSession } from "../session";
 import { useTheme, type as T, radius, look } from "../theme";
@@ -60,7 +60,7 @@ import { sayPassed, closestTranscript } from "@core/speech";
 import { useRemote } from "../remote";
 import { driveScript, sentenceDrive, digestible, DAILY, DRIVE_FRESH_DAYS, DRIVE_HEARD_KEPT, driveLength, drivePrefs, buildEpisodes, focusScript, focusTables,
          focusTableName, parseCommand, COMMANDS, FOCUS, COMMAND_WORDS, SLEEP_MINUTES,
-         DRIVE_OPTIONS, DRIVE_RATES, REVIEW_GROUPS, FEEDBACK_TRIES, makeCourseDrives } from "@core/drive";
+         DRIVE_OPTIONS, DRIVE_RATES, REVIEW_GROUPS, FEEDBACK_TRIES, makeCourseDrives, directionChosen } from "@core/drive";
 import { cardFor, familiarity } from "@core/scheduler";
 import { firstSense, fold, today } from "@core/util";
 
@@ -347,7 +347,7 @@ function DriveOptions({ prefs, onChange, onClose }) {
   const o = drivePrefs(prefs);
   const set = (k) => (v) => onChange({ ...o, [k]: v });
   const rows = [
-    ["Prompt", "direction", DRIVE_OPTIONS.direction],
+    ["Direction", "direction", DRIVE_OPTIONS.direction],
     ["Pause to answer", "pause", DRIVE_OPTIONS.pause],
     ["Russian speed", "speed", DRIVE_OPTIONS.speed],
     ["Repetition", "repeat", DRIVE_OPTIONS.repeat],
@@ -729,22 +729,10 @@ export function DriveEpisode({ route, navigation }) {
   const stateRef = useRef("idle");
   const go = (s) => { stateRef.current = s; setState(s); };
   const [now, setNow] = useState(null);                // { item, group, at, of }
-  /* The answer is not on screen until it is said (the owner, 2026-11-30:
-     "make the answer/response fade in rather than being there by default"):
-     `answer` is which side is the answer, `shown` whether it has been given. */
-  const [answer, setAnswer] = useState({ side: null, shown: true });
-  const answerRef = useRef(null);
-  /* One value a side, each bound to its own view for good. One shared value
-     moved between the two views left the wrong side hidden on a device: the
-     native driver had already set the view it was leaving (emulator, 2026-11-30). */
-  const fades = useRef({ en: new Animated.Value(1), ru: new Animated.Value(1) }).current;
-  const reveal = () => {
-    const side = answerRef.current;
-    if (!side) return;
-    answerRef.current = null;
-    setAnswer((a) => ({ ...a, shown: true }));
-    Animated.timing(fades[side], { toValue: 1, duration: 450, useNativeDriver: true }).start();
-  };
+  /* The answer is on screen with the prompt (the owner, 2026-12-02: "rather
+     than the delay before revealing the correct answer in drive, just make it
+     immediate so it reveals with the question"). It faded in when said from
+     2026-11-30; that is gone, not switched off. */
   const [focus, setFocus] = useState(null);            // { only, choices } while the word's tables play
   const focusRef = useRef(null);                       // { script, only }
   const [looping, setLooping] = useState(false);
@@ -789,7 +777,7 @@ export function DriveEpisode({ route, navigation }) {
   const active = () => (focusRef.current ? focusRef.current.script : live.current.script);
   const marksOf = (sc) => sc.map((s, k) => (s.t === "mark" ? k : -1)).filter((k) => k >= 0);
 
-  const show = (k, hide) => {
+  const show = (k) => {
     const sc = active();
     const s = sc[k];
     const ms = marksOf(sc);
@@ -797,12 +785,6 @@ export function DriveEpisode({ route, navigation }) {
     const group = s.focus ? (focusRef.current ? focusRef.current.entry.w || focusRef.current.entry.b : "")
       : s.label ? s.label : gs[s.group] ? gs[s.group].name : "";
     setNow({ item: s.item, group, at: ms.indexOf(k), of: ms.length });
-    // Playing, the answer waits for its turn; a piece being built or an item
-    // stepped to while paused shows whole.
-    const side = hide && !s.build ? (s.hear ? "en" : "ru") : null;
-    answerRef.current = side;
-    for (const which of ["en", "ru"]) { fades[which].stopAnimation(); fades[which].setValue(which === side ? 0 : 1); }
-    setAnswer({ side, shown: !side });
   };
 
   const finish = () => {
@@ -959,14 +941,13 @@ export function DriveEpisode({ route, navigation }) {
         if (k !== at.current && (loop.current || onceMore.current)) { onceMore.current = false; k = at.current; continue; }
         at.current = k;
         if (!focusRef.current) markAt.current = k;
-        show(k, true);
+        show(k);
       } else if (s.t === "gap") {
         if (s.answer && canCheck()) await answerGap(sc, k, gone);
         else await gapWithEar(s.ms, gone);
       }
-      else if (s.t === "en") { if (answerRef.current === "en") reveal(); await speakLine(s.text, { lang: "en", rate: rateOf(speed.current) }); }
+      else if (s.t === "en") { await speakLine(s.text, { lang: "en", rate: rateOf(speed.current) }); }
       else if (s.t === "ru") {
-        if (answerRef.current === "ru") reveal();
         await say(s.text, { repeat: false, rate: rateOf(speed.current) }); await whenIdle();
       }
       k++;
@@ -1003,6 +984,24 @@ export function DriveEpisode({ route, navigation }) {
      the ear reopens afterwards if the drive is still paused. */
   const tap = (fn) => () => { if (recRef.current) recRef.current.cancel(); pausedListen.current = false; fn();
                               if (stateRef.current === "paused") setTimeout(listenPaused, RELISTEN_MS); };
+  /* The direction is the learner's to pick, once, before the first drive
+     (2026-12-02); it is remembered, and changed in Drive's options. */
+  const [choosing, setChoosing] = useState(false);
+  const startAfterPick = useRef(false);
+  const begin = () => {
+    if (stateRef.current !== "paused" && !directionChosen(st.drivePrefs)) { setChoosing(true); return; }
+    start();
+  };
+  const pick = (direction) => {
+    setChoosing(false);
+    startAfterPick.current = true;
+    update((p) => ({ ...p, drivePrefs: { ...drivePrefs(p.drivePrefs), direction } }));
+  };
+  // The script is rebuilt for the direction picked; play starts once it has been.
+  useEffect(() => {
+    if (startAfterPick.current && directionChosen(st.drivePrefs)) { startAfterPick.current = false; start(); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [st.drivePrefs]);
   const start = async () => {
     if (stateRef.current === "paused") {
       pausedListen.current = false;
@@ -1284,18 +1283,18 @@ export function DriveEpisode({ route, navigation }) {
           ) : now ? (
             <>
               {now.group ? <Text testID="drive-group" style={{ color: t.brand, fontSize: T.body, fontWeight: "700" }}>{now.group}</Text> : null}
-              <Animated.View testID="drive-en-wrap" style={{ opacity: fades.en }}>
+              <View testID="drive-en-wrap">
                 <Text testID="drive-en" style={{ color: t.ink2, fontSize: T.title, textAlign: "center" }}>
                   {now.item.en}
                 </Text>
-              </Animated.View>
-              <Animated.View testID="drive-ru-wrap" style={{ opacity: fades.ru }}>
+              </View>
+              <View testID="drive-ru-wrap">
                 {/* Every word a link (the sheet, then More); touching one pauses the drive. */}
                 <View onStartShouldSetResponderCapture={() => { if (stateRef.current === "playing") pause(false); return false; }}>
                   <Linked testID="drive-ru" text={now.item.ru} size={now.item.kind === "word" ? T.hero : T.title}
                           selectable={false} style={{ fontWeight: "700", textAlign: "center" }} />
                 </View>
-              </Animated.View>
+              </View>
             </>
           ) : list.sentences ? (
             <View testID="drive-targets" style={{ alignItems: "center", gap: 10 }}>
@@ -1360,7 +1359,7 @@ export function DriveEpisode({ route, navigation }) {
               </Key>
               {/* Night (drawn in Paper): the play key is the one filled key. */}
               <Key testID="drive-play" hint={playing ? "Pause" : "Play"} size="big" on={playing} primary={night}
-                   onPress={playing ? () => pause(false) : start} style={{ flex: 1.6 }}>
+                   onPress={playing ? () => pause(false) : begin} style={{ flex: 1.6 }}>
                 <Glyph d={playing ? "M6 5h4v14H6zM14 5h4v14h-4z" : "M8 5v14l11-7z"} size={44}
                        color={night ? t.brandOn : playing ? t.brandInk : t.ink} />
               </Key>
@@ -1429,6 +1428,15 @@ export function DriveEpisode({ route, navigation }) {
             <View style={{ flexDirection: "row", gap: 8 }}>
               <Key testID="drive-more" label="Word entry" onPress={() => { setMenu(false); openCard(); }} />
             </View>
+          </View>
+        </Bubble>
+      ) : null}
+      {choosing ? (
+        <Bubble testID="drive-direction-pick" title="How do you want to drive?" onClose={() => setChoosing(false)}>
+          <View style={{ gap: 8 }}>
+            {DRIVE_OPTIONS.direction.map((d) => (
+              <Key key={d.id} testID={`drive-direction-${d.id}`} label={d.name} onPress={() => pick(d.id)} />
+            ))}
           </View>
         </Bubble>
       ) : null}

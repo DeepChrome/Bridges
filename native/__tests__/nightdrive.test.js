@@ -11,7 +11,7 @@ import { DriveEpisode, episodes } from "../src/screens/Drive";
 import { setTheme, resetAppearance } from "../src/appearance";
 
 const base = { v: 9, seen: {}, trouble: {}, pinned: [], sets: [], drills: {}, unit: {},
-  speech: { attempts: [], tagCounts: {} }, streak: 0, dev: false, flash: ["recognise"] };
+  speech: { attempts: [], tagCounts: {} }, streak: 0, dev: false, flash: ["recognise"], drivePrefs: { direction: "say" } };
 
 async function open(theme) {
   await act(async () => { setTheme(theme); });

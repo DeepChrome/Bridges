@@ -28,7 +28,8 @@ const base = { v: 9, seen: {}, trouble: {}, pinned: [], sets: [], drills: {}, un
 async function seed(state = {}) {
   await AsyncStorage.setItem("rb.accounts", JSON.stringify({
     list: [{ id: "p1", name: "Jared", avatar: "yuri", placed: null }], active: "p1" }));
-  await AsyncStorage.setItem("rb.state.p1", JSON.stringify({ ...base, ...state }));
+  // A direction picked, as a learner has before their first drive (the sheet is tested on its own).
+  await AsyncStorage.setItem("rb.state.p1", JSON.stringify({ ...base, ...state, drivePrefs: { direction: "say", ...(state.drivePrefs || {}) } }));
 }
 async function openEpisode(id, state) {
   await seed(state);

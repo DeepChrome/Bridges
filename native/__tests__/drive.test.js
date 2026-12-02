@@ -29,7 +29,8 @@ const nav = { navigate: jest.fn(), goBack: jest.fn(), setParams: jest.fn() };
 async function seed(state = {}) {
   await AsyncStorage.setItem("rb.accounts", JSON.stringify({
     list: [{ id: "p1", name: "Jared", avatar: "yuri", placed: null }], active: "p1" }));
-  await AsyncStorage.setItem("rb.state.p1", JSON.stringify({ ...base, ...state }));
+  // A direction picked, as a learner has before their first drive (the sheet is tested on its own).
+  await AsyncStorage.setItem("rb.state.p1", JSON.stringify({ ...base, ...state, drivePrefs: { direction: "say", ...(state.drivePrefs || {}) } }));
 }
 async function openEpisode(id, state) {
   await seed(state);
@@ -342,5 +343,23 @@ test("a lesson drive opens and plays from the episode screen", async () => {
   const view = await openEpisode("l:core1:1");
   expect(await screen.findByTestId("drive-title")).toHaveTextContent(new RegExp(STAGES[0].core.name));
   expect(screen.getByTestId("drive-play")).toBeTruthy();
+  view.unmount();
+});
+/* The owner, 2026-12-02: "make the user select English to Russian or vice
+   versa", and "rather than the delay before revealing the correct answer…
+   make it immediate". A profile with no pick (or the old "Both") is asked on
+   the first Play; the pick is kept and the drive starts in it, the prompt and
+   its answer on screen together. */
+test("the first Play asks for a direction, keeps it, and shows the answer with the prompt", async () => {
+  const view = await openEpisode(1, { drivePrefs: { direction: "mix" } });
+  await act(async () => { fireEvent.press(await screen.findByTestId("drive-play")); });
+  expect(screen.getByTestId("drive-direction-pick")).toBeTruthy();
+  expect(global.__players.length).toBe(0);                      // nothing plays before the pick
+  await act(async () => { fireEvent.press(screen.getByTestId("drive-direction-hear")); });
+  await screen.findByTestId("drive-en", {}, { timeout: 5000 });
+  expect(screen.getByTestId("drive-ru")).toBeTruthy();           // no waiting for the answer
+  await flushState();
+  const saved = await global.__db.saved("p1");
+  expect(saved.drivePrefs.direction).toBe("hear");
   view.unmount();
 });

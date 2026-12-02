@@ -443,7 +443,9 @@ export function DriveList({ navigation, route }) {
   /* A chapter's drives as stops on a line (the owner, 2026-12-01: "rather than
      words, try and use symbols… little dots connected like the metro where a
      green dot is complete, orange is in progress, red is not complete"). The
-     words are kept for a screen reader. */
+     words are kept for a screen reader. "Not complete" is grey since
+     2026-12-02: he left the choice to judgement, and red beside thirty stops
+     read as thirty errors. */
   const stops = (list, next) => {
     const n = list.filter((e) => done[e.id]).length;
     /* A chapter of lesson drives is thirty stops and more, which ran off the
@@ -455,7 +457,7 @@ export function DriveList({ navigation, route }) {
               style={{ flexDirection: "row", alignItems: "center", marginTop: 10, gap: 3 }}>
           {list.map((e) => {
             const state = done[e.id] ? "done" : e.id === next ? "next" : "todo";
-            const hue = state === "done" ? t.good : state === "next" ? t.warn : t.bad;
+            const hue = state === "done" ? t.good : state === "next" ? t.warn : t.surface3;
             return <View key={e.id} testID={`drive-stop-${state}`} style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: hue }} />;
           })}
         </View>
@@ -466,7 +468,7 @@ export function DriveList({ navigation, route }) {
             style={{ flexDirection: "row", alignItems: "center", marginTop: 8 }}>
         {list.map((e, k) => {
           const state = done[e.id] ? "done" : e.id === next ? "next" : "todo";
-          const hue = state === "done" ? t.good : state === "next" ? t.warn : t.bad;
+          const hue = state === "done" ? t.good : state === "next" ? t.warn : t.surface3;
           return (
             <React.Fragment key={e.id}>
               {k > 0 ? <View style={{ width: 14, height: 2, backgroundColor: t.line }} /> : null}

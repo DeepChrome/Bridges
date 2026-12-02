@@ -1,4 +1,5 @@
 import { fold, firstSense } from "./util.js";
+import { lessonWordsOf, lessonCountOf } from "./questions.js";
 /* Drive mode (the owner, 2026-10-15: *"a drive mode feature where it plays
  * audio russian lessons… Perhaps learn russian podcast or something?"*): a
  * hands-free audio lesson, built the way Pimsleur builds one, because that is
@@ -314,25 +315,56 @@ export const DRIVE_HEARD_KEPT = 400;
 /* Everything a sentence drive says that is not already a pool sentence: the
    pieces of each buildable video line (with the unit whose video it is), and a
    film's key lines and their pieces. What the audio tools buy and pack. */
+/* `of` is the sentence a piece is cut from, so a piece is bought in its
+   sentence's voice (2026-12-02: the pool sentences take turns among several
+   voices, and a sentence built up in one voice and finished in another is two
+   speakers). …and the pieces of every lesson drive's sentences, the same
+   drives the app builds (makeCourseDrives), each with its unit. */
 export function driveTexts(payload) {
   const out = [];
   const rows = (payload.speech && payload.speech.rows) || [];
   for (const u of payload.units || []) {
     for (const [r] of (u.v && u.v.lines) || []) {
       const row = rows[r];
-      if (row && buildable(row[0])) for (const tail of buildTails(row[0])) out.push({ ru: tail, unit: u.id });
+      if (row && buildable(row[0])) for (const tail of buildTails(row[0])) out.push({ ru: tail, unit: u.id, of: row[0] });
     }
+  }
+  for (const e of courseDrivesOf(payload).episodes) {
+    if (!e.lesson) continue;
+    const unit = e.id.split(":")[1];
+    for (const t of e.targets) for (const tail of buildTails(t.ru)) out.push({ ru: tail, unit, of: t.ru });
   }
   for (const id in payload.films || {}) {
     for (const part of payload.films[id].parts || []) {
       for (const m of part.moments || []) {
         if (!m.ru || !m.en) continue;
-        out.push({ ru: m.ru, unit: null });
-        for (const tail of buildTails(m.ru)) out.push({ ru: tail, unit: null });
+        out.push({ ru: m.ru, unit: null, of: m.ru });
+        for (const tail of buildTails(m.ru)) out.push({ ru: tail, unit: null, of: m.ru });
       }
     }
   }
   return out;
+}
+
+/* The course's drives built from a payload alone, for the tools: the route as
+   the app reads it (native/src/data.js STAGES) and every word taken as
+   recorded, which every curriculum word is (audio_qa). Built once a payload. */
+const COURSE_OF = new WeakMap();
+export function courseDrivesOf(payload) {
+  if (COURSE_OF.has(payload)) return COURSE_OF.get(payload);
+  const stages = [];
+  for (const p of payload.path || []) {
+    const u = payload.units[p.u];
+    if (p.c === 0 || !stages.length) stages.push({ core: u, branches: [] });
+    else stages[stages.length - 1].branches.push(u);
+  }
+  const course = makeCourseDrives({
+    stages, speech: payload.speech, ix: payload.index || {}, lemmas: payload.lemmas || [],
+    skip: new Set(payload.driveSkip || []),
+    lessonWords: (u, i) => lessonWordsOf(u, i, 6), lessonCount: (u) => lessonCountOf(u, 6),
+  });
+  COURSE_OF.set(payload, course);
+  return course;
 }
 
 /* **Spoken commands** (the owner, 2026-11-10: *"I'd like drive mode to be able

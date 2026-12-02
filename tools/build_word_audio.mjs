@@ -57,6 +57,21 @@ const LANG = "ru-RU";
    costs only what is asked for. `VOICE_PROVIDER=google` buys as before. */
 export const PROVIDER = process.env.VOICE_PROVIDER === "google" ? "google" : "eleven";
 export const EL = { voice: "XrExE9yKIg1WjnnlVkGX", model: "eleven_v3", speed: 0.9 };
+/* **Sentences take turns among native speakers** (the owner, the same day:
+   "You can use more voices other than matilda", then "go with your best
+   judgment"): two women and two men from ElevenLabs's library, chosen for a
+   calm, clear reading — Marina, Mariia, Stanislav, Oleg. A sentence's voice is
+   fixed by its folded text, so it is the same everywhere it plays, and a drive
+   piece takes the voice of the sentence it is cut from (`of`). Single words
+   stay Matilda: a word list read by four people sounds like four apps. */
+export const SENTENCE_VOICES = [
+  { voice: "ymDCYd8puC7gYjxIamPt", model: "eleven_multilingual_v2", speed: 0.9 },   // Marina
+  { voice: "EDpEYNf6XIeKYRzYcx4I", model: "eleven_multilingual_v2", speed: 0.9 },   // Mariia
+  { voice: "ogi2DyUAKJb7CEdqqvlU", model: "eleven_multilingual_v2", speed: 0.9 },   // Stanislav
+  { voice: "MWyJiWDobXN8FX3CJTdE", model: "eleven_multilingual_v2", speed: 0.9 },   // Oleg
+];
+export const sentenceVoice = (key) =>
+  SENTENCE_VOICES[parseInt(createHash("sha1").update(fold(key)).digest("hex").slice(0, 8), 16) % SENTENCE_VOICES.length];
 /* One voice for the lot. A word list read by four different people is a word
    list that sounds like four different apps; the scenarios vary voices because
    a conversation needs to, and a vocabulary card does not. */
@@ -144,26 +159,26 @@ export const apiKey = () => {
 /* Keyed on everything that changes the sound, exactly as the scenario clips
    are: re-recording at a different rate or in a different voice writes a new
    file and leaves the old one alone. */
-export const clipId = (text) => createHash("sha1").update(PROVIDER === "eleven"
-  ? `eleven|${EL.voice}|${EL.model}|${EL.speed}|${text}`
+export const clipId = (text, v = EL) => createHash("sha1").update(PROVIDER === "eleven"
+  ? `eleven|${v.voice}|${v.model}|${v.speed}|${text}`
   : `google|${VOICE}|${RATE}|${text}`).digest("hex").slice(0, 16);
 
 export { VOICE, RATE, RATE_PER_M_CHARS };
 
-async function synth(text, key) {
-  if (PROVIDER === "eleven") return synthEleven(text, key);
+async function synth(text, key, v = EL) {
+  if (PROVIDER === "eleven") return synthEleven(text, key, v);
   return synthGoogle(text, key);
 }
 
 /* A 429 or a 5xx is the service busy and is asked again; anything else
    (a spent allowance, a bad key) is not going to improve by asking. */
-async function synthEleven(text, key) {
+async function synthEleven(text, key, v = EL) {
   for (let attempt = 1; ; attempt++) {
-    const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${EL.voice}?output_format=mp3_44100_128`, {
+    const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${v.voice}?output_format=mp3_44100_128`, {
       method: "POST",
       headers: { "xi-api-key": key, "content-type": "application/json" },
-      body: JSON.stringify({ text, model_id: EL.model, language_code: "ru",
-                             voice_settings: { stability: 0.5, similarity_boost: 0.75, speed: EL.speed } }),
+      body: JSON.stringify({ text, model_id: v.model, ...(v.model === "eleven_multilingual_v2" ? {} : { language_code: "ru" }),
+                             voice_settings: { stability: 0.5, similarity_boost: 0.75, speed: v.speed } }),
     });
     /* An empty reply is not a clip: eleven_v3 answered «Музыка.» with 0 bytes,
        and a file of nothing written to disk broke every later run's
@@ -222,7 +237,7 @@ const rendering = (text, how) =>
  * extra calls it took, and the ids deleted along the way. `id` is null when
  * every attempt was a blip — the file is removed, and the caller decides what
  * reads the word instead. */
-export async function buyOne(text, { word, dir, key, had, ladder }) {
+export async function buyOne(text, { word, dir, key, had, ladder, voice }) {
   /* Every file this utterance has on disk by the end, by id: the blip it had,
      and each rendering tried. A plain retry has the *same* id as the blip and
      overwrites it in place, which is why this is a map and not a list — the
@@ -234,7 +249,7 @@ export async function buyOne(text, { word, dir, key, had, ladder }) {
   let retries = 0, first = true;
   for (const how of (ladder || (word ? RETRIES : [""]))) {
     const said = how.startsWith("=") ? how.slice(1) : rendering(text, how);
-    const id = clipId(said);
+    const id = clipId(said, voice);
     const file = join(dir, id + ".mp3");
     /* A rendering already on disk under another name's purchase — «Слово.»
        bought as a table form — is that clip, not one to pay for again: 41
@@ -244,7 +259,7 @@ export async function buyOne(text, { word, dir, key, had, ladder }) {
     if (owned) kept.add(id);
     else {
       kept.delete(id);
-      writeFileSync(file, await synth(said, key));
+      writeFileSync(file, await synth(said, key, voice));
       await pause();
     }
     tried.set(id, durationMs(file));
@@ -388,7 +403,7 @@ export function sentencesToBuy(payload, audio, replace = SENTENCE_REPLACE) {
     .map((c) => [c[0], "card"])
     // …and what a sentence drive builds its sentences through (core/drive.js,
     // 2026-11-30): each video line's pieces, a film's key lines and theirs.
-    .concat(driveTexts(payload).map((x) => [x.ru, "drive"]));
+    .concat(driveTexts(payload).map((x) => [x.ru, "drive", x.of]));
   // `from` says where a sentence is played, so a re-voicing can be asked of
   // one kind at a time: the pools (sentence cards, Hear, Say), the cards, a drive.
   const rows = ((payload.speech && payload.speech.rows) || []).map((r) => [r[0], "pool"]).concat(cards);
@@ -403,7 +418,7 @@ export function sentencesToBuy(payload, audio, replace = SENTENCE_REPLACE) {
     // pause between them; the key stays the card's own text, which is what
     // the app looks the clip up by.
     const { said, fixed } = forVoice(bare(row[0]).replace(/\s*→\s*/g, ", "));
-    out.push({ key, text: said, fixed, was: file ? src[file] : null, from: row[1] });
+    out.push({ key, text: said, fixed, was: file ? src[file] : null, from: row[1], of: row[2] || null });
   }
   return out;
 }
@@ -457,12 +472,13 @@ async function main() {
   let prior = { files: {}, ms: {} };
   if (existsSync(MANIFEST)) prior = { files: {}, ms: {}, ...JSON.parse(readFileSync(MANIFEST, "utf8")) };
   const want = missing.map((m) => ({ key: m.bare, text: m.bare, gloss: m.gloss, was: m.was, word: true, accented: m.accented }))
-    .concat(sentences.map((s) => ({ key: s.key, text: s.text, gloss: "", was: s.was, word: false, fixed: s.fixed, from: s.from })))
+    .concat(sentences.map((s) => ({ key: s.key, text: s.text, gloss: "", was: s.was, word: false, fixed: s.fixed, from: s.from,
+                                     voice: sentenceVoice(s.of || s.key) })))
     .map((m) => {
       const kept = prior.files[m.key];
       // A sentence whose text forVoice changed is held to the new text's clip.
-      if (m.fixed) return { ...m, id: clipId(m.text) };
-      return { ...m, id: kept && have.has(kept) ? kept : clipId(m.text) };
+      if (m.fixed) return { ...m, id: clipId(m.text, m.voice) };
+      return { ...m, id: kept && have.has(kept) ? kept : clipId(m.text, m.voice) };
     });
 
   const ms = { ...prior.ms };
@@ -481,7 +497,7 @@ async function main() {
   if (revoice.size) for (const m of want) {
     if (!revoice.has(m.word ? "words" : m.from)) continue;
     const mine = m.word ? [statedId(m.text), clipId(m.text), clipId(rendering(m.text, "cap")), clipId(rendering(m.text, "dots"))]
-                        : [clipId(m.text)];
+                        : [clipId(m.text, m.voice)];
     if (!mine.includes(m.id)) m.id = mine[0];
   }
   /* `--restate`: every word clip bought before words were said as statements
@@ -545,7 +561,7 @@ async function main() {
   const worker = async () => { for (let m; !spent && (m = queue.shift());) await one(m); };
   const one = async (m) => {
     try {
-      const got = await buyOne(m.text, { word: m.word, dir: OUT, key, ladder: m.ladder,
+      const got = await buyOne(m.text, { word: m.word, dir: OUT, key, ladder: m.ladder, voice: m.voice,
                                           had: have.has(m.id) ? { id: m.id, ms: ms[m.id] } : null });
       if (m.rebuyKey && got.id) noteRebought(m.rebuyKey, got.id);
       retried += got.retries;

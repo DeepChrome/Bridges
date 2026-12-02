@@ -5025,7 +5025,7 @@ export const FORM_CLIPS = {
   "молодейший": [0, "molodejshij"],
   "молодо́го": [0, "molodogo"],
   "молодо́е": [0, "molodoe"],
-  "молодо́й": require("../assets/words/molodoj.mp3"),
+  "молодо́й": [0, "molodoj-e962d3"],
   "молодо́м": [0, "molodom"],
   "молодо́му": [0, "molodomu"],
   "молодо́ю": [0, "molodoyu"],

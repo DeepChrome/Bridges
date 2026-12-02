@@ -8790,8 +8790,10 @@ From the portal (reports of 2026-11-29 and 30):
   locked: item 22 of 27). What stops is the microphone.
 - **A chapter's progress is dots on a line** (Drive.js `stops`; the owner:
   *"rather than words, try and use symbols… green dot is complete, orange is
-  in progress, red is not complete"*): green done, amber the next up, red to
-  do; the count is the accessibility label. Reach for a symbol before a word.
+  in progress, red is not complete"*): green done, amber the next up, grey to
+  do (red until 2026-12-02, when he left it to judgement: red beside thirty
+  stops read as thirty errors); the count is the accessibility label; past
+  nine stops they are segments of one bar. Reach for a symbol before a word.
 - **Immerse → News** (core/news.js, screens/News.js): today's headlines read
   live from each outlet's own feed, nothing harvested or stored. Every row
   says **State** (TASS, RIA, the Kremlin's videos) or **Independent** (BBC,
@@ -8985,10 +8987,13 @@ environment variable `ELEVENLABS_API_KEY`.
 - **The purchase tools buy from ElevenLabs by default** (`PROVIDER` in
   build_word_audio.mjs; `VOICE_PROVIDER=google` buys as before). A clip bought
   earlier keeps its Chirp3 voice: `--revoice words,pool,card,example,drive`
-  re-buys a kind at a time, as the month's allowance allows. Done this month:
-  every studied word and every pool sentence (the flashcards, Hear, Say).
-  Still Chirp3: table forms, card-back examples, grammar examples, drive
-  pieces. `--jobs N` buys N at once; **the Creator plan allows 5 concurrent
+  re-buys a kind at a time, as the month's allowance allows. Done in
+  December: every studied word (Matilda), every pool sentence, drive piece,
+  grammar-card example and all but ~140 card-back examples (the native
+  voices below); the allowance ran out there. Still Chirp3: the table forms
+  (about 98,000 estimated characters) and those ~140 examples. **The account
+  is billed at about 42 % of the tool's estimate** (stress marks and the
+  like are not counted the way the tool counts them); budget on that. `--jobs N` buys N at once; **the Creator plan allows 5 concurrent
   requests in all**, across every process, and a 429 `concurrent_limit_exceeded`
   is a busy service, never a spent allowance (the first run stopped itself on
   exactly that confusion). `--limit N` buys a pilot. A partial run keeps each
@@ -9013,9 +9018,17 @@ environment variable `ELEVENLABS_API_KEY`.
   all — `hasRealAudio` says no for a word whose pack has not landed, and a
   list built once must not depend on a download).
 - **Drive plays relaxed at 0.95** now that its clips are bought at 0.9.
-- Lesson drives' sentences from the pool have **no bought build-up pieces**
-  (about 33,600 characters for all of them); they are taught whole until a
-  month's allowance buys the pieces (`driveTexts` would have to include them).
+- **Sentences take turns among four native speakers** (he: "you can use more
+  voices other than matilda", then left the choice to judgement):
+  `SENTENCE_VOICES` in build_word_audio.mjs — Marina, Mariia, Stanislav, Oleg
+  on `eleven_multilingual_v2` (which takes no `language_code`). A sentence's
+  voice is fixed by a hash of its folded text (`sentenceVoice`), and a drive
+  piece takes its sentence's voice through `of` on `driveTexts`. Single words
+  and the English stay Matilda.
+- **`driveTexts` includes every lesson drive's pieces** (`courseDrivesOf`
+  builds the course from the payload alone), so a lesson's sentences are
+  built up from the end like a video's. A sentence a drive uses beyond those
+  (the Today mix) is taught whole when it has no pieces.
 
 ## 31. Verification
 

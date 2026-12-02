@@ -1238,7 +1238,9 @@ export function DriveEpisode({ route, navigation }) {
   const minutes = Math.max(1, Math.round(driveLength(script) / 60000));
   const playing = state === "playing";
   const heading = typeof id === "number" ? `Episode ${id} · ${list.title}`
+    : list.lesson ? `${list.title} · Lesson ${list.part}`
     : list.sentences && !list.film && list.parts > 1 ? `${list.title} · ${list.part}` : list.title;
+  const lessonWordCount = list.lesson ? list.groups.reduce((n, g) => n + g.items.length, 0) : 0;
   const empty = !script.length;
   const micState = !prefs.voice || voiceDown.current || rec.block ? "off" : rec.phase === "listening" ? "listening" : "on";
   const sleepLeft = sleep ? Math.max(1, Math.ceil((sleep - Date.now()) / 60000)) : null;
@@ -1257,6 +1259,9 @@ export function DriveEpisode({ route, navigation }) {
           </View>
           <Muted testID="drive-length">
             {now ? `${now.at + 1} of ${now.of}`
+              : list.lesson ? [`${lessonWordCount} ${lessonWordCount === 1 ? "word" : "words"}`,
+                  list.targets.length ? `${list.targets.length} ${list.targets.length === 1 ? "sentence" : "sentences"}` : "",
+                  `about ${minutes} min`].filter(Boolean).join(" · ")
               : list.sentences ? `${list.targets.length} ${list.targets.length === 1 ? "sentence" : "sentences"} · about ${minutes} min`
               : `${groups.length} ${groups.length === 1 ? "group" : "groups"} · about ${minutes} min`}
           </Muted>

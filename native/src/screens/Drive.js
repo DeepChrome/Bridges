@@ -48,19 +48,19 @@ import { useTheme, type as T, radius, look } from "../theme";
 import { Screen, Text, Muted, Btn, Sheet, SectionLabel, List,
          ToggleRow, Row, RowText, Thumb, Lift, Bubble, MicNote, OptionRow, SegmentTabs } from "../ui";
 import { useHeaderOptions } from "../headermenu";
-import { L, IX, SPEECH, STAGES, rankOf, videoLines, isLowPriority, routePosition, DRIVE_SKIP } from "../data";
+import { L, IX, SPEECH, STAGES, rankOf, videoLines, isLowPriority, routePosition, DRIVE_SKIP, lessonWords, lessonCount, lessonGroups } from "../data";
 import { Linked, useWords } from "../words";
 import { FILMS, partsOf } from "../films";
 import { troubleWords } from "../studycards";
-import { say, speakLine, stop, whenIdle, hasRealAudio, warmClips, cue, startCarrier, pauseCarrier,
+import { say, speakLine, stop, whenIdle, hasRealAudio, hasRecording, warmClips, cue, startCarrier, pauseCarrier,
          resumeCarrier, stopCarrier, waitMs } from "../audio";
 import { useRecognizer, LANG, LANG_EN } from "../speech";
 import { compare } from "@core/compare";
 import { sayPassed, closestTranscript } from "@core/speech";
 import { useRemote } from "../remote";
-import { driveScript, sentenceDrive, sentenceParts, digestible, DAILY, DRIVE_FRESH_DAYS, DRIVE_HEARD_KEPT, driveLength, drivePrefs, buildEpisodes, focusScript, focusTables,
+import { driveScript, sentenceDrive, digestible, DAILY, DRIVE_FRESH_DAYS, DRIVE_HEARD_KEPT, driveLength, drivePrefs, buildEpisodes, focusScript, focusTables,
          focusTableName, parseCommand, COMMANDS, FOCUS, COMMAND_WORDS, SLEEP_MINUTES,
-         DRIVE_OPTIONS, DRIVE_RATES, REVIEW_GROUPS, VIDEO_SENTENCES, FEEDBACK_TRIES } from "@core/drive";
+         DRIVE_OPTIONS, DRIVE_RATES, REVIEW_GROUPS, FEEDBACK_TRIES, makeCourseDrives } from "@core/drive";
 import { cardFor, familiarity } from "@core/scheduler";
 import { firstSense, fold, today } from "@core/util";
 
@@ -105,7 +105,7 @@ export function courseGroups() {
   STAGES.forEach((s, k) => {
     for (const u of [s.core].concat(s.branches)) {
       for (const [name, , ws] of (u.gr || [])) {
-        const idxs = ws.filter((i) => L[i] && hasRealAudio(wordOf(i)) && firstSense(L[i]));
+        const idxs = ws.filter((i) => L[i] && hasRecording(wordOf(i)) && firstSense(L[i]));
         if (idxs.length) COURSE.push({ name, chapter: k + 1, unit: u, idxs, items: idxs.map(itemOf) });
       }
     }
@@ -141,109 +141,38 @@ export function ownPlaylist(st, which) {
    really says, each built up to. A unit's goal video gives its lines, a few a
    drive, in the video's order; a film part its key lines. Ids are strings:
    `v:<unit>:<part>` and `f:<film>:<part>`. The same for every learner. */
-const wordsOfLine = (ru) => {
-  const out = [], seen = new Set();
-  for (const tok of String(ru).match(CYRILLIC) || []) {
-    const i = (IX[fold(tok)] || [])[0];
-    if (i === undefined || seen.has(i) || !L[i] || !firstSense(L[i])) continue;
-    seen.add(i);
-    out.push(itemOf(i));
-  }
-  return out;
-};
-const targetOf = (line) => ({ ru: line.ru, en: line.en, words: wordsOfLine(line.ru) });
+/* The course's drives, built once from the payload (core/drive.js
+   makeCourseDrives): the lines a drive may use, the lesson and video drives,
+   and the helpers the daily mix shares. The build tools build the same, so the
+   English they buy is the English these drives speak. */
+let DRIVES = null;
+const course = () => DRIVES || (DRIVES = makeCourseDrives({
+  stages: STAGES, speech: SPEECH, ix: IX, lemmas: L, skip: DRIVE_SKIP, lessonWords, lessonCount, has: hasRecording,
+}));
+const targetOf = (line) => course().targetOf(line);
+const rarity = (ru) => course().rarity(ru);
+const easier = (a, b) => course().easier(a, b);
+const nearCopy = (a, b) => course().nearCopy(a, b);
 // A speed id → the rate both languages play at; an old profile's unknown id is relaxed.
 const rateOf = (id) => DRIVE_RATES[id] || DRIVE_RATES.relaxed;
-/* How rare a line's rarest word is (the lemma index is the frequency order;
-   a word the course does not study counts as rarer than any it does). */
-const UNSTUDIED = 1e5;
-const rarity = (ru) => Math.max(0, ...(String(ru).match(CYRILLIC) || []).map((tok) => {
-  const i = (IX[fold(tok)] || [])[0];
-  return i === undefined ? UNSTUDIED : i;
-}));
-/* Not asked whether its recording is here: every video line, studied word and
-   piece is a bought clip, and one whose chapter pack has not been fetched yet
-   answers "no" today and "yes" tomorrow, while these lists are built once.
-   Opening a drive asks for its packs (warmClips). */
-/* **The lines a drive may build towards** (the owner, 2026-12-01: "focus a
-   little better on selecting common words… Useful phrases. Common words.
-   Digestible"): a video's line or a pool sentence that is one short thing one
-   person says (core/drive.js digestible) and is made only of words the course
-   studies, none rarer than COMMON_MAX. «А тут такос и начос» is a line its
-   video says and not one a learner needs. Each knows the chapter it belongs
-   to and how rare its rarest word is. Built once. */
-export const COMMON_MAX = 2500;
-let LINES = null;
-export function driveLines() {
-  if (LINES) return LINES;
-  LINES = [];
-  const seen = new Set();
-  const add = (ru, en, video, chapter, unit, t) => {
-    if (!ru || !en || seen.has(fold(ru)) || DRIVE_SKIP.has(fold(ru)) || !digestible(ru)) return;
-    const rare = rarity(ru);
-    if (rare > COMMON_MAX) return;
-    seen.add(fold(ru));
-    const idxs = [...new Set((String(ru).match(CYRILLIC) || []).map((tok) => (IX[fold(tok)] || [])[0]).filter((i) => i !== undefined))];
-    LINES.push({ ru, en, video, chapter, unit, t: t || 0, rare, idxs });
-  };
-  STAGES.forEach((s, k) => {
-    for (const u of [s.core].concat(s.branches)) {
-      for (const l of videoLines(u)) add(l.ru, l.en, true, k + 1, u.id, l.t);
-    }
-  });
-  STAGES.forEach((s, k) => {
-    for (const u of [s.core].concat(s.branches)) {
-      for (const r of (SPEECH.speak[u.id] || []).concat(SPEECH.listen[u.id] || [])) {
-        const row = SPEECH.rows[r];
-        if (row) add(row[0], row[1], false, k + 1, u.id, 0);
-      }
-    }
-  });
-  return LINES;
-}
-// Commonest words first, then the shorter line.
-const easier = (a, b) => (a.rare - b.rare) || (a.ru.length - b.ru.length);
-/* A few lines that are not the same line again: a pool holds «Я читаю книгу»
-   six ways, and four of them is not a drive. One line for each rarest word
-   (`rare` is that word's lemma), and none a word apart from one chosen. */
-const wordsIn = (ru) => new Set((String(ru).match(CYRILLIC) || []).map((w) => fold(w)));
-const nearCopy = (a, b) => {
-  const x = wordsIn(a), y = wordsIn(b);
-  let shared = 0; for (const w of x) if (y.has(w)) shared++;
-  return shared >= Math.max(x.size, y.size) - 1;
-};
-function varied(lines, n, chosen = []) {
-  const out = [];
-  for (const l of lines) {
-    if (out.length >= n) break;
-    const all = chosen.concat(out);
-    // Two lines a rarest word at most: a unit's own word may lead more than one.
-    if (all.filter((c) => c.rare === l.rare).length >= 2 || all.some((c) => nearCopy(c.ru, l.ru))) continue;
-    out.push(l);
+export const driveLines = () => course().lines;
+
+/* The segments a drive plays: a lesson's words then its sentences; anything
+   else as it always was. One place, so the list's minutes and the player agree. */
+export function scriptOf(list, groups, prefs) {
+  if (!list) return [];
+  if (list.lesson) {
+    return driveScript(list.groups, { ...prefs, sentences: false })
+      .concat(list.targets.length ? sentenceDrive(list.targets, { ...prefs, has: hasRealAudio }) : []);
   }
-  return out;
+  // A pool sentence's pieces may not be recorded: a piece without a clip is left out.
+  return list.sentences ? sentenceDrive(list.targets, { ...prefs, has: hasRealAudio }) : driveScript(groups, prefs);
 }
 
 let SENTENCE_EPISODES = null;
 export function sentenceEpisodes() {
   if (SENTENCE_EPISODES) return SENTENCE_EPISODES;
-  const out = [];
-  const all = driveLines();
-  STAGES.forEach((s, k) => {
-    for (const u of [s.core].concat(s.branches)) {
-      /* The video's own lines first, in its order; a unit whose video says
-         too few good ones is made up from its pool, easiest first. */
-      const mine = all.filter((l) => l.unit === u.id);
-      const video = varied(mine.filter((l) => l.video).sort(easier), VIDEO_SENTENCES);
-      const pool = varied(mine.filter((l) => !l.video).sort(easier), Math.max(0, VIDEO_SENTENCES - video.length), video);
-      const lines = video.sort((a, b) => a.t - b.t).concat(pool);
-      const parts = sentenceParts(lines);
-      parts.forEach((ls, p) => out.push({
-        id: `v:${u.id}:${p + 1}`, sentences: true, chapter: k + 1, title: u.name, video: u.v ? u.v.title : "",
-        videoId: u.v ? u.v.id : null, part: p + 1, parts: parts.length, targets: ls.map(targetOf),
-      }));
-    }
-  });
+  const out = course().episodes.slice();
   for (const fid in FILMS) {
     for (const p of partsOf(FILMS[fid])) {
       const lines = (p.moments || []).filter((m) => m.ru && m.en);
@@ -395,16 +324,18 @@ export function trimmed(st, list, skipMastered) {
   const seen = st.seen || {};
   const gone = (key) => !!key && (isLowPriority(st, key)
     || (skipMastered && !!seen[key] && (familiarity(cardFor(seen[key]), rankOf(key)) || 0) >= WELL_LEARNED));
+  const out = { ...list };
   if (list.targets) {
-    const targets = list.targets.filter((s) => !gone(s.ru))
+    out.targets = list.targets.filter((s) => !gone(s.ru))
       .map((s) => ({ ...s, words: s.words.filter((w) => w.want || !gone(w.b)) }));
-    return { ...list, targets };
+    // A lesson drive has its words as well; anything else with targets is sentences alone.
+    if (!list.lesson) return out;
   }
-  const groups = (list.groups || []).map((g) => {
+  out.groups = (list.groups || []).map((g) => {
     const items = g.items.filter((it) => !gone(it.b));
     return { ...g, items, idxs: (g.idxs || []).filter((i) => L[i] && !gone(L[i].b)) };
   }).filter((g) => g.items.length);
-  return { ...list, groups };
+  return out;
 }
 
 const withSentences = (groups) =>
@@ -483,7 +414,7 @@ export function DriveList({ navigation, route }) {
   const [tab, setTab] = useState(at.tab === "words" ? "words" : "sentences");
   const sents = useMemo(() => sentenceEpisodes(), []);
   const sentMinutes = useMemo(
-    () => Object.fromEntries(sents.map((e) => [e.id, Math.max(1, Math.round(driveLength(sentenceDrive(e.targets, prefs)) / 60000))])),
+    () => Object.fromEntries(sents.map((e) => [e.id, Math.max(1, Math.round(driveLength(scriptOf(e, [], prefs)) / 60000))])),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [sents, prefsKey]);
   // Worked out after the list has drawn: it scans every sentence once.
@@ -532,10 +463,16 @@ export function DriveList({ navigation, route }) {
     );
   };
   const Chevron = () => <Muted style={{ fontSize: 20 }}>›</Muted>;
+  /* A unit's lessons, then its video: "Lesson 2" over its groups' names, and
+     the video's own lines last. */
+  const rowTitle = (e) => (e.lesson ? `Lesson ${e.part}` : e.parts > 1 ? `The video · ${e.part}` : "The video");
+  const rowSub = (e) => (e.lesson
+    ? [e.name, plural(e.words, "word"), e.targets.length ? plural(e.targets.length, "sentence") : "", `${sentMinutes[e.id]} min`].filter(Boolean).join(" · ")
+    : `${plural(e.targets.length, "sentence")} · ${sentMinutes[e.id]} min`);
   const sentRow = (e, title) => (
     <Row key={e.id} testID={`drive-sentences-${e.id}`} onPress={() => open(e.id)}>
       <Thumb n={e.part} done={!!done[e.id]} tone={e.id === sentNext ? "brand" : undefined} />
-      <RowText title={title} sub={`${plural(e.targets.length, "sentence")} · ${sentMinutes[e.id]} min`} />
+      <RowText title={title} sub={rowSub(e)} />
     </Row>
   );
   const tabs = <SegmentTabs testID="drive-tabs" value={tab} onPick={setTab}
@@ -563,7 +500,7 @@ export function DriveList({ navigation, route }) {
         {units.map((name, k) => (
           <View key={name} testID={`drive-unit-${k}`}>
             <SectionLabel gap={k > 0}>{name}</SectionLabel>
-            <List>{mine.filter((e) => e.title === name).map((e) => sentRow(e, `Part ${e.part}`))}</List>
+            <List>{mine.filter((e) => e.title === name).map((e) => sentRow(e, rowTitle(e)))}</List>
           </View>
         ))}
         {options}
@@ -615,7 +552,7 @@ export function DriveList({ navigation, route }) {
           {nextUp ? (
             <Row testID="drive-resume" onPress={() => open(nextUp.id)}>
               <Thumb id="drive" tone="info" />
-              <RowText title="Continue the course" sub={nextUp.film ? nextUp.video : `${nextUp.title}${nextUp.parts > 1 ? ` · ${nextUp.part}` : ""}`} />
+              <RowText title="Continue the course" sub={nextUp.film ? nextUp.video : `${nextUp.title} · ${rowTitle(nextUp)}`} />
             </Row>
           ) : null}
         </List></View>
@@ -763,10 +700,9 @@ export function DriveEpisode({ route, navigation }) {
     return base ? trimmed(st, base, prefs.mastered) : null;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, id, round, prefs.mastered]);
-  const groups = useMemo(() => (list && list.groups ? withSentences(list.groups) : []), [list]);
-  const script = useMemo(() => (list && list.sentences
-    // A pool sentence's pieces may not be recorded: a piece without a clip is left out.
-    ? sentenceDrive(list.targets, { ...prefs, has: hasRealAudio }) : driveScript(groups, prefs)),
+  // A lesson drive's groups carry no sentences of their own: its sentences are built up after.
+  const groups = useMemo(() => (!list || !list.groups ? [] : list.lesson ? list.groups : withSentences(list.groups)), [list]);
+  const script = useMemo(() => scriptOf(list, groups, prefs),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [list, groups, JSON.stringify(prefs)]);
   // The packs this drive's recordings are in, asked for as it opens.

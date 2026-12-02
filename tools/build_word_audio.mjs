@@ -49,6 +49,14 @@ const MANIFEST = join(OUT, "manifest.json");
 
 const API = "https://texttospeech.googleapis.com/v1";
 const LANG = "ru-RU";
+/* **ElevenLabs since 2026-12-02** (the owner, comparing Chirp3-HD, OpenAI and
+   ElevenLabs by ear: "ElevenLabs is significantly better across the board").
+   Matilda on eleven_v3, the voice of the demo he approved for drive mode, the
+   flashcards and the stories. A new purchase is hers; a clip bought earlier
+   keeps its Chirp3 voice until it is re-voiced (`--revoice`), so the switch
+   costs only what is asked for. `VOICE_PROVIDER=google` buys as before. */
+export const PROVIDER = process.env.VOICE_PROVIDER === "google" ? "google" : "eleven";
+export const EL = { voice: "XrExE9yKIg1WjnnlVkGX", model: "eleven_v3", speed: 0.9 };
 /* One voice for the lot. A word list read by four different people is a word
    list that sounds like four different apps; the scenarios vary voices because
    a conversation needs to, and a vocabulary card does not. */
@@ -56,7 +64,7 @@ const VOICE = "ru-RU-Chirp3-HD-Aoede";
 /* The same rate the scenarios are bought at, so a word does not change pace
    when it turns up inside one. */
 const RATE = 0.94;
-const RATE_PER_M_CHARS = 30;
+const RATE_PER_M_CHARS = process.env.VOICE_PROVIDER === "google" ? 30 : 220;   // ElevenLabs Creator: $22 a 100,000
 
 /* A word clip shorter than this is not the word (2026-09-21). The owner heard
    «ты» on the chapter 1 test and called it a glitch, and it was: 216 ms — nine
@@ -123,9 +131,10 @@ const flag = (n) => process.argv.includes(n);
 const DRY = flag("--dry-run");
 
 export const apiKey = () => {
-  const k = process.env.GOOGLE_TTS_API_KEY;
+  const name = PROVIDER === "eleven" ? "ELEVENLABS_API_KEY" : "GOOGLE_TTS_API_KEY";
+  const k = process.env[name];
   if (!k) {
-    console.error("GOOGLE_TTS_API_KEY is not set. It belongs in the environment,"
+    console.error(`${name} is not set. It belongs in the environment,`
                   + " never in the repo (rule 20.11).");
     process.exit(2);
   }
@@ -135,12 +144,42 @@ export const apiKey = () => {
 /* Keyed on everything that changes the sound, exactly as the scenario clips
    are: re-recording at a different rate or in a different voice writes a new
    file and leaves the old one alone. */
-export const clipId = (text) =>
-  createHash("sha1").update(`google|${VOICE}|${RATE}|${text}`).digest("hex").slice(0, 16);
+export const clipId = (text) => createHash("sha1").update(PROVIDER === "eleven"
+  ? `eleven|${EL.voice}|${EL.model}|${EL.speed}|${text}`
+  : `google|${VOICE}|${RATE}|${text}`).digest("hex").slice(0, 16);
 
 export { VOICE, RATE, RATE_PER_M_CHARS };
 
 async function synth(text, key) {
+  if (PROVIDER === "eleven") return synthEleven(text, key);
+  return synthGoogle(text, key);
+}
+
+/* A 429 or a 5xx is the service busy and is asked again; anything else
+   (a spent allowance, a bad key) is not going to improve by asking. */
+async function synthEleven(text, key) {
+  for (let attempt = 1; ; attempt++) {
+    const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${EL.voice}?output_format=mp3_44100_128`, {
+      method: "POST",
+      headers: { "xi-api-key": key, "content-type": "application/json" },
+      body: JSON.stringify({ text, model_id: EL.model, language_code: "ru",
+                             voice_settings: { stability: 0.5, similarity_boost: 0.75, speed: EL.speed } }),
+    });
+    /* An empty reply is not a clip: eleven_v3 answered «Музыка.» with 0 bytes,
+       and a file of nothing written to disk broke every later run's
+       measuring. It is a failure, and the word keeps the clip it had. */
+    if (res.ok) {
+      const buf = Buffer.from(await res.arrayBuffer());
+      if (buf.length < 512) throw new Error(`an empty reply (${buf.length} bytes)`);
+      return buf;
+    }
+    const why = `${res.status} ${(await res.text()).slice(0, 200)}`;
+    if ((res.status === 429 || res.status >= 500) && attempt < 4) { await new Promise((r) => setTimeout(r, 3000 * attempt)); continue; }
+    throw new Error(why);
+  }
+}
+
+async function synthGoogle(text, key) {
   const res = await fetch(`${API}/text:synthesize?key=${key}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -316,7 +355,7 @@ export function examplesToBuy(payload) {
     if (seen.has(key)) return;
     seen.add(key);
     const { said, fixed } = forVoice(bare(ru));
-    out.push({ key, text: said, fixed });
+    out.push({ key, text: said, fixed, from: "example" });
   };
   for (const i of taught) {
     const w = payload.lemmas[i];
@@ -346,10 +385,14 @@ export function sentencesToBuy(payload, audio, replace = SENTENCE_REPLACE) {
     .concat(TOPICS.flatMap((t) => t.sections.flatMap((s) => (s.contrast || []).flatMap((c) => c.lines.map((l) => [l[0]])))))
     // …and the case modules' cards (core/cases.js), the same kind of example.
     .concat(CASES.flatMap((c) => c.uses.flatMap((u) => u.examples.map((e) => [e[0]]))))
+    .map((c) => [c[0], "card"])
     // …and what a sentence drive builds its sentences through (core/drive.js,
     // 2026-11-30): each video line's pieces, a film's key lines and theirs.
-    .concat(driveTexts(payload).map((x) => [x.ru]));
-  for (const row of ((payload.speech && payload.speech.rows) || []).concat(cards)) {
+    .concat(driveTexts(payload).map((x) => [x.ru, "drive"]));
+  // `from` says where a sentence is played, so a re-voicing can be asked of
+  // one kind at a time: the pools (sentence cards, Hear, Say), the cards, a drive.
+  const rows = ((payload.speech && payload.speech.rows) || []).map((r) => [r[0], "pool"]).concat(cards);
+  for (const row of rows) {
     const key = fold(row[0]);
     if (seen.has(key)) continue;
     seen.add(key);
@@ -360,7 +403,7 @@ export function sentencesToBuy(payload, audio, replace = SENTENCE_REPLACE) {
     // pause between them; the key stays the card's own text, which is what
     // the app looks the clip up by.
     const { said, fixed } = forVoice(bare(row[0]).replace(/\s*→\s*/g, ", "));
-    out.push({ key, text: said, fixed, was: file ? src[file] : null });
+    out.push({ key, text: said, fixed, was: file ? src[file] : null, from: row[1] });
   }
   return out;
 }
@@ -414,7 +457,7 @@ async function main() {
   let prior = { files: {}, ms: {} };
   if (existsSync(MANIFEST)) prior = { files: {}, ms: {}, ...JSON.parse(readFileSync(MANIFEST, "utf8")) };
   const want = missing.map((m) => ({ key: m.bare, text: m.bare, gloss: m.gloss, was: m.was, word: true, accented: m.accented }))
-    .concat(sentences.map((s) => ({ key: s.key, text: s.text, gloss: "", was: s.was, word: false, fixed: s.fixed })))
+    .concat(sentences.map((s) => ({ key: s.key, text: s.text, gloss: "", was: s.was, word: false, fixed: s.fixed, from: s.from })))
     .map((m) => {
       const kept = prior.files[m.key];
       // A sentence whose text forVoice changed is held to the new text's clip.
@@ -430,6 +473,17 @@ async function main() {
     measured++;
   }
   const blip = (m) => m.word && have.has(m.id) && ms[m.id] < MIN_WORD_MS;
+  /* `--revoice words,pool,card,example,drive`: what is in those kinds and was
+     bought in another voice is bought again in this one (2026-12-02, the move
+     to ElevenLabs, a kind at a time as the month's allowance allows). A word
+     is bought as its statement («Книга.»), the ladder's first rung. */
+  const revoice = new Set(flag("--revoice") ? String(process.argv[process.argv.indexOf("--revoice") + 1] || "").split(",") : []);
+  if (revoice.size) for (const m of want) {
+    if (!revoice.has(m.word ? "words" : m.from)) continue;
+    const mine = m.word ? [statedId(m.text), clipId(m.text), clipId(rendering(m.text, "cap")), clipId(rendering(m.text, "dots"))]
+                        : [clipId(m.text)];
+    if (!mine.includes(m.id)) m.id = mine[0];
+  }
   /* `--restate`: every word clip bought before words were said as statements
      is bought again, as one ("Вкусный."), and the old file goes. */
   const old = new Map();
@@ -460,7 +514,9 @@ async function main() {
   /* A word the engine would not say last time is not bought again on every
      run; `--retry-skipped` asks once more. */
   const skipped = new Set(flag("--retry-skipped") ? [] : (prior.skipped || []));
-  const todo = want.filter((m) => !skipped.has(m.key) && (!have.has(m.id) || blip(m)));
+  // `--limit N`: a pilot of the first N, to hear a new voice before buying the lot.
+  const limit = flag("--limit") ? Number(process.argv[process.argv.indexOf("--limit") + 1]) : Infinity;
+  const todo = want.filter((m) => !skipped.has(m.key) && (!have.has(m.id) || blip(m))).slice(0, limit);
   const chars = todo.reduce((n, m) => n + m.text.length, 0);
 
   const none = missing.filter((m) => !m.was).length;
@@ -480,8 +536,14 @@ async function main() {
   if (!todo.length) { console.log("nothing to buy"); }
 
   const key = todo.length ? apiKey() : null;
-  let bought = 0, failed = 0, retried = 0, still = 0;
-  for (const m of todo) {
+  let bought = 0, failed = 0, retried = 0, still = 0, spent = false;
+  /* ElevenLabs answers one request in a couple of seconds and a plan allows
+     several at once, so `--jobs N` buys N at a time (default 1, Google's
+     pace). A spent allowance stops the lot: asking again only fails again. */
+  const jobs = flag("--jobs") ? Math.max(1, Number(process.argv[process.argv.indexOf("--jobs") + 1]) || 1) : 1;
+  const queue = todo.slice();
+  const worker = async () => { for (let m; !spent && (m = queue.shift());) await one(m); };
+  const one = async (m) => {
     try {
       const got = await buyOne(m.text, { word: m.word, dir: OUT, key, ladder: m.ladder,
                                           had: have.has(m.id) ? { id: m.id, ms: ms[m.id] } : null });
@@ -504,11 +566,15 @@ async function main() {
         console.log(`   !! ${m.text}: ${got.ms} ms after ${RETRIES.length} tries — left to the collection's recording`);
       }
       bought++;
+      if (bought % 250 === 0) console.log(`   ${bought} of ${todo.length}`);
     } catch (e) {
       failed++;
       console.log(`   !! ${m.text}: ${e.message}`);
+      if (/quota_exceeded|payment_required|^40[12] /i.test(e.message)) spent = true;   // not a busy service (concurrent_limit_exceeded)
     }
-  }
+  };
+  await Promise.all(Array.from({ length: jobs }, worker));
+  if (spent) console.log("   !! stopped: the allowance or the key refused; what was bought is kept");
 
   /* The manifest maps the utterance to its file — words by bare form, which
      build_word_assets folds, sentences already folded — the key the app
@@ -518,12 +584,16 @@ async function main() {
   const onDisk = new Set(readdirSync(OUT).filter((f) => f.endsWith(".mp3")).map((f) => f.slice(0, -4)));
   const files = {}, lengths = {};
   for (const m of want) {
-    if (!m.id || !onDisk.has(m.id)) continue;
-    files[m.key] = m.id;
-    if (ms[m.id] !== undefined) lengths[m.id] = ms[m.id];
+    /* Not bought this run (a pilot, a failure, the allowance run out): the
+       clip it had stays, so a partial re-voicing never leaves a word silent. */
+    const id = m.id && onDisk.has(m.id) ? m.id : prior.files[m.key] && onDisk.has(prior.files[m.key]) ? prior.files[m.key] : null;
+    if (!id) continue;
+    files[m.key] = id;
+    if (ms[id] !== undefined) lengths[id] = ms[id];
   }
   writeFileSync(MANIFEST, JSON.stringify({
-    source: "Google Cloud Text-to-Speech", voice: VOICE, rate: RATE,
+    source: "Google Cloud Text-to-Speech (Chirp3-HD) until 2026-12-02; ElevenLabs since, for what is bought or re-voiced",
+    voice: PROVIDER === "eleven" ? `${EL.voice} ${EL.model} speed ${EL.speed}` : VOICE, rate: RATE,
     note: "Bought for the curriculum words the collection has no recording for (ROADMAP 13.32), "
         + "for those it has only from Core 5000 or Google TTS, and for the speaking and "
         + "listening pools' sentences other than the human recordings (2026-09-19). "

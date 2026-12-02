@@ -8,7 +8,7 @@
 import { createAudioPlayer, setAudioModeAsync } from "expo-audio";
 import * as Speech from "expo-speech";
 import { bare, fold } from "@core/util";
-import { wordClip, PACKS } from "./wordaudio";
+import { wordClip, enClip, PACKS, WORD_CLIPS } from "./wordaudio";
 import { packedClip } from "./packs";
 
 /* The table forms' recordings, for anything `say` is handed (2026-10-04). A
@@ -530,6 +530,22 @@ export function speakLine(text, opts = {}) {
      screen: spoken there, it also belonged there, so leaving did not stop it
      (the review, 2026-10-01). Not this screen's any more, it is not said. */
   if (opts.asked && here() !== opts.asked) return Promise.resolve(false);
+  /* **English that was bought plays as bought** (2026-12-02): drive mode's
+     prompts are recorded in one voice (tools/build_en_audio.mjs, Matilda), the
+     owner having called the phone's English "really robotic, like typical
+     Google Translate". It plays through `say`'s player, so it is stopped,
+     superseded and owned by its screen exactly as a Russian clip is; English
+     with no clip is still the phone's. Resolves when it has been heard. */
+  if (en && !opts.noClip) {
+    const clip = enClip(text);
+    if (clip) {
+      return (async () => {
+        const ok = await say(text, { clip, en: true, repeat: false, rate: opts.rate || prefs.rate });
+        await whenIdle();
+        return ok !== false;
+      })();
+    }
+  }
   return new Promise((resolve) => {
     let done = false;
     silenceRecording();
@@ -702,14 +718,15 @@ export async function say(text, opts = {}) {
      a Russian voice, "to think" comes out as «то» (a tester, 2026-10-09:
      *"Just says to rather than to think or the Russian word"*). English that
      should be heard goes through `speakLine(text, { lang: "en" })`. */
-  if (!CYRILLIC.test(String(text || ""))) return false;
+  // `en`: an English clip handed in by `speakLine` — the one way English reaches here.
+  if (!opts.en && !CYRILLIC.test(String(text || ""))) return false;
   /* «стол → столы»: a rule's example is two forms with an arrow between, and
      the phone's voice read the arrow out (the owner, 2026-10-02: "it
      pronounces the arrow as well… It should say the first part… pause… say
      the second part"). Each side is said in turn, a beat apart, each through
      the ordinary path so a form with a recording gets it. Any later `say`
      (or leaving the screen) cancels the rest. */
-  if (!opts.part) {
+  if (!opts.part && !opts.en) {
     const mine = ++sayRun;
     const parts = String(text || "").split(/\s*(?:→|->|⟶)\s*/).filter((s) => s.trim());
     // A pair bought whole (build_word_audio.mjs reads the arrow as a comma)
@@ -769,6 +786,8 @@ export async function say(text, opts = {}) {
   if (seq !== trackSeq || here() !== asked) return false;
   const fallback = () => {
     if (seq !== trackSeq) return;       // superseded: the fallback would overlap
+    // An English clip that will not play is read by the English voice, never the Russian.
+    if (opts.en) { speakLine(text, { lang: "en", noClip: true, rate: opts.rate }); return; }
     if (!speakTTS(text, { ...opts, rate })) failed(text);
   };
   try {
@@ -958,6 +977,11 @@ export function rearmAudio() {
  * kind, bought from the same voices as the scenarios, so they count. Nothing
  * anywhere claims a human said them. */
 export const hasRealAudio = (text) => !!(wordClip(fold(text)) || formClip(text));
+/* Whether a word has a bought recording at all, downloaded or not. Anything
+   built once and kept (a drive's lesson list) asks this: `hasRealAudio` says
+   "no" for a word whose chapter pack has not landed yet, so a list built
+   before the download left those words out for the rest of the session. */
+export const hasRecording = (text) => !!WORD_CLIPS[fold(text)];
 
 /* ------------------------------------------------------------------- cues */
 

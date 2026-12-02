@@ -4,6 +4,11 @@
    seconds, and on drive mode's play key and Previous/Next. The bridge is a
    mock (jest.setup `__remote`): whether Android delivers the key is the
    phone's to prove, this is where it goes once it has. */
+/* The drive's English is bought clips now (enclips.test.js holds that); this
+   file checks what is said and in what order, which it reads off the phone's
+   voice, so the English here is the phone's. */
+jest.mock("../src/wordaudio", () => ({ ...jest.requireActual("../src/wordaudio"), EN_CLIPS: {}, enClip: () => null }));
+
 import React from "react";
 import { render, screen, fireEvent, act, waitFor } from "@testing-library/react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";

@@ -8937,8 +8937,9 @@ From the portal (reports of 2026-11-29 and 30):
   may use (1,994, $0.65) into `data/curated/drive_lines.json`; the 593 passed
   over ship as `driveSkip` and stay everywhere else in the app. Re-run it after
   the pools change. **And drive speaks slower by default**: `DRIVE_RATES`
-  (relaxed 0.88, the default; normal; slower) apply to the Russian clips and
-  the English alike, through `say`'s new numeric `rate`.
+  (relaxed, the default; normal; slower) apply to the Russian clips and the
+  English alike, through `say`'s new numeric `rate` (relaxed 0.95 since the
+  ElevenLabs clips, §30dp).
 - **Paper's free plan has a weekly limit on what an agent may do**, and the
   redraw hit it part-way: the old artboards were deleted first and only the
   quiz was drawn again. Draw new artboards before deleting old ones, and do
@@ -8970,6 +8971,51 @@ From the portal (reports of 2026-11-29 and 30):
   words) and the Immerse filter row (his three drop-downs, §30bb).
 - **The owner's monitor wakes when a window opens.** At night: no installers,
   no `open_file`, the emulator with `-no-window`, builds hidden.
+
+## 30dp. ElevenLabs, and drives that follow the lessons (2026-12-02)
+
+The owner compared Chirp3-HD, OpenAI and ElevenLabs by ear (the comparison
+pages are artifacts; the generator scripts were scratch) and chose
+**ElevenLabs, "significantly better across the board"**: Matilda
+(`XrExE9yKIg1WjnnlVkGX`) on `eleven_v3` for Russian at speed 0.9, the same voice
+on `eleven_multilingual_v2` for English. He is on the Creator plan (about
+130,000 characters a month, renewing on the 2nd); the key is the user
+environment variable `ELEVENLABS_API_KEY`.
+
+- **The purchase tools buy from ElevenLabs by default** (`PROVIDER` in
+  build_word_audio.mjs; `VOICE_PROVIDER=google` buys as before). A clip bought
+  earlier keeps its Chirp3 voice: `--revoice words,pool,card,example,drive`
+  re-buys a kind at a time, as the month's allowance allows. Done this month:
+  every studied word and every pool sentence (the flashcards, Hear, Say).
+  Still Chirp3: table forms, card-back examples, grammar examples, drive
+  pieces. `--jobs N` buys N at once; **the Creator plan allows 5 concurrent
+  requests in all**, across every process, and a 429 `concurrent_limit_exceeded`
+  is a busy service, never a spent allowance (the first run stopped itself on
+  exactly that confusion). `--limit N` buys a pilot. A partial run keeps each
+  unbought key's old clip in the manifest.
+- **The English drive mode speaks is bought** (tools/build_en_audio.mjs →
+  data/en_audio/), exactly the texts the course's drives say: word meanings,
+  group names, sentence translations, film lines. `build_word_assets.mjs`
+  ships them as `EN_CLIPS` in wordaudio.js, packed by the chapter first heard;
+  `speakLine(text, { lang: "en" })` plays a clip where one exists (through
+  `say`'s player, `en: true`) and the phone's voice otherwise. The Today mix
+  draws on lines outside the course drives, and those stay the phone's.
+- **Lesson drives** (`makeCourseDrives` in core/drive.js, the owner: *"more
+  useful prompts that are consistent with lesson plans and with videos"*):
+  every lesson is a drive, its words in their groups then three sentences
+  that use them, built up from the end; a unit's video closes it with the
+  video's own lines. A lesson's sentence uses one of its words and only words
+  taught by then (never a sibling side quest's), ranks by how many of the
+  lesson's content words it uses, and **no sentence is driven twice in the
+  course**. It lives in core because the app plays the drives and the English
+  tool buys what they say, and both must choose the same sentences; the tool
+  passes the word manifest as `has`, the app `hasRecording` (in the table at
+  all — `hasRealAudio` says no for a word whose pack has not landed, and a
+  list built once must not depend on a download).
+- **Drive plays relaxed at 0.95** now that its clips are bought at 0.9.
+- Lesson drives' sentences from the pool have **no bought build-up pieces**
+  (about 33,600 characters for all of them); they are taught whole until a
+  month's allowance buys the pieces (`driveTexts` would have to include them).
 
 ## 31. Verification
 

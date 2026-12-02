@@ -1,3 +1,4 @@
+import { fold, firstSense } from "./util.js";
 /* Drive mode (the owner, 2026-10-15: *"a drive mode feature where it plays
  * audio russian lessons… Perhaps learn russian podcast or something?"*): a
  * hands-free audio lesson, built the way Pimsleur builds one, because that is
@@ -52,7 +53,10 @@ export const DRIVE_OPTIONS = {
    default (the owner, 2026-12-02: "it speaks a little too fast in drive
    mode"): a car is not a desk, and a learner repeating aloud wants the line a
    little slower than the flashcards play it. */
-export const DRIVE_RATES = { relaxed: 0.88, normal: 1.0, slower: 0.78 };
+/* 0.95 since the same day's ElevenLabs clips, which are bought at 0.9 speed
+   already: the demo the owner approved was that, and 0.88 on top of it
+   dragged. */
+export const DRIVE_RATES = { relaxed: 0.95, normal: 1.0, slower: 0.8 };
 export const DRIVE_DEFAULTS = { direction: "say", pause: "normal", speed: "relaxed", repeat: "light",
                                 twice: true, sentences: true, names: true, next: true, voice: true,
                                 // Feedback: the pause waits for the answer and checks it (below).
@@ -548,3 +552,168 @@ export function episodeTitle(groups) {
    sleep button… set a number of minutes for it to keep playing before the
    exercise ends"*). */
 export const SLEEP_MINUTES = [10, 20, 30, 45, 60];
+
+/* ------------------------------------------------------------ the course
+
+   **The course's drives**, shared by the app and the build tools (2026-12-02):
+   the app plays them and tools/build_en_audio.mjs buys the English they speak,
+   so both must choose the same sentences. Everything is read off the payload:
+   `stages` (the route, each { core, branches }), `speech` (the pools), `ix`
+   (folded form → lemma indices), `lemmas`, `skip` (folded sentences passed
+   over, tools/review_drive_lines.mjs), `lessonWords(u, i)`, `lessonCount(u)`,
+   and `has(ru)`, whether a word has a recording (the tools pass their manifest).
+
+   **The lines a drive may build towards** (the owner, 2026-12-01: "Useful
+   phrases. Common words. Digestible"): a video's line or a pool sentence that
+   is one short thing one person says (`digestible`) and made only of words the
+   course studies, none rarer than COMMON_MAX.
+
+   **Lesson drives** (the owner, 2026-12-02: "more useful prompts that are
+   consistent with lesson plans and with videos"): every lesson is a drive — its
+   own words, in their groups, then LESSON_SENTENCES sentences that use them —
+   and a unit's video closes it with the video's own lines. A lesson's sentence
+   uses one of its words and only words a learner there has been taught (the
+   spine and required quests so far, earlier chapters' quests, this unit up to
+   this lesson, never a sibling side quest) or one of the KNOWN_FREE commonest.
+   It ranks by how many of the lesson's content words it uses (one that only
+   shares «это» teaches nothing), then a video's line, then the easier; and no
+   sentence is driven twice in the course. */
+export const COMMON_MAX = 2500;
+export const LESSON_SENTENCES = 3;
+export const KNOWN_FREE = 150;
+const UNSTUDIED = 1e5;
+const LINE_TOKEN = /[А-Яа-яЁё́-]+/g;
+
+export function makeCourseDrives({ stages, speech, ix, lemmas, skip = new Set(), lessonWords, lessonCount, has = () => true }) {
+  const rows = (speech && speech.rows) || [];
+  const units = (s) => [s.core].concat(s.branches);
+  const lemmaOf = (tok) => (ix[fold(tok)] || [])[0];
+  const wordOf = (i) => (lemmas[i] ? lemmas[i].w || lemmas[i].b : "");
+  const itemOf = (i) => ({ ru: wordOf(i), en: firstSense(lemmas[i]), kind: "word", b: lemmas[i].b, i, rank: i });
+  const rarity = (ru) => Math.max(0, ...(String(ru).match(LINE_TOKEN) || []).map((tok) => {
+    const i = lemmaOf(tok);
+    return i === undefined ? UNSTUDIED : i;
+  }));
+  const wordsOfLine = (ru) => {
+    const out = [], seen = new Set();
+    for (const tok of String(ru).match(LINE_TOKEN) || []) {
+      const i = lemmaOf(tok);
+      if (i === undefined || seen.has(i) || !lemmas[i] || !firstSense(lemmas[i])) continue;
+      seen.add(i);
+      out.push(itemOf(i));
+    }
+    return out;
+  };
+  const targetOf = (line) => ({ ru: line.ru, en: line.en, words: wordsOfLine(line.ru) });
+
+  const lines = [];
+  const seen = new Set();
+  const add = (ru, en, video, chapter, unit, t) => {
+    if (!ru || !en || seen.has(fold(ru)) || skip.has(fold(ru)) || !digestible(ru)) return;
+    const rare = rarity(ru);
+    if (rare > COMMON_MAX) return;
+    seen.add(fold(ru));
+    const idxs = [...new Set((String(ru).match(LINE_TOKEN) || []).map(lemmaOf).filter((i) => i !== undefined))];
+    lines.push({ ru, en, video, chapter, unit, t: t || 0, rare, idxs });
+  };
+  stages.forEach((s, k) => units(s).forEach((u) => {
+    for (const [r, t] of (u && u.v && u.v.lines) || []) if (rows[r]) add(rows[r][0], rows[r][1], true, k + 1, u.id, t);
+  }));
+  stages.forEach((s, k) => units(s).forEach((u) => {
+    for (const r of ((speech && speech.speak && speech.speak[u.id]) || []).concat((speech && speech.listen && speech.listen[u.id]) || [])) {
+      if (rows[r]) add(rows[r][0], rows[r][1], false, k + 1, u.id, 0);
+    }
+  }));
+
+  // Commonest words first, then the shorter line.
+  const easier = (a, b) => (a.rare - b.rare) || (a.ru.length - b.ru.length);
+  /* A few lines that are not the same line again: one line for each rarest
+     word (two at most), none a word apart from one chosen, and none the same
+     lemmas in other forms («Ты идёшь или нет?» beside «Вы идёте или нет?»). */
+  const wordsIn = (ru) => new Set((String(ru).match(LINE_TOKEN) || []).map((w) => fold(w)));
+  const nearCopy = (a, b) => {
+    const x = wordsIn(a), y = wordsIn(b);
+    let shared = 0; for (const w of x) if (y.has(w)) shared++;
+    return shared >= Math.max(x.size, y.size) - 1;
+  };
+  const sameLemmas = (a, b) => {
+    if (!a.idxs || !b.idxs) return false;
+    const x = new Set(a.idxs);
+    const shared = b.idxs.filter((i) => x.has(i)).length;
+    return shared >= Math.max(a.idxs.length, b.idxs.length) - 1 && shared >= 2;
+  };
+  const varied = (list, n, chosen = []) => {
+    const out = [];
+    for (const l of list) {
+      if (out.length >= n) break;
+      const all = chosen.concat(out);
+      if (all.filter((c) => c.rare === l.rare).length >= 2 || all.some((c) => nearCopy(c.ru, l.ru) || sameLemmas(c, l))) continue;
+      out.push(l);
+    }
+    return out;
+  };
+
+  // Where on the route each word is first taught, and each lesson's place.
+  const pos = new Map(), lessonAt = new Map();
+  let p = 0;
+  stages.forEach((s, k) => units(s).forEach((u) => {
+    for (let i = 0; i < lessonCount(u); i++) {
+      lessonAt.set(`${u.id}:${i}`, ++p);
+      for (const w of lessonWords(u, i)) if (!pos.has(w)) pos.set(w, { p, unit: u.id, chapter: k + 1, spine: u === s.core });
+    }
+  }));
+
+  const used = new Set();
+  const lessonDrive = (u, i, chapter) => {
+    const at = lessonAt.get(`${u.id}:${i}`);
+    const known = (x) => {
+      if (x < KNOWN_FREE) return true;
+      const r = pos.get(x);
+      return !!r && r.p <= at && (r.spine || r.unit === u.id || r.chapter < chapter);
+    };
+    const own = lessonWords(u, i).filter((x) => lemmas[x] && firstSense(lemmas[x]) && has(wordOf(x)));
+    if (!own.length) return null;
+    const mine = new Set(own);
+    const groups = (u.gr || []).map(([name, , ws]) => ({ name, items: ws.filter((x) => mine.has(x)).map(itemOf) }))
+      .filter((g) => g.items.length);
+    const hits = (l) => Math.min(2, l.idxs.filter((x) => mine.has(x) && x >= KNOWN_FREE).length);
+    const fits = lines.filter((l) => !used.has(l.ru) && l.idxs.some((x) => mine.has(x)) && l.idxs.every(known))
+      .sort((a, b) => (hits(b) - hits(a)) || (b.video - a.video) || easier(a, b));
+    const chosen = varied(fits, LESSON_SENTENCES);
+    for (const l of chosen) used.add(l.ru);
+    // The lesson's words were just taught: a sentence does not teach them again.
+    const targets = chosen.map((l) => { const t = targetOf(l); return { ...t, words: t.words.filter((w) => !mine.has(w.i)) }; });
+    const names = (u.gr || []).filter(([, , ws]) => ws.some((w) => mine.has(w))).map(([name]) => name);
+    return {
+      id: `l:${u.id}:${i + 1}`, sentences: true, lesson: true, chapter, title: u.name,
+      video: u.v ? u.v.title : "", videoId: u.v ? u.v.id : null, part: i + 1, parts: lessonCount(u),
+      groups, targets, words: own.length, name: names.join(" · "),
+    };
+  };
+
+  // Every video's own lines, kept for the drive that closes its unit, before any lesson chooses.
+  const videoOf = new Map();
+  stages.forEach((s) => units(s).forEach((u) => {
+    const video = varied(lines.filter((l) => l.unit === u.id && l.video).sort(easier), VIDEO_SENTENCES);
+    videoOf.set(u.id, video);
+    for (const l of video) used.add(l.ru);
+  }));
+  const episodes = [];
+  stages.forEach((s, k) => units(s).forEach((u) => {
+    for (let i = 0; i < lessonCount(u); i++) {
+      const e = lessonDrive(u, i, k + 1);
+      if (e) episodes.push(e);
+    }
+    const video = videoOf.get(u.id);
+    // A video that says too few good lines is made up from its pool, easiest first.
+    const pool = varied(lines.filter((l) => l.unit === u.id && !l.video && !used.has(l.ru)).sort(easier),
+                        Math.max(0, VIDEO_SENTENCES - video.length), video);
+    for (const l of pool) used.add(l.ru);
+    const parts = sentenceParts(video.slice().sort((a, b) => a.t - b.t).concat(pool));
+    parts.forEach((ls, q) => episodes.push({
+      id: `v:${u.id}:${q + 1}`, sentences: true, chapter: k + 1, title: u.name, video: u.v ? u.v.title : "",
+      videoId: u.v ? u.v.id : null, part: q + 1, parts: parts.length, targets: ls.map(targetOf),
+    }));
+  }));
+  return { lines, episodes, rarity, targetOf, easier, nearCopy, itemOf };
+}

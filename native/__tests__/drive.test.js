@@ -6,6 +6,11 @@
    one follows; nothing is graded. The spoken commands and the big keys are
    drivevoice.test.js. */
 
+/* The drive's English is bought clips now (enclips.test.js holds that); this
+   file checks what is said and in what order, which it reads off the phone's
+   voice, so the English here is the phone's. */
+jest.mock("../src/wordaudio", () => ({ ...jest.requireActual("../src/wordaudio"), EN_CLIPS: {}, enClip: () => null }));
+
 import React from "react";
 import { render, screen, fireEvent, act, waitFor, within } from "@testing-library/react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -79,7 +84,8 @@ it("offers sentence drives towards each unit's video and each part of the film",
   const first = eps.find((e) => e.id === "v:core1:1");
   // A few sentences a drive, in the video's order, each with words to teach.
   expect(first.videoId).toBe(STAGES[0].core.v.id);
-  expect(eps.every((e) => e.targets.length >= 1 && (e.film || e.targets.length <= DRIVE_SENTENCES))).toBe(true);
+  // A lesson drive may have words and no sentence; a video's or a film's always has sentences.
+  expect(eps.every((e) => (e.lesson || e.targets.length >= 1) && (e.film || e.targets.length <= DRIVE_SENTENCES))).toBe(true);
   expect(first.targets.every((s) => s.ru && s.en && s.words.every((w) => w.kind === "word" && w.en))).toBe(true);
   expect(eps.filter((e) => e.film === "brat").length).toBeGreaterThan(0);
   // The episode screen: the video it works towards and its sentences, before play.
@@ -205,7 +211,8 @@ it("lists a row a chapter, and a chapter's drives one tap in", async () => {
   expect(row.getAllByTestId("drive-stop-todo").length).toBeGreaterThan(0);
   expect(row.queryByText(/done|drives/)).toBeNull();
   await act(async () => { fireEvent.press(screen.getByTestId("drive-resume")); });
-  expect(nav.navigate).toHaveBeenCalledWith("DriveEpisode", { id: "v:core1:1" });
+  // The course starts on its first lesson's drive, not on the video it ends with.
+  expect(nav.navigate).toHaveBeenCalledWith("DriveEpisode", { id: "l:core1:1" });
   await act(async () => { fireEvent.press(screen.getByTestId("drive-sentences-chapter-1")); });
   expect(nav.navigate).toHaveBeenCalledWith("Drive", { chapter: 1, tab: "sentences" });
   await act(async () => { fireEvent.press(screen.getByTestId("drive-film-brat")); });
@@ -299,4 +306,33 @@ test("a drive passes over the sentences judged not worth driving, and plays rela
   for (const l of driveLines()) expect(DRIVE_SKIP.has(fold(l.ru))).toBe(false);
   expect(DRIVE_DEFAULTS.speed).toBe("relaxed");
   expect(DRIVE_RATES.relaxed).toBeLessThan(1);
+});
+/* The owner, 2026-12-02: "with drive I think we really need to focus on having
+   more useful prompts that are consistent with lesson plans and with videos".
+   A unit's drives are its lessons in order, then its video; each lesson drive
+   teaches that lesson's words and builds towards sentences that use them; and
+   no sentence is driven twice anywhere in the course. */
+test("drives follow the lessons, then the video, and never repeat a sentence", () => {
+  const { sentenceEpisodes, scriptOf } = require("../src/screens/Drive");
+  const { lessonWords, lessonCount } = require("../src/data");
+  const eps = sentenceEpisodes().filter((e) => !e.film);
+  const u = STAGES[0].core;
+  const mine = eps.filter((e) => e.title === u.name);
+  const ids = mine.map((e) => e.id);
+  expect(ids.slice(0, lessonCount(u))).toEqual(Array.from({ length: lessonCount(u) }, (_, i) => `l:${u.id}:${i + 1}`));
+  expect(ids.slice(lessonCount(u)).every((id) => id.startsWith("v:"))).toBe(true);
+  const first = mine[0];
+  const own = new Set(lessonWords(u, 0));
+  expect(first.groups.flatMap((g) => g.items.map((it) => it.i)).every((i) => own.has(i))).toBe(true);
+  for (const e of eps.filter((x) => x.lesson)) {
+    const lesson = new Set(lessonWords(STAGES.flatMap((s) => [s.core].concat(s.branches)).find((v) => e.id.startsWith(`l:${v.id}:`)), e.part - 1));
+    for (const t of e.targets) expect(t.words.some((w) => lesson.has(w.i))).toBe(false);   // not taught twice
+  }
+  const all = eps.flatMap((e) => e.targets.map((t) => t.ru));
+  expect(new Set(all).size).toBe(all.length);
+  // Played: the lesson's words first, then its sentences.
+  const script = scriptOf(first, [], {});
+  const firstSentence = script.findIndex((s) => s.t === "group" && /^Sentence/.test(s.name));
+  const lastWord = script.map((s, k) => (s.t === "mark" && s.item.kind === "word" && own.has(s.item.i) ? k : -1)).filter((k) => k >= 0).pop();
+  if (first.targets.length) expect(lastWord).toBeLessThan(firstSentence);
 });

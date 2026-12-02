@@ -7,6 +7,11 @@
    cases; a recogniser with no English model ends voice for the sitting and
    says so; the sleep timer ends the drive; nothing is graded. */
 
+/* The drive's English is bought clips now (enclips.test.js holds that); this
+   file checks what is said and in what order, which it reads off the phone's
+   voice, so the English here is the phone's. */
+jest.mock("../src/wordaudio", () => ({ ...jest.requireActual("../src/wordaudio"), EN_CLIPS: {}, enClip: () => null }));
+
 import React from "react";
 import { render, screen, fireEvent, act, waitFor, within } from "@testing-library/react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";

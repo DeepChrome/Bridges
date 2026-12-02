@@ -8906,9 +8906,42 @@ From the portal (reports of 2026-11-29 and 30):
   **Settings is in sections for every theme** (Study, Russian, Look, Sound and
   touch, About, Your data), and the five loose buttons at its foot are rows.
   `nightlook.test.js` holds the Night branches, since the suite runs Classic.
+- **The second half of the pass, the same night** (the goal's check refused
+  the first as partial). Under Night: a chosen-answer question reads from the
+  left, large, and sits on its answers (`left` in Run.js; a typed question
+  keeps §30u's stack), an answer reads from the left and the right one gains
+  a tick; the Drive player keeps the transport (the play key the one filled
+  key), Repeat, Again and Sleep, and puts Feedback, Commands, Conjugate, Forms
+  and the word's entry behind **More** (`drive-menu`; eleven keys were a
+  wall); the profile's four figures take one-word labels. Classic and the
+  other themes are as they were, and `nightlook.test.js` and
+  `nightdrive.test.js` hold the Night branches.
+- **A headline's English went missing because the list redraws while the
+  request is out** (News.js `englishFor`): the kept copy is drawn, the feeds
+  land a second later, the first answer was thrown away with its effect and
+  the same headlines were asked for again, paid twice and shown late or never.
+  A headline is asked for once (`asking`), and whoever is drawing when a batch
+  lands is told (`onBatch`), per batch. The Worker was never at fault: a probe
+  got a dozen headlines back in three seconds. **Guessing it was the
+  allowance was wrong**, and the profile's sheet said so (52 of 60 left).
+- **News readings have a counter of their own** (`read` in core/plans.js:
+  20 free, 80 Premium; the `lines` variant of /v1/translate), so headlines
+  never spend the Translate tool's turns. **Not deployed**: the deploy was
+  refused by the permission gate this time, so until the owner runs
+  `npx wrangler deploy` in backend/ the Worker still counts them as
+  translations. The app leaves out an allowance line the Worker does not
+  report rather than print NaN.
+- **Paper's free plan has a weekly limit on what an agent may do**, and the
+  redraw hit it part-way: the old artboards were deleted first and only the
+  quiz was drawn again. Draw new artboards before deleting old ones, and do
+  not treat the Paper file as the record of a design; the app is.
+- **A walk on the emulator starts by closing the "Continue?" sheet** (a tap
+  on the dimmed page, not Back: Back at the root leaves the app), or every
+  later tap lands in a resumed lesson. A stray tap on prose selects it, and
+  the grey selection bar looks like a layout bug in a screenshot.
 - **Left as they were, on purpose**: the six header buttons (his fixed set,
-  §30df), the quiz's centred question (§30ah), the red dots for drives not
-  done (his words), the Stat labels on the profile (a test names them).
+  §30df), the red dots for drives not done (his words), the Immerse filter
+  row (his three drop-downs, §30bb).
 - **The owner's monitor wakes when a window opens.** At night: no installers,
   no `open_file`, the emulator with `-no-window`, builds hidden.
 

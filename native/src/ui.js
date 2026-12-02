@@ -1890,7 +1890,7 @@ export function Muted({ children, size = 13, style, testID, numberOfLines, selec
 export function HeaderTitle({ title, sub }) {
   const t = useChrome();
   return (
-    <View style={{ alignItems: "center", justifyContent: "center" }}>
+    <View style={{ alignItems: look.bare ? "flex-start" : "center", justifyContent: "center" }}>
       <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}
             style={[{ color: t.ink, fontSize: 17, fontWeight: "600",
                      letterSpacing: -0.2 }, capsStyle()]}>

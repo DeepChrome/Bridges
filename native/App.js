@@ -194,6 +194,11 @@ const withMe = ({ navigation, route }) => ({
   animationDuration: 260,
 });
 
+/* Night's header holds its tools in a wide capsule, and a title centred
+   between the back arrow and it drifts into the capsule; it reads from the
+   left there, as the tab screens' titles do. */
+const titleAlign = () => (look.bare ? "left" : "center");
+
 /* A screen's header names the screen and what it belongs to, both read from the
    route rather than hardcoded — "Vocabulary / Around Town", not "Vocabulary". */
 const titled = (what) => ({ navigation, route }) => {
@@ -207,7 +212,7 @@ const titled = (what) => ({ navigation, route }) => {
   return {
     headerRight: () => <HeaderRight navigation={navigation} route={route} />,
     headerBackButtonDisplayMode: "minimal",
-    headerTitleAlign: "center",
+    headerTitleAlign: titleAlign(),
     headerTitle: () => <HeaderTitle title={label} sub={sub} />,
   };
 };
@@ -219,7 +224,7 @@ const unitTitled = ({ navigation, route }) => {
   return {
     headerRight: () => <HeaderRight navigation={navigation} route={route} />,
     headerBackButtonDisplayMode: "minimal",
-    headerTitleAlign: "center",
+    headerTitleAlign: titleAlign(),
     headerTitle: () => (
       <HeaderTitle
         title={unit ? unit.name : "Unit"}
@@ -336,7 +341,7 @@ function PracticeStack() {
                     options={({ navigation, route }) => ({
                       headerRight: () => <HeaderRight navigation={navigation} route={route} />,
                       headerBackButtonDisplayMode: "minimal",
-                      headerTitleAlign: "center",
+                      headerTitleAlign: titleAlign(),
                       headerTitle: () => (
                         <HeaderTitle
                           title={(DRILL_TYPES.find((d) => d.id === route.params.type) || {}).name
@@ -459,7 +464,7 @@ const wordDrillTitled = ({ navigation, route }) => {
   return {
     headerRight: () => <HeaderRight navigation={navigation} route={route} />,
     headerBackButtonDisplayMode: "minimal",
-    headerTitleAlign: "center",
+    headerTitleAlign: titleAlign(),
     headerTitle: () => <HeaderTitle title={w ? w.w : p.word || "Drill"} sub={spec ? spec.name : "Drill"} />,
   };
 };
@@ -468,7 +473,7 @@ const wordTitled = ({ navigation, route }) => {
   const p = route.params || {};
   const w = p.word !== undefined ? resolveWord(p.word) : L[p.i];
   return {
-    headerTitleAlign: "center",
+    headerTitleAlign: titleAlign(),
     headerBackButtonDisplayMode: "minimal",
     /* The same header as every other screen — the sparkle included (the
        owner, 2026-11-18: "the user should be able to pull up the AI helper

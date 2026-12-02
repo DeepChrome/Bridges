@@ -35,13 +35,26 @@ async function fetchFeed(src) {
   }
 }
 
+/* The videos the dl host has a transcript for; none, when it cannot be asked. */
+async function transcriptIds() {
+  try {
+    const res = await fetch("https://bridges-dl.bridges-feedback.workers.dev/news/index.json");
+    const ids = res.ok ? await res.json() : [];
+    return new Set(Array.isArray(ids) ? ids : []);
+  } catch (e) {
+    return new Set();
+  }
+}
+
 export async function loadNews(force) {
   if (!force && kept && Date.now() - kept.at < FRESH_MS) return kept;
-  const got = await Promise.all(NEWS_SOURCES.map(fetchFeed));
+  const [scripted, ...got] = await Promise.all([transcriptIds()].concat(NEWS_SOURCES.map(fetchFeed)));
   const bySource = {};
   let failed = 0;
   NEWS_SOURCES.forEach((s, k) => { if (got[k]) bySource[s.id] = got[k]; else failed++; });
-  kept = { at: Date.now(), items: mergeNews(bySource), failed };
+  // A video with a transcript made for it (tools/build_news.py) says so.
+  const items = mergeNews(bySource).map((it) => (it.videoId && scripted.has(it.videoId) ? { ...it, script: true } : it));
+  kept = { at: Date.now(), items, failed };
   return kept;
 }
 export function resetNews() { kept = null; english = null; }
@@ -98,6 +111,7 @@ function NewsRow({ item, en, navigation }) {
           {item.kind === "state" ? "State" : "Independent"}
         </Pill>
         {item.topic ? <Pill testID="news-topic">{item.topic}</Pill> : null}
+        {item.script ? <Pill testID="news-script" tone="brand">Transcript</Pill> : null}
         <View style={{ flex: 1 }} />
         <Muted style={{ fontSize: 12 }}>{when(item.at)}</Muted>
       </View>

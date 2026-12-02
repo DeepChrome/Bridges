@@ -4,6 +4,8 @@ import React from "react";
 import { render, screen, fireEvent, act, waitFor } from "@testing-library/react-native";
 import { News, resetNews } from "../src/screens/News";
 import { Article } from "../src/screens/Article";
+import { NewsVideo } from "../src/screens/NewsVideo";
+import { SessionProvider } from "../src/session";
 import { parseFeed, mergeNews, checkNews, plain, clip, ago, when, significant, topicOf, extractArticle, sentencesOf, NEWS_SOURCES } from "@core/news";
 
 jest.mock("../src/lib/feedback", () => ({
@@ -149,4 +151,26 @@ it("says so when nothing could be fetched", async () => {
   global.fetch = jest.fn(async () => { throw new Error("offline"); });
   await render(<News />);
   await waitFor(() => expect(screen.getByTestId("news-empty")).toBeTruthy());
+});
+
+it("a news video with a transcript made for it shows it under the picture, English and all", async () => {
+  const lines = [[0, "Добрый вечер", [0, 40]], [2000, "сегодня в Москве", [0, 30, 60]]];
+  global.fetch = jest.fn(async (url) => (String(url).endsWith("/news/vid00000001.json")
+    ? { ok: true, json: async () => ({ id: "vid00000001", lines, en: ["Good evening", "today in Moscow"] }) }
+    : { ok: false, json: async () => null }));
+  const item = { videoId: "vid00000001", title: "Новости дня", en: "News of the day", name: "DW", kind: "independent", link: "https://y/1" };
+  await render(<SessionProvider><NewsVideo route={{ params: { item } }} /></SessionProvider>);
+  await waitFor(() => expect(screen.getByTestId("news-transcript")).toBeTruthy());
+  expect(screen.getByText("Good evening")).toBeTruthy();
+  // With our transcript there, the picture's own caption switch is not offered.
+  expect(screen.queryByTestId("news-cc")).toBeNull();
+});
+
+it("a news video with none yet offers YouTube's captions, Russian or English", async () => {
+  global.fetch = jest.fn(async () => ({ ok: false, json: async () => null }));
+  const item = { videoId: "vid00000002", title: "Новости дня", name: "Кремль", kind: "state", link: "https://y/2" };
+  await render(<SessionProvider><NewsVideo route={{ params: { item } }} /></SessionProvider>);
+  await waitFor(() => expect(screen.getByTestId("news-cc")).toBeTruthy());
+  expect(screen.queryByTestId("news-transcript")).toBeNull();
+  expect(screen.queryByText("YouTube")).toBeNull();
 });

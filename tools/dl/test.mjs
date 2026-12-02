@@ -71,6 +71,15 @@ ok((await get(`/${file}`)).status === 404, "and the file is gone");
 kv.set("dl:latest", JSON.stringify({ code: 1 }));
 ok((await get("/latest.json")).status === 404, "a record naming no file is a 404");
 
+// A news video's transcript: served by id, and the list of ids; nothing else by that route.
+ok((await get("/news/index.json")).status === 404, "no news index yet is a 404");
+kv.set("news:index", "[\"abcdefghijk\"]");
+kv.set("news:abcdefghijk", "{\"id\":\"abcdefghijk\",\"lines\":[]}");
+ok((await (await get("/news/index.json")).text()) === "[\"abcdefghijk\"]", "the ids that have a transcript");
+const nw = await get("/news/abcdefghijk.json");
+ok(nw.status === 200 && (nw.headers.get("content-type") || "").startsWith("application/json"), "a transcript by its video id");
+ok((await get("/news/latest.json")).status === 404 && (await get("/news/../dl:latest.json")).status === 404, "and no other key by that route");
+
 // The privacy policy: a page once uploaded, nothing before.
 ok((await get("/privacy")).status === 404, "no policy uploaded is a 404");
 kv.set("dl:privacy", "<!doctype html><title>Privacy</title><h1>Ya</h1>");

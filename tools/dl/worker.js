@@ -15,6 +15,7 @@
 //                        `dl:privacy` by upload_privacy.mjs) — the public URL
 //                        Google Play asks for
 //   GET /audio/<pack>.zip   an audio pack (below)
+//   GET /news/<id>.json     a news video's transcript; /news/index.json the ids
 //
 // Each .apk fetched is counted in `dlcount:<name>` (tools/dl/downloads.mjs).
 //
@@ -58,6 +59,19 @@ export default {
       if (!html) return new Response("not found", { status: 404 });
       return new Response(html, { headers: {
         "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" } });
+    }
+
+    /* A news video's transcript and its English (2026-12-01,
+       tools/build_news.py): `news:<videoId>` is the lines as a library video's
+       are, `news:index` the ids that have one. Short-lived at the edge: the
+       list changes every few hours. */
+    const news = /^news\/(index|[A-Za-z0-9_-]{11})\.json$/.exec(name);
+    if (news) {
+      if (request.method !== "GET") return new Response("method", { status: 405 });
+      const body = await env.FILES.get(`news:${news[1]}`);
+      if (!body) return new Response("not found", { status: 404 });
+      return new Response(body, { headers: {
+        "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=300" } });
     }
 
     /* The audio packs (2026-11-19, tools/build_word_assets.mjs): a zip a

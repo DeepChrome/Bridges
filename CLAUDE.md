@@ -8838,6 +8838,46 @@ From the portal (reports of 2026-11-29 and 30):
   (yt-dlp, the translation) on a schedule and serving the result from the dl
   host; not built. Full article text is shown, not stored: fine for a
   side-loaded build, and a thing to look at again before a Play listing.
+## 30do. Night, the design canvas, today first, and news with transcripts (2026-12-01)
+
+- **Designs are pitched on Claude's design canvas before they are built**
+  (the owner: *"The app mainly looks the same as before. I thought you were
+  going to throw Claude design at it?"*). `Artifact` quickstart `design`,
+  artboards as `.dc.html` at 390×844, a few options a screen; he picks, then
+  the screen is built to match. Three flashcard designs: he took *"the
+  simplicity of A… but the color scheme of C"*.
+- **Night is the default theme** (`night` in core/palette.js, themes.js): a
+  blue-black page, one mint accent that is also "right", blue for links,
+  corners 10–28, `look.flat`. A phone that never chose a theme takes it; the
+  jest suite is pinned to Classic in jest.setup.js, since the suites read
+  Classic's colours off the tree. The flashcard's answer side reads from the
+  left (word, speaker beside it) and each grade has its own colour, Good the
+  one solid button.
+- **Night's home is "today first"** (screens/Today.js, `look.path: "today"`):
+  the next lesson as the one loud card (its groups as the title, a bar a
+  required step, `next-step`), cards to review and the day's drive as two
+  tiles, the chapters as a list (done, a ring, locked), and the path as route
+  `Map` (Learn again with `map`). It reads `nextStep`, `components`,
+  `stageUnlocked`, `stageDone`, as the path does.
+- **News, as he asked on seeing it** (*"super confusing for an English
+  speaker… article titles, dates and genres… more significant news… the
+  YouTube link doesn't need to be there"*): every headline's English under
+  it (`englishFor`: the Worker's `lines` route a dozen at a time, kept on the
+  phone by headline, two requests a load at most); a topic in English off the
+  feed's own category (`topicOf`); `when` (hours inside a day, the date
+  after); `significant` leaves out sport, culture, lifestyle and the
+  advice-and-celebrity headline unless it names something of state.
+- **A news video's transcript is made on a schedule and served**
+  (tools/build_news.py → KV `news:<id>`, `news:index`; dl Worker
+  `/news/<id>.json`). The newest two videos a source: captions by the
+  library's yt-dlp route, lines by `build_site.video_transcripts`, English by
+  `build_transcript_en`'s prompt and checks. NewsVideo.js shows the library's
+  `Transcript` under the picture when there is one, and falls back to
+  YouTube's own captions when there is not. `tools/news_task.ps1` runs it
+  once, or `-Register`s a three-hourly task (not registered: it is the
+  owner's PC and his money). BBC and Current Time came back "no Russian
+  captions": `captions()` asks for `ru-orig` only, and their subtitles are
+  uploaded, not automatic. Open.
 ## 31. Verification
 
 `node tools/smoke.js` loads the *built* `site/index.html` in jsdom and drives it: boots,

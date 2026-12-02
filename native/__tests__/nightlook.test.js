@@ -47,6 +47,34 @@ it("a news row is one control: a plain headline, its English, and a press that o
   expect(nav.navigate).toHaveBeenCalledWith("Article", expect.objectContaining({ item: expect.objectContaining({ link: "https://bbc.example/a" }) }));
 });
 
+/* The English under a headline went missing on a phone: the list redraws while
+   the request is out (the feeds land after the kept copy), the first answer
+   was thrown away and the same headlines were asked for again. */
+it("a list that changes while the English is on its way still shows it, asked for once", async () => {
+  const { englishFor } = require("../src/screens/News");
+  const { translateLines } = require("../src/lib/feedback");
+  translateLines.mockClear();
+  let answer;
+  translateLines.mockImplementationOnce((lines) => new Promise((resolve) => {
+    answer = () => resolve({ ok: true, en: lines.map((l) => `EN ${l}`) });
+  }));
+  const seen = [];
+  const first = englishFor([{ title: "Первая" }, { title: "Вторая" }], (cache) => seen.push(new Map(cache)));
+  await act(async () => {});
+  // The redraw: one headline more, the same two still out.
+  const second = englishFor([{ title: "Первая" }, { title: "Вторая" }, { title: "Третья" }], (cache) => seen.push(new Map(cache)));
+  await act(async () => {});
+  answer();
+  const [a, b] = await Promise.all([first, second]);
+  expect(a.get("Первая")).toBe("EN Первая");
+  expect(b.get("Третья")).toBe("EN 0");                 // the mock's default answer, for the one new headline
+  // Two requests in all: the two headlines once, the new one once.
+  expect(translateLines).toHaveBeenCalledTimes(2);
+  expect(translateLines.mock.calls[1][0]).toEqual(["Третья"]);
+  // And the drawing was told as each answer landed.
+  expect(seen.some((m) => m.get("Вторая") === "EN Вторая")).toBe(true);
+});
+
 /* The quiz (drawn in Paper): the question reads from the left and sits on its
    answers; an answer reads from the left and the right one gains a tick. A
    typed question keeps its stack from the top, keyboard and all (§30u). */

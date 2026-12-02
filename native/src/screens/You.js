@@ -201,7 +201,9 @@ function PlanRow({ navigation }) {
               <Row testID="plan-premium-row">
                 <RowText title="Premium" />
                 <Switch testID="plan-premium" value={plan === "premium"} disabled={switching}
-                        onValueChange={choose} />
+                        onValueChange={choose}
+                        trackColor={{ true: look.bare ? t.brand : t.good, false: t.surface3 }}
+                        thumbColor={look.bare ? (plan === "premium" ? t.ink : t.ink3) : undefined} />
               </Row>
             </List>
           ) : null}
@@ -231,7 +233,8 @@ function PlanRow({ navigation }) {
                       <Switch testID={`plan-use-${counter}`} value={on}
                               accessibilityLabel={`Use AI for ${label}`}
                               onValueChange={(v) => update((p) => ({ ...p, [key]: v }))}
-                              trackColor={{ true: t.good, false: t.surface3 }} />
+                              trackColor={{ true: look.bare ? t.brand : t.good, false: t.surface3 }}
+                              thumbColor={look.bare ? (on ? t.ink : t.ink3) : undefined} />
                     ) : null}
                   </Row>
                 );

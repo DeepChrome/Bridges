@@ -5,7 +5,7 @@
  * is what makes a news feed a thing to study from. The article, or the video,
  * opens at the outlet. */
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { View, Image, ActivityIndicator, AppState } from "react-native";
 import { useTheme, radius, look } from "../theme";
 import { Text, Muted, Pill, Btn, Card, Dropdown, Lift } from "../ui";
@@ -57,7 +57,7 @@ export async function loadNews(force) {
   kept = { at: Date.now(), items, failed };
   return kept;
 }
-export function resetNews() { kept = null; english = null; }
+export function resetNews() { kept = null; english = null; asking.clear(); }
 
 /* **Headlines in English** (the owner, 2026-12-01: "super confusing for an
    English speaker learning the language… article titles… can be in English").
@@ -79,16 +79,27 @@ async function englishCache() {
   } catch (e) { /* unreadable: start empty */ }
   return english;
 }
-export async function englishFor(items) {
+/* Headlines being asked about right now. The list redraws while a request is
+   out (the feeds answer a second or two after the kept copy is shown), and a
+   second request for the same headlines paid twice and showed nothing until
+   both were back: on a phone the English simply did not appear (the emulator
+   walk, 2026-12-02). A headline is asked for once; whoever is drawing when the
+   answer lands is told (`onBatch`), after every batch, not after the last. */
+const asking = new Set();
+export async function englishFor(items, onBatch) {
   const cache = await englishCache();
+  if (onBatch) onBatch(cache);                       // what the phone already holds, at once
   if (!config()) return cache;
-  const want = [...new Set(items.map((it) => it.title))].filter((title) => !cache.has(title));
+  const want = [...new Set(items.map((it) => it.title))].filter((title) => !cache.has(title) && !asking.has(title));
   for (let b = 0; b < EN_BATCHES && b * EN_BATCH < want.length; b++) {
     const lines = want.slice(b * EN_BATCH, (b + 1) * EN_BATCH);
+    lines.forEach((title) => asking.add(title));
+    let r = null;
     // eslint-disable-next-line no-await-in-loop
-    const r = await translateLines(lines);
+    try { r = await translateLines(lines); } finally { lines.forEach((title) => asking.delete(title)); }
     if (!r || !r.ok || !Array.isArray(r.en) || r.en.length !== lines.length) break;
     lines.forEach((title, k) => cache.set(title, r.en[k]));
+    if (onBatch) onBatch(cache);
   }
   const keep = [...cache.entries()].slice(-EN_KEPT);
   AsyncStorage.setItem(EN_KEY, JSON.stringify(keep)).catch(() => {});
@@ -186,11 +197,18 @@ export function News({ navigation }) {
     .slice(0, SHOWN);
   const [en, setEn] = useState({});
   const shownKey = shown.map((it) => it.title).join("|");
+  /* An answer is for whatever is on screen when it lands, not for the list
+     that asked: a redraw in between must not throw it away. */
+  const shownNow = useRef(shown);
+  shownNow.current = shown;
+  const mounted = useRef(true);
+  useEffect(() => () => { mounted.current = false; }, []);
   useEffect(() => {
-    if (!shown.length) return undefined;
-    let alive = true;
-    englishFor(shown).then((cache) => { if (alive) setEn(Object.fromEntries(shown.map((it) => [it.title, cache.get(it.title)]))); });
-    return () => { alive = false; };
+    if (!shown.length) return;
+    const show = (cache) => {
+      if (mounted.current) setEn(Object.fromEntries(shownNow.current.map((it) => [it.title, cache.get(it.title)])));
+    };
+    englishFor(shown, show).then(show);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shownKey]);
   return (

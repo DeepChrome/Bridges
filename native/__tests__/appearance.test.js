@@ -8,7 +8,7 @@ import { render, screen, act } from "@testing-library/react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Appearance, useColorScheme } from "react-native";
 
-import { useScheme, setAppearance, loadAppearance, resetAppearance, markOutOfFive } from "../src/appearance";
+import { useScheme, setAppearance, setTheme, loadAppearance, resetAppearance, markOutOfFive } from "../src/appearance";
 import { useTheme, palette } from "../src/theme";
 import { Text } from "../src/ui";
 
@@ -26,6 +26,8 @@ const read = () => screen.getByTestId("probe").props.children;
 beforeEach(async () => {
   await AsyncStorage.removeItem("rb.appearance");
   resetAppearance();
+  // Light and dark are the Classic theme's; the default theme is one scheme.
+  setTheme("classic");
   useColorScheme.mockReturnValue("light");
 });
 
@@ -50,6 +52,7 @@ it("tells the platform which scheme the app is in", async () => {
   const spy = jest.spyOn(Appearance, "setColorScheme").mockImplementation(() => {});
   try {
     resetAppearance();
+    setTheme("classic");
     expect(spy).toHaveBeenLastCalledWith("dark");
     setAppearance("light");
     expect(spy).toHaveBeenLastCalledWith("light");

@@ -66,10 +66,10 @@ it("the choice is kept on the phone and read back at launch", async () => {
   await act(async () => { setTheme("aurora"); });
   expect(await AsyncStorage.getItem("rb.theme")).toBe("aurora");
   resetAppearance();
-  expect({ ...radius }.md).toBe(12);
+  expect({ ...radius }.md).toBe(themeById(DEFAULT_THEME).radius.md);
   await act(async () => { await loadAppearance(); });
   expect({ ...radius }).toEqual(themeById("aurora").radius);
-  // The classic theme is the absence of a choice.
-  await act(async () => { setTheme("classic"); });
+  // The default theme is the absence of a choice.
+  await act(async () => { setTheme(DEFAULT_THEME); });
   expect(await AsyncStorage.getItem("rb.theme")).toBeNull();
 });

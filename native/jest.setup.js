@@ -464,7 +464,10 @@ beforeEach(() => { require("./src/resume").resetResume(); });
 /* The suites' colour assertions are written against the light palette; the
    app opens dark (appearance.js DEFAULT_SCHEME), which appearance.test.js
    asserts on its own after resetting this. */
-beforeEach(() => { require("./src/appearance").setAppearance("light"); });
+/* And on the Classic theme: the suites read colours and edges off the tree
+   that are Classic's, and the default theme is the owner's to change (Night
+   since 2026-12-01). themes.test.js and metro.test.js choose their own. */
+beforeEach(() => { const a = require("./src/appearance"); a.setTheme("classic"); a.setAppearance("light"); });
 /* Study opens on its options since 2026-10-05 (the owner: "Each time the
    person clicks study, they'll encounter the options"); a suite about the
    cards presses Start, as the learner does. A no-op when the screen is

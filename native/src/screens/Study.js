@@ -17,7 +17,7 @@ import { View, Pressable, Animated } from "react-native";
 import { useSession } from "../session";
 import { smartActive, smartNext } from "../smart";
 import { useTheme, radius, space, type as T } from "../theme";
-import { Screen, Card, Btn, Bar, Pill, Speaker, Muted, List, Row, Senses, SenseList, Tick, Sheet, Lift, Text, Unselectable, toneOf,
+import { Screen, Card, Btn, Bar, Pill, Speaker, Muted, List, Row, Senses, SenseList, Tick, Sheet, Lift, Text, Unselectable,
          Familiarity, familiarityColor, RowText, ActionChip, SegmentTabs } from "../ui";
 import { CaseStack } from "../flows/CaseCards";
 import { PartialHintButton, PartialHintLine } from "../hint";
@@ -801,27 +801,20 @@ function WordStudy({ navigation, route, active = true }) {
           {/* The four most-pressed controls on the screen go through `Lift`
               like the quiz answers (§30ah): pressed *into* an edge in their own
               colour, not a border that thins. */}
-          {[[1, "Again", "bad"], [2, "Hard", "plain"],
-            [3, "Good", "good"], [4, "Easy", "pri"]].map(([g, label, kind]) => {
-            // Btn's own tone table (ui.js toneOf), so a grade button and a
-            // button of the same kind cannot drift apart.
-            const tone = toneOf(t, kind);
-            const fill = kind === "plain" ? t.surface : tone.bg;
-            const edge = kind === "plain" ? t.surface3 : tone.edge;
-            const fg = tone.fg;
-            return (
-              <Lift key={g} testID={`grade-${g}`} fill={fill} edge={edge}
-                    border={kind === "plain" ? t.line : edge} r={radius.md}
+          {/* Each grade its own colour, and Good the one solid button (the
+              design the owner chose off the canvas, 2026-12-01): Again and
+              Easy are tints of red and blue, Hard is neutral, Good is the
+              accent, filled. Every pair here is one tools/contrast.js audits. */}
+          {[[1, "Again", t.badBg, t.bad, t.badDim], [2, "Hard", t.surface2, t.ink, t.surface3],
+            [3, "Good", t.good, t.goodOn, t.goodDim], [4, "Easy", t.infoBg, t.info, t.surface3]].map(([g, label, fill, fg, edge]) => (
+              <Lift key={g} testID={`grade-${g}`} fill={fill} edge={edge} border={fill} r={radius.md}
                     style={{ flex: 1 }} onPress={() => grade(g)}>
-                <View style={{ alignItems: "center", paddingVertical: 11 }}>
-                  <Text style={{ fontWeight: "700", fontSize: 13, color: fg }}>{label}</Text>
-                  <Text style={{ fontSize: 12, fontWeight: "500", color: kind === "plain" ? t.ink2 : fg }}>
-                    {iv[g].label}
-                  </Text>
+                <View style={{ alignItems: "center", justifyContent: "center", minHeight: 60, gap: 2 }}>
+                  <Text style={{ fontWeight: "700", fontSize: 15, color: fg }}>{label}</Text>
+                  <Text style={{ fontSize: 12, fontWeight: "500", color: fg }}>{iv[g].label}</Text>
                 </View>
               </Lift>
-            );
-          })}
+          ))}
         </View>
       )}
 
@@ -988,7 +981,7 @@ function WordStudy({ navigation, route, active = true }) {
               before; `fill` on the Screen is what lets a short one centre. */}
           <View testID="card-well" style={{ flexGrow: 1, justifyContent: "center" }}>
           <Animated.View style={flip.style}>
-          <Card testID={`card-${item.direction}`} style={{ marginTop: 12, alignItems: "center", paddingVertical: 28 }}>
+          <Card testID={`card-${item.direction}`} style={{ marginTop: 12, alignItems: "center", paddingVertical: 28, paddingHorizontal: 22 }}>
           {/* Once revealed, a tap on the card's head — the word, its meaning,
               the speaker — turns it: back to the front to look again, and over
               once more, while the grade buttons stay. The head only: the
@@ -1080,15 +1073,22 @@ function WordStudy({ navigation, route, active = true }) {
                     </View>
                   </>
                 ) : (
-                  <View testID="card-russian" style={{ alignItems: "center", alignSelf: "stretch" }}>
-                    {face.sentence
-                      ? <Linked text={face.w} size={faceSize(face)} />
-                      : <Text style={{ color: t.ink, fontWeight: "600", textAlign: "center", fontSize: faceSize(face) }}>{face.w}</Text>}
+                  /* The answer side reads from the left, the word large with
+                     its speaker beside it (the chosen design): a card is read
+                     top to bottom like an entry, not centred like a poster. */
+                  <View testID="card-russian" style={{ alignSelf: "stretch" }}>
+                    <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+                      <View style={{ flexShrink: 1 }}>
+                        {face.sentence
+                          ? <Linked text={face.w} size={faceSize(face)} />
+                          : <Text style={{ color: t.ink, fontWeight: "700", fontSize: faceSize(face) }}>{face.w}</Text>}
+                      </View>
+                      <Speaker text={face.b} />
+                    </View>
                     {/* What the word is, under it, as everywhere (words.js
                         GrammarLine): only on the back, where nothing is left
                         to give away. */}
-                    {cardLemma ? <GrammarLine lemma={cardLemma} center style={{ marginTop: 2, alignSelf: "stretch" }} /> : null}
-                    <View style={{ marginTop: 10 }}><Speaker text={face.b} /></View>
+                    {cardLemma ? <GrammarLine lemma={cardLemma} style={{ marginTop: 4, alignSelf: "stretch" }} /> : null}
                   </View>
                 )}
               </>
@@ -1105,7 +1105,7 @@ function WordStudy({ navigation, route, active = true }) {
                     English-headed side already has the meaning as its head. */}
                 {item.direction === "produce" ? null : face.sentence ? (
                   <Text testID="card-meaning" selectable
-                        style={{ color: t.ink, fontSize: 18, marginTop: 12, textAlign: "center" }}>
+                        style={{ color: t.ink, fontSize: 18, marginTop: 12, alignSelf: "stretch" }}>
                     {face.e || "—"}
                   </Text>
                 ) : cardSenses(senses) ? <SenseList senses={cardSenses(senses)} size={16} max={4} brief mark={cardLemma} style={{ marginTop: 10 }} />

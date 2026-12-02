@@ -105,7 +105,7 @@ const PAIRS = [
 ];
 
 // The classic pair, then the theme packages (core/palette.js): the same pairs.
-for (const theme of ["light", "dark", "paper", "aurora", "mono", "metro"]) {
+for (const theme of ["light", "dark", "paper", "aurora", "mono", "metro", "night"]) {
   const p = nativePalette(theme);
   group(`${theme} theme — contrast`);
   for (const [fg, bg, min, what] of PAIRS) {

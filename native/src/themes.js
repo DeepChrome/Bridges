@@ -6,6 +6,9 @@
  * is the app's and stays put, which is what lets one switch change the look
  * without any screen knowing a theme exists (theme.js applies it).
  *
+ *   night    the default since 2026-12-01: a blue-black page, mint accent,
+ *            big soft corners, flat controls (the flashcard design the owner
+ *            picked off a canvas, applied to the whole app).
  *   classic  the app as it was: Inter, rounded, gold on ink-blue at night and
  *            navy on paper by day. The only one with a light and a dark.
  *   paper    the exercise book: PT Serif on cream, corners cut, navy ink.
@@ -27,11 +30,19 @@
  * here. A radius scale needs md ≥ 4 (a segment is drawn at md − 3). A face
  * must be a key of FACES in theme.js, with its files bundled. */
 
-import { light, dark, paper, aurora, mono, metro } from "@core/palette";
+import { light, dark, paper, aurora, mono, metro, night } from "@core/palette";
 
-export const DEFAULT_THEME = "classic";
+/* Night since 2026-12-01: the look the owner chose off the design canvas. A
+   phone that never chose a theme (the key is only kept for a non-default one,
+   appearance.js) takes it; one that chose another keeps its choice. */
+export const DEFAULT_THEME = "night";
 
 export const THEMES = [
+  /* Design A's shapes in design C's colours: big soft corners, flat controls
+     with no lip under them, one accent. */
+  { id: "night", name: "Night", scheme: "dark", palettes: { light: night, dark: night },
+    radius: { sm: 10, md: 16, lg: 22, xl: 28 }, swatch: [night.bg, night.brand, night.info],
+    look: { flat: true } },
   { id: "classic", name: "Classic", palettes: { light, dark }, swatch: [dark.bg, dark.brand, light.bg] },
   { id: "paper", name: "Paper", scheme: "light", palettes: { light: paper, dark: paper },
     radius: { sm: 4, md: 6, lg: 8, xl: 10 }, face: "serif", swatch: [paper.bg, paper.brand, paper.pen] },

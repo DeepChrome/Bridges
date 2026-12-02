@@ -86,6 +86,24 @@ export const mono = {
   pen: "#FF7A85",
 };
 
+/* **Night** (the owner, 2026-12-01, choosing from three flashcard designs on a
+   canvas: "I like the simplicity of A… but the color scheme of C"): a blue-
+   black page, cards a step lighter, one mint accent that is also "right",
+   blue for links and what is new, amber and coral for the other two grades.
+   The colours are design C's; themes.js gives it A's shapes. */
+export const night = {
+  bg: "#101319", surface: "#171B23", surface2: "#1F2430", surface3: "#2A303C",
+  ink: "#EEF0F4", ink2: "#C9CFDA", ink3: "#A9B1C0",
+  line: "#363C4C", lineSoft: "#232833",
+  brand: "#7FD3A2", brandInk: "#93DDB2", brandBg: "#17302A", brandDim: "#5FB585",
+  good: "#7FD3A2", goodBg: "#17302A", goodDim: "#5FB585",
+  bad: "#F29A8E", badBg: "#3A2020", badDim: "#D47C70",
+  info: "#8FB8F2", infoBg: "#1A2840",
+  warn: "#F2C166",
+  brandOn: "#101319", goodOn: "#101319", badOn: "#101319",
+  pen: "#F29A8E",
+};
+
 export const palette = (scheme) => (scheme === "dark" ? dark : light);
 
 /* Metro: the Moscow metro's poster — cream paper, black ink, the red line.

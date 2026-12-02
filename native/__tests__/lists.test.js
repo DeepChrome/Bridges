@@ -84,7 +84,7 @@ describe("a list's hairlines", () => {
   /* The instance that shipped: "Show the tour" was inserted under
      "Right-answer sound", which still carried the last row's `last={!st.dev}`,
      so with developer mode off the group lost a hairline in its middle. */
-  it("draws Settings as one unbroken group, with developer mode off and on", async () => {
+  it("draws each Settings section as one unbroken group, with developer mode off and on", async () => {
     // Seeded on rather than shipped on: developer mode has been off by
     // default since 2026-09-23 (rule 20.9). With it on the group ends at STT
     // Lab; the shipped bug was the other state, where the tour row had taken
@@ -96,17 +96,21 @@ describe("a list's hairlines", () => {
        scheduler's settings came down to new words a day (2026-09-29). */
     // AI context (2026-11-18) closes the group with developer mode on; it is
     // a wrapper around a Row and has to forward `last`, as ToggleRow does.
-    const group = ["New words a day", "Russian keyboard", "Dark mode", "Reading speed",
-                   "Right sound", "Show the tour", "Developer mode", "STT Lab", "AI context"];
-    for (const label of group.slice(0, -1)) expect(rowAround(label)).toBe(1);
-    expect(rowAround("AI context")).toBe(0);
+    /* Sections since 2026-12-02 (Study, Russian, Look, Sound and touch,
+       About): each is a group of its own, unbroken inside and closed by its
+       own last row. */
+    const inside = ["New words a day", "Pace", "Tutor English", "Russian keyboard", "Theme",
+                    "Vibration", "Right sound", "Show the tour", "Developer mode", "STT Lab"];
+    const closing = ["Daily reminder", "Reading speed", "Dark mode", "Wrong sound", "AI context"];
+    for (const label of inside) expect(rowAround(label)).toBe(1);
+    for (const label of closing) expect(rowAround(label)).toBe(0);
 
     await act(async () => {
       fireEvent(screen.getByTestId("dev-switch"), "valueChange", false);
     });
     expect(screen.queryByText("STT Lab")).toBeNull();
     expect(screen.queryByText("AI context")).toBeNull();
-    for (const label of group.slice(0, -3)) expect(rowAround(label)).toBe(1);
+    for (const label of inside.slice(0, -2)) expect(rowAround(label)).toBe(1);
     // With the lab gone, developer mode closes the group.
     expect(rowAround("Developer mode")).toBe(0);
   });

@@ -5,10 +5,10 @@ import { View, Switch, Alert, Pressable } from "react-native";
 import { useSession } from "../session";
 import { DEFAULTS, SETTING_KEYS } from "../store";
 import { speechDefault } from "@core/state";
-import { useTheme, type as T } from "../theme";
+import { useTheme, look, type as T } from "../theme";
 import { setAppearance, useScheme, useThemeId, setTheme } from "../appearance";
 import { THEMES, themeById } from "../themes";
-import { List, Row, Btn, Muted, Avatar, Sheet, Text, Stepper, RowText, ToggleRow, OptionRow } from "../ui";
+import { List, Row, Btn, Muted, Avatar, Sheet, Text, Stepper, RowText, ToggleRow, OptionRow, SectionLabel } from "../ui";
 import { CharacterPicker } from "./Gate";
 import { STATS } from "../data";
 import { CUE_NAMES, WRONG_NAMES, SPEEDS, previewCue, rightCueOf, wrongCueOf } from "../audio";
@@ -227,6 +227,7 @@ export function Settings({ visible, onClose, onLab, onTour, onCredits, onFeedbac
 
             <PictureSection />
             <View style={{ height: 16 }} />
+            <SectionLabel>Study</SectionLabel>
             <List>
               {/* How many new words the flashcards bring in a day — the same
                   setting as the Study picker's, so the two cannot disagree
@@ -251,34 +252,6 @@ export function Settings({ visible, onClose, onLab, onTour, onCredits, onFeedbac
                              onChange={(days) => update((p) => ({ ...p, studyDays: days }))} />
                 </View>
               </Row>
-              {/* "Explain wrong answers" sat here until 2026-10-05; it is a
-                  switch in the AI usage sheet now (PlanRow), beside what it
-                  spends, with the spoken-answer checks. */}
-              {/* The English under the tutor's Russian, in Talk and in the
-                  Tutor (the owner, 2026-09-26: "if the user wants, they can
-                  disable the English in settings"). One key, `talkEn`; Talk's
-                  toolbar EN button writes the same one. */}
-              <ToggleRow title="Tutor English" testID="tutor-en-switch"
-                         value={st.talkEn !== false}
-                         onValueChange={(v) => update((p) => ({ ...p, talkEn: v }))} />
-              <ToggleRow title="Russian keyboard" testID="osk-switch"
-                         value={!!st.osk}
-                         onValueChange={(v) => update((p) => ({ ...p, osk: v }))} />
-              {/* Light or dark (appearance.js): the phone's setting until this is
-                  flipped, then the choice holds. */}
-              {/* A whole look (themes.js): palette, corners, typeface. Only the
-                  classic one has a light and a dark, so only it shows the
-                  switch. */}
-              <OptionRow testID="theme-choice" title="Theme" value={themeId} options={THEMES}
-                         onPick={(id) => setTheme(id)} />
-              {themeById(themeId).scheme ? null : (
-                <ToggleRow title="Dark mode" testID="dark-switch"
-                           value={scheme === "dark"}
-                           onValueChange={(v) => setAppearance(v ? "dark" : "light")} />
-              )}
-              <ToggleRow title="Vibration" testID="haptics-switch"
-                         value={st.haptics !== false}
-                         onValueChange={(v) => update((p) => ({ ...p, haptics: v }))} />
               <Row>
                 <View style={{ flex: 1 }}>
                   <Text style={{ color: t.ink, fontSize: T.body }}>Daily reminder</Text>
@@ -298,7 +271,8 @@ export function Settings({ visible, onClose, onLab, onTour, onCredits, onFeedbac
                     setRemindDenied(!ok);
                     if (ok) update((p) => ({ ...p, remind: REMIND_DEFAULT }));
                   }}
-                  trackColor={{ true: t.good, false: t.surface3 }}
+                  trackColor={{ true: look.bare ? t.brand : t.good, false: t.surface3 }}
+                  thumbColor={look.bare ? (Number.isFinite(st.remind) ? t.ink : t.ink3) : undefined}
                 />
               </Row>
               {/* The choices are rows opening their options (ui.js OptionRow,
@@ -308,12 +282,49 @@ export function Settings({ visible, onClose, onLab, onTour, onCredits, onFeedbac
                 <OptionRow testID="remind-at" title="Reminder time" value={st.remind} options={REMIND_TIMES}
                            onPick={(id) => update((p) => ({ ...p, remind: id }))} />
               ) : null}
-              {/* "Audio for offline" sat here until 2026-09-19. Every word and
-                  sentence a lesson plays is bundled in the app now, so there
-                  was nothing left for it to download. */}
+            </List>
+            <SectionLabel gap>Russian</SectionLabel>
+            <List>
+              {/* "Explain wrong answers" sat here until 2026-10-05; it is a
+                  switch in the AI usage sheet now (PlanRow), beside what it
+                  spends, with the spoken-answer checks. */}
+              {/* The English under the tutor's Russian, in Talk and in the
+                  Tutor (the owner, 2026-09-26: "if the user wants, they can
+                  disable the English in settings"). One key, `talkEn`; Talk's
+                  toolbar EN button writes the same one. */}
+              <ToggleRow title="Tutor English" testID="tutor-en-switch"
+                         value={st.talkEn !== false}
+                         onValueChange={(v) => update((p) => ({ ...p, talkEn: v }))} />
+              <ToggleRow title="Russian keyboard" testID="osk-switch"
+                         value={!!st.osk}
+                         onValueChange={(v) => update((p) => ({ ...p, osk: v }))} />
               <OptionRow testID="speed-choice" title="Reading speed"
                          value={st.speed || "normal"} options={SPEEDS}
                          onPick={(id) => update((p) => ({ ...p, speed: id }))} />
+            </List>
+            <SectionLabel gap>Look</SectionLabel>
+            <List>
+              {/* Light or dark (appearance.js): the phone's setting until this is
+                  flipped, then the choice holds. */}
+              {/* A whole look (themes.js): palette, corners, typeface. Only the
+                  classic one has a light and a dark, so only it shows the
+                  switch. */}
+              <OptionRow testID="theme-choice" title="Theme" value={themeId} options={THEMES}
+                         onPick={(id) => setTheme(id)} />
+              {themeById(themeId).scheme ? null : (
+                <ToggleRow title="Dark mode" testID="dark-switch"
+                           value={scheme === "dark"}
+                           onValueChange={(v) => setAppearance(v ? "dark" : "light")} />
+              )}
+            </List>
+            <SectionLabel gap>Sound and touch</SectionLabel>
+            <List>
+              <ToggleRow title="Vibration" testID="haptics-switch"
+                         value={st.haptics !== false}
+                         onValueChange={(v) => update((p) => ({ ...p, haptics: v }))} />
+              {/* "Audio for offline" sat here until 2026-09-19. Every word and
+                  sentence a lesson plays is bundled in the app now, so there
+                  was nothing left for it to download. */}
               {/* How far a video skips: the overlay's buttons, a double tap on
                   the picture, a headset's skip keys (video.js skipMsOf). */}
               <OptionRow testID="skip-choice" title="Video skip" value={skipSeconds(st)} options={SKIP_OPTIONS}
@@ -322,6 +333,9 @@ export function Settings({ visible, onClose, onLab, onTour, onCredits, onFeedbac
                          onPick={(id) => { previewCue(id); update((p) => ({ ...p, cue: id })); }} />
               <OptionRow testID="wrong-cue-choice" title="Wrong sound" value={wrongCueOf(st.wrongCue)} options={WRONG_NAMES}
                          onPick={(id) => { previewCue(id); update((p) => ({ ...p, wrongCue: id })); }} />
+            </List>
+            <SectionLabel gap>About</SectionLabel>
+            <List>
               {/* An obligation, not a feature (rule 20.10): OpenRussian,
                   Tatoeba and Wiktionary each require the credit to travel with
                   the material, and the native app carried none of it until
@@ -363,13 +377,16 @@ export function Settings({ visible, onClose, onLab, onTour, onCredits, onFeedbac
 
             {/* The schedule off the phone and back: the one thing no rebuild
                 can regenerate (ROADMAP P9.10). */}
-            <View style={{ flexDirection: "row", gap: 8, marginTop: 16 }}>
-              <Btn label="Back up" style={{ flex: 1 }}
+            <SectionLabel gap>Your data</SectionLabel>
+            <List>
+              <Row testID="backup-row"
                    onPress={async () => {
                      try { await backupProfile(st, account); }
                      catch (e) { Alert.alert("Back up", "The backup could not be written."); }
-                   }} />
-              <Btn label="Restore" style={{ flex: 1 }}
+                   }}>
+                <RowText title="Back up" bold={false} />
+              </Row>
+              <Row testID="restore-row"
                    onPress={async () => {
                      const res = await restoreProfile();
                      if (res.cancelled) return;
@@ -379,8 +396,9 @@ export function Settings({ visible, onClose, onLab, onTour, onCredits, onFeedbac
                        `${res.name ? res.name + ", " : ""}${words} words with a schedule. It replaces this profile's progress.`,
                        [{ text: "Cancel", style: "cancel" },
                         { text: "Restore", style: "destructive", onPress: () => { restore(res.state, res.log); onClose(); } }]);
-                   }} />
-            </View>
+                   }}>
+                <RowText title="Restore" bold={false} />
+              </Row>
             {/* An Anki deck in. It lived on the Study picker beside the sets
                 until 2026-09-22 — a one-off job sitting on the screen a
                 learner opens every day to choose what to practise. Here it is
@@ -388,14 +406,13 @@ export function Settings({ visible, onClose, onLab, onTour, onCredits, onFeedbac
                 from outside, brought in once. (Export went altogether; the
                 owner's call.) The decks themselves are still listed in the
                 picker, because ticking one is choosing what to study. */}
-            <Btn label={importing ? "Working…" : "Import Anki deck"} disabled={importing}
-                 testID="import-deck" style={{ marginTop: 8 }} onPress={doImport} />
-            <Btn label="Switch profile" style={{ marginTop: 8 }}
-                 onPress={() => { onClose(); signOut(); }} />
-            <Btn
-              label="Reset progress"
-              kind="danger"
-              style={{ marginTop: 8 }}
+              <Row testID="import-deck" onPress={importing ? undefined : doImport}>
+                <RowText title={importing ? "Working…" : "Import Anki deck"} bold={false} />
+              </Row>
+              <Row testID="switch-profile" onPress={() => { onClose(); signOut(); }}>
+                <RowText title="Switch profile" bold={false} />
+              </Row>
+              <Row testID="reset-progress"
               onPress={() => Alert.alert(
                 "Reset progress",
                 "Erase all progress for this profile?",
@@ -411,8 +428,10 @@ export function Settings({ visible, onClose, onLab, onTour, onCredits, onFeedbac
                      ...Object.fromEntries(SETTING_KEYS.map((k) => [k, p[k]])),
                      decks: p.decks || [],
                      speech: speechDefault(),
-                   })) }])}
-            />
+                   })) }])}>
+                <Text style={{ flex: 1, color: t.bad, fontSize: T.body }}>Reset progress</Text>
+              </Row>
+            </List>
             {/* The corpora and their licences. OpenRussian is CC BY-SA 4.0 and
                 Tatoeba CC BY 2.0 FR: naming them is a licence condition, not
                 decoration (rule 20.10). The web build has shown this since

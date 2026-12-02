@@ -262,7 +262,12 @@ export function Screen({ children, scroll = true, fill = false, safeTop = false,
   // which is every screen a test renders on its own; no provider is no inset.
   const insets = React.useContext(SafeAreaInsetsContext) || { bottom: 0 };
   const route = navRef.isReady && navRef.isReady() && navRef.getCurrentRoute ? navRef.getCurrentRoute() : null;
-  const footerInset = footer && route && hidesTabBar(route.name) ? insets.bottom || 0 : 0;
+  const bare = route && hidesTabBar(route.name) ? insets.bottom || 0 : 0;   // no tab bar under the screen
+  const footerInset = footer ? bare : 0;
+  /* A screen that lays itself out to the foot (scroll off, no footer) on a
+     run with no tab bar: its last row sat on the gesture bar. Translate's two
+     microphone labels did (the emulator walk, 2026-12-02). */
+  const footInset = !scroll && !footer ? bare : 0;
   const [refreshing, setRefreshing] = useState(false);
   const refresh = async () => {
     setRefreshing(true);
@@ -297,7 +302,7 @@ export function Screen({ children, scroll = true, fill = false, safeTop = false,
       <Animated.View testID="screen-pane" style={[{ flex: 1, paddingBottom: keyboardPad }, enter]}>
       <Body
         testID="screen-body"
-        style={{ flex: 1 }}
+        style={{ flex: 1, paddingBottom: footInset }}
         contentContainerStyle={scroll
           // Clear of the footer, so the last row is not sitting under it.
           ? { padding: space.pad, paddingBottom: footer ? 24 : 40,
@@ -991,7 +996,7 @@ export function Chip({ on, label, onPress, testID }) {
   return (
     <Pressable onPress={onPress} testID={testID} accessibilityRole="button"
                accessibilityState={{ selected: !!on }}
-               style={{ borderWidth: 1, borderColor: on ? t.brand : t.surface2,
+               style={{ borderWidth: 1, borderColor: on ? (look.bare ? t.brandBg : t.brand) : t.surface2,
                         backgroundColor: on ? t.brandBg : t.surface2, borderRadius: 99,
                         paddingHorizontal: 14, paddingVertical: 10, minHeight: 44,
                         justifyContent: "center" }}>
@@ -1013,7 +1018,7 @@ export function ActionChip({ label, onPress, testID, on, accessibilityLabel }) {
                accessibilityRole="button" accessibilityLabel={accessibilityLabel}
                accessibilityState={on === undefined ? undefined : { selected: !!on }}
                style={({ pressed }) => ({ minHeight: 36, paddingHorizontal: 12, justifyContent: "center",
-                 borderRadius: radius.sm, borderWidth: 1, borderColor: on ? t.brand : t.surface3,
+                 borderRadius: radius.sm, borderWidth: 1, borderColor: on ? (look.bare ? t.brandBg : t.brand) : t.surface3,
                  backgroundColor: on ? t.brandBg : t.surface3, opacity: pressed ? 0.6 : 1 })}>
       <Text selectable={false} style={{ color: on ? t.brandInk : t.ink, fontSize: 14, fontWeight: "600" }}>
         {label}

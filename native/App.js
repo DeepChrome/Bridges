@@ -249,7 +249,7 @@ function LearnStack() {
       <Stack.Screen name="Recap" component={RecapFlow} options={titled("Today's recap")} />
       <Stack.Screen name="Summary" component={Summary} options={{ title: "Summary" }} />
       <Stack.Screen name="Video" component={Video} options={titled("Episode")} />
-      <Stack.Screen name="VideoSummary" component={VideoSummary} options={titled("Video summary")} />
+      <Stack.Screen name="VideoSummary" component={VideoSummary} options={titled("Summary")} />
       <Stack.Screen name="VideoQuiz" component={VideoQuizFlow} options={titled("Video questions")} />
       {/* A lesson's or a video's words as one flashcard round (§30bf). Pushed
           on the stack it was asked from, so Back returns there — sending it to
@@ -302,8 +302,8 @@ function PracticeStack() {
           conversation. This one should just be called listening."* */}
       <Stack.Screen name="SceneList" component={ScenesList} options={{ title: "Listening" }} />
       {/* A hands-free audio lesson for the car (core/drive.js, 2026-10-15). */}
-      <Stack.Screen name="Drive" component={DriveList} options={{ title: "Drive mode" }} />
-      <Stack.Screen name="DriveEpisode" component={DriveEpisode} options={{ title: "Drive mode" }} />
+      <Stack.Screen name="Drive" component={DriveList} options={{ title: "Drive" }} />
+      <Stack.Screen name="DriveEpisode" component={DriveEpisode} options={{ title: "Drive" }} />
       <Stack.Screen name="Scenes" component={ListeningFlow} options={{ title: "Listening" }} />
       <Stack.Screen name="Sounds" component={Sounds} options={{ title: "Alphabet" }} />
       {/* Beside Alphabet, and the same kind of thing: a reference that is open
@@ -311,13 +311,13 @@ function PracticeStack() {
       <Stack.Screen name="Grammar" component={Grammar} options={{ title: "Grammar" }} />
       {/* How the ends of words are said (2026-09-28): the alphabet's other
           half — a letter's sound, then what happens to it at the end of a word. */}
-      <Stack.Screen name="Endings" component={Endings} options={{ title: "Word endings" }} />
+      <Stack.Screen name="Endings" component={Endings} options={{ title: "Endings" }} />
       {/* The pronunciation drill, reached from Sounds (ROADMAP P10.8). */}
       <Stack.Screen name="SoundDrill" component={SoundDrillFlow}
-                    options={{ title: "Practice sounds" }} />
+                    options={{ title: "Sounds" }} />
       {/* A long word a syllable at a time, front to back (core/buildup.js). */}
       <Stack.Screen name="BuildDrill" component={BuildDrillFlow}
-                    options={{ title: "Word building" }} />
+                    options={{ title: "Building" }} />
       {/* Hear a sentence and say it back (ROADMAP P10.6). */}
       <Stack.Screen name="Shadow" component={ShadowFlow} options={{ title: "Shadowing" }} />
       {/* What a drill asks about is on its own cog (Flows.js DrillOptions);
@@ -360,7 +360,7 @@ function ImmerseStack() {
       <Stack.Screen name="Article" component={Article} options={titled("Article")} />
       <Stack.Screen name="NewsVideo" component={NewsVideo} options={titled("News")} />
       <Stack.Screen name="Video" component={Video} options={titled("Episode")} />
-      <Stack.Screen name="VideoSummary" component={VideoSummary} options={titled("Video summary")} />
+      <Stack.Screen name="VideoSummary" component={VideoSummary} options={titled("Summary")} />
       <Stack.Screen name="VideoQuiz" component={VideoQuizFlow} options={titled("Video questions")} />
       <Stack.Screen name="ListCards" component={Study} options={{ title: "Flashcards" }} />
       <Stack.Screen name="WordDrill" component={WordDrillFlow} options={wordDrillTitled} />
@@ -380,7 +380,7 @@ function StudyStack() {
           and Immerse but not here. Found by routes.test.js, not by anybody
           pressing it; it had been dead since the mined-word link was added. */}
       <Stack.Screen name="Video" component={Video} options={titled("Episode")} />
-      <Stack.Screen name="VideoSummary" component={VideoSummary} options={titled("Video summary")} />
+      <Stack.Screen name="VideoSummary" component={VideoSummary} options={titled("Summary")} />
       <Stack.Screen name="VideoQuiz" component={VideoQuizFlow} options={titled("Video questions")} />
       <Stack.Screen name="ListCards" component={Study} options={{ title: "Flashcards" }} />
       {/* A drill on one word, from the back of a flashcard (worddrills.js). */}
@@ -570,7 +570,7 @@ function Shell() {
       {/* The player above the tabs too, so an entry's "Heard in" row opens the
           video over the entry and Back returns to the word, not to the library. */}
       <Root.Screen name="Video" component={Video} options={titled("Episode")} />
-      <Root.Screen name="VideoSummary" component={VideoSummary} options={titled("Video summary")} />
+      <Root.Screen name="VideoSummary" component={VideoSummary} options={titled("Summary")} />
       <Root.Screen name="VideoQuiz" component={VideoQuizFlow} options={titled("Video questions")} />
       {/* And the grammar reference, so a fact on an entry ("Hard stem",
           "Masculine") opens its rule over the entry from any tab. */}
@@ -581,7 +581,7 @@ function Shell() {
       <Root.Screen name="SttLab" component={SttLab} options={{ title: "STT Lab" }} />
       <Root.Screen name="Tour" component={TourScreen} options={{ title: "Tour" }} />
       {/* Above the tabs, so Settings and every screen's "?" reach it. */}
-      <Root.Screen name="Feedback" component={Feedback} options={{ title: "Send feedback" }} />
+      <Root.Screen name="Feedback" component={Feedback} options={{ title: "Feedback" }} />
     </Root.Navigator>
     </View>
   );

@@ -8950,9 +8950,16 @@ From the portal (reports of 2026-11-29 and 30):
   (https://claude.ai/artifact/VATd2G7DzGGCAyyMBZxU2F, boards `Built*`: quiz,
   word card, unit, Immerse, Settings, Drive), generated from the same HTML as
   the Paper set, since Paper is locked for two days.
-- **Left as they were, on purpose**: the six header buttons (his fixed set,
-  §30df), the red dots for drives not done (his words), the Immerse filter
-  row (his three drop-downs, §30bb).
+- **Night's header is the page, and its five tools are one capsule**
+  (`chromeOf` answers the page's own ground under `bare`; `header-tools` in
+  headermenu.js): the same six controls in the same places (§30df), held
+  together beside the face, where six loose glyphs on a lighter bar read as
+  clutter. **A screen title is nine letters or fewer** now that the capsule
+  takes the room: Drive, Summary, Endings, Sounds, Building, Feedback.
+- **Every main screen as built is on the design canvas** as a photograph off
+  the emulator (boards `Shot*`, fifteen of them), beside the drawings.
+- **Left as they were, on purpose**: the red dots for drives not done (his
+  words) and the Immerse filter row (his three drop-downs, §30bb).
 - **The owner's monitor wakes when a window opens.** At night: no installers,
   no `open_file`, the emulator with `-no-window`, builds hidden.
 

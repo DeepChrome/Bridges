@@ -73,7 +73,10 @@ export function Lift({ children, edge, fill, border, r = radius.md, style, flat,
      instead of sinking it. The ink outline it first had read as harsh. */
   if (look.flat && !flat) {
     const neutral = fill === t.surface || fill === t.surface2 || fill === t.bg;
-    const outline = neutral ? t.line : fill;
+    /* `bare` (Night): nothing is outlined. A card is a lighter surface on the
+       page and a control a fill, as on the design the owner chose; a hairline
+       round each made a screen of boxes. */
+    const outline = neutral && !look.bare ? t.line : fill;
     return (
       <View style={[{ borderRadius: r }, style]}>
         <Pressable testID={testID} onPress={live ? onPress : undefined} accessibilityRole={role}
@@ -403,7 +406,7 @@ export function Card({ children, style, testID }) {
   const raised = useShadow();
   return (
     <View testID={testID}
-          style={[{ backgroundColor: t.surface, borderColor: look.flat ? t.line : t.lineSoft, borderWidth: 1,
+          style={[{ backgroundColor: t.surface, borderColor: look.bare ? t.surface : look.flat ? t.line : t.lineSoft, borderWidth: 1,
                     borderRadius: radius.lg, padding: 16 }, raised, style]}>
       {children}
     </View>
@@ -429,7 +432,7 @@ export function List({ children }) {
   const raised = useShadow();
   const rows = React.Children.toArray(children);
   return (
-    <View style={[{ backgroundColor: t.surface, borderColor: look.flat ? t.line : t.lineSoft, borderWidth: 1,
+    <View style={[{ backgroundColor: t.surface, borderColor: look.bare ? t.surface : look.flat ? t.line : t.lineSoft, borderWidth: 1,
                     borderRadius: radius.lg, overflow: "hidden" }, raised]}>
       {rows.map((row, k) => (
         React.isValidElement(row)
@@ -602,7 +605,8 @@ export function Btn({ label, onPress, kind = "plain", disabled, style, testID, b
         edge={edge}
         fill={shown.bg}
         border={shown.border}
-        r={radius.md}
+        // `pill` (Night): a button is a capsule, as on the chosen design.
+        r={look.pill && !flat ? 28 : radius.md}
         lip={BTN_LIP}
         bw={disabled ? 1 : 0}
         disabled={disabled}

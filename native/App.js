@@ -635,6 +635,16 @@ function TabShell() {
     ? { tabBarLabel: wordLabel(name, extra), tabBarIcon: () => null, tabBarIconStyle: { display: "none" },
         tabBarBadge: undefined }
     : null);
+  /* A look whose tab bar is icons (Night, the chosen design): no words, the
+     current tab's icon in a tinted pill. The name is still the tab's
+     accessibility label. */
+  const icons = look.tabs === "icons";
+  const pilled = (Icon) => (icons ? ({ focused, color, size }) => (
+    <View style={{ width: 56, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center",
+                   backgroundColor: focused ? p.brandBg : "transparent" }}>
+      <Icon color={color} size={size} focused={focused} />
+    </View>
+  ) : Icon);
   return (
     <Tabs.Navigator
       /* A tab press lands on the tab's own screen, never on a profile left
@@ -664,23 +674,24 @@ function TabShell() {
             elevation: 0, shadowOpacity: 0,
           },
         tabBarItemStyle: { gap: 2 },
+        tabBarShowLabel: !icons,
         // The face by name and no weight: Android drops a custom family asked
         // for a weight it lacks (§30bj), and the semibold file is the weight.
         tabBarLabelStyle: { fontSize: 11, margin: 0, fontFamily: faceFor("600"), fontWeight: "normal" },
       })}
     >
       <Tabs.Screen name="Learn" component={LearnStack}
-                   options={{ tabBarIcon: LearnIcon, ...wordTab("Map") }} />
+                   options={{ tabBarIcon: pilled(LearnIcon), ...wordTab("Map") }} />
       <Tabs.Screen name="Study" component={StudyStack}
-                   options={{ tabBarIcon: StudyIcon, tabBarBadge: due > 0 ? (due > 999 ? "999+" : due) : undefined,
+                   options={{ tabBarIcon: pilled(StudyIcon), tabBarBadge: due > 0 ? (due > 999 ? "999+" : due) : undefined,
                               tabBarBadgeStyle: { backgroundColor: p.brand, color: p.brandOn, fontSize: 11 },
                               ...wordTab("Cards", due > 0 ? (due > 999 ? "999+" : due) : null) }} />
       <Tabs.Screen name="Practice" component={PracticeStack}
-                   options={{ tabBarIcon: PracticeIcon, ...wordTab("Drill") }} />
+                   options={{ tabBarIcon: pilled(PracticeIcon), ...wordTab("Drill") }} />
       <Tabs.Screen name="Immerse" component={ImmerseStack}
-                   options={{ tabBarIcon: ImmerseIcon, ...wordTab("Watch") }} />
+                   options={{ tabBarIcon: pilled(ImmerseIcon), ...wordTab("Watch") }} />
       <Tabs.Screen name="Search" component={SearchStack}
-                   options={{ tabBarIcon: SearchIcon, ...wordTab("Find") }} />
+                   options={{ tabBarIcon: pilled(SearchIcon), ...wordTab("Find") }} />
     </Tabs.Navigator>
   );
 }

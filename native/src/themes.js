@@ -43,7 +43,9 @@ export const THEMES = [
   { id: "night", name: "Night", scheme: "dark", palettes: { light: night, dark: night },
     radius: { sm: 10, md: 16, lg: 22, xl: 28 }, swatch: [night.bg, night.brand, night.info],
     // The home screen is "today first" (screens/Today.js); the path is its Map.
-    look: { flat: true, path: "today" } },
+    // `bare`: no outlines on cards or controls. `pill`: capsule buttons.
+    // `tabs: "icons"`: the tab bar is icons, the current one in a tinted pill.
+    look: { flat: true, path: "today", bare: true, pill: true, tabs: "icons" } },
   { id: "classic", name: "Classic", palettes: { light, dark }, swatch: [dark.bg, dark.brand, light.bg] },
   { id: "paper", name: "Paper", scheme: "light", palettes: { light: paper, dark: paper },
     radius: { sm: 4, md: 6, lg: 8, xl: 10 }, face: "serif", swatch: [paper.bg, paper.brand, paper.pen] },

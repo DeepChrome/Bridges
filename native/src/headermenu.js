@@ -19,7 +19,7 @@ import { View, Pressable } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import Svg, { Path, Circle } from "react-native-svg";
 import { useTheme, useChrome, look } from "./theme";
-import { Avatar, HeaderLarge, HeaderTitle } from "./ui";
+import { Avatar, HeaderLarge, HeaderTitle, Sheet, List, Row, RowText, Text } from "./ui";
 import { useSession } from "./session";
 import { navRef } from "./words";
 import { HelpSheet, HELP } from "./help";
@@ -77,9 +77,25 @@ const discSlot = (t, tint) => ({ width: DISC, height: DISC, borderRadius: DISC /
                                  backgroundColor: tint ? t.brandBg : t.surface2 });
 /* One header button: a glyph in a slot of fixed size, faint and inert when
    there is nothing for it to do here. */
-export function HeaderButton({ testID, label, onPress, children, off = false, tint = false, bare = false }) {
+/* `text`: Night draws the button as a pill with its name beside the glyph
+   (the gold Ask, design C). */
+export function HeaderButton({ testID, label, onPress, children, off = false, tint = false, bare = false, text }) {
   const t = useTheme();
-  const slot = look.bare ? (bare ? { width: DISC, height: DISC, alignItems: "center", justifyContent: "center" } : discSlot(t, tint)) : SLOT;
+  const pill = look.bare && text
+    ? { height: DISC, borderRadius: DISC / 2, paddingLeft: 12, paddingRight: 16, flexDirection: "row", alignItems: "center", gap: 6,
+        backgroundColor: t.brand }
+    : null;
+  const slot = pill || (look.bare ? (bare ? { width: DISC, height: DISC, alignItems: "center", justifyContent: "center" } : discSlot(t, tint)) : SLOT);
+  if (pill) {
+    return (
+      <Pressable testID={testID} onPress={off ? undefined : onPress} hitSlop={2}
+                 accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: off }}
+                 style={({ pressed }) => [slot, { opacity: off ? 0.35 : pressed ? 0.7 : 1 }]}>
+        {children}
+        <Text style={{ color: t.brandOn, fontSize: 15, fontWeight: "700" }}>{text}</Text>
+      </Pressable>
+    );
+  }
   return (
     <Pressable testID={testID} onPress={off ? undefined : onPress} hitSlop={look.bare ? 2 : 6}
                accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: off }}
@@ -165,10 +181,52 @@ function ProfileButton({ navigation }) {
   );
 }
 
+/* Night's More (design C, 2026-12-02; the owner: "I like C a lot… all on the
+   same line as the title… If you need fewer buttons maybe remove the settings
+   and the help buttons"): what the other four buttons did, as one list —
+   the screen's options first when it has any, then help, a report, Home. */
+function MoreButton({ route, home, onHome }) {
+  const t = useTheme();
+  const entry = useOptionsFor(route);
+  const [menu, setMenu] = useState(false);
+  const [help, setHelp] = useState(false);
+  const name = route && route.name;
+  const then = (f) => () => { setMenu(false); f(); };
+  return (
+    <>
+      <HeaderButton testID="more-button" label="More: options, help, report, home" onPress={() => setMenu(true)}>
+        <Svg width={22} height={22} viewBox="0 0 24 24" fill={t.ink}>
+          <Circle cx="5" cy="12" r="1.8" /><Circle cx="12" cy="12" r="1.8" /><Circle cx="19" cy="12" r="1.8" />
+        </Svg>
+      </HeaderButton>
+      {menu ? (
+        <Sheet onClose={() => setMenu(false)} testID="more-sheet">
+          <List>
+            {entry ? <Row testID="more-options" onPress={then(() => entry.open())}><RowText title={entry.label} /></Row> : null}
+            {HELP[name] || aiOffered() ? <Row testID="more-help" onPress={then(() => setHelp(true))}><RowText title="How to use this screen" /></Row> : null}
+            {name !== "Feedback" ? <Row testID="more-report" onPress={then(() => openFeedback(name))}><RowText title="Report a problem" /></Row> : null}
+            {home ? <Row testID="more-home" onPress={then(onHome)}><RowText title="Home" /></Row> : null}
+          </List>
+        </Sheet>
+      ) : null}
+      {help ? <HelpSheet route={name} onClose={() => setHelp(false)} /> : null}
+    </>
+  );
+}
+
 /* The header's right side, the same on every screen. */
-export function HeaderTools({ navigation, route, AskButton, HomeButton }) {
+export function HeaderTools({ navigation, route, AskButton, HomeButton, onHome }) {
   const home = !route || route.name !== "Path";
   const t = useTheme();
+  if (look.bare) {
+    return (
+      <View testID="header-tools" style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+        <AskButton />
+        <MoreButton route={route} home={home} onHome={onHome || (() => {})} />
+        <ProfileButton navigation={navigation} />
+      </View>
+    );
+  }
   /* Night: the five tools are one object, a capsule a step up from the page,
      with the face beside it. Six loose glyphs along the bar read as clutter;
      the same six in the same places, held together, read as a toolbar. */
@@ -189,10 +247,12 @@ export function HeaderTools({ navigation, route, AskButton, HomeButton }) {
   );
 }
 
-/* Night's header (design A, 2026-12-02): the back button and the tools on a
-   row of their own, the title large on the line below. Every screen hands its
+/* Night's header (design C, 2026-12-02): one line — the back button, the
+   screen's title, the gold Ask, More and the profile. Every screen hands its
    title and tools to the header as it always has (`headerTitle`,
-   `headerRight`); this only lays them out, so no screen knows. */
+   `headerRight`); this only lays them out, so no screen knows. A screen whose
+   own content opens on a heading (the home's "Today") passes
+   `largeTitle: false` and shows none here. */
 const BackGlyph = ({ color }) => (
   <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2}
        strokeLinecap="round" strokeLinejoin="round"><Path d="M15 5l-7 7 7 7" /></Svg>
@@ -201,21 +261,22 @@ export function NightHeader({ navigation, route, options, back }) {
   const t = useChrome();
   const insets = React.useContext(SafeAreaInsetsContext) || { top: 0 };
   const label = options.title !== undefined ? options.title : route.name;
-  const title = typeof options.headerTitle === "function"
+  const title = options.largeTitle === false ? null : typeof options.headerTitle === "function"
     ? options.headerTitle({ children: label, tintColor: t.ink })
     : <HeaderTitle title={typeof options.headerTitle === "string" ? options.headerTitle : label} />;
   return (
-    <View testID="night-header" style={{ backgroundColor: t.bg, paddingTop: insets.top, paddingHorizontal: 16, paddingBottom: options.largeTitle === false ? 0 : 10 }}>
-      <View style={{ height: 56, flexDirection: "row", alignItems: "center" }}>
+    <View testID="night-header" style={{ backgroundColor: t.bg, paddingTop: insets.top, paddingHorizontal: 16 }}>
+      <View style={{ height: 64, flexDirection: "row", alignItems: "center", gap: 10 }}>
         {back ? (
           <HeaderButton testID="header-back" label="Back" onPress={() => navigation.goBack()}>
             <BackGlyph color={t.ink} />
           </HeaderButton>
         ) : null}
-        <View style={{ flex: 1 }} />
+        <View style={{ flex: 1, minWidth: 0 }}>
+          {title ? <HeaderLarge.Provider value="row">{title}</HeaderLarge.Provider> : null}
+        </View>
         {options.headerRight ? options.headerRight({ tintColor: t.ink }) : null}
       </View>
-      {options.largeTitle === false ? null : <HeaderLarge.Provider value>{title}</HeaderLarge.Provider>}
     </View>
   );
 }

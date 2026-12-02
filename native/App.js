@@ -171,7 +171,7 @@ function HomeButton({ off = false }) {
    same for every slide. Looks too chaotic that they're always changing
    around"). */
 function HeaderRight({ navigation, route }) {
-  return <HeaderTools navigation={navigation} route={route} AskButton={AskButton} HomeButton={HomeButton} />;
+  return <HeaderTools navigation={navigation} route={route} AskButton={AskButton} HomeButton={HomeButton} onHome={goHome} />;
 }
 
 /* Every stack shares one transition, set here rather than left to whatever each

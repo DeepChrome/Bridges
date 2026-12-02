@@ -112,43 +112,6 @@ describe("a question in a run", () => {
 
 /* The header: the same six controls in the same places (the owner's set), the
    five tools held in one capsule a step up from the page, the face beside it. */
-/* Design A (2026-12-02; the owner: "the buttons at the top… look like ass and
-   are a little too narrow"): no capsule — each tool its own 44 px disc — and
-   the title large on its own line under them, laid out by NightHeader. */
-it("draws the header's tools as 44 px discs on their own row, the title large below", async () => {
-  const { HeaderTools, NightHeader } = require("../src/headermenu");
-  const { HeaderTitle } = require("../src/ui");
-  const { chromeOf } = require("../src/theme");
-  const { View } = require("react-native");
-  const t = palette();
-  const Stub = ({ id }) => <View testID={id} />;
-  const tools = () => (
-    <HeaderTools route={{ name: "Practice", key: "k" }} navigation={{}}
-                 AskButton={() => <Stub id="ask" />} HomeButton={() => <Stub id="home" />} />
-  );
-  const goBack = jest.fn();
-  await render(
-    <SessionProvider>
-      <NightHeader navigation={{ goBack }} route={{ name: "Practice", key: "k" }} back={{ title: "Learn" }}
-                   options={{ headerRight: tools, headerTitle: () => <HeaderTitle title="Practice" sub="Chapter 1" /> }} />
-    </SessionProvider>
-  );
-  expect(StyleSheet.flatten(screen.getByTestId("header-tools").props.style).backgroundColor).toBeUndefined();
-  for (const id of ["ask", "report-button", "help-button", "options-button", "home"]) {
-    expect(screen.getByTestId(id)).toBeTruthy();
-  }
-  for (const id of ["report-button", "help-button", "options-button"]) {
-    const s = StyleSheet.flatten(screen.getByTestId(id).props.style);
-    expect([s.width, s.height, s.borderRadius]).toEqual([44, 44, 22]);
-  }
-  // The title is large, under the tools.
-  const title = screen.getByText("Practice");
-  expect(StyleSheet.flatten(title.props.style).fontSize).toBe(30);
-  fireEvent.press(screen.getByTestId("header-back"));
-  expect(goBack).toHaveBeenCalled();
-  expect(chromeOf(t).bg).toBe(t.bg);                    // no bar laid over the page
-});
-
 it("a card draws no outline, whatever colour its caller asked for", async () => {
   await render(<Card testID="c" style={{ borderColor: "#ff0000", borderLeftColor: "#00ff00" }} />);
   const s = StyleSheet.flatten(screen.getByTestId("c").props.style);
@@ -166,4 +129,47 @@ it("a switch wears the accent, and the search field is its fill", async () => {
   await render(<SearchField testID="q" value="" onChangeText={() => {}} placeholder="Search" label="Search" />);
   const box = StyleSheet.flatten(screen.getByPlaceholderText("Search").props.style);
   expect(box.borderColor).toBe(t.surface);
+});
+
+/* Last in the file: the sheet it opens leaves later renders here empty (§30by). */
+/* Design C (2026-12-02; the owner: "I like C a lot… all on the same line as
+   the title… maybe remove the settings and the help buttons"): one line — the
+   back button, the title, a gold Ask, More and the profile — and More holds
+   the screen's options, help, a report and Home. */
+it("draws one header line: back, title, Ask, More; More holds the rest", async () => {
+  const { HeaderTools, NightHeader, useHeaderOptions } = require("../src/headermenu");
+  const { HeaderTitle } = require("../src/ui");
+  const { chromeOf } = require("../src/theme");
+  const { View } = require("react-native");
+  const t = palette();
+  const Stub = ({ id }) => <View testID={id} />;
+  const onHome = jest.fn();
+  const openOptions = jest.fn();
+  const route = { name: "Practice", key: "k" };
+  const Opts = () => { useHeaderOptions(route, openOptions, "Drill options"); return null; };
+  const tools = () => (
+    <HeaderTools route={route} navigation={{}} onHome={onHome}
+                 AskButton={() => <Stub id="ask" />} HomeButton={() => <Stub id="home" />} />
+  );
+  const goBack = jest.fn();
+  await render(
+    <SessionProvider>
+      <Opts />
+      <NightHeader navigation={{ goBack }} route={route} back={{ title: "Learn" }}
+                   options={{ headerRight: tools, headerTitle: () => <HeaderTitle title="Practice" /> }} />
+    </SessionProvider>
+  );
+  expect(screen.getByTestId("ask")).toBeTruthy();
+  expect(screen.getByTestId("more-button")).toBeTruthy();
+  for (const id of ["report-button", "help-button", "options-button", "home"]) expect(screen.queryByTestId(id)).toBeNull();
+  expect(StyleSheet.flatten(screen.getByText("Practice").props.style).fontSize).toBe(24);
+  fireEvent.press(screen.getByTestId("header-back"));
+  expect(goBack).toHaveBeenCalled();
+  // More: the screen's options first, then help, a report, Home.
+  await act(async () => { fireEvent.press(screen.getByTestId("more-button")); });
+  expect(screen.getByText("Drill options")).toBeTruthy();
+  expect(screen.getByTestId("more-report")).toBeTruthy();
+  await act(async () => { fireEvent.press(screen.getByTestId("more-options")); });
+  expect(openOptions).toHaveBeenCalled();
+  expect(chromeOf(t).bg).toBe(t.bg);                    // no bar laid over the page
 });

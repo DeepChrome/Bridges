@@ -1893,17 +1893,19 @@ export function Muted({ children, size = 13, style, testID, numberOfLines, selec
 export const HeaderLarge = React.createContext(false);
 export function HeaderTitle({ title, sub }) {
   const t = useChrome();
+  // true: a title on a line of its own (30); "row": on the tools' line, as large as fits (24).
   const large = React.useContext(HeaderLarge);
+  const size = large === "row" ? 24 : large ? 30 : 17;
   return (
     <View style={{ alignItems: look.bare ? "flex-start" : "center", justifyContent: "center" }}>
       <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={large ? 0.7 : 0.8}
-            style={[{ color: t.ink, fontSize: large ? 30 : 17, fontWeight: large ? "700" : "600",
+            style={[{ color: t.ink, fontSize: size, fontWeight: large ? "700" : "600",
                      letterSpacing: large ? -0.4 : -0.2 }, capsStyle()]}>
         {title}
       </Text>
       {sub ? (
         <Text numberOfLines={1}
-              style={{ color: t.ink3, fontSize: large ? 14 : 11, fontWeight: "500", marginTop: large ? 2 : 1 }}>
+              style={{ color: t.ink3, fontSize: large ? 13 : 11, fontWeight: "500", marginTop: large ? 1 : 1 }}>
           {sub}
         </Text>
       ) : null}

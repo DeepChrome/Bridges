@@ -22,7 +22,7 @@
 import React, { useRef, useState } from "react";
 import { View, Pressable } from "react-native";
 import Svg, { Path } from "react-native-svg";
-import { useTheme, radius, type as T, chromeOf } from "./theme";
+import { useTheme, radius, type as T, chromeOf, look } from "./theme";
 import { Sheet, Text, TextInput, Muted, Btn, Note, ChatTurn, TypingTurn } from "./ui";
 import { GUIDE_ID, castById } from "@core/cast";
 import { useSession } from "./session";
@@ -258,9 +258,9 @@ export function AskButton() {
   const off = !aiOffered();
   return (
     <>
-      <HeaderButton testID="ask-button" label="Ask the AI about the Russian here" off={off} tint
+      <HeaderButton testID="ask-button" label="Ask the AI about the Russian here" off={off} tint text="Ask"
                     onPress={() => { if (off) return; th.open(); setOpen(true); }}>
-        <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={chromeOf(t).accent}
+        <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={look.bare ? t.brandOn : chromeOf(t).accent}
              strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round">
           <Path d="M11 3l1.8 5.2L18 10l-5.2 1.8L11 17l-1.8-5.2L4 10l5.2-1.8z" />
           <Path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" />

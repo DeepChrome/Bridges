@@ -8878,6 +8878,21 @@ From the portal (reports of 2026-11-29 and 30):
   owner's PC and his money). BBC and Current Time came back "no Russian
   captions": `captions()` asks for `ru-orig` only, and their subtitles are
   uploaded, not automatic. Open.
+- **Night's look flags** (themes.js; the owner, 2026-12-02: *"just try and use
+  the design theme throughout the entire app"*): `bare` (no outline on `Lift`,
+  `Card`, `List`), `pill` (a boxed `Btn` is a capsule), `tabs: "icons"` (the
+  tab bar is icons, the current one in a tinted pill). A screen that wants
+  Night's own layout reads `look.bare`: the unit screen is a card a lesson,
+  named by its groups, the next one tinted (`lesson-card-N`, unitcards.test.js).
+- **Paper** (paper.design, a design canvas an agent can draw on) is installed
+  on the owner's PC and answers on `http://127.0.0.1:29979/mcp` while it is
+  open and signed in; the file "Ya Night" holds the Night screens (quiz, word
+  card, unit, Immerse, Settings, Drive). Draw there first, read the
+  screenshot, then build. Its Inter is not the app's patched one, so a stress
+  mark sits after its letter in a drawing; that is the drawing, not the app.
+- **The owner's monitor wakes when a window opens.** At night: no installers,
+  no `open_file`, the emulator with `-no-window`, builds hidden.
+
 ## 31. Verification
 
 `node tools/smoke.js` loads the *built* `site/index.html` in jsdom and drives it: boots,

@@ -4,7 +4,7 @@ import React from "react";
 import { View, Pressable, Image } from "react-native";
 import { SCENE_ART } from "../sceneart";
 import { useSession } from "../session";
-import { useTheme, radius, type as T } from "../theme";
+import { useTheme, radius, look, type as T } from "../theme";
 import { Screen, List, Row, Bar, Thumb, Pill, Muted, Btn, Text, Lift, RowText } from "../ui";
 import {
   UN, lessonCount, lessonWords, lessonGroups, lessonDone, components, nextComponent, stepRoute, unitFineProgress, L, linesWith, hasGrammar,
@@ -18,6 +18,10 @@ export function UnitScreen({ route, navigation }) {
   if (!unit) return null;
   const pr = unitFineProgress(st, unit);
   const n = lessonCount(unit);
+  const cards = !!look.bare;
+  const flags = Array.from({ length: n }, (_, i) => lessonDone(st, unit, i));
+  const doneCount = flags.filter(Boolean).length;
+  const nextAt = flags.indexOf(false);
 
   const art = SCENE_ART[unit.id];
   return (
@@ -36,14 +40,61 @@ export function UnitScreen({ route, navigation }) {
                           width: "100%", height: "100%" }} />
         </View>
       ) : null}
-      <View style={{ flexDirection: "row", alignItems: "baseline", gap: 6 }}>
-        <Text style={{ color: t.ink, fontSize: 20, fontWeight: "700" }}>
-          {Math.round(pr * 100)}%
-        </Text>
-        <Muted size={14}>complete</Muted>
-      </View>
-      <View style={{ marginTop: 8, marginBottom: 16 }}><Bar value={pr} /></View>
+      {cards ? (
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 18 }}>
+          <View style={{ flex: 1 }}><Bar value={pr} /></View>
+          <Muted testID="unit-count" size={13} style={{ fontWeight: "600" }}>{doneCount + " of " + n}</Muted>
+        </View>
+      ) : (
+        <>
+          <View style={{ flexDirection: "row", alignItems: "baseline", gap: 6 }}>
+            <Text style={{ color: t.ink, fontSize: 20, fontWeight: "700" }}>
+              {Math.round(pr * 100)}%
+            </Text>
+            <Muted size={14}>complete</Muted>
+          </View>
+          <View style={{ marginTop: 8, marginBottom: 16 }}><Bar value={pr} /></View>
+        </>
+      )}
 
+      {/* Night (drawn in Paper, 2026-12-02): a lesson is a card of its own,
+          named by what it teaches; the next one is the one tinted card. */}
+      {cards ? (
+        <View style={{ gap: 10 }}>
+          {Array.from({ length: n }, (_, i) => {
+            const groups = lessonGroups(unit, i);
+            const count = lessonWords(unit, i).length;
+            const done = lessonDone(st, unit, i);
+            const next = i === nextAt;
+            return (
+              <Lift key={i} testID={`lesson-card-${i}`} r={radius.lg}
+                    fill={next ? t.brandBg : t.surface} edge={next ? t.brandBg : t.surface}
+                    label={"Lesson " + (i + 1)}
+                    onPress={() => navigation.navigate("Lesson", { unitId: unit.id, index: i })}>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 14, padding: 16 }}>
+                  <View testID={done ? "lesson-disc-done" : next ? "lesson-disc-next" : "lesson-disc-todo"}
+                        style={{ width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center",
+                                 backgroundColor: done || next ? t.brand : t.surface2 }}>
+                    <Text style={{ color: done || next ? t.brandOn : t.ink3, fontSize: 16, fontWeight: "700" }}>
+                      {done ? "✓" : String(i + 1)}
+                    </Text>
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text testID={`lesson-about-${i}`} numberOfLines={2}
+                          style={{ color: next ? t.brandInk : t.ink, fontSize: 17, fontWeight: "600" }}>
+                      {groups.length ? groups.join(" · ") : "Lesson " + (i + 1)}
+                    </Text>
+                    <Muted size={13}>{count + " words"}</Muted>
+                  </View>
+                  <Text style={{ color: next ? t.brandInk : t.ink3, fontSize: 15, fontWeight: "600" }}>
+                    {next ? "Start ›" : "›"}
+                  </Text>
+                </View>
+              </Lift>
+            );
+          })}
+        </View>
+      ) : (
       <List>
         {Array.from({ length: n }, (_, i) => {
           const cs = components(st, unit, i);
@@ -74,6 +125,7 @@ export function UnitScreen({ route, navigation }) {
           );
         })}
       </List>
+      )}
       {/* Everything the unit teaches on one list, to study before its test. */}
       <Btn testID="unit-summary" label="Summary" style={{ marginTop: 16 }}
            onPress={() => navigation.navigate("Summary", { unitId: unit.id })} />

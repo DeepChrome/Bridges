@@ -336,3 +336,11 @@ test("drives follow the lessons, then the video, and never repeat a sentence", (
   const lastWord = script.map((s, k) => (s.t === "mark" && s.item.kind === "word" && own.has(s.item.i) ? k : -1)).filter((k) => k >= 0).pop();
   if (first.targets.length) expect(lastWord).toBeLessThan(firstSentence);
 });
+/* Found on the emulator: a lesson drive opened as "Nothing to play here yet",
+   because the episode screen looked ids up by their `v:`/`f:` prefix alone. */
+test("a lesson drive opens and plays from the episode screen", async () => {
+  const view = await openEpisode("l:core1:1");
+  expect(await screen.findByTestId("drive-title")).toHaveTextContent(new RegExp(STAGES[0].core.name));
+  expect(screen.getByTestId("drive-play")).toBeTruthy();
+  view.unmount();
+});

@@ -298,7 +298,7 @@ export function playlistOf(st, id) {
     const targets = personalTargets(st);
     return targets.length ? { id, sentences: true, personal: true, title: "Today", video: "", targets } : null;
   }
-  if (/^[vf]:/.test(String(id))) return sentenceEpisodes().find((e) => e.id === id) || null;
+  if (/^[lvf]:/.test(String(id))) return sentenceEpisodes().find((e) => e.id === id) || null;
   if (id === "studied" || id === "trouble" || /^learned:\d+$/.test(String(id))) {
     const groups = ownPlaylist(st, id);
     const title = id === "trouble" ? "Trouble words" : id === "studied" ? "Your words"
@@ -374,6 +374,7 @@ function DriveOptions({ prefs, onChange, onClose }) {
 /* About how long: the script without its sentences (finding those scans the
    pools, which is not worth doing for every row) plus a sentence's worth a group. */
 const SENTENCE_MS = 9000;
+const DOT_MAX = 9;                   // stops drawn as dots; more, as segments of a bar
 const minutesOf = (groups, prefs) => {
   const ms = driveLength(driveScript(groups, { ...prefs, sentences: false }))
     + (prefs.sentences ? groups.length * SENTENCES_PER_GROUP * SENTENCE_MS : 0);
@@ -445,6 +446,21 @@ export function DriveList({ navigation, route }) {
      words are kept for a screen reader. */
   const stops = (list, next) => {
     const n = list.filter((e) => done[e.id]).length;
+    /* A chapter of lesson drives is thirty stops and more, which ran off the
+       screen as dots: past DOT_MAX they are segments of one thin bar, the same
+       colours, so the line still reads as stops along a route. */
+    if (list.length > DOT_MAX) {
+      return (
+        <View testID="drive-stops" accessible accessibilityLabel={`${n} of ${list.length} done`}
+              style={{ flexDirection: "row", alignItems: "center", marginTop: 10, gap: 3 }}>
+          {list.map((e) => {
+            const state = done[e.id] ? "done" : e.id === next ? "next" : "todo";
+            const hue = state === "done" ? t.good : state === "next" ? t.warn : t.bad;
+            return <View key={e.id} testID={`drive-stop-${state}`} style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: hue }} />;
+          })}
+        </View>
+      );
+    }
     return (
       <View testID="drive-stops" accessible accessibilityLabel={`${n} of ${list.length} done`}
             style={{ flexDirection: "row", alignItems: "center", marginTop: 8 }}>

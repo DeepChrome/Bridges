@@ -247,7 +247,8 @@ export async function buyOne(text, { word, dir, key, had, ladder, voice }) {
   const kept = new Set();
   if (had && had.id) tried.set(had.id, had.ms);
   let retries = 0, first = true;
-  for (const how of (ladder || (word ? RETRIES : [""]))) {
+  const rungs = ladder || (word ? RETRIES : [""]);
+  for (const [rung, how] of rungs.entries()) {
     const said = how.startsWith("=") ? how.slice(1) : rendering(text, how);
     const id = clipId(said, voice);
     const file = join(dir, id + ".mp3");
@@ -259,7 +260,17 @@ export async function buyOne(text, { word, dir, key, had, ladder, voice }) {
     if (owned) kept.add(id);
     else {
       kept.delete(id);
-      writeFileSync(file, await synth(said, key, voice));
+      /* An empty reply for one rendering (eleven_v3 and «Музыка.», «Синий.»)
+         is a reason to try the next, not to give the word up; on the last
+         rung it is the failure it is. */
+      let audio;
+      try { audio = await synth(said, key, voice); }
+      catch (e) {
+        if (/empty reply/.test(e.message) && rung < rungs.length - 1) { retries++; continue; }
+        if (/empty reply/.test(e.message) && tried.size) break;
+        throw e;
+      }
+      writeFileSync(file, audio);
       await pause();
     }
     tried.set(id, durationMs(file));
@@ -358,6 +369,7 @@ export function forVoice(text) {
   return { said, fixed: said !== text };
 }
 
+const CARD_EXAMPLES = 3;            // what a flashcard's back shows (Study.js)
 export function examplesToBuy(payload) {
   const taught = new Set();
   for (const u of payload.units) for (const i of u.w || []) taught.add(i);
@@ -380,6 +392,18 @@ export function examplesToBuy(payload) {
     }
     for (const s of senses[String(i)] || []) for (const x of s.x || []) add(x.ru);
   }
+  /* …and the examples a flashcard shows for every other studied word
+     (2026-12-02, the owner: "I really want the flashcards to be perfect"). A
+     word outside the units is still a card in many a schedule (drills, earlier
+     cuts), and its back reads the first CARD_EXAMPLES of its list (Study.js);
+     3,404 of those had no recording at all and were the phone's voice. */
+  payload.lemmas.forEach((w, i) => {
+    if (taught.has(i)) return;
+    for (const r of String((w && w.refs) || "").split(",").filter(Boolean).slice(0, CARD_EXAMPLES)) {
+      const row = pool[Number(r)];
+      if (row) add(row[0]);
+    }
+  });
   return out;
 }
 

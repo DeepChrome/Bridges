@@ -7,7 +7,7 @@
  */
 
 import { fold, TOKEN } from "./util.js";
-import { charDistance, compare } from "./compare.js";
+import { charDistance, compare, words } from "./compare.js";
 
 /* The curriculum lemmas a sentence contains, each once, in order of appearance.
    Reads the same index the word links use, so a word is "in" the sentence exactly
@@ -123,6 +123,72 @@ export function sayPassed(alignment, IX) {
   const expected = (alignment || []).filter((a) => a.expected);
   if (!expected.length) return false;
   return expected.every((a) => a.status === "ok" || nearMiss(a, IX));
+}
+
+/* **Each word marked as it is said** (the owner, 2026-12-03: "highlight what
+   was said well and what wasn't (like Duolingo) when it's a sentence… Do it
+   live though (each word gets a color immediately after its said) but make
+   sure it's accurate"). → one mark per word of the target, in order: "ok"
+   (said), "near" (a near miss of itself, which still passes), "miss", or null
+   (not reached yet).
+
+   Accuracy is the whole difficulty, because a partial hearing is a *prefix*
+   of the sentence and the recogniser revises its last word as more arrives:
+   - The hearing is aligned against the best-fitting **prefix** of the
+     target, not the whole: aligned whole, «Где мая» against «Где моя книга»
+     ties a substitution of «книга» with a deletion of it, and the tie went to
+     the substitution, marking a word nobody had reached yet.
+   - Until the hearing is final, the **last word reached is never red**: it
+     may still be the recogniser half-way through it. It turns red once
+     something after it is heard, or at the end.
+   - Final, every word not said is a miss. The same `nearMiss` that lets a
+     sentence pass decides amber, so the colours cannot disagree with the
+     verdict. */
+export function liveMarks(heard, target, IX, final = false) {
+  const said = words(heard || "");
+  const expected = words(target || "");
+  const n = said.length, m = expected.length;
+  const marks = new Array(m).fill(null);
+  if (!m) return marks;
+  const d = [];
+  for (let i = 0; i <= n; i++) { d.push(new Array(m + 1)); d[i][0] = i; }
+  for (let j = 0; j <= m; j++) d[0][j] = j;
+  for (let i = 1; i <= n; i++) {
+    for (let j = 1; j <= m; j++) {
+      const same = said[i - 1] === expected[j - 1] ? 0 : 1;
+      d[i][j] = Math.min(d[i - 1][j - 1] + same, d[i - 1][j] + 1, d[i][j - 1] + 1);
+    }
+  }
+  // How far into the sentence the hearing reaches: the prefix it fits best,
+  // and of equals the longest — «Где книга» has skipped «моя» and said
+  // «книга», which is two facts to show now, not after the end. A word still
+  // arriving lands on the last reached word, which is held back below.
+  // Final, it is all of it.
+  let end = m;
+  if (!final) {
+    end = 0;
+    for (let j = 0; j <= m; j++) if (d[n][j] <= d[n][end]) end = j;
+  }
+  let i = n, j = end, last = -1;
+  const status = new Array(m).fill(null);
+  while (i > 0 || j > 0) {
+    if (i > 0 && j > 0) {
+      const same = said[i - 1] === expected[j - 1] ? 0 : 1;
+      if (d[i][j] === d[i - 1][j - 1] + same) {
+        const a = { said: said[i - 1], expected: expected[j - 1], status: same ? "sub" : "ok" };
+        status[j - 1] = a.status === "ok" ? "ok" : nearMiss(a, IX) ? "near" : "miss";
+        if (last < 0) last = j - 1;
+        i--; j--; continue;
+      }
+    }
+    if (j > 0 && (i === 0 || d[i][j] === d[i][j - 1] + 1)) { status[j - 1] = "miss"; j--; }
+    else i--;
+  }
+  for (let k = 0; k < end; k++) marks[k] = status[k];
+  // The word the hearing is on may still change: never red before it is final.
+  if (!final && last >= 0 && marks[last] === "miss") marks[last] = null;
+  if (!final && last >= 0) for (let k = last + 1; k < end; k++) marks[k] = null;
+  return marks;
 }
 
 /* Of the recogniser's alternatives, the one closest to what was asked for.

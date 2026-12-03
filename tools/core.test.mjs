@@ -44,7 +44,7 @@ import { ENDINGS, checkEndings, rankEndings } from "../core/endings.js";
 import { quirks, quirkOfForm, QUIRK_GROUPS } from "../core/quirks.js";
 import { ambiguousSpellings, spokenKey } from "./build_form_audio.mjs";
 import { sentenceLemmas, gradeAlignment, feedbackTags, nearMiss, alignmentCredit, SPEECH_SKIP_TOP,
-         sayPassed, closestTranscript }
+         sayPassed, closestTranscript, liveMarks }
   from "../core/speech.js";
 import { describeForm, summarise, formFlags, grammarTags, tableLabel } from "../core/forms.js";
 import { parseDeep, makeSearch, makeResolve, MATCH } from "../core/search.js";
@@ -93,6 +93,26 @@ ok(fold("ёлка") === "елка", "folds ё to е", fold("ёлка"));
 ok(fold("  СЕБЕ ") === "себе", "trims");
 ok(fold("во́ду") === fold("воду"), "stressed and plain forms fold together");
 ok(bare("кни́га") === "книга", "bare keeps case, drops the accent");
+
+group("each word of a spoken sentence marked as it is said (2026-12-03)");
+{
+  const T = "Где моя книга?";
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const live = (h) => liveMarks(h, T, {}, false), fin = (h) => liveMarks(h, T, {}, true);
+  ok(same(live(""), [null, null, null]), "nothing heard, nothing marked");
+  ok(same(live("Где"), ["ok", null, null]), "a word said is green at once; the rest wait");
+  // A partial hearing is a prefix: aligned whole, «мая» was taken for «книга».
+  ok(same(live("Где мая"), ["ok", null, null]), "the word being said is never red before it is final");
+  ok(same(live("Тут моя"), ["miss", "ok", null]), "a wrong word turns red once the next is heard");
+  ok(same(live("Где книга"), ["ok", "miss", "ok"]), "a skipped word is red as soon as the next is said");
+  ok(same(fin("Где моя"), ["ok", "ok", "miss"]), "final, what was not said is a miss");
+  ok(same(fin("Тут моя книга"), ["miss", "ok", "ok"]), "final, the one wrong word alone is red");
+  // The colours cannot disagree with the verdict: amber is exactly a passing near miss.
+  const IX = DATA.index || {};
+  const near = liveMarks("Где мой книга", T, IX, true);
+  const passes = sayPassed(compare("Где мой книга", T).alignment, IX);
+  ok((near[1] === "near") === passes && near[1] !== "ok", "amber where the verdict lets a near miss pass", JSON.stringify(near));
+}
 
 group("re-buying a flagged recording");
 {

@@ -56,8 +56,8 @@ import { troubleWords } from "../studycards";
 import { say, speakLine, stop, whenIdle, hasRealAudio, hasRecording, warmClips, cue, startCarrier, pauseCarrier,
          resumeCarrier, stopCarrier, waitMs } from "../audio";
 import { useRecognizer, LANG, LANG_EN, TRANSIENT } from "../speech";
-import { compare } from "@core/compare";
-import { sayPassed, closestTranscript } from "@core/speech";
+import { compare, words as tokensOf } from "@core/compare";
+import { sayPassed, closestTranscript, liveMarks } from "@core/speech";
 import { useRemote } from "../remote";
 import { driveScript, sentenceDrive, digestible, DAILY, DRIVE_FRESH_DAYS, DRIVE_HEARD_KEPT, driveLength, drivePrefs, buildEpisodes, focusScript, focusTables,
          focusTableName, parseCommand, COMMANDS, FOCUS, COMMAND_WORDS, SLEEP_MINUTES,
@@ -266,6 +266,18 @@ let ORDER = null;
 export const driveOrder = () => ORDER
   || (ORDER = hubs().flatMap((h) => h.tracks).concat(sentenceEpisodes().filter((e) => e.film)));
 export const hubOf = (unit) => hubs().find((h) => h.unit === unit) || null;
+/* What the voice says as one drive ends: "Lesson complete." and, when another
+   follows, "Next lesson:" and its topic — the episode's name too when the next
+   track belongs to another episode. Group names joined by " · " on screen are
+   read with a comma. */
+export function lessonDone(was, next) {
+  if (!next) return "Lesson complete.";
+  const topic = typeof next.id === "number" ? next.title
+    : (next.lesson || next.scene || next.review || /^v:/.test(String(next.id))) ? trackTitle(next) : next.video || next.title;
+  const where = was && next.title && was.title !== next.title && typeof next.id !== "number" ? `${next.title}. ` : "";
+  return `Lesson complete. Next lesson: ${where}${String(topic || "").replace(/\s·\s/g, ", ")}.`;
+}
+
 // A YouTube title as a heading: before its " | " tail, and without emoji.
 const plainTitle = (s) => short(s).replace(/[\uD83C-\uD83E][\uDC00-\uDFFF]|[☀-➿️]/g, "").replace(/\s+/g, " ").trim();
 // A track's name on the hub: a lesson by its groups, the video's own lines last.
@@ -541,6 +553,34 @@ function Cover({ hub, size, badge, current, testID }) {
             : <Text style={{ fontSize: 12, fontWeight: "700", color: t.brandOn }}>{badge}</Text>}
         </View>
       ) : null}
+    </View>
+  );
+}
+
+/* A sentence being said, each word in the colour of how it went (core/speech.js
+   liveMarks): green said, amber a near miss that still passes, red missed or
+   wrong, the ink of the page not reached yet. Punctuation stays with its word. */
+const MARK_NAME = { ok: "said", near: "nearly", miss: "missed" };
+function SaidWords({ target, marks, size }) {
+  const t = useTheme();
+  const tone = { ok: t.good, near: t.warn, miss: t.bad };
+  let k = 0;
+  const pieces = String(target).split(/\s+/).filter(Boolean).map((tok) => {
+    const n = tokensOf(tok).length;
+    const mark = n ? marks[k] : null;
+    k += n;
+    return { tok, mark };
+  });
+  return (
+    <View testID="drive-said" accessible
+          accessibilityLabel={pieces.map((p) => (p.mark ? `${p.tok} ${MARK_NAME[p.mark]}` : p.tok)).join(", ")}
+          style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "center", columnGap: 8 }}>
+      {pieces.map((p, i) => (
+        <Text key={i} testID={`drive-said-${i}-${p.mark || "wait"}`}
+              style={{ fontSize: size, fontWeight: "700", lineHeight: size * 1.3, color: p.mark ? tone[p.mark] : t.ink }}>
+          {p.tok}
+        </Text>
+      ))}
     </View>
   );
 }
@@ -1047,7 +1087,14 @@ export function DriveEpisode({ route, navigation }) {
     const group = s.focus ? (focusRef.current ? focusRef.current.entry.w || focusRef.current.entry.b : "")
       : s.label ? s.label : gs[s.group] ? gs[s.group].name : "";
     setNow({ item: s.item, group, at: ms.indexOf(k), of: ms.length });
+    setSaid(null);
   };
+  /* What the ear is hearing of a spoken sentence, word by word (core/speech.js
+     liveMarks): `target` the sentence asked for, `text` the hearing so far,
+     `final` once the attempt is over. Only for a sentence; a single word has
+     Correct and the cue. */
+  const [said, setSaid] = useState(null);
+  const saidFor = useRef(null);
 
   const finish = () => {
     const mine = live.current.list;
@@ -1083,15 +1130,22 @@ export function DriveEpisode({ route, navigation }) {
       return;
     }
     if (next) {
+      announce.current = lessonDone(mine, playlistOf(st, next));
       chain.current = true;
       markAt.current = 0; at.current = 0;
       setNow(null);
       setId(next);                                     // the effect below plays it
       return;
     }
+    speakLine(lessonDone(mine, null), { lang: "en", rate: rateOf(speed.current) });
     go("done");
     stopCarrier();
   };
+  /* Said between one drive and the next (the owner, 2026-12-03: "When a lesson
+     is complete make sure the voice announced lesson complete, next lesson and
+     then the topic of that lesson"): heard with the screen off, so the topic
+     is spoken, not only shown. */
+  const announce = useRef(null);
 
   /* The sleep timer ran out: everything stops, and the screen says why. */
   const sleepOver = () => {
@@ -1138,9 +1192,12 @@ export function DriveEpisode({ route, navigation }) {
     const said = closestTranscript(alts, target) || (alts && alts[0]) || "";
     return sayPassed(compare(said, target).alignment, IX);
   };
-  const hearAnswer = (gone) => {
+  const hearAnswer = (gone, target) => {
     const got = new Promise((resolve) => { pendingAnswer.current = resolve; });
     heardText.current = "";
+    const sentence = tokensOf(target || "").length > 1;
+    saidFor.current = sentence ? target : null;
+    setSaid(sentence ? { target, text: "", final: false } : null);
     recRef.current.listen(HEARS_ANSWER);
     // A recogniser that never answers must not hold the drive for ever.
     return Promise.race([got, waitMs(ANSWER_MAX_MS, gone).then(() => null)]);
@@ -1153,10 +1210,16 @@ export function DriveEpisode({ route, navigation }) {
     const s = sc[k], asked = sc[k - 1];
     const mark = sc[at.current];
     for (let n = 1; n <= FEEDBACK_TRIES; n++) {
-      const got = await hearAnswer(gone);
+      const got = await hearAnswer(gone, s.answer);
       if (gone()) return;
       pendingAnswer.current = null;
       recRef.current.cancel();
+      // The attempt is over: its words marked against the hearing the verdict uses.
+      if (saidFor.current) {
+        const best = got && got.alts ? closestTranscript(got.alts, s.answer) || got.alts[0] || "" : "";
+        if (got && !got.giveUp) setSaid({ target: s.answer, text: best, final: true });
+        saidFor.current = null;
+      }
       if (got && got.giveUp) { noteFirstTry(mark, false); return; }
       if (got && passes(got.alts, s.answer)) {
         const known = n === 1 && noteFirstTry(mark, true);
@@ -1256,7 +1319,18 @@ export function DriveEpisode({ route, navigation }) {
 
   // The next episode, once its script is built.
   useEffect(() => {
-    if (chain.current && script.length) { chain.current = false; play(0); }
+    if (chain.current && script.length) {
+      chain.current = false;
+      const line = announce.current;
+      announce.current = null;
+      if (!line) play(0);
+      else {
+        // A press during the announcement (pause, leaving) supersedes it.
+        const mine = run.current;
+        speakLine(line, { lang: "en", rate: rateOf(speed.current) })
+          .then(() => { if (alive.current && run.current === mine) play(0); });
+      }
+    }
     // Nothing to go on to (every card's sentence set aside or mastered).
     else if (chain.current && ready && !script.length) { chain.current = false; go("done"); stopCarrier(); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1462,7 +1536,11 @@ export function DriveEpisode({ route, navigation }) {
   };
   const rec = useRecognizer({
     bias: COMMAND_WORDS,
-    onLive: onText,
+    onLive: (text) => {
+      // A sentence being answered: each word coloured as it arrives.
+      if (pendingAnswer.current && saidFor.current) setSaid({ target: saidFor.current, text, final: false });
+      return onText(text);
+    },
     onFinal: (text, _latency, alternatives) => {
       // An answer being waited for: a command acts, anything else is the answer.
       if (pendingAnswer.current) { if (!onText(text)) settle({ text, alts: alternatives && alternatives.length ? alternatives : [text] }); return; }
@@ -1597,8 +1675,12 @@ export function DriveEpisode({ route, navigation }) {
               <View testID="drive-ru-wrap">
                 {/* Every word a link (the sheet, then More); touching one pauses the drive. */}
                 <View onStartShouldSetResponderCapture={() => { if (stateRef.current === "playing") pause(false); return false; }}>
-                  <Linked testID="drive-ru" text={now.item.ru} size={now.item.kind === "word" ? T.hero : T.title}
-                          selectable={false} style={{ fontWeight: "700", textAlign: "center" }} />
+                  {said && fold(said.target) === fold(now.item.ru) ? (
+                    <SaidWords target={said.target} marks={liveMarks(said.text, said.target, IX, said.final)} size={T.title} />
+                  ) : (
+                    <Linked testID="drive-ru" text={now.item.ru} size={now.item.kind === "word" ? T.hero : T.title}
+                            selectable={false} style={{ fontWeight: "700", textAlign: "center" }} />
+                  )}
                 </View>
               </View>
             </>

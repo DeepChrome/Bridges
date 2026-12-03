@@ -9065,6 +9065,12 @@ environment variable `ELEVENLABS_API_KEY`.
   **And paused commands died after one quiet moment**: Android ends silence
   with a `no-speech` error, and the drive dropped its paused ear on any
   error; only a real refusal does now.
+- **Between drives the voice says "Lesson complete. Next lesson:" and the
+  topic** (`lessonDone`), the episode's name too when the next track is
+  another episode's. **A spoken sentence is coloured word by word**
+  (`liveMarks` in core/speech.js, `SaidWords` in Drive.js): aligned against
+  the best-fitting *prefix* of the target, never red on the word still being
+  said, amber exactly where `nearMiss` lets the sentence pass.
 
 ## 31. Verification
 

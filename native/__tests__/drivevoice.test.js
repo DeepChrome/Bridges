@@ -314,3 +314,58 @@ it("paused, a quiet stretch does not stop it listening for commands", async () =
   await hear("continue");
   await waitFor(() => expect(playing()).toBe(true));
 });
+
+/* The owner, 2026-12-03: "highlight what was said well and what wasn't (like
+   Duolingo) when it's a sentence… live… but make sure it's accurate". */
+it("a spoken sentence is coloured word by word as it is heard, and finally as judged", async () => {
+  const { hubs } = require("../src/screens/Drive");
+  const { recallScript } = require("@core/drive");
+  const review = hubs()[0].tracks.find((e) => e.review);
+  const first = recallScript(review.built, { direction: "say" }).find((s) => s.t === "gap" && s.answer).answer;
+  const words = first.split(/\s+/);
+  expect(words.length).toBeGreaterThan(1);
+  await openEpisode(review.id, { drivePrefs: { interactive: true } });
+  await act(async () => { fireEvent.press(await screen.findByTestId("drive-play")); });
+  await screen.findByTestId("drive-said", {}, { timeout: 8000 });
+  // Nothing heard yet: no word coloured.
+  expect(screen.queryAllByTestId(/^drive-said-\d+-(ok|miss|near)$/).length).toBe(0);
+  // The first word heard: green at once, the rest still waiting.
+  await act(async () => { global.__stt.emit("result", { results: [{ transcript: words[0], confidence: 0.9 }], isFinal: false }); });
+  expect(screen.getByTestId("drive-said-0-ok")).toBeTruthy();
+  expect(screen.getAllByTestId(/^drive-said-\d+-wait$/).length).toBe(words.length - 1);
+  // Final, a wrong word for the second: that word red, the rest as said.
+  const wrong = [words[0], "абракадабра", ...words.slice(2)].join(" ");
+  await act(async () => { global.__stt.emit("result", { results: [{ transcript: wrong, confidence: 0.9 }], isFinal: true }); });
+  await waitFor(() => expect(screen.getByTestId("drive-said-1-miss")).toBeTruthy(), { timeout: 4000 });
+  expect(screen.getByTestId("drive-said-0-ok")).toBeTruthy();
+});
+
+/* "When a lesson is complete make sure the voice announced lesson complete,
+   next lesson and then the topic of that lesson." */
+it("says the lesson is complete and names the next before playing it", async () => {
+  const { hubs, lessonDone, trackTitle } = require("../src/screens/Drive");
+  const hub = hubs()[0];
+  const [a, b] = hub.tracks;
+  const line = lessonDone(a, b);
+  expect(line).toMatch(/^Lesson complete\. Next lesson: /);
+  expect(line).toContain(trackTitle(b).replace(/\s·\s/g, ", "));
+  expect(lessonDone(a, null)).toBe("Lesson complete.");
+  // Into another episode, its name is said as well.
+  const other = hubs()[1].tracks[0];
+  expect(lessonDone(hub.tracks[hub.tracks.length - 1], other)).toContain(`${other.title}.`);
+});
+
+it("at the end of a track the voice says it is complete and names the next, then plays it", async () => {
+  const { hubs, lessonDone } = require("../src/screens/Drive");
+  const [scene, next] = hubs()[0].tracks;
+  await openEpisode(scene.id);
+  await act(async () => { fireEvent.press(await screen.findByTestId("drive-play")); });
+  await screen.findByTestId("drive-en", {}, { timeout: 5000 });
+  const line = lessonDone(scene, next);
+  for (let k = 0; k < 40 && !global.__spoke.includes(line); k++) {
+    await act(async () => { fireEvent.press(screen.getByTestId("drive-next")); });
+  }
+  await waitFor(() => expect(global.__spoke).toContain(line), { timeout: 8000 });
+  // Then the next track plays, under its own title.
+  await waitFor(() => expect(screen.getByTestId("drive-title")).toHaveTextContent(new RegExp(`Lesson ${next.part}$`)), { timeout: 8000 });
+});

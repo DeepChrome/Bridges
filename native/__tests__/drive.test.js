@@ -210,18 +210,28 @@ it("opens on four actions and the episodes as covers, easiest first", async () =
   expect(all[0].unit).toBe("core1");
   expect(screen.getAllByTestId(/^drive-hub-[^-]+$/).length).toBe(all.length);
   // Every unit with drives is one hub, and every lesson and video drive sits in one.
-  expect(all.flatMap((h) => h.tracks).length).toBe(sentenceEpisodes().filter((e) => !e.film).length);
-  // A hub's tracks: its lessons first, the video's own lines last.
+  const lessonsAndVideos = all.flatMap((h) => h.tracks).filter((e) => !e.scene && !e.review);
+  expect(lessonsAndVideos.length).toBe(sentenceEpisodes().filter((e) => !e.film).length);
+  // A hub's tracks: the scene heard first, its lessons, the video's own lines,
+  // and everything once more last.
   const core1 = all[0].tracks;
-  expect(core1[0].id).toBe("l:core1:1");
-  expect(core1[core1.length - 1].id).toMatch(/^v:core1:/);
+  expect(core1[0].id).toBe("s:core1:1");
+  expect(core1[1].id).toBe("l:core1:1");
+  expect(core1[core1.length - 2].id).toMatch(/^v:core1:/);
+  expect(core1[core1.length - 1].id).toBe("r:core1:1");
+  // The scene is the video's own lines; the review every sentence the tracks built, once.
+  const video = core1.filter((e) => /^v:/.test(e.id)).flatMap((e) => e.targets.map((s) => s.ru));
+  expect(core1[0].targets.map((s) => s.ru)).toEqual(video);
+  const review = core1[core1.length - 1].targets.map((s) => s.ru);
+  expect(new Set(review).size).toBe(review.length);
+  expect(review).toEqual(expect.arrayContaining(video));
   // No tabs, no chapter rows: the word drives are behind Review.
   expect(screen.queryByTestId("drive-tabs")).toBeNull();
   expect(screen.queryByTestId("drive-sentences-chapter-1")).toBeNull();
   // Where the learner is: the first hub, outlined, with nothing done no badge.
   expect(screen.queryByTestId("drive-hub-core1-cover-badge")).toBeNull();
   await act(async () => { fireEvent.press(screen.getByTestId("drive-resume")); });
-  expect(nav.navigate).toHaveBeenCalledWith("DriveEpisode", { id: "l:core1:1" });
+  expect(nav.navigate).toHaveBeenCalledWith("DriveEpisode", { id: "s:core1:1" });
   await act(async () => { fireEvent.press(screen.getByTestId("drive-hub-core1")); });
   expect(nav.navigate).toHaveBeenCalledWith("Drive", { tab: "sentences", hub: "core1" });
   await act(async () => { fireEvent.press(screen.getByTestId("drive-film-brat")); });
@@ -229,6 +239,31 @@ it("opens on four actions and the episodes as covers, easiest first", async () =
   await act(async () => { fireEvent.press(screen.getByTestId("drive-review")); });
   expect(nav.navigate).toHaveBeenCalledWith("Drive", { tab: "words" });
   first.unmount();
+});
+
+it("the scene is heard, nothing asked; everything once more asks each built sentence once, in the direction chosen", () => {
+  const { sceneScript, recallScript } = require("@core/drive");
+  const a = { ru: "Это мой брат.", en: "This is my brother." }, b = { ru: "Где мама?", en: "Where is mum?" };
+  const scene = sceneScript([a, b]);
+  // No pause asks for an answer: it is listening.
+  expect(scene.some((s) => s.t === "gap" && s.answer)).toBe(false);
+  // Each line with its meaning, then each once more in Russian alone.
+  expect(scene.filter((s) => s.t === "ru").map((s) => s.text)).toEqual([a.ru, b.ru, a.ru, b.ru]);
+  expect(scene.filter((s) => s.t === "en").map((s) => s.text)).toEqual([a.en, b.en]);
+  // Interleaved across tracks, a sentence two tracks share asked once.
+  const say = recallScript([[a, b], [a]], { direction: "say" });
+  expect(say.filter((s) => s.t === "gap" && s.answer).map((s) => s.answer)).toEqual([a.ru, b.ru]);
+  const hear = recallScript([[a], [b]], { direction: "hear" });
+  expect(hear.filter((s) => s.t === "ru").map((s) => s.text)).toEqual([a.ru, b.ru]);
+  expect(hear.findIndex((s) => s.t === "ru")).toBeLessThan(hear.findIndex((s) => s.t === "en"));
+});
+
+it("the episode's scene opens and plays from the player", async () => {
+  const hub = hubs()[0];
+  const view = await openEpisode(hub.tracks[0].id);
+  expect(await screen.findByTestId("drive-title")).toHaveTextContent(/Hear the scene/);
+  expect(screen.getByTestId("drive-play")).toBeTruthy();
+  view.unmount();
 });
 
 it("the direction action picks a direction the drives keep", async () => {

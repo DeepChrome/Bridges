@@ -61,7 +61,8 @@ import { sayPassed, closestTranscript } from "@core/speech";
 import { useRemote } from "../remote";
 import { driveScript, sentenceDrive, digestible, DAILY, DRIVE_FRESH_DAYS, DRIVE_HEARD_KEPT, driveLength, drivePrefs, buildEpisodes, focusScript, focusTables,
          focusTableName, parseCommand, COMMANDS, FOCUS, COMMAND_WORDS, SLEEP_MINUTES,
-         DRIVE_OPTIONS, DRIVE_RATES, REVIEW_GROUPS, FEEDBACK_TRIES, makeCourseDrives, directionChosen } from "@core/drive";
+         DRIVE_OPTIONS, DRIVE_RATES, REVIEW_GROUPS, FEEDBACK_TRIES, makeCourseDrives, directionChosen,
+         sceneScript, recallScript } from "@core/drive";
 import { cardFor, familiarity } from "@core/scheduler";
 import { firstSense, fold, today } from "@core/util";
 
@@ -162,6 +163,8 @@ export const driveLines = () => course().lines;
    else as it always was. One place, so the list's minutes and the player agree. */
 export function scriptOf(list, groups, prefs) {
   if (!list) return [];
+  if (list.scene) return sceneScript(list.targets);
+  if (list.review) return recallScript(list.built, prefs);
   if (list.lesson) {
     return driveScript(list.groups, { ...prefs, sentences: false })
       .concat(list.targets.length ? sentenceDrive(list.targets, { ...prefs, has: hasRealAudio }) : []);
@@ -204,13 +207,30 @@ export function hubs() {
     }
     byUnit.get(unit).tracks.push(e);
   }
+  /* The design's two bookends: the episode's own lines heard first, before
+     anything is taught, and every sentence the tracks built asked once more
+     before watching. Both only where there is something to play. */
+  for (const h of byUnit.values()) {
+    const base = { sentences: true, chapter: h.chapter, title: h.title, video: h.video, videoId: h.videoId, parts: 1, part: 1 };
+    const scene = h.tracks.filter((e) => !e.lesson).flatMap((e) => e.targets);
+    const built = h.tracks.map((e) => e.targets).filter((ts) => ts.length);
+    if (scene.length) h.tracks.unshift({ ...base, id: `s:${h.unit}:1`, scene: true, targets: scene });
+    const once = [...new Map(built.flat().map((s) => [s.ru, s])).values()];
+    if (built.length > 1) h.tracks.push({ ...base, id: `r:${h.unit}:1`, review: true, built, targets: once });
+  }
   return (HUBS = [...byUnit.values()]);
 }
+/* Every drive in the order a learner walks them: each episode's tracks, then
+   the films. "Continue" and a drive running on into the next both read it. */
+let ORDER = null;
+export const driveOrder = () => ORDER
+  || (ORDER = hubs().flatMap((h) => h.tracks).concat(sentenceEpisodes().filter((e) => e.film)));
 export const hubOf = (unit) => hubs().find((h) => h.unit === unit) || null;
 // A YouTube title as a heading: before its " | " tail, and without emoji.
 const plainTitle = (s) => short(s).replace(/[\uD83C-\uD83E][\uDC00-\uDFFF]|[☀-➿️]/g, "").replace(/\s+/g, " ").trim();
 // A track's name on the hub: a lesson by its groups, the video's own lines last.
-export const trackTitle = (e) => (e.lesson ? (e.name || `Lesson ${e.part}`)
+export const trackTitle = (e) => (e.scene ? "Hear the scene" : e.review ? "Everything once more"
+  : e.lesson ? (e.name || `Lesson ${e.part}`)
   : e.parts > 1 ? `The episode's lines · ${e.part}` : "The episode's lines");
 
 /* **Today** (the owner, 2026-12-01: "it's the same exact options as
@@ -327,7 +347,7 @@ export function playlistOf(st, id) {
     const targets = personalTargets(st);
     return targets.length ? { id, sentences: true, personal: true, title: "Today", video: "", targets } : null;
   }
-  if (/^[lvf]:/.test(String(id))) return sentenceEpisodes().find((e) => e.id === id) || null;
+  if (/^[lvfsr]:/.test(String(id))) return driveOrder().find((e) => e.id === id) || null;
   if (id === "studied" || id === "trouble" || /^learned:\d+$/.test(String(id))) {
     const groups = ownPlaylist(st, id);
     const title = id === "trouble" ? "Trouble words" : id === "studied" ? "Your words"
@@ -356,7 +376,8 @@ export function trimmed(st, list, skipMastered) {
   const out = { ...list };
   if (list.targets) {
     out.targets = list.targets.filter((s) => !gone(s.ru))
-      .map((s) => ({ ...s, words: s.words.filter((w) => w.want || !gone(w.b)) }));
+      .map((s) => ({ ...s, words: (s.words || []).filter((w) => w.want || !gone(w.b)) }));
+    if (list.built) out.built = list.built.map((ts) => ts.filter((s) => !gone(s.ru)));
     // A lesson drive has its words as well; anything else with targets is sentences alone.
     if (!list.lesson) return out;
   }
@@ -513,7 +534,7 @@ export function DriveList({ navigation, route }) {
   const tab = at.tab === "words" ? "words" : "sentences";
   const hub = at.hub ? hubOf(at.hub) : null;
   const { width } = useWindowDimensions();
-  const sents = useMemo(() => sentenceEpisodes(), []);
+  const sents = useMemo(() => driveOrder(), []);
   const sentMinutes = useMemo(
     () => Object.fromEntries(sents.map((e) => [e.id, Math.max(1, Math.round(driveLength(scriptOf(e, [], prefs)) / 60000))])),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -973,7 +994,7 @@ export function DriveEpisode({ route, navigation }) {
     let next = null;
     if (prefs.next && typeof id === "number") next = episodes().some((e) => e.id === id + 1) ? id + 1 : null;
     else if (prefs.next && mine && mine.sentences) {
-      const all = sentenceEpisodes();
+      const all = driveOrder();
       const after = all[all.findIndex((e) => e.id === id) + 1];
       // On into the next block, whatever video it works towards (the owner,
       // 2026-12-01: "automatically continue to the next block if it completes");
@@ -1409,6 +1430,7 @@ export function DriveEpisode({ route, navigation }) {
   const playing = state === "playing";
   const heading = typeof id === "number" ? `Episode ${id} · ${list.title}`
     : list.lesson ? `${list.title} · Lesson ${list.part}`
+    : list.scene || list.review ? `${list.title} · ${trackTitle(list)}`
     : list.sentences && !list.film && list.parts > 1 ? `${list.title} · ${list.part}` : list.title;
   const lessonWordCount = list.lesson ? list.groups.reduce((n, g) => n + g.items.length, 0) : 0;
   const empty = !script.length;

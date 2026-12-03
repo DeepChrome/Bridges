@@ -272,6 +272,59 @@ export function sentenceDrive(targets, prefs = {}) {
   return out;
 }
 
+/* **Hear the scene**, an episode's first track (the approved design,
+   2026-12-02): its own lines heard in the order it says them, each with its
+   meaning, nothing asked; then once more in Russian alone. Listening before
+   any teaching is Pimsleur's opening too: the ear meets the whole before the
+   parts. */
+export function sceneScript(targets) {
+  const out = [];
+  const label = "The scene";
+  out.push({ t: "group", name: label });
+  for (const s of targets) {
+    out.push({ t: "mark", item: { ru: s.ru, en: s.en, kind: "sentence" }, label, first: true, hear: true, preview: true, of: s.ru });
+    out.push({ t: "ru", text: s.ru });
+    out.push({ t: "gap", ms: DRIVE_BETWEEN });
+    out.push({ t: "en", text: s.en });
+    out.push({ t: "gap", ms: DRIVE_BETWEEN });
+  }
+  out.push({ t: "group", name: "Once more, in Russian" });
+  for (const s of targets) {
+    out.push({ t: "mark", item: { ru: s.ru, en: s.en, kind: "sentence" }, label: "Once more", first: false, hear: true, preview: true, of: s.ru });
+    out.push({ t: "ru", text: s.ru });
+    out.push({ t: "gap", ms: DRIVE_BETWEEN });
+  }
+  return out;
+}
+
+/* **Everything once more**, an episode's last track before watching: every
+   sentence its tracks built, asked once each in the chosen direction, nothing
+   given first, the order interleaved (one from each track in turn) so a
+   sentence is not met beside the ones it was taught with. */
+export function recallScript(tracks, prefs = {}) {
+  const o = drivePrefs(prefs);
+  const scale = PAUSE_SCALE[o.pause] || 1;
+  const hear = o.direction === "hear";
+  const queues = tracks.map((list) => list.slice());
+  const order = [];
+  for (let more = true; more;) {
+    more = false;
+    for (const q of queues) if (q.length) { order.push(q.shift()); more = true; }
+  }
+  const seen = new Set();
+  const out = [{ t: "group", name: "Everything once more" }];
+  order.filter((s) => !seen.has(s.ru) && seen.add(s.ru)).forEach((s, k, all) => {
+    const label = `Sentence ${k + 1} of ${all.length}`;
+    const ms = Math.round(DRIVE_GAP.sentence * scale);
+    out.push({ t: "mark", item: { ru: s.ru, en: s.en, kind: "sentence" }, label, first: false, hear, of: s.ru });
+    out.push(hear ? { t: "ru", text: s.ru } : { t: "en", text: s.en });
+    out.push(hear ? { t: "gap", ms } : { t: "gap", ms, answer: s.ru });
+    out.push(hear ? { t: "en", text: s.en } : { t: "ru", text: s.ru });
+    out.push({ t: "gap", ms: DRIVE_BETWEEN });
+  });
+  return out;
+}
+
 /* A list of sentences cut into drives of about `per`, evenly (13 → 4 · 3 · 3 · 3). */
 export function sentenceParts(lines, per = DRIVE_SENTENCES) {
   if (!lines.length) return [];

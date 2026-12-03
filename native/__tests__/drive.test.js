@@ -17,8 +17,9 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import { SessionProvider } from "../src/session";
 import { flushState } from "../src/store";
-import { DriveList, DriveEpisode, episodes, ownPlaylist, driveLines, hubs, sentenceEpisodes } from "../src/screens/Drive";
-import { L, STAGES, DRIVE_SKIP } from "../src/data";
+import { DriveList, DriveEpisode, episodes, ownPlaylist, driveLines, hubs, sentenceEpisodes, trimmed, recommendHubs,
+         hubWords, RECOMMEND_N } from "../src/screens/Drive";
+import { L, STAGES, DRIVE_SKIP, unitById } from "../src/data";
 import { EPISODE_WORDS, DRIVE_DEFAULTS, DRIVE_RATES } from "@core/drive";
 import { fold } from "@core/util";
 
@@ -264,6 +265,59 @@ it("the episode's scene opens and plays from the player", async () => {
   expect(await screen.findByTestId("drive-title")).toHaveTextContent(/Hear the scene/);
   expect(screen.getByTestId("drive-play")).toBeTruthy();
   view.unmount();
+});
+
+/* The owner, 2026-12-03: a word answered right again and again "should still
+   be related to the theme" when it is swapped. */
+it("swaps a word held for three drives for another of the same unit, the same group first", () => {
+  const lesson = sentenceEpisodes().find((e) => e.lesson && e.groups.some((g) => g.items.length >= 2));
+  const g = lesson.groups.find((x) => x.items.length >= 2);
+  const out = g.items[0];
+  const t = trimmed({ ...base, driveKnown: { [out.b]: 3 } }, lesson, true);
+  const all = t.groups.flatMap((x) => x.items);
+  expect(all.some((it) => it.b === out.b)).toBe(false);
+  const swapped = all.filter((it) => it.swapped);
+  expect(swapped.length).toBe(1);
+  // From the drive's own unit, and not a word the drive already had.
+  const unit = unitById(lesson.id.split(":")[1]);
+  expect(unit.gr.some(([, , ws]) => ws.includes(swapped[0].i))).toBe(true);
+  expect(lesson.groups.flatMap((x) => x.items).some((it) => it.b === swapped[0].b)).toBe(false);
+  // Under two, or with "Skip what I know well" off, nothing changes.
+  expect(trimmed({ ...base, driveKnown: { [out.b]: 2 } }, lesson, true).groups.flatMap((x) => x.items).map((it) => it.b))
+    .toEqual(lesson.groups.flatMap((x) => x.items).map((it) => it.b));
+  expect(trimmed({ ...base, driveKnown: { [out.b]: 3 } }, lesson, false).groups.flatMap((x) => x.items).some((it) => it.swapped)).toBe(false);
+});
+
+/* "Recommend episodes based on the users familiarity with the words". */
+it("recommends the episodes partway known, none to a learner who knows no words", () => {
+  expect(recommendHubs(base)).toEqual([]);
+  const all = hubs();
+  const now = Date.now();
+  const held = { recognise: { s: 400, d: 3, state: 2, reps: 9, lapses: 0, dueAt: now + 86400000 * 200, lastAt: now } };
+  // Three in five of the second episode's words known, every word of the first, none elsewhere.
+  const second = hubWords(all[1]), first = hubWords(all[0]);
+  const seen = Object.fromEntries(first.concat(second.slice(0, Math.round(second.length * 0.6))).map((b) => [b, held]));
+  const picks = recommendHubs({ ...base, seen });
+  expect(picks.length).toBeLessThanOrEqual(RECOMMEND_N);
+  expect(picks[0].h.unit).toBe(all[1].unit);
+  expect(picks[0].known).toBeGreaterThan(0);
+  // A finished episode is not recommended.
+  const done = Object.fromEntries(all[1].tracks.map((e) => [e.id, 1]));
+  expect(recommendHubs({ ...base, seen, driveDone: done }).some((x) => x.h.unit === all[1].unit)).toBe(false);
+});
+
+it("draws the recommendations above the episodes, with how many words are known", async () => {
+  const all = hubs();
+  const now = Date.now();
+  const held = { recognise: { s: 400, d: 3, state: 2, reps: 9, lapses: 0, dueAt: now + 86400000 * 200, lastAt: now } };
+  const second = hubWords(all[1]);
+  await seed({ seen: Object.fromEntries(second.slice(0, Math.round(second.length * 0.6)).map((b) => [b, held])) });
+  const v = await render(<SessionProvider><DriveList navigation={nav} /></SessionProvider>);
+  await screen.findByTestId("drive-for-you");
+  expect(screen.getByTestId(`drive-for-you-${all[1].unit}-known`)).toHaveTextContent(/of \d+ words known/);
+  await act(async () => { fireEvent.press(screen.getByTestId(`drive-for-you-${all[1].unit}`)); });
+  expect(nav.navigate).toHaveBeenCalledWith("Drive", { tab: "sentences", hub: all[1].unit });
+  v.unmount();
 });
 
 it("the direction action picks a direction the drives keep", async () => {

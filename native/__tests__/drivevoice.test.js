@@ -262,3 +262,55 @@ it("'feedback' turns it on by voice; 'remove' sets the word aside and moves on; 
   const sheet = within(screen.getByTestId("drive-commands-sheet"));
   for (const c of COMMANDS) expect(sheet.getByText(c.does)).toBeTruthy();
 });
+
+/* The owner, 2026-12-03, four things. */
+
+/* 1. "Add a ding noise in drive mode when feedback is correct": there was one,
+   at the quiet volume a lesson uses and cut off as the microphone let go. */
+it("a right answer rings the cue at full volume, and its first-try streak is kept", async () => {
+  await openEpisode(1, { drivePrefs: { interactive: true, names: false } });
+  await act(async () => { fireEvent.press(await screen.findByTestId("drive-play")); });
+  await screen.findByTestId("drive-en", {}, { timeout: 5000 });
+  const item = episodes()[0].groups[0].items[0];
+  await waitFor(() => expect(ear()).toBeGreaterThan(0), { timeout: 8000 });
+  await act(async () => { global.__stt.emit("result", { results: [{ transcript: item.ru, confidence: 0.9 }], isFinal: true }); });
+  await waitFor(() => expect(heardLine()).toBe("Correct"), { timeout: 6000 });
+  await waitFor(() => expect(global.__players.some((p) => p.volume === 1 && p.sounding !== undefined)).toBe(true), { timeout: 4000 });
+  await flushState();
+  const saved = await global.__db.saved("p1");
+  expect(saved.driveKnown[item.b]).toBe(1);
+});
+
+/* 2. "Adjust to different words if the user is consistently getting a word
+   correct": the third first-try right in a row, and the word makes way. */
+it("the third first-try right in a row skips the word for the rest of the drive", async () => {
+  const item = episodes()[0].groups[0].items[0];
+  await openEpisode(1, { driveKnown: { [item.b]: 2 }, drivePrefs: { interactive: true, names: false } });
+  await act(async () => { fireEvent.press(await screen.findByTestId("drive-play")); });
+  await screen.findByTestId("drive-en", {}, { timeout: 5000 });
+  await waitFor(() => expect(ear()).toBeGreaterThan(0), { timeout: 8000 });
+  await act(async () => { global.__stt.emit("result", { results: [{ transcript: item.ru, confidence: 0.9 }], isFinal: true }); });
+  await waitFor(() => expect(heardLine()).toBe("Known · moving on"), { timeout: 6000 });
+  // The word is not asked again in this drive.
+  const asked = () => global.__spoke.filter((x) => x === item.en).length;
+  await act(async () => { await new Promise((r) => setTimeout(r, 12000)); });
+  expect(asked()).toBe(1);
+  await flushState();
+  expect((await global.__db.saved("p1")).driveKnown[item.b]).toBe(3);
+});
+
+/* 3. "Accept verbal commands when the user pauses": Android ends a quiet
+   stretch with a "no speech" error, which used to put the ear down for good. */
+it("paused, a quiet stretch does not stop it listening for commands", async () => {
+  await openEpisode(1);
+  await act(async () => { fireEvent.press(await screen.findByTestId("drive-play")); });
+  await screen.findByTestId("drive-en", {}, { timeout: 5000 });
+  await hear("pause");
+  expect(playing()).toBe(false);
+  // Paused, the ear reopens; then nothing is said and Android reports it.
+  const n = ear();
+  await waitFor(() => expect(ear()).toBeGreaterThan(n), { timeout: 8000 });
+  await act(async () => { global.__stt.emit("error", { error: "no-speech", message: "" }); });
+  await hear("continue");
+  await waitFor(() => expect(playing()).toBe(true));
+});

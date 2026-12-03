@@ -75,6 +75,8 @@ export const DEFAULTS = {
   driveDone: {},
   // Sentences a drive has said, and the day: tomorrow's drive passes them over.
   driveHeard: {},
+  // Drive with Feedback on: a word's (or sentence's) first-try rights in a row.
+  driveKnown: {},
   /* The last wrong answers, newest first, as { kind, prompt, answer, said, at }
      (Run.js): what the tutor is handed so "drill me on what I get wrong" has
      something to go on. Capped at MISSES_KEPT. */

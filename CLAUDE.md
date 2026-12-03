@@ -9051,6 +9051,20 @@ environment variable `ELEVENLABS_API_KEY`.
   route order, then the films. Not every hub is an Easy Russian episode
   yet: the units' videos come from several channels, and a hub needs bought
   audio for its lines, which the other Easy Russian episodes do not have.
+  Each hub opens on **Hear the scene** (its lines, nothing asked) and closes
+  on **Everything once more** (`sceneScript`, `recallScript` in core/drive.js).
+- **Drive adapts** (the owner, 2026-12-03). With Feedback on, a first-try
+  right moves the item's streak in `st.driveKnown`; at `DRIVE_KNOWN_STREAK`
+  (3) the item's remaining prompts are skipped and, next build, `trimmed`
+  swaps it for another word of the same unit (the same-named group first).
+  **For you** on the library recommends the hubs nearest `RECOMMEND_SWEET`
+  (60 %) of words known. **The ding was always there and could not be
+  heard**: `rearmAudio` released a cue player still sounding the moment the
+  recogniser let go, which is exactly when drive plays it; a sounding cue is
+  now let finish, and drive rings it at full volume after `CUE_SETTLE_MS`.
+  **And paused commands died after one quiet moment**: Android ends silence
+  with a `no-speech` error, and the drive dropped its paused ear on any
+  error; only a real refusal does now.
 
 ## 31. Verification
 

@@ -960,11 +960,19 @@ export function releaseAudio() {
  * is playing is touched. */
 export function rearmAudio() {
   for (const key of Object.keys(cuePlayers)) {
-    release(cuePlayers[key]);
+    const p = cuePlayers[key];
     delete cuePlayers[key];
+    /* A cue still sounding is let finish. The recogniser letting go is
+       exactly when drive mode plays its "right" cue, and releasing the player
+       here cut the ding off the moment it started (the owner, 2026-12-03:
+       "Add a ding noise in drive mode when feedback is correct" — there was
+       one, and nobody could hear it). The next cue gets a fresh player. */
+    if (p && p.playing) setTimeout(() => release(p), CUE_LET_FINISH_MS);
+    else release(p);
   }
   ready = false;
 }
+const CUE_LET_FINISH_MS = 2000;
 
 /* Whether a fixed recording exists for this, rather than the phone reading it
  * aloud — which is the distinction §27's rule actually draws, and the one the
@@ -1023,10 +1031,11 @@ function playCue(key, src, volume) {
   try {
     if (!cuePlayers[key]) {
       cuePlayers[key] = createAudioPlayer(src);
-      // Under the language audio, not over it. The cues are quiet by design.
-      cuePlayers[key].volume = volume;
     }
     const p = cuePlayers[key];
+    // Under the language audio, not over it: quiet by design, except where a
+    // caller says otherwise (drive mode, heard over a car).
+    p.volume = volume;
     if (typeof p.seekTo === "function") p.seekTo(0);
     p.play();
     return true;
@@ -1035,9 +1044,10 @@ function playCue(key, src, volume) {
   }
 }
 
-export function cue(kind) {
-  if (kind === "wrong") return playCue("wrong:" + prefs.wrongCue, CUES.wrong[prefs.wrongCue], 0.5);
-  if (kind === "right") return playCue("right:" + prefs.cue, CUES.right[prefs.cue], 0.45);
+/* `volume` overrides the quiet default: drive mode's ding is heard over a car. */
+export function cue(kind, volume) {
+  if (kind === "wrong") return playCue("wrong:" + prefs.wrongCue, CUES.wrong[prefs.wrongCue], volume || 0.5);
+  if (kind === "right") return playCue("right:" + prefs.cue, CUES.right[prefs.cue], volume || 0.45);
   return false;
 }
 

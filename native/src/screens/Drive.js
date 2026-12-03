@@ -48,14 +48,14 @@ import { useTheme, type as T, radius, look, space } from "../theme";
 import { Screen, Text, Muted, Btn, Sheet, SectionLabel, List,
          ToggleRow, Row, RowText, Thumb, Lift, Bubble, MicNote, OptionRow, SegmentTabs } from "../ui";
 import { useHeaderOptions } from "../headermenu";
-import { L, IX, SPEECH, STAGES, rankOf, videoLines, videoById, isLowPriority, routePosition, DRIVE_SKIP, lessonWords, lessonCount, lessonGroups } from "../data";
+import { L, IX, SPEECH, STAGES, rankOf, videoLines, videoById, unitById, KNOWN_AT, isLowPriority, routePosition, DRIVE_SKIP, lessonWords, lessonCount, lessonGroups } from "../data";
 import { Linked, useWords } from "../words";
 import { FILMS, partsOf } from "../films";
 import { short } from "../video";
 import { troubleWords } from "../studycards";
 import { say, speakLine, stop, whenIdle, hasRealAudio, hasRecording, warmClips, cue, startCarrier, pauseCarrier,
          resumeCarrier, stopCarrier, waitMs } from "../audio";
-import { useRecognizer, LANG, LANG_EN } from "../speech";
+import { useRecognizer, LANG, LANG_EN, TRANSIENT } from "../speech";
 import { compare } from "@core/compare";
 import { sayPassed, closestTranscript } from "@core/speech";
 import { useRemote } from "../remote";
@@ -79,6 +79,9 @@ const HEARD_MS = 2500;
 const HEARS_ANSWER = { lang: LANG, langs: [LANG, LANG_EN] };
 const ANSWER_MAX_MS = 16000;              // one attempt, at the very most
 const CUE_MS = 700;                       // the right-answer cue, before the answer is said
+const CUE_SETTLE_MS = 300;                // the microphone handing the audio back, before the ding
+const DRIVE_CUE_VOLUME = 1;               // heard over a car, not tucked under the language audio
+export const DRIVE_KNOWN_STREAK = 3;      // first-try rights in a row before a word makes way
 
 const wordOf = (i) => (L[i] ? L[i].w || L[i].b : "");
 const itemOf = (i) => ({ ru: wordOf(i), en: firstSense(L[i]), kind: "word", b: L[i].b, i, rank: i });
@@ -220,6 +223,43 @@ export function hubs() {
   }
   return (HUBS = [...byUnit.values()]);
 }
+/* **For you** (the owner, 2026-12-03: "Recommend episodes based on the users
+   familiarity with the words"). An episode's words are every word its tracks
+   teach; a word counts as known at KNOWN_AT on its card. The episode to
+   recommend is one the learner is partway into: about RECOMMEND_SWEET of its
+   words known, so most of it lands and some is new, which is the zone input is
+   learned from. Finished episodes are left out; ties go to the earlier on the
+   route. Nothing is recommended to a learner who knows no words yet: the grid
+   already starts where they should. */
+export const RECOMMEND_SWEET = 0.6;
+export const RECOMMEND_N = 3;
+const HUB_WORDS = new Map();
+export const hubWords = (h) => {
+  if (!HUB_WORDS.has(h.unit)) {
+    const all = new Set();
+    for (const e of h.tracks) {
+      for (const g of e.groups || []) for (const it of g.items) all.add(it.b);
+      for (const s of e.targets || []) for (const w of s.words || []) if (w.b) all.add(w.b);
+    }
+    HUB_WORDS.set(h.unit, [...all]);
+  }
+  return HUB_WORDS.get(h.unit);
+};
+export function recommendHubs(st) {
+  const seen = st.seen || {};
+  const done = st.driveDone || {};
+  const knownOf = (b) => !!seen[b] && (familiarity(cardFor(seen[b]), rankOf(b)) || 0) >= KNOWN_AT;
+  const scored = hubs().map((h, order) => {
+    const words = hubWords(h);
+    const known = words.filter(knownOf).length;
+    return { h, order, known, total: words.length, share: words.length ? known / words.length : 0 };
+  });
+  if (!scored.some((x) => x.known)) return [];
+  return scored.filter((x) => x.total && !x.h.tracks.every((e) => done[e.id]))
+    .sort((a, b) => Math.abs(a.share - RECOMMEND_SWEET) - Math.abs(b.share - RECOMMEND_SWEET) || a.order - b.order)
+    .slice(0, RECOMMEND_N);
+}
+
 /* Every drive in the order a learner walks them: each episode's tracks, then
    the films. "Continue" and a drive running on into the next both read it. */
 let ORDER = null;
@@ -371,7 +411,9 @@ export function playlistOf(st, id) {
 export const WELL_LEARNED = 60;
 export function trimmed(st, list, skipMastered) {
   const seen = st.seen || {};
+  const streak = st.driveKnown || {};
   const gone = (key) => !!key && (isLowPriority(st, key)
+    || (skipMastered && (streak[key] || 0) >= DRIVE_KNOWN_STREAK)
     || (skipMastered && !!seen[key] && (familiarity(cardFor(seen[key]), rankOf(key)) || 0) >= WELL_LEARNED));
   const out = { ...list };
   if (list.targets) {
@@ -381,9 +423,28 @@ export function trimmed(st, list, skipMastered) {
     // A lesson drive has its words as well; anything else with targets is sentences alone.
     if (!list.lesson) return out;
   }
+  /* A word that made way is replaced by another of its theme: first from the
+     group of the same name in its unit, then from the unit's other groups;
+     words met but not held before ones never met, commoner before rarer. A
+     replacement has a recording and a meaning, and is in no group already. */
+  const have = new Set((list.groups || []).flatMap((g) => g.items.map((it) => it.b)));
+  const lessonUnit = list.lesson ? unitOfDrive(list.id) : null;
   out.groups = (list.groups || []).map((g) => {
     const items = g.items.filter((it) => !gone(it.b));
-    return { ...g, items, idxs: (g.idxs || []).filter((i) => L[i] && !gone(L[i].b)) };
+    const idxs = (g.idxs || []).filter((i) => L[i] && !gone(L[i].b));
+    const lost = g.items.length - items.length;
+    // A word episode's group carries its unit; a lesson drive's is the drive's own.
+    const u = !lost || !skipMastered ? null : g.unit && typeof g.unit === "object" ? g.unit : unitById(lessonUnit);
+    if (u) {
+      const named = (u.gr || []).filter(([name]) => name === g.name).flatMap(([, , ws]) => ws);
+      const rest = (u.gr || []).filter(([name]) => name !== g.name).flatMap(([, , ws]) => ws);
+      const fits = (i) => L[i] && !have.has(L[i].b) && !gone(L[i].b) && firstSense(L[i]) && hasRecording(wordOf(i));
+      const rank = (i) => (seen[L[i].b] ? 0 : 1);
+      const pick = [...new Set(named.filter(fits).sort((a, b) => rank(a) - rank(b) || a - b)
+        .concat(rest.filter(fits).sort((a, b) => rank(a) - rank(b) || a - b)))].slice(0, lost);
+      for (const i of pick) { have.add(L[i].b); items.push({ ...itemOf(i), swapped: true }); idxs.push(i); }
+    }
+    return { ...g, items, idxs };
   }).filter((g) => g.items.length);
   return out;
 }
@@ -541,9 +602,10 @@ export function DriveList({ navigation, route }) {
     [sents, prefsKey]);
   // Worked out after the list has drawn: it scans every sentence once.
   const [hasMine, setHasMine] = useState(false);
+  const [forYou, setForYou] = useState([]);
   useEffect(() => {
     if (!ready) return undefined;
-    const timer = setTimeout(() => setHasMine(personalTargets(st).length > 0), 60);
+    const timer = setTimeout(() => { setHasMine(personalTargets(st).length > 0); setForYou(recommendHubs(st)); }, 60);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready]);
@@ -751,11 +813,12 @@ export function DriveList({ navigation, route }) {
       return !left ? "done" : left < tracks.length ? String(left) : null;
     };
     const dir = directionChosen(st.drivePrefs) ? prefs.direction : null;
-    const tile = (key, hub, onPress, badge, current, testID) => (
+    const tile = (key, hub, onPress, badge, current, testID, caption) => (
       <Pressable key={key} testID={testID} onPress={onPress} accessibilityRole="button" accessibilityLabel={hub.title}
                  style={({ pressed }) => ({ width: size, gap: 6, opacity: pressed ? 0.75 : 1 })}>
         <Cover hub={hub} size={size} badge={badge} current={current} testID={`${testID}-cover`} />
         <Text numberOfLines={2} style={{ fontSize: T.small, color: t.ink2, lineHeight: 17 }}>{hub.title}</Text>
+        {caption ? <Muted testID={`${testID}-known`} style={{ fontSize: T.tiny + 1, marginTop: -4 }}>{caption}</Muted> : null}
       </Pressable>
     );
     return (
@@ -768,6 +831,15 @@ export function DriveList({ navigation, route }) {
                        label={dir === "hear" ? "RU → EN" : dir === "say" ? "EN → RU" : "Direction"}
                        onPress={() => setDirection(dir === "say" ? "hear" : "say")} />
         </View>
+        {forYou.length ? (
+          <>
+            <SectionLabel gap>For you</SectionLabel>
+            <View testID="drive-for-you" style={{ flexDirection: "row", columnGap: gap, marginTop: 4 }}>
+              {forYou.map((x) => tile(`fy-${x.h.unit}`, x.h, () => into({ hub: x.h.unit }), badgeOf(x.h.tracks), false,
+                                      `drive-for-you-${x.h.unit}`, `${x.known} of ${x.total} words known`))}
+            </View>
+          </>
+        ) : null}
         <SectionLabel gap>Episodes</SectionLabel>
         <View testID="drive-hubs" style={{ flexDirection: "row", flexWrap: "wrap", columnGap: gap, rowGap: 18, marginTop: 4 }}>
           {all.map((h) => tile(h.unit, h, () => into({ hub: h.unit }), badgeOf(h.tracks), h.unit === nextHub, `drive-hub-${h.unit}`))}
@@ -1079,24 +1151,62 @@ export function DriveEpisode({ route, navigation }) {
   };
   const answerTries = async (sc, k, gone) => {
     const s = sc[k], asked = sc[k - 1];
+    const mark = sc[at.current];
     for (let n = 1; n <= FEEDBACK_TRIES; n++) {
       const got = await hearAnswer(gone);
       if (gone()) return;
       pendingAnswer.current = null;
       recRef.current.cancel();
-      if (got && got.giveUp) return;
+      if (got && got.giveUp) { noteFirstTry(mark, false); return; }
       if (got && passes(got.alts, s.answer)) {
-        setHeard("Correct");
-        cue("right");
+        const known = n === 1 && noteFirstTry(mark, true);
+        setHeard(known ? "Known · moving on" : "Correct");
+        // The microphone hands the audio back first, or the ding is swallowed
+        // by the route switching from voice to playback.
+        await waitMs(CUE_SETTLE_MS, gone);
+        if (gone()) return;
+        cue("right", DRIVE_CUE_VOLUME);
         await waitMs(CUE_MS, gone);
         return;
       }
+      if (n === 1) noteFirstTry(mark, false);
       if (n === FEEDBACK_TRIES || !canCheck()) return;
       setHeard(got ? "Try again" : "Once more");
       if (asked && asked.t === "en") await speakLine(asked.text, { lang: "en", rate: rateOf(speed.current) });
       else if (asked && asked.t === "ru") { await say(asked.text, { repeat: false, rate: rateOf(speed.current) }); await whenIdle(); }
       if (gone()) return;
     }
+  };
+
+  /* **A word answered right, again and again, makes way** (the owner,
+     2026-12-03: "Adjust to different words if the user is consistently
+     getting a word correct. The words should still be related to the
+     theme"). Each first-try answer moves the item's streak in
+     `st.driveKnown`; a miss resets it. At DRIVE_KNOWN_STREAK the item's
+     remaining prompts in this drive are skipped, and the next time a drive is
+     built it is swapped for another word of the same unit (`trimmed`). Only
+     with "Skip what I know well" on; a built piece of a sentence is not
+     counted, since saying back what was just said is not recall. */
+  const streaks = useRef(null);
+  const noteFirstTry = (mark, right) => {
+    if (!mark || mark.t !== "mark" || !mark.item || mark.focus || mark.build || mark.preview) return false;
+    const key = mark.item.kind === "word" ? mark.item.b || mark.item.ru : mark.item.ru;
+    if (!key) return false;
+    // Counted here as well as saved: the loop that calls this was started
+    // with the state as it was, and would read every answer's streak as 1.
+    if (!streaks.current) streaks.current = { ...(st.driveKnown || {}) };
+    const streak = right ? (streaks.current[key] || 0) + 1 : 0;
+    streaks.current[key] = streak;
+    update((p) => {
+      const kept = { ...(p.driveKnown || {}) };
+      if (streak) kept[key] = streak; else delete kept[key];
+      return { ...p, driveKnown: kept };
+    });
+    if (right && streak >= DRIVE_KNOWN_STREAK && prefs.mastered) {
+      removed.current.add(key);
+      return true;
+    }
+    return false;
   };
 
   /* Whether a mark has been taken out of this drive: its own word or sentence,
@@ -1363,7 +1473,12 @@ export function DriveEpisode({ route, navigation }) {
       if (pendingAnswer.current) { settle(null); return; }
       if (pausedListen.current) setTimeout(listenPaused, RELISTEN_MS);
     },
-    onError: () => { pausedListen.current = false; settle(null); },
+    /* Android ends a quiet stretch with an error ("no speech"), and the hook
+       then reports the silence as well. Only a real refusal puts the paused
+       ear down: dropping it on every error meant that one quiet moment while
+       paused and the drive heard no more commands (the owner, 2026-12-03:
+       "Accept verbal commands when the user pauses"). */
+    onError: (err) => { if (!TRANSIENT[err]) pausedListen.current = false; settle(null); },
   });
   recRef.current = rec;
   /* The recogniser refusing — no English model, no microphone — ends voice

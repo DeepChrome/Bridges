@@ -603,6 +603,10 @@ export default function Learn({ navigation, route }) {
       {ready && todayFirst ? <TodayHome navigation={navigation} done={done} recapDue={recapDue} /> : null}
       {ready && !todayFirst ? (
         <View testID="path-actions" style={{ alignItems: "center", gap: 6, marginTop: 12 }}>
+          {/* Night's map (the owner, 2026-12-03: "put the smart study button
+              next to the continue button"): the two side by side, as on the
+              home, so the labels are one word; the unit is the disc that is lit. */}
+          <View style={look.bare ? { flexDirection: "row", gap: 10, alignSelf: "stretch" } : { alignSelf: "stretch", gap: 6 }}>
           {next && !metro ? (
             // Straight to the next undone step of the next lesson — a question
             // within seconds, not a unit list and a lesson list first.
@@ -612,15 +616,19 @@ export default function Learn({ navigation, route }) {
               // they should not, but the app stops pushing.
               kind={done ? "plain" : "pri"}
               testID="next-step"
-              block
-              label={`${unitFineProgress(st, next.unit) > 0 ? "Continue" : "Start"} · ${next.unit.name}`}
+              block={!look.bare}
+              style={look.bare ? { flex: 1.3 } : null}
+              label={look.bare ? (unitFineProgress(st, next.unit) > 0 ? "Continue" : "Start")
+                : `${unitFineProgress(st, next.unit) > 0 ? "Continue" : "Start"} · ${next.unit.name}`}
               onPress={() => navigation.navigate(...stepRoute(next.step, next.unit, next.index))}
             />
           ) : null}
+          <Btn kind="plain" block={!look.bare} style={look.bare ? { flex: 1 } : null} testID="smart-start"
+               label="Smart study" onPress={() => smartStart(st)} />
+          </View>
           {/* The day's recap, once there is a day's work to recap and until it is
               done (the owner, 2026-10-01: "a daily recap… that reviews things you
               specifically did that day"). Under Continue, quieter than it. */}
-          <Btn kind="plain" block testID="smart-start" label="Smart study" onPress={() => smartStart(st)} />
           {recapDue ? (
             <Btn kind={next || metro ? "link" : "plain"} testID="recap-open" label="Today's recap"
                  onPress={() => navigation.navigate("Recap")} />

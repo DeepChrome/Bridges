@@ -9072,6 +9072,60 @@ environment variable `ELEVENLABS_API_KEY`.
   the best-fitting *prefix* of the target, never red on the word still being
   said, amber exactly where `nearMiss` lets the sentence pass.
 
+## 30dq. The day's four tiles, the lock screen, a video in the background (2026-12-03)
+
+Eleven items in one message, drawn first on the canvas (boards `Day3*`) and
+built to match.
+
+- **Night's home is four tiles** (`Today.js`): the next lesson, the cards to
+  review, the chapter's grammar (the mixed drill in chapter 1), and an episode
+  to listen to (the drive hub the next lesson's unit works towards), with
+  **Continue and Smart study side by side** under them. A tile whose work is
+  done today wears a green tick; the grammar tile reads `drills[key].day`,
+  which `bestOf` now stamps. The chapter list is gone from the home; the
+  chapter line opens the Map. **A row of short bars under a card reads as a
+  pager to swipe** (the owner: "looks swipeable but it doesn't appear to be"),
+  so a lesson's steps are a ring with a count. Two hues joined every palette
+  for the tiles, `violet` and `coral`, audited like the rest.
+- **The tab bar keeps Night's pills and shows the labels again.**
+- **The header: Ask, Report, Home, More** in the same places on every screen
+  (*"we want to make sure feedback is quickly accessible or else people won't
+  do it"*). More holds the screen's options, help and the profile; the face
+  shows on the home only, the one screen with no title to make room for. The
+  title on the line is 20 now.
+- **"next lesson"** (`COMMANDS` `nextLesson`, said or the key): straight on to
+  the next drive, announced "Next lesson: …" (`nextLessonLine`), the one left
+  not marked done.
+- **Drive over the lock screen** (`useOverLock` in remote.js; ya-remote
+  `showWhenLocked`, `isLocked`, `lockChange`): while a drive plays or is
+  paused and its screen is in front, the window shows over the keyguard, the
+  way a navigation app's does — press the power button and the drive's keys
+  are there, and since the app is in front the microphone works too. Locked,
+  the header goes (nothing but the drive is reachable without unlocking),
+  More goes, and the transport keys grow to 112. Leaving the screen or the
+  drive lets the lock back in front. Night's player is now three tall keys and
+  one short row (Again, Next lesson, More); Repeat and Sleep moved into More.
+- **Top stories, whole** (`topStories` in core/news.js, `loadTop` in
+  News.js): a story several outlets carry is a big one — headlines cut to
+  five-letter stems, two shared stems one story — one an outlet first, never
+  TASS (`unread`: its pages are built by script). Each candidate is read off
+  its page *before* it is shown and one with fewer than four paragraphs is
+  passed over, so a top story opens whole at once (`articleCache`). News opens
+  on articles; videos are a choice away.
+- **A YouTube video plays on with the screen off** (side-loaded builds only;
+  `BACKGROUND_PLAY` is false under `EXPO_PUBLIC_STORE_BUILD`, since YouTube's
+  terms for embedded players forbid it — the owner knows and asked). Two
+  things stopped it. Android freezes an app with nothing in the foreground, so
+  ya-remote's `PlaybackService` holds a media-playback foreground service with
+  a media notification over the remote session while a video is up. And the
+  WebView, told its window went invisible, marks the page hidden and Chromium
+  pauses video; `tools/patch_webview.mjs` (run by build.ps1, like the
+  expo-audio patch) has react-native-webview's view ignore going invisible
+  while `YaKeepPlaying.on`, which the module sets by reflection.
+  **Not verified on a device yet**: the emulator's YouTube player draws a
+  black box (§30dd), so whether the sound carries on with the screen off is
+  the owner's phone to say.
+
 ## 31. Verification
 
 `node tools/smoke.js` loads the *built* `site/index.html` in jsdom and drives it: boots,
@@ -9108,6 +9162,7 @@ node tools/sample_triggers.mjs --counts   # case cards: sentences per trigger; d
 node tools/yt_captions.mjs     # after touching youtube.js: the real player obeys the subtitle switch (§30cx)
 node tools/yt_rate.mjs         # ...and the chosen speed survives the video dropping back to 1 (§30dn)
 node tools/patch_expo_audio.mjs --check   # expo-audio hands media keys to the app, and is built from source (§30cy)
+node tools/patch_webview.mjs --check       # the WebView keeps a video playing when hidden (§30dq)
 node tools/design.mjs          # scale, rhythm and depth: the arithmetic of looking designed (§30ax)
 node tools/release_check.mjs   # the built bundle: who signed it, size, permissions (§30ag)
 node tools/release_check.mjs --store --file native\build-out\Ya-<commit>-store.aab   # a Play bundle: no side-load permission (§30dd)

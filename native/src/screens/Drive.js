@@ -1675,7 +1675,8 @@ export function DriveEpisode({ route, navigation }) {
   } : null;
 
   return (
-    <Screen scroll={false}>
+    // Locked there is no header, so the screen takes the status bar's inset itself.
+    <Screen scroll={false} safeTop={locked}>
       <View style={{ flex: 1, padding: 20, justifyContent: "space-between" }}>
         {night ? (
           /* Night (the canvas's "Drive · simpler", 2026-12-03): one quiet line

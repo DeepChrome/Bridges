@@ -9042,6 +9042,15 @@ environment variable `ELEVENLABS_API_KEY`.
   builds the course from the payload alone), so a lesson's sentences are
   built up from the end like a video's. A sentence a drive uses beyond those
   (the Today mix) is taught whole when it has no pieces.
+- **Drive is a podcast library of episode hubs** (the owner approved the
+  canvas design, 2026-12-02: *"That episode is a hub for learning"*). A hub
+  is a unit's goal video (`hubs()` in Drive.js): its tracks are the unit's
+  lesson drives then the video's own lines, ending on watching it in
+  Immerse. The library is four round actions (Today, Continue, Review — the
+  word drives — and the direction) over the hubs as square YouTube covers,
+  route order, then the films. Not every hub is an Easy Russian episode
+  yet: the units' videos come from several channels, and a hub needs bought
+  audio for its lines, which the other Easy Russian episodes do not have.
 
 ## 31. Verification
 

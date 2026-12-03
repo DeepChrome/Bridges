@@ -51,6 +51,7 @@ import { useHeaderOptions } from "../headermenu";
 import { L, IX, SPEECH, STAGES, rankOf, videoLines, videoById, isLowPriority, routePosition, DRIVE_SKIP, lessonWords, lessonCount, lessonGroups } from "../data";
 import { Linked, useWords } from "../words";
 import { FILMS, partsOf } from "../films";
+import { short } from "../video";
 import { troubleWords } from "../studycards";
 import { say, speakLine, stop, whenIdle, hasRealAudio, hasRecording, warmClips, cue, startCarrier, pauseCarrier,
          resumeCarrier, stopCarrier, waitMs } from "../audio";
@@ -206,6 +207,8 @@ export function hubs() {
   return (HUBS = [...byUnit.values()]);
 }
 export const hubOf = (unit) => hubs().find((h) => h.unit === unit) || null;
+// A YouTube title as a heading: before its " | " tail, and without emoji.
+const plainTitle = (s) => short(s).replace(/[\uD83C-\uD83E][\uDC00-\uDFFF]|[☀-➿️]/g, "").replace(/\s+/g, " ").trim();
 // A track's name on the hub: a lesson by its groups, the video's own lines last.
 export const trackTitle = (e) => (e.lesson ? (e.name || `Lesson ${e.part}`)
   : e.parts > 1 ? `The episode's lines · ${e.part}` : "The episode's lines");
@@ -644,7 +647,7 @@ export function DriveList({ navigation, route }) {
             {v && v.ch ? <Text numberOfLines={1} style={{ fontSize: T.small, fontWeight: "700", color: t.brandInk }}>
               {[v.ch, v.cefr].filter(Boolean).join(" · ")}</Text> : null}
             <Text testID="drive-hub-title" numberOfLines={3} style={{ fontSize: T.head + 2, fontWeight: "700", lineHeight: 26 }}>
-              {hub.video || hub.title}</Text>
+              {hub.video ? plainTitle(hub.video) : hub.title}</Text>
             <Muted style={{ fontSize: T.small }}>
               {[plural(tracks.length, "track"), `${total} min`, words ? plural(words, "word") : ""].filter(Boolean).join(" · ")}</Muted>
           </View>
@@ -1464,7 +1467,7 @@ export function DriveEpisode({ route, navigation }) {
             </>
           ) : list.sentences ? (
             <View testID="drive-targets" style={{ alignItems: "center", gap: 10 }}>
-              <Muted style={{ textAlign: "center" }} numberOfLines={2}>{list.video}</Muted>
+              <Muted style={{ textAlign: "center" }} numberOfLines={2}>{plainTitle(list.video)}</Muted>
               {list.targets.map((s, k) => (
                 <Text key={k} style={{ color: t.ink2, fontSize: T.body, textAlign: "center" }}>{s.ru}</Text>
               ))}

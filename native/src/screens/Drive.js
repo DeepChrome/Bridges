@@ -41,14 +41,14 @@
  */
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { View, Pressable, AppState } from "react-native";
+import { View, Pressable, AppState, Image, useWindowDimensions } from "react-native";
 import Svg, { Path, Line } from "react-native-svg";
 import { useSession } from "../session";
-import { useTheme, type as T, radius, look } from "../theme";
+import { useTheme, type as T, radius, look, space } from "../theme";
 import { Screen, Text, Muted, Btn, Sheet, SectionLabel, List,
          ToggleRow, Row, RowText, Thumb, Lift, Bubble, MicNote, OptionRow, SegmentTabs } from "../ui";
 import { useHeaderOptions } from "../headermenu";
-import { L, IX, SPEECH, STAGES, rankOf, videoLines, isLowPriority, routePosition, DRIVE_SKIP, lessonWords, lessonCount, lessonGroups } from "../data";
+import { L, IX, SPEECH, STAGES, rankOf, videoLines, videoById, isLowPriority, routePosition, DRIVE_SKIP, lessonWords, lessonCount, lessonGroups } from "../data";
 import { Linked, useWords } from "../words";
 import { FILMS, partsOf } from "../films";
 import { troubleWords } from "../studycards";
@@ -183,6 +183,32 @@ export function sentenceEpisodes() {
   }
   return (SENTENCE_EPISODES = out);
 }
+
+/* **Episodes as hubs** (the owner, 2026-12-02: "nest them to match and help
+   prepare for a video or topic in immerse… That episode is a hub for
+   learning"). A unit's words are cut from its goal video (§30bf), so a unit's
+   drives are already that video's preparation: the hub is the video, its
+   tracks the unit's lesson drives then the video's own lines, and the last
+   stop is watching it. In route order, so the grid reads easiest first. */
+const unitOfDrive = (id) => { const m = /^[lv]:(.+):\d+$/.exec(String(id)); return m ? m[1] : null; };
+let HUBS = null;
+export function hubs() {
+  if (HUBS) return HUBS;
+  const byUnit = new Map();
+  for (const e of sentenceEpisodes()) {
+    const unit = unitOfDrive(e.id);
+    if (!unit) continue;
+    if (!byUnit.has(unit)) {
+      byUnit.set(unit, { unit, chapter: e.chapter, title: e.title, video: e.video, videoId: e.videoId, tracks: [] });
+    }
+    byUnit.get(unit).tracks.push(e);
+  }
+  return (HUBS = [...byUnit.values()]);
+}
+export const hubOf = (unit) => hubs().find((h) => h.unit === unit) || null;
+// A track's name on the hub: a lesson by its groups, the video's own lines last.
+export const trackTitle = (e) => (e.lesson ? (e.name || `Lesson ${e.part}`)
+  : e.parts > 1 ? `The episode's lines · ${e.part}` : "The episode's lines");
 
 /* **Today** (the owner, 2026-12-01: "it's the same exact options as
    yesterday. Each day should be somewhat similar to the flashcard reviews
@@ -381,6 +407,74 @@ const minutesOf = (groups, prefs) => {
   return Math.max(1, Math.round(ms / 60000));
 };
 
+/* The drawings the hub screens use: an episode's cover, a round action, the
+   step on a hub's line of tracks. */
+const ICONS = {
+  today: "M4 5h16v15H4zM4 10h16M9 3v4M15 3v4",
+  resume: "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M10 8l6 4-6 4z",
+  review: "M4 12a8 8 0 1 0 3-6.2M4 4v5h5",
+  swap: "M7 7h12l-3-3M17 17H5l3 3",
+  tv: "M3 5h18v12H3zM8 21h8",
+  play: "M8 5l11 7-11 7z",
+  check: "M5 12l5 5 9-10",
+};
+function Icon({ name, size = 22, color, fill }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path d={ICONS[name]} stroke={color} strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round"
+            fill={fill ? color : "none"} />
+    </Svg>
+  );
+}
+
+/* The episode's own YouTube thumbnail, cut square like podcast art (fetched
+   from YouTube, nothing stored, as Immerse does). Offline, the hub's name on
+   the surface. `badge`: "done" a tick, a number the tracks left. */
+const thumbUrl = (id) => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
+function Cover({ hub, size, badge, current, testID }) {
+  const t = useTheme();
+  const [failed, setFailed] = useState(false);
+  const r = Math.round(size / 9);
+  return (
+    <View testID={testID} style={{ width: size, height: size }}>
+      <View style={{ width: size, height: size, borderRadius: r, overflow: "hidden", backgroundColor: t.surface2,
+                     borderWidth: current ? 3 : 0, borderColor: t.brand }}>
+        {hub.videoId && !failed ? (
+          <Image source={{ uri: thumbUrl(hub.videoId) }} onError={() => setFailed(true)} resizeMode="cover"
+                 style={{ width: "100%", height: "100%" }} accessibilityIgnoresInvertColors />
+        ) : (
+          <View style={{ flex: 1, padding: 10, justifyContent: "flex-end" }}>
+            <Text numberOfLines={3} style={{ fontSize: Math.max(12, Math.round(size / 8)), fontWeight: "700" }}>{hub.title}</Text>
+          </View>
+        )}
+      </View>
+      {badge ? (
+        <View testID={`${testID}-badge`} style={{ position: "absolute", top: -6, right: -6, minWidth: 24, height: 24, borderRadius: 12,
+                       paddingHorizontal: 6, alignItems: "center", justifyContent: "center",
+                       backgroundColor: badge === "done" ? t.good : t.brand }}>
+          {badge === "done" ? <Icon name="check" size={14} color={t.goodOn} />
+            : <Text style={{ fontSize: 12, fontWeight: "700", color: t.brandOn }}>{badge}</Text>}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+function RoundAction({ icon, label, onPress, on, testID }) {
+  const t = useTheme();
+  return (
+    <Pressable testID={testID} onPress={onPress} disabled={!onPress} accessibilityRole="button" accessibilityLabel={label}
+               accessibilityState={{ disabled: !onPress }}
+               style={({ pressed }) => ({ alignItems: "center", gap: 8, flex: 1, opacity: !onPress ? 0.4 : pressed ? 0.7 : 1 })}>
+      <View style={{ width: 60, height: 60, borderRadius: 30, alignItems: "center", justifyContent: "center",
+                     backgroundColor: on ? t.brandBg : t.surface2 }}>
+        <Icon name={icon} size={24} color={on ? t.brand : t.ink} />
+      </View>
+      <Text numberOfLines={1} style={{ fontSize: T.small, fontWeight: "600", color: t.ink2 }}>{label}</Text>
+    </Pressable>
+  );
+}
+
 /* The playlist: your own two, then each chapter's episodes. A row is what it
    holds and how long it is, nothing else: "Part 2 of 3" beside a numbered
    badge, and a "Words you've learned" row under every chapter, read as
@@ -412,7 +506,10 @@ export function DriveList({ navigation, route }) {
   const countOf = (groups) => groups.reduce((s, g) => s + g.items.length, 0);
   const plural = (n, noun) => `${n} ${noun}${n === 1 ? "" : "s"}`;
   const at = (route && route.params) || {};
-  const [tab, setTab] = useState(at.tab === "words" ? "words" : "sentences");
+  // The word drives are behind Review now, not a tab beside the episodes.
+  const tab = at.tab === "words" ? "words" : "sentences";
+  const hub = at.hub ? hubOf(at.hub) : null;
+  const { width } = useWindowDimensions();
   const sents = useMemo(() => sentenceEpisodes(), []);
   const sentMinutes = useMemo(
     () => Object.fromEntries(sents.map((e) => [e.id, Math.max(1, Math.round(driveLength(scriptOf(e, [], prefs)) / 60000))])),
@@ -435,11 +532,12 @@ export function DriveList({ navigation, route }) {
   const chapter = at.chapter || null, film = at.film || null;
   useEffect(() => {
     // Short: six header buttons leave a title room for about nine letters.
-    const title = chapter ? `Chapter ${chapter}` : film ? (FILMS[film] || {}).title : null;
+    const title = chapter ? `Chapter ${chapter}` : film ? (FILMS[film] || {}).title
+      : hub ? "Episode" : tab === "words" ? "Review" : null;
     if (title && navigation.setOptions) navigation.setOptions({ title });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [chapter, film]);
-  const into = (params) => (navigation.push || navigation.navigate)("Drive", { ...params, tab });
+  }, [chapter, film, at.hub, tab]);
+  const into = (params) => (navigation.push || navigation.navigate)("Drive", { tab, ...params });
   /* A chapter's drives as stops on a line (the owner, 2026-12-01: "rather than
      words, try and use symbols… little dots connected like the metro where a
      green dot is complete, orange is in progress, red is not complete"). The
@@ -481,9 +579,6 @@ export function DriveList({ navigation, route }) {
     );
   };
   const Chevron = () => <Muted style={{ fontSize: 20 }}>›</Muted>;
-  /* A unit's lessons, then its video: "Lesson 2" over its groups' names, and
-     the video's own lines last. */
-  const rowTitle = (e) => (e.lesson ? `Lesson ${e.part}` : e.parts > 1 ? `The video · ${e.part}` : "The video");
   const rowSub = (e) => (e.lesson
     ? [e.name, plural(e.words, "word"), e.targets.length ? plural(e.targets.length, "sentence") : "", `${sentMinutes[e.id]} min`].filter(Boolean).join(" · ")
     : `${plural(e.targets.length, "sentence")} · ${sentMinutes[e.id]} min`);
@@ -493,8 +588,6 @@ export function DriveList({ navigation, route }) {
       <RowText title={title} sub={rowSub(e)} />
     </Row>
   );
-  const tabs = <SegmentTabs testID="drive-tabs" value={tab} onPick={setTab}
-                            options={[{ id: "sentences", name: "Sentences" }, { id: "words", name: "Words" }]} />;
   const options = cog ? <DriveOptions prefs={prefs} onChange={(next) => update((p) => ({ ...p, drivePrefs: next }))}
                                       onClose={() => setCog(false)} /> : null;
 
@@ -509,22 +602,85 @@ export function DriveList({ navigation, route }) {
     );
   }
 
-  // One chapter: its drives, under the unit each works towards.
-  if (chapter && tab === "sentences") {
-    const mine = sents.filter((e) => e.chapter === chapter);
-    const units = [...new Set(mine.map((e) => e.title))];
+  const setDirection = (id) => update((p) => ({ ...p, drivePrefs: { ...drivePrefs(p.drivePrefs), direction: id } }));
+
+  /* One episode, the hub (the design canvas's "An episode's tracks"): its
+     cover, Continue and Watch, the direction, and its tracks on one line, done
+     ones lit, the next one marked, the episode itself the last stop. */
+  if (hub) {
+    const tracks = hub.tracks;
+    const next = tracks.find((e) => !done[e.id]) || tracks[0];
+    const total = tracks.reduce((s, e) => s + (sentMinutes[e.id] || 0), 0);
+    const words = tracks.reduce((s, e) => s + (e.words || 0), 0);
+    const v = hub.videoId ? videoById(hub.videoId) : null;
+    const watch = () => hub.videoId && navigation.navigate("Immerse", { screen: "VideoSummary", initial: false,
+                                                                         params: { videoId: hub.videoId } });
+    const Step = ({ state, n, children, last, onPress, testID, label }) => {
+      const lit = state === "done";
+      return (
+        <View style={{ flexDirection: "row", gap: 14 }}>
+          <View style={{ width: 28, alignItems: "center" }}>
+            <View testID={`${testID}-${state}`}
+                  style={{ width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center",
+                           backgroundColor: lit ? t.good : state === "next" ? t.brand : state === "watch" ? t.brandBg : t.surface3 }}>
+              {lit ? <Icon name="check" size={16} color={t.goodOn} />
+                : state === "watch" ? <Icon name="tv" size={16} color={t.brand} />
+                : <Text style={{ fontSize: T.small, fontWeight: "700", color: state === "next" ? t.brandOn : t.ink2 }}>{n}</Text>}
+            </View>
+            {last ? null : <View style={{ width: 2, flex: 1, marginVertical: 4, backgroundColor: lit ? t.good : t.surface3 }} />}
+          </View>
+          <Pressable testID={testID} onPress={onPress} accessibilityRole="button" accessibilityLabel={label}
+                     style={({ pressed }) => ({ flex: 1, paddingBottom: last ? 0 : 18, paddingTop: 2, opacity: pressed ? 0.7 : 1 })}>
+            {children}
+          </Pressable>
+        </View>
+      );
+    };
     return (
       <Screen>
-        {units.map((name, k) => (
-          <View key={name} testID={`drive-unit-${k}`}>
-            <SectionLabel gap={k > 0}>{name}</SectionLabel>
-            <List>{mine.filter((e) => e.title === name).map((e) => sentRow(e, rowTitle(e)))}</List>
+        <View style={{ flexDirection: "row", gap: 14, alignItems: "flex-end" }}>
+          <Cover hub={hub} size={112} testID="drive-hub-cover" />
+          <View style={{ flex: 1, gap: 6 }}>
+            {v && v.ch ? <Text numberOfLines={1} style={{ fontSize: T.small, fontWeight: "700", color: t.brandInk }}>
+              {[v.ch, v.cefr].filter(Boolean).join(" · ")}</Text> : null}
+            <Text testID="drive-hub-title" numberOfLines={3} style={{ fontSize: T.head + 2, fontWeight: "700", lineHeight: 26 }}>
+              {hub.video || hub.title}</Text>
+            <Muted style={{ fontSize: T.small }}>
+              {[plural(tracks.length, "track"), `${total} min`, words ? plural(words, "word") : ""].filter(Boolean).join(" · ")}</Muted>
           </View>
-        ))}
+        </View>
+        <View style={{ flexDirection: "row", gap: 10, marginTop: 18 }}>
+          <Btn testID="drive-hub-continue" kind="pri" style={{ flex: 1 }}
+               label={tracks.every((e) => done[e.id]) ? "Play from the start" : `Continue · track ${tracks.indexOf(next) + 1}`}
+               onPress={() => open(next.id)} />
+          {hub.videoId ? <Btn testID="drive-hub-watch" kind="plain" label="Watch" onPress={watch} /> : null}
+        </View>
+        <View style={{ marginTop: 14 }}>
+          <SegmentTabs testID="drive-hub-direction" value={directionChosen(st.drivePrefs) ? prefs.direction : null}
+                       onPick={setDirection} options={DRIVE_OPTIONS.direction} />
+        </View>
+        <View style={{ marginTop: 22 }}>
+          {tracks.map((e, k) => (
+            <Step key={e.id} testID={`drive-track-${e.id}`} n={k + 1} label={trackTitle(e)}
+                  state={done[e.id] ? "done" : e.id === next.id ? "next" : "todo"} onPress={() => open(e.id)}>
+              <Text style={{ fontSize: T.body, fontWeight: "600" }}>{trackTitle(e)}</Text>
+              <Muted style={{ fontSize: T.small, marginTop: 3 }}>
+                {[e.lesson ? `Lesson ${e.part}` : null, e.lesson && e.words ? plural(e.words, "word") : null,
+                  e.targets.length ? plural(e.targets.length, "sentence") : null, `${sentMinutes[e.id]} min`].filter(Boolean).join(" · ")}
+              </Muted>
+            </Step>
+          ))}
+          {hub.videoId ? (
+            <Step testID="drive-track-watch" state="watch" last label="Watch the episode" onPress={watch}>
+              <Text style={{ fontSize: T.body, fontWeight: "700", color: t.brandInk }}>Watch the episode</Text>
+            </Step>
+          ) : null}
+        </View>
         {options}
       </Screen>
     );
   }
+
   if (chapter) {
     const mine = eps.filter((e) => e.chapter === chapter);
     return (
@@ -556,41 +712,52 @@ export function DriveList({ navigation, route }) {
     );
   });
 
+  /* The library (the design canvas's "Library", approved 2026-12-02): four
+     round actions — today's mix, carry on, review, the direction — then the
+     episodes as covers, three across, easiest first, and the films. */
   if (tab === "sentences") {
     const nextUp = sents.find((e) => e.id === sentNext);
     const films = Object.keys(FILMS).filter((fid) => sents.some((e) => e.film === fid));
+    const all = hubs();
+    const nextHub = nextUp ? unitOfDrive(nextUp.id) : null;
+    const cols = 3, gap = 12;
+    const size = Math.floor((Math.min(width, 560) - 2 * space.pad - (cols - 1) * gap) / cols);
+    const badgeOf = (tracks) => {
+      const left = tracks.filter((e) => !done[e.id]).length;
+      return !left ? "done" : left < tracks.length ? String(left) : null;
+    };
+    const dir = directionChosen(st.drivePrefs) ? prefs.direction : null;
+    const tile = (key, hub, onPress, badge, current, testID) => (
+      <Pressable key={key} testID={testID} onPress={onPress} accessibilityRole="button" accessibilityLabel={hub.title}
+                 style={({ pressed }) => ({ width: size, gap: 6, opacity: pressed ? 0.75 : 1 })}>
+        <Cover hub={hub} size={size} badge={badge} current={current} testID={`${testID}-cover`} />
+        <Text numberOfLines={2} style={{ fontSize: T.small, color: t.ink2, lineHeight: 17 }}>{hub.title}</Text>
+      </Pressable>
+    );
     return (
       <Screen>
-        {tabs}
-        <View style={{ marginTop: 16 }}><List>
-          <Row testID="drive-mine" onPress={hasMine ? () => open("mine") : undefined} disabled={!hasMine}>
-            <Thumb id="drive" tone="brand" />
-            <RowText title="Today" sub={hasMine ? "Review · your chapter · new" : "Nothing yet"} />
-          </Row>
-          {nextUp ? (
-            <Row testID="drive-resume" onPress={() => open(nextUp.id)}>
-              <Thumb id="drive" tone="info" />
-              <RowText title="Continue the course" sub={nextUp.film ? nextUp.video : `${nextUp.title} · ${rowTitle(nextUp)}`} />
-            </Row>
-          ) : null}
-        </List></View>
-        <SectionLabel gap>Chapters</SectionLabel>
-        <List>{chapterRows(sents, sentNext, "drive-sentences-chapter")}</List>
+        <View style={{ flexDirection: "row", marginTop: 4 }}>
+          <RoundAction testID="drive-mine" icon="today" label="Today" onPress={hasMine ? () => open("mine") : undefined} />
+          <RoundAction testID="drive-resume" icon="resume" label="Continue" onPress={nextUp ? () => open(nextUp.id) : undefined} />
+          <RoundAction testID="drive-review" icon="review" label="Review" onPress={() => into({ tab: "words" })} />
+          <RoundAction testID="drive-direction" icon="swap" on={!!dir}
+                       label={dir === "hear" ? "RU → EN" : dir === "say" ? "EN → RU" : "Direction"}
+                       onPress={() => setDirection(dir === "say" ? "hear" : "say")} />
+        </View>
+        <SectionLabel gap>Episodes</SectionLabel>
+        <View testID="drive-hubs" style={{ flexDirection: "row", flexWrap: "wrap", columnGap: gap, rowGap: 18, marginTop: 4 }}>
+          {all.map((h) => tile(h.unit, h, () => into({ hub: h.unit }), badgeOf(h.tracks), h.unit === nextHub, `drive-hub-${h.unit}`))}
+        </View>
         {films.length ? (
           <>
             <SectionLabel gap>Films</SectionLabel>
-            <List>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", columnGap: gap, rowGap: 18, marginTop: 4 }}>
               {films.map((fid) => {
                 const mine = sents.filter((e) => e.film === fid);
-                return (
-                  <Row key={fid} testID={`drive-film-${fid}`} onPress={() => into({ film: fid })}>
-                    <Thumb id="drive" done={mine.every((e) => done[e.id])} />
-                    <RowText title={FILMS[fid].title}>{stops(mine, sentNext)}</RowText>
-                    <Chevron />
-                  </Row>
-                );
+                const f = { title: FILMS[fid].title, videoId: mine[0] && mine[0].videoId };
+                return tile(fid, f, () => into({ film: fid }), badgeOf(mine), false, `drive-film-${fid}`);
               })}
-            </List>
+            </View>
           </>
         ) : null}
         {options}
@@ -600,8 +767,7 @@ export function DriveList({ navigation, route }) {
 
   return (
     <Screen>
-      {tabs}
-      <View style={{ marginTop: 16 }}><List>
+      <View style={{ marginTop: 4 }}><List>
         <Row testID="drive-own-studied" onPress={own.studied.length ? () => open("studied") : undefined}
              disabled={!own.studied.length}>
           <Thumb id="drive" tone="info" />

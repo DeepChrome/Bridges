@@ -86,6 +86,30 @@ it("sends the question with the card on screen, and a follow-up with the turn be
   await closeSheets();
 });
 
+/* The owner, 2026-12-02: "After the person sends their message you can
+   minimize the prompt unless they start typing again". */
+it("puts the keyboard down and shrinks the box once a question is sent, until the learner types again", async () => {
+  const { Keyboard } = require("react-native");
+  const down = jest.spyOn(Keyboard, "dismiss");
+  fb.ask.mockResolvedValueOnce({ ok: true, answer: "Hello! «алло» answers the phone." });
+  await open();
+  fireEvent.press(await screen.findByTestId("ask-button"));
+  expect(await screen.findByTestId("ask-composer")).toBeTruthy();
+  expect(screen.getByTestId("ask-hold")).toBeTruthy();
+  await askIt("Allo");
+  await screen.findByTestId("ask-answer-0");
+  expect(down).toHaveBeenCalled();
+  expect(screen.getByTestId("ask-composer-small")).toBeTruthy();
+  expect(screen.queryByTestId("ask-hold")).toBeNull();
+  expect(screen.getByTestId("ask-input").props.multiline).toBe(false);
+  // A tap on the box, or a letter typed, brings the rest back.
+  await act(async () => { fireEvent(screen.getByTestId("ask-input"), "focus"); });
+  expect(screen.getByTestId("ask-composer")).toBeTruthy();
+  expect(screen.getByTestId("ask-hold")).toBeTruthy();
+  down.mockRestore();
+  await closeSheets();
+});
+
 /* Driven through the hook: reopening a Modal inside one test leaves the test
    renderer drawing the old sheet (§30be's Modal trap), which says nothing
    about the thread. */

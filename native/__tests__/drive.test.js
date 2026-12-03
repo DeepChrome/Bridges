@@ -17,7 +17,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import { SessionProvider } from "../src/session";
 import { flushState } from "../src/store";
-import { DriveList, DriveEpisode, episodes, ownPlaylist, driveLines } from "../src/screens/Drive";
+import { DriveList, DriveEpisode, episodes, ownPlaylist, driveLines, hubs, sentenceEpisodes } from "../src/screens/Drive";
 import { L, STAGES, DRIVE_SKIP } from "../src/data";
 import { EPISODE_WORDS, DRIVE_DEFAULTS, DRIVE_RATES } from "@core/drive";
 import { fold } from "@core/util";
@@ -199,47 +199,90 @@ it("keeps the learner's own playlists: studied words weakest first, trouble word
   expect(ownPlaylist({ ...base, seen }, "learned:2")).toEqual([]);
 });
 
-it("lists a row a chapter, and a chapter's drives one tap in", async () => {
+/* The library as designed (2026-12-02): four round actions, then every
+   episode as a cover — a unit's goal video, the hub its drives prepare for —
+   in route order, then the films. */
+it("opens on four actions and the episodes as covers, easiest first", async () => {
   await seed();
   const first = await render(<SessionProvider><DriveList navigation={nav} /></SessionProvider>);
-  // The first screen: Continue, Your cards, a row a chapter, the film. No drive rows.
-  await screen.findByTestId("drive-sentences-chapter-1");
-  expect(screen.getByTestId(`drive-sentences-chapter-${STAGES.length}`)).toBeTruthy();
-  expect(screen.queryByTestId("drive-sentences-v:core1:1")).toBeNull();
-  // Progress is stops on a line, not words: one in progress, the rest to do.
-  const row = within(screen.getByTestId("drive-sentences-chapter-1"));
-  expect(row.getAllByTestId("drive-stop-next").length).toBe(1);
-  expect(row.getAllByTestId("drive-stop-todo").length).toBeGreaterThan(0);
-  expect(row.queryByText(/done|drives/)).toBeNull();
+  await screen.findByTestId("drive-hubs");
+  const all = hubs();
+  expect(all[0].unit).toBe("core1");
+  expect(screen.getAllByTestId(/^drive-hub-[^-]+$/).length).toBe(all.length);
+  // Every unit with drives is one hub, and every lesson and video drive sits in one.
+  expect(all.flatMap((h) => h.tracks).length).toBe(sentenceEpisodes().filter((e) => !e.film).length);
+  // A hub's tracks: its lessons first, the video's own lines last.
+  const core1 = all[0].tracks;
+  expect(core1[0].id).toBe("l:core1:1");
+  expect(core1[core1.length - 1].id).toMatch(/^v:core1:/);
+  // No tabs, no chapter rows: the word drives are behind Review.
+  expect(screen.queryByTestId("drive-tabs")).toBeNull();
+  expect(screen.queryByTestId("drive-sentences-chapter-1")).toBeNull();
+  // Where the learner is: the first hub, outlined, with nothing done no badge.
+  expect(screen.queryByTestId("drive-hub-core1-cover-badge")).toBeNull();
   await act(async () => { fireEvent.press(screen.getByTestId("drive-resume")); });
-  // The course starts on its first lesson's drive, not on the video it ends with.
   expect(nav.navigate).toHaveBeenCalledWith("DriveEpisode", { id: "l:core1:1" });
-  await act(async () => { fireEvent.press(screen.getByTestId("drive-sentences-chapter-1")); });
-  expect(nav.navigate).toHaveBeenCalledWith("Drive", { chapter: 1, tab: "sentences" });
+  await act(async () => { fireEvent.press(screen.getByTestId("drive-hub-core1")); });
+  expect(nav.navigate).toHaveBeenCalledWith("Drive", { tab: "sentences", hub: "core1" });
   await act(async () => { fireEvent.press(screen.getByTestId("drive-film-brat")); });
-  expect(nav.navigate).toHaveBeenCalledWith("Drive", { film: "brat", tab: "sentences" });
-  nav.navigate.mockClear();
-  await act(async () => { fireEvent.press(screen.getByTestId("drive-tabs-words")); });
-  await screen.findByTestId("drive-chapter-1");
-  expect(screen.queryByTestId("drive-episode-1")).toBeNull();
-  await act(async () => { fireEvent.press(screen.getByTestId("drive-chapter-2")); });
-  expect(nav.navigate).toHaveBeenCalledWith("Drive", { chapter: 2, tab: "words" });
-  // Nothing studied yet: the own playlists are there but have nothing to play.
-  nav.navigate.mockClear();
-  await act(async () => { fireEvent.press(screen.getByTestId("drive-own-studied")); });
-  expect(nav.navigate).not.toHaveBeenCalled();
+  expect(nav.navigate).toHaveBeenCalledWith("Drive", { tab: "sentences", film: "brat" });
+  await act(async () => { fireEvent.press(screen.getByTestId("drive-review")); });
+  expect(nav.navigate).toHaveBeenCalledWith("Drive", { tab: "words" });
   first.unmount();
 });
 
-it("a chapter's screen lists its drives under their units, and opens one", async () => {
+it("the direction action picks a direction the drives keep", async () => {
+  await AsyncStorage.clear();
+  await AsyncStorage.setItem("rb.accounts", JSON.stringify({ list: [{ id: "p1", name: "J", avatar: "yuri", placed: null }], active: "p1" }));
+  const v = await render(<SessionProvider><DriveList navigation={nav} /></SessionProvider>);
+  await screen.findByTestId("drive-hubs");
+  // Unchosen, it says so; one press chooses English → Russian, the next flips it.
+  expect(screen.getByText("Direction")).toBeTruthy();
+  await act(async () => { fireEvent.press(screen.getByTestId("drive-direction")); });
+  expect(screen.getByText("EN → RU")).toBeTruthy();
+  await act(async () => { fireEvent.press(screen.getByTestId("drive-direction")); });
+  expect(screen.getByText("RU → EN")).toBeTruthy();
+  v.unmount();
+});
+
+it("an episode lists its tracks on one line, marks the next, and ends on watching it", async () => {
   await seed();
-  const a = await render(<SessionProvider><DriveList navigation={nav} route={{ params: { chapter: 1, tab: "sentences" } }} /></SessionProvider>);
-  await screen.findByTestId("drive-sentences-v:core1:1");
-  expect(screen.queryByTestId("drive-tabs")).toBeNull();
-  expect(screen.queryByTestId("drive-sentences-chapter-2")).toBeNull();
-  await act(async () => { fireEvent.press(screen.getByTestId("drive-sentences-v:core1:1")); });
-  expect(nav.navigate).toHaveBeenCalledWith("DriveEpisode", { id: "v:core1:1" });
+  const hub = hubs()[0];
+  const a = await render(<SessionProvider><DriveList navigation={nav} route={{ params: { hub: hub.unit, tab: "sentences" } }} /></SessionProvider>);
+  await screen.findByTestId("drive-hub-title");
+  for (const e of hub.tracks) expect(screen.getByTestId(`drive-track-${e.id}`)).toBeTruthy();
+  expect(screen.getByTestId(`drive-track-${hub.tracks[0].id}-next`)).toBeTruthy();
+  expect(screen.getAllByTestId(/^drive-track-.+-todo$/).length).toBe(hub.tracks.length - 1);
+  expect(screen.getByTestId("drive-hub-continue")).toHaveTextContent("Continue · track 1");
+  await act(async () => { fireEvent.press(screen.getByTestId("drive-hub-continue")); });
+  expect(nav.navigate).toHaveBeenCalledWith("DriveEpisode", { id: hub.tracks[0].id });
+  await act(async () => { fireEvent.press(screen.getByTestId(`drive-track-${hub.tracks[1].id}`)); });
+  expect(nav.navigate).toHaveBeenCalledWith("DriveEpisode", { id: hub.tracks[1].id });
+  await act(async () => { fireEvent.press(screen.getByTestId("drive-track-watch")); });
+  expect(nav.navigate).toHaveBeenCalledWith("Immerse", expect.objectContaining({ screen: "VideoSummary",
+    params: { videoId: hub.videoId } }));
   a.unmount();
+});
+
+/* One render a test: a second render after an unmount in the same test left
+   the later tests in this file drawing into a dead root (§23). */
+it("an episode with its first track done continues at the second", async () => {
+  const hub = hubs()[0];
+  await seed({ driveDone: { [hub.tracks[0].id]: 1 } });
+  const a = await render(<SessionProvider><DriveList navigation={nav} route={{ params: { hub: hub.unit, tab: "sentences" } }} /></SessionProvider>);
+  await screen.findByTestId("drive-hub-title");
+  expect(screen.getByTestId(`drive-track-${hub.tracks[0].id}-done`)).toBeTruthy();
+  expect(screen.getByTestId("drive-hub-continue")).toHaveTextContent("Continue · track 2");
+  a.unmount();
+});
+
+it("the grid counts the tracks an episode has left", async () => {
+  const hub = hubs()[0];
+  await seed({ driveDone: { [hub.tracks[0].id]: 1 } });
+  const b = await render(<SessionProvider><DriveList navigation={nav} /></SessionProvider>);
+  await screen.findByTestId("drive-hubs");
+  expect(screen.getByTestId(`drive-hub-${hub.unit}-cover-badge`)).toHaveTextContent(String(hub.tracks.length - 1));
+  b.unmount();
 });
 
 it("a chapter's words and a film's parts are screens of their own", async () => {

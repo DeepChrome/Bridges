@@ -19,8 +19,8 @@
  * Nothing is kept and nothing is graded. A failed request keeps the
  * learner's words in the box. */
 
-import React, { useRef, useState } from "react";
-import { View, Pressable } from "react-native";
+import React, { useEffect, useRef, useState } from "react";
+import { View, Pressable, Keyboard } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { useTheme, radius, type as T, chromeOf, look } from "./theme";
 import { Sheet, Text, TextInput, Muted, Btn, Note, ChatTurn, TypingTurn } from "./ui";
@@ -187,10 +187,26 @@ export function AskTurns({ thread, busy, prefix = "ask" }) {
    2026-11-19). */
 export function AskInput({ th, placeholder, prefix = "ask", autoFocus, voice }) {
   const t = useTheme();
+  /* Once a question is sent the keyboard goes down and the box shrinks to one
+     line, so the answer has the sheet (the owner, 2026-12-02: "After the
+     person sends their message you can minimize the prompt unless they start
+     typing again"). A tap on the box brings the rest back. Not while a spoken
+     conversation runs: that is driven from the microphone row. */
+  const [small, setSmall] = useState(false);
+  const asked = th.thread.length;
+  const talking = !!(voice && voice.going);
+  useEffect(() => {
+    if (!asked || talking) return;
+    Keyboard.dismiss();
+    setSmall(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [asked]);
+  const mini = small && !talking && !th.failed;
+  const grow = () => setSmall(false);
   return (
-    <View style={{ marginTop: 10, gap: 8 }}>
+    <View testID={mini ? `${prefix}-composer-small` : `${prefix}-composer`} style={{ marginTop: 10, gap: 8 }}>
       {th.failed ? <Muted testID={`${prefix}-failed`} style={{ color: t.bad }}>{th.failed}</Muted> : null}
-      {voice ? (
+      {voice && !mini ? (
         voice.rec.block ? (
           <Blocked block={voice.rec.block} onGetModel={voice.rec.getModel} onSkip={voice.rec.clearBlock} skipLabel="Type instead" />
         ) : (
@@ -223,7 +239,8 @@ export function AskInput({ th, placeholder, prefix = "ask", autoFocus, voice }) 
         {/* Enter sends (the owner, 2026-11-10); the box still wraps a long
             question. `submitBehavior` is what lets a multiline field submit
             on the return key instead of taking a newline. */}
-        <TextInput testID={`${prefix}-input`} value={th.text} onChangeText={th.setText} multiline
+        <TextInput testID={`${prefix}-input`} value={th.text} multiline={!mini}
+                   onChangeText={(s) => { grow(); th.setText(s); }} onFocus={grow}
                    autoFocus={autoFocus} returnKeyType="send" submitBehavior="submit"
                    onSubmitEditing={th.send}
                    placeholder={th.thread.length ? "Ask more" : placeholder}

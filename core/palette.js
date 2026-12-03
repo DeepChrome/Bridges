@@ -24,6 +24,9 @@ export const light = {
   warn: "#986809",
   brandOn: "#FFFFFF", goodOn: "#FFFFFF", badOn: "#FFFFFF",
   pen: "#C42B3B",        // the teacher's red pen: the mark out of five
+  /* Two more hues for the home's four tiles (2026-12-03): a lesson brand, a
+     review info, the grammar violet, the listening coral. Icon on its disc. */
+  violet: "#5B3FA8", violetBg: "#ECE6F7", coral: "#A84A2C", coralBg: "#F8E6DF",
 };
 
 export const dark = {
@@ -37,6 +40,7 @@ export const dark = {
   warn: "#E8B44A",
   brandOn: "#12151D", goodOn: "#12151D", badOn: "#12151D",
   pen: "#F28B96",
+  violet: "#B9A2F0", violetBg: "#272236", coral: "#F0907A", coralBg: "#33221E",
 };
 
 /* The theme packages' palettes (2026-11-28, native/src/themes.js): each a
@@ -56,6 +60,7 @@ export const paper = {
   warn: "#8F6200",
   brandOn: "#FFFFFF", goodOn: "#FFFFFF", badOn: "#FFFFFF",
   pen: "#B3261E",
+  violet: "#5B3FA8", violetBg: "#ECE6F7", coral: "#A84A2C", coralBg: "#F8E6DF",
 };
 
 /* Aurora: a violet night with a lavender accent, everything rounded. */
@@ -70,6 +75,7 @@ export const aurora = {
   warn: "#EDBB55",
   brandOn: "#14101F", goodOn: "#14101F", badOn: "#14101F",
   pen: "#FF8FA0",
+  violet: "#D0BCFF", violetBg: "#2E2647", coral: "#F7A08A", coralBg: "#3A2526",
 };
 
 /* Mono: black and white, square, nothing coloured but right and wrong. */
@@ -84,6 +90,7 @@ export const mono = {
   warn: "#F0B840",
   brandOn: "#000000", goodOn: "#000000", badOn: "#000000",
   pen: "#FF7A85",
+  violet: "#C4B0FF", violetBg: "#221D33", coral: "#FF9C85", coralBg: "#331D18",
 };
 
 /* **Night** (the owner, 2026-12-01, choosing from three flashcard designs on a
@@ -114,4 +121,5 @@ export const metro = {
   warn: "#8F6200",
   brandOn: "#F1E7D3", goodOn: "#FFFFFF", badOn: "#FFFFFF",
   pen: "#D62B1F",
+  violet: "#563A9E", violetBg: "#E9DFF2", coral: "#9E3F22", coralBg: "#F5DCCF",
 };

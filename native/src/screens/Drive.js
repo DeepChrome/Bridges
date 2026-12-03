@@ -58,7 +58,7 @@ import { say, speakLine, stop, whenIdle, hasRealAudio, hasRecording, warmClips, 
 import { useRecognizer, LANG, LANG_EN, TRANSIENT } from "../speech";
 import { compare, words as tokensOf } from "@core/compare";
 import { sayPassed, closestTranscript, liveMarks } from "@core/speech";
-import { useRemote } from "../remote";
+import { useRemote, useOverLock } from "../remote";
 import { driveScript, sentenceDrive, digestible, DAILY, DRIVE_FRESH_DAYS, DRIVE_HEARD_KEPT, driveLength, drivePrefs, buildEpisodes, focusScript, focusTables,
          focusTableName, parseCommand, COMMANDS, FOCUS, COMMAND_WORDS, SLEEP_MINUTES,
          DRIVE_OPTIONS, DRIVE_RATES, REVIEW_GROUPS, FEEDBACK_TRIES, makeCourseDrives, directionChosen,
@@ -277,6 +277,9 @@ export function lessonDone(was, next) {
   const where = was && next.title && was.title !== next.title && typeof next.id !== "number" ? `${next.title}. ` : "";
   return `Lesson complete. Next lesson: ${where}${String(topic || "").replace(/\s·\s/g, ", ")}.`;
 }
+/* Said when "next lesson" skips ahead: the same naming, without claiming
+   the one left was complete. */
+export const nextLessonLine = (next) => lessonDone(null, next).replace(/^Lesson complete\. /, "");
 
 // A YouTube title as a heading: before its " | " tail, and without emoji.
 const plainTitle = (s) => short(s).replace(/[\uD83C-\uD83E][\uDC00-\uDFFF]|[☀-➿️]/g, "").replace(/\s+/g, " ").trim();
@@ -931,21 +934,24 @@ const GROUPS_SHOWN = 5;
 /* A pause from the headset followed by a resume inside this is "again". */
 const REMOTE_AGAIN_MS = 1500;
 
-function Key({ label, on, onPress, testID, style, size = "normal", children, hint, primary }) {
+/* `tall`: a height of its own (Night's player: the transport keys tall, the
+   row under them short). */
+function Key({ label, on, onPress, testID, style, size = "normal", children, hint, primary, tall }) {
   const t = useTheme();
   const big = size === "big";
+  const small = tall && tall < 64;
   return (
     <Lift testID={testID} onPress={onPress} label={hint} state={on === undefined ? undefined : { selected: !!on }}
           edge={primary ? t.brandDim : on ? t.brandDim : t.surface3}
           fill={primary ? t.brand : on ? t.brandBg : t.surface2}
           border={primary ? t.brand : on ? t.brand : t.line} r={radius.lg} bw={1} style={[{ flex: 1 }, style]}>
-      <View style={{ minHeight: big ? 96 : 68, alignItems: "center", justifyContent: "center",
+      <View style={{ minHeight: tall || (big ? 96 : 68), alignItems: "center", justifyContent: "center",
                      paddingHorizontal: 8, gap: 4 }}>
         {children}
         {label ? (
           <Text selectable={false} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}
-                style={{ color: on ? t.brandInk : t.ink, fontSize: big ? T.title : T.head,
-                         fontWeight: "700", textAlign: "center" }}>{label}</Text>
+                style={{ color: on ? t.brandInk : t.ink, fontSize: small ? 15 : big ? T.title : T.head,
+                         fontWeight: small ? "600" : "700", textAlign: "center" }}>{label}</Text>
         ) : null}
       </View>
     </Lift>
@@ -1096,12 +1102,14 @@ export function DriveEpisode({ route, navigation }) {
   const [said, setSaid] = useState(null);
   const saidFor = useRef(null);
 
-  const finish = () => {
+  /* `skipped`: "next lesson", said or pressed, ends this one unfinished: it is
+     not marked done, and the next one starts whatever "Next episode" says. */
+  const finish = (skipped = false) => {
     const mine = live.current.list;
     const episode = typeof id === "number" || !!(mine && mine.sentences);
     /* What was driven today, so tomorrow's drive is not today's (personalTargets). */
     const said = mine && mine.targets ? mine.targets.map((s) => s.ru) : [];
-    update((p) => {
+    if (!skipped) update((p) => {
       const heard = { ...(p.driveHeard || {}) };
       for (const ru of said) heard[ru] = today();
       const kept = Object.entries(heard).sort((a, b) => b[1] - a[1]).slice(0, DRIVE_HEARD_KEPT);
@@ -1110,9 +1118,10 @@ export function DriveEpisode({ route, navigation }) {
     });
     // The next one: the next number, or the next sentence drive of the same
     // video or film (a drive towards one video does not run on into another).
+    const onward = prefs.next || skipped;
     let next = null;
-    if (prefs.next && typeof id === "number") next = episodes().some((e) => e.id === id + 1) ? id + 1 : null;
-    else if (prefs.next && mine && mine.sentences) {
+    if (onward && typeof id === "number") next = episodes().some((e) => e.id === id + 1) ? id + 1 : null;
+    else if (onward && mine && mine.sentences) {
       const all = driveOrder();
       const after = all[all.findIndex((e) => e.id === id) + 1];
       // On into the next block, whatever video it works towards (the owner,
@@ -1130,16 +1139,30 @@ export function DriveEpisode({ route, navigation }) {
       return;
     }
     if (next) {
-      announce.current = lessonDone(mine, playlistOf(st, next));
+      announce.current = skipped ? nextLessonLine(playlistOf(st, next)) : lessonDone(mine, playlistOf(st, next));
       chain.current = true;
       markAt.current = 0; at.current = 0;
       setNow(null);
       setId(next);                                     // the effect below plays it
       return;
     }
+    if (skipped) {
+      // Nothing after this one: say so and carry on where it was.
+      setHeard("Last lesson");
+      speakLine("This is the last lesson.", { lang: "en", rate: rateOf(speed.current) })
+        .then(() => { if (alive.current && stateRef.current === "playing") play(at.current); });
+      return;
+    }
     speakLine(lessonDone(mine, null), { lang: "en", rate: rateOf(speed.current) });
     go("done");
     stopCarrier();
+  };
+  /* "next lesson": straight on to the next drive, this one left unfinished. */
+  const nextLesson = () => {
+    halt();
+    if (stateRef.current === "paused") resumeCarrier();
+    go("playing");
+    finish(true);
   };
   /* Said between one drive and the next (the owner, 2026-12-03: "When a lesson
      is complete make sure the voice announced lesson complete, next lesson and
@@ -1509,6 +1532,7 @@ export function DriveEpisode({ route, navigation }) {
       case "continue": carryOn(); break;
       case "back": jump(-1); break;
       case "next": jump(1); break;
+      case "nextLesson": nextLesson(); break;
       case "pause": if (stateRef.current === "playing") pause(false); break;
       case "play": if (stateRef.current === "paused") start(); break;
       case "again": onceAgain(); break;
@@ -1582,6 +1606,22 @@ export function DriveEpisode({ route, navigation }) {
     sleepRef.current = end; setSleep(end);
   };
 
+  /* Over the lock screen while a drive is under way and this screen is the
+     one in front (remote.js useOverLock). Locked, the header goes: nothing
+     but the drive is reachable without unlocking, and Back leaves it, which
+     puts the lock in front again. */
+  const [focused, setFocused] = useState(true);
+  useEffect(() => {
+    if (!navigation || !navigation.addListener) return undefined;
+    const a = navigation.addListener("focus", () => setFocused(true));
+    const b = navigation.addListener("blur", () => setFocused(false));
+    return () => { a(); b(); };
+  }, [navigation]);
+  const locked = useOverLock(focused && (state === "playing" || state === "paused"));
+  useEffect(() => {
+    if (navigation && navigation.setOptions) navigation.setOptions({ headerShown: !locked });
+  }, [locked, navigation]);
+
   // A pause from the headset, and a resume soon after it: "again".
   const remotePausedAt = useRef(0);
   const remotePause = () => { remotePausedAt.current = Date.now(); pause(false); };
@@ -1637,6 +1677,33 @@ export function DriveEpisode({ route, navigation }) {
   return (
     <Screen scroll={false}>
       <View style={{ flex: 1, padding: 20, justifyContent: "space-between" }}>
+        {night ? (
+          /* Night (the canvas's "Drive · simpler", 2026-12-03): one quiet line
+             saying what is playing, and how far through it as a bar. */
+          <View style={{ gap: 10 }}>
+            {locked ? <Muted testID="drive-locked" style={{ fontSize: 12 }}>Unlock to leave Drive</Muted> : null}
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+              <Text testID="drive-title" numberOfLines={1}
+                    style={{ color: locked ? t.ink : t.ink3, fontSize: locked ? 15 : 14, fontWeight: locked ? "600" : "500", flex: 1 }}>
+                {heading}
+              </Text>
+              {sleepLeft ? <Muted testID="drive-sleep-left" style={{ fontSize: 12 }}>{`Sleep ${sleepLeft}m`}</Muted> : null}
+              <Mic state={micState} onPress={toggleVoice} />
+            </View>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+              <View testID="drive-progress" accessible
+                    accessibilityLabel={now ? `${now.at + 1} of ${now.of}` : "Not started"}
+                    style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: t.surface3, overflow: "hidden" }}>
+                <View style={{ width: `${now && now.of ? Math.round((now.at + 1) / now.of * 100) : 0}%`, height: 4,
+                               borderRadius: 2, backgroundColor: t.brand }} />
+              </View>
+              <Muted testID="drive-length" style={{ fontSize: 12 }}>
+                {now ? `${now.at + 1}/${now.of}` : `${minutes} min`}
+              </Muted>
+            </View>
+            {blockNote ? <MicNote testID="drive-voice-note" note={blockNote} /> : null}
+          </View>
+        ) : (
         <View style={{ gap: 4 }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
             <Text testID="drive-title" style={{ color: t.ink, fontSize: T.head, fontWeight: "700", flex: 1 }}>{heading}</Text>
@@ -1652,6 +1719,7 @@ export function DriveEpisode({ route, navigation }) {
           </Muted>
           {blockNote ? <MicNote testID="drive-voice-note" note={blockNote} /> : null}
         </View>
+        )}
 
         {/* The part that gives way: the keys below keep their place and size
             whatever is shown here (RN's default flexShrink is 0, and a long
@@ -1728,6 +1796,51 @@ export function DriveEpisode({ route, navigation }) {
               </View>
             ) : null}
           </View>
+        ) : night ? (
+          /* Night: three tall keys for the thumb at the wheel (taller still
+             over the lock screen), and one short row — Again, Next lesson,
+             and More for everything else. Reveal stands above them while
+             Feedback is on, so no key moves under a thumb. */
+          <View style={{ gap: 12 }}>
+            {inter ? (
+              <View style={{ flexDirection: "row" }}>
+                <Key testID="drive-reveal" label="Reveal answer" tall={64} on={waiting}
+                     onPress={() => settle({ giveUp: true })} />
+              </View>
+            ) : null}
+            <View style={{ flexDirection: "row", gap: 12, alignItems: "stretch" }}>
+              <Key testID="drive-back" hint="Previous" tall={locked ? 112 : 88} onPress={() => jump(-1)}>
+                <Glyph d="M6 5h2v14H6zM20 5v14L9 12z" color={t.ink} />
+              </Key>
+              <Key testID="drive-play" hint={playing ? "Pause" : "Play"} size="big" tall={locked ? 112 : 88} on={playing} primary
+                   onPress={playing ? () => pause(false) : begin} style={{ flex: 1.4 }}>
+                <Glyph d={playing ? "M6 5h4v14H6zM14 5h4v14h-4z" : "M8 5v14l11-7z"} size={40} color={t.brandOn} />
+              </Key>
+              <Key testID="drive-next" hint="Next" tall={locked ? 112 : 88} onPress={() => jump(1)}>
+                <Glyph d="M16 5h2v14h-2zM4 5v14l11-7z" color={t.ink} />
+              </Key>
+            </View>
+            {focus ? (
+              <>
+                <View style={{ flexDirection: "row", gap: 10 }}>
+                  <Key testID="drive-continue" label="Continue" tall={56} on onPress={tap(carryOn)} />
+                </View>
+                <View testID="drive-focus-choices" style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+                  {focus.choices.map((c) => (
+                    <Key key={c.id} testID={`drive-focus-${c.id}`} label={c.name} tall={52} on={focus.only === c.id}
+                         onPress={tap(() => enterFocus("focus", c.id))} style={{ flexBasis: "30%", flexGrow: 1 }} />
+                  ))}
+                </View>
+              </>
+            ) : null}
+            <View style={{ flexDirection: "row", gap: 10 }}>
+              <Key testID="drive-once" label="Again" tall={56} onPress={tap(onceAgain)} />
+              <Key testID="drive-next-lesson" label="Next lesson" tall={56} onPress={tap(nextLesson)} />
+              {locked ? null : (
+                <Key testID="drive-menu" label="More" tall={56} on={inter || looping || !!sleep} onPress={() => setMenu(true)} />
+              )}
+            </View>
+          </View>
         ) : (
           <View style={{ gap: 10 }}>
             {/* With Feedback on the pause waits for an answer; this is the way
@@ -1745,11 +1858,10 @@ export function DriveEpisode({ route, navigation }) {
               <Key testID="drive-back" hint="Previous" onPress={() => jump(-1)}>
                 <Glyph d="M6 5h2v14H6zM20 5v14L9 12z" color={t.ink2} />
               </Key>
-              {/* Night (drawn in Paper): the play key is the one filled key. */}
-              <Key testID="drive-play" hint={playing ? "Pause" : "Play"} size="big" on={playing} primary={night}
+              <Key testID="drive-play" hint={playing ? "Pause" : "Play"} size="big" on={playing}
                    onPress={playing ? () => pause(false) : begin} style={{ flex: 1.6 }}>
                 <Glyph d={playing ? "M6 5h4v14H6zM14 5h4v14h-4z" : "M8 5v14l11-7z"} size={44}
-                       color={night ? t.brandOn : playing ? t.brandInk : t.ink} />
+                       color={playing ? t.brandInk : t.ink} />
               </Key>
               <Key testID="drive-next" hint="Next" onPress={() => jump(1)}>
                 <Glyph d="M16 5h2v14h-2zM4 5v14l11-7z" color={t.ink2} />
@@ -1760,17 +1872,12 @@ export function DriveEpisode({ route, navigation }) {
               <Key testID="drive-once" label="Again" onPress={tap(onceAgain)} />
               <Key testID="drive-sleep" label={sleepLeft ? `Sleep ${sleepLeft}m` : "Sleep"} on={!!sleep}
                    onPress={() => setSleepPick(true)} />
-              {/* Night: eleven keys were a wall. The three used while driving stay;
-                  the rest are one press away, behind this one. */}
-              {night ? <Key testID="drive-menu" label="More" on={inter} onPress={() => setMenu(true)} /> : null}
             </View>
-            {night ? null : (
             <View style={{ flexDirection: "row", gap: 10 }}>
               <Key testID="drive-feedback" label="Feedback" on={inter} onPress={tap(() => setFeedback(!inter))} />
               <Key testID="drive-commands" label="Commands" onPress={() => setCommandsOpen(true)} />
               <Key testID="drive-more" label="More" onPress={openCard} />
             </View>
-            )}
             {focus ? (
               <>
                 <View style={{ flexDirection: "row", gap: 10 }}>
@@ -1783,10 +1890,11 @@ export function DriveEpisode({ route, navigation }) {
                   ))}
                 </View>
               </>
-            ) : night ? null : (
+            ) : (
               <View style={{ flexDirection: "row", gap: 10 }}>
                 <Key testID="drive-conjugate" label="Conjugate" onPress={tap(() => enterFocus("conjugate"))} />
                 <Key testID="drive-forms" label="Forms" onPress={tap(() => enterFocus("forms"))} />
+                <Key testID="drive-next-lesson" label="Next lesson" onPress={tap(nextLesson)} />
               </View>
             )}
           </View>
@@ -1805,6 +1913,11 @@ export function DriveEpisode({ route, navigation }) {
       {menu ? (
         <Bubble testID="drive-menu-sheet" title="More" onClose={() => setMenu(false)}>
           <View style={{ gap: 8 }}>
+            <View style={{ flexDirection: "row", gap: 8 }}>
+              <Key testID="drive-repeat" label="Repeat" on={looping} onPress={tap(() => setLoop(!looping))} />
+              <Key testID="drive-sleep" label={sleepLeft ? `Sleep ${sleepLeft}m` : "Sleep"} on={!!sleep}
+                   onPress={() => { setMenu(false); setSleepPick(true); }} />
+            </View>
             <View style={{ flexDirection: "row", gap: 8 }}>
               <Key testID="drive-feedback" label="Feedback" on={inter} onPress={tap(() => setFeedback(!inter))} />
               <Key testID="drive-commands" label="Commands" onPress={() => { setMenu(false); setCommandsOpen(true); }} />

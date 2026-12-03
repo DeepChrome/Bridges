@@ -72,7 +72,7 @@ const SLOT = { width: 32, height: 34, alignItems: "center", justifyContent: "cen
 /* Night (2026-12-02, design A on the canvas; the owner: "the buttons at the
    top… look like ass and are a little too narrow"): each tool its own 44 px
    disc on a row of its own, the title large underneath (NightHeader). */
-const DISC = 44;
+const DISC = 40;   // 44 to the finger: every disc carries a 2 px hitSlop
 const discSlot = (t, tint) => ({ width: DISC, height: DISC, borderRadius: DISC / 2, alignItems: "center", justifyContent: "center",
                                  backgroundColor: tint ? t.brandBg : t.surface2 });
 /* One header button: a glyph in a slot of fixed size, faint and inert when
@@ -167,34 +167,36 @@ function OptionsButton({ route }) {
   );
 }
 
+function openProfile(navigation) {
+  const names = navigation && navigation.getState ? (navigation.getState() || {}).routeNames || [] : [];
+  if (names.includes("You") && navigation) navigation.navigate("You");
+  else if (navRef.isReady && navRef.isReady()) navRef.navigate("Tabs", { screen: "Learn", params: { screen: "You" } });
+}
 function ProfileButton({ navigation }) {
   const { account } = useSession();
-  const go = () => {
-    const names = navigation && navigation.getState ? (navigation.getState() || {}).routeNames || [] : [];
-    if (names.includes("You") && navigation) navigation.navigate("You");
-    else if (navRef.isReady && navRef.isReady()) navRef.navigate("Tabs", { screen: "Learn", params: { screen: "You" } });
-  };
   return (
-    <HeaderButton testID="profile-button" label="Your profile" off={!account} bare onPress={() => { if (account) go(); }}>
-      {account ? <Avatar id={account.avatar} size={look.bare ? 42 : 28} /> : null}
+    <HeaderButton testID="profile-button" label="Your profile" off={!account} bare onPress={() => { if (account) openProfile(navigation); }}>
+      {account ? <Avatar id={account.avatar} size={look.bare ? 40 : 28} /> : null}
     </HeaderButton>
   );
 }
 
-/* Night's More (design C, 2026-12-02; the owner: "I like C a lot… all on the
-   same line as the title… If you need fewer buttons maybe remove the settings
-   and the help buttons"): what the other four buttons did, as one list —
-   the screen's options first when it has any, then help, a report, Home. */
-function MoreButton({ route, home, onHome }) {
+/* Night's More (design C, 2026-12-02): the screen's options when it has any,
+   help, and the profile. Report and Home are buttons of their own beside it
+   (the owner, 2026-12-03: "I hate that the home button and report button
+   aren't there. We want to make sure feedback is quickly accessible or else
+   people won't do it"). */
+function MoreButton({ route, navigation }) {
   const t = useTheme();
   const entry = useOptionsFor(route);
+  const { account } = useSession();
   const [menu, setMenu] = useState(false);
   const [help, setHelp] = useState(false);
   const name = route && route.name;
   const then = (f) => () => { setMenu(false); f(); };
   return (
     <>
-      <HeaderButton testID="more-button" label="More: options, help, report, home" onPress={() => setMenu(true)}>
+      <HeaderButton testID="more-button" label="More: options, help, profile" onPress={() => setMenu(true)}>
         <Svg width={22} height={22} viewBox="0 0 24 24" fill={t.ink}>
           <Circle cx="5" cy="12" r="1.8" /><Circle cx="12" cy="12" r="1.8" /><Circle cx="19" cy="12" r="1.8" />
         </Svg>
@@ -204,8 +206,7 @@ function MoreButton({ route, home, onHome }) {
           <List>
             {entry ? <Row testID="more-options" onPress={then(() => entry.open())}><RowText title={entry.label} /></Row> : null}
             {HELP[name] || aiOffered() ? <Row testID="more-help" onPress={then(() => setHelp(true))}><RowText title="How to use this screen" /></Row> : null}
-            {name !== "Feedback" ? <Row testID="more-report" onPress={then(() => openFeedback(name))}><RowText title="Report a problem" /></Row> : null}
-            {home ? <Row testID="more-home" onPress={then(onHome)}><RowText title="Home" /></Row> : null}
+            {account ? <Row testID="more-profile" onPress={then(() => openProfile(navigation))}><RowText title="Your profile" /></Row> : null}
           </List>
         </Sheet>
       ) : null}
@@ -219,11 +220,16 @@ export function HeaderTools({ navigation, route, AskButton, HomeButton, onHome }
   const home = !route || route.name !== "Path";
   const t = useTheme();
   if (look.bare) {
+    const away = home;                                 // off the path, Home has somewhere to go
+    /* Ask, Report, Home, More, in the same places on every screen; the face
+       only on the home, the one screen with no title to make room for. */
     return (
-      <View testID="header-tools" style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+      <View testID="header-tools" style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
         <AskButton />
-        <MoreButton route={route} home={home} onHome={onHome || (() => {})} />
-        <ProfileButton navigation={navigation} />
+        <FlagButton route={route} />
+        {away ? <HomeButton off={false} /> : null}
+        <MoreButton route={route} navigation={navigation} />
+        {away ? null : <ProfileButton navigation={navigation} />}
       </View>
     );
   }
@@ -268,7 +274,7 @@ export function NightHeader({ navigation, route, options, back }) {
     <View testID="night-header" style={{ backgroundColor: t.bg, paddingTop: insets.top, paddingHorizontal: 16 }}>
       <View style={{ height: 64, flexDirection: "row", alignItems: "center", gap: 10 }}>
         {back ? (
-          <HeaderButton testID="header-back" label="Back" onPress={() => navigation.goBack()}>
+          <HeaderButton testID="header-back" label="Back" bare onPress={() => navigation.goBack()}>
             <BackGlyph color={t.ink} />
           </HeaderButton>
         ) : null}

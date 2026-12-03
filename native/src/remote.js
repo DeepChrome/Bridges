@@ -16,7 +16,7 @@
  * here rather than letting the clip's session swallow it — pause and toggle
  * stop the app's sound, and the rest do nothing.
  */
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as Remote from "../modules/ya-remote";
 import { stop as stopAudio } from "./audio";
 
@@ -63,6 +63,43 @@ export function useRemote(on, title, playing, handlers) {
   }, [on]);
   useEffect(() => { if (on) Remote.setPlaying(playing); }, [on, playing]);
   useEffect(() => { if (on) Remote.setTitle(title); }, [on, title]);
+}
+
+/* **A YouTube video plays on with the screen off** (the owner, 2026-12-03;
+   CLAUDE.md 30dq). While `on`, the native bridge holds a media-playback
+   foreground service, so Android does not freeze the app, and the WebView
+   patch keeps the page from pausing when its window is hidden. YouTube's terms
+   for embedded players do not allow it, so the store build never asks. */
+export const BACKGROUND_PLAY = process.env.EXPO_PUBLIC_STORE_BUILD !== "1";
+export function useKeepPlaying(on, title) {
+  const want = BACKGROUND_PLAY && !!on;
+  useEffect(() => {
+    if (!want) return undefined;
+    Remote.keepPlaying(true, title);
+    return () => Remote.keepPlaying(false, "");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [want]);
+}
+
+/* **Over the lock screen** (the owner, 2026-12-03: "how do we allow drive
+   mode to display big buttons over the locked screen"). While `on`, the app's
+   window shows over the keyguard, the way a navigation app's does: press the
+   power button in the car and the drive's own keys are there, no unlocking,
+   and since the app is in front the microphone works too. Off the moment the
+   screen stops asking, so leaving Drive puts the lock back in front of
+   everything else. → whether the phone is locked now, kept current. */
+export function useOverLock(on) {
+  const [locked, setLocked] = useState(() => Remote.isLocked());
+  useEffect(() => {
+    if (!on) return undefined;
+    Remote.showWhenLocked(true);
+    return () => Remote.showWhenLocked(false);
+  }, [on]);
+  useEffect(() => {
+    setLocked(Remote.isLocked());
+    return Remote.onLockChange(setLocked);
+  }, []);
+  return locked;
 }
 
 /* Tests start each case with nobody in charge. */

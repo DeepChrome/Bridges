@@ -67,6 +67,19 @@ describe("the video player", () => {
     expect(global.__remote.stopped).toBe(1);
   });
 
+  /* Background play (the owner, 2026-12-03): the service that keeps the app
+     running is held while the video is up, under its title, and let go when
+     the screen goes. The store build never asks (remote.js BACKGROUND_PLAY). */
+  it("keeps the video playing with the screen off while it is up, and lets go on leaving", async () => {
+    global.__remote.keeping = null;
+    const { BACKGROUND_PLAY } = require("../src/remote");
+    expect(BACKGROUND_PLAY).toBe(true);
+    const r = await withProfile(<Video route={{ params: { videoId: v.id } }} navigation={nav} />);
+    expect(global.__remote.keeping).toBe(v.title);
+    await act(async () => { r.unmount(); });
+    expect(global.__remote.keeping).toBeNull();
+  });
+
   it("skip keys are the set skip, back and forward; play/pause is the player's", async () => {
     await withProfile(<Video route={{ params: { videoId: v.id } }} navigation={nav} />);
     await press("next");

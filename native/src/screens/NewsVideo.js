@@ -23,6 +23,7 @@ import { Transcript } from "../transcript";
 import { VideoOverlay, VideoBar, VideoSettings } from "./Video";
 import { skipMsOf } from "../video";
 import { stop } from "../audio";
+import { useRemote, useKeepPlaying } from "../remote";
 
 export const CAPTION_CHOICES = [{ id: "ru", name: "Русский" }, { id: "en", name: "English" }, { id: "off", name: "Off" }];
 export const NEWS_HOST = "https://bridges-dl.bridges-feedback.workers.dev";
@@ -79,6 +80,15 @@ export function NewsVideo({ route }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [item.videoId]);
   const onTick = useCallback((f) => { ticks.current.add(f); return () => ticks.current.delete(f); }, []);
+  // A headset's keys and the lock screen reach it, and it plays on with the
+  // screen off, as a library video does (remote.js).
+  useRemote(!!item.videoId, item.title || "", true, {
+    toggle: () => { if (player.current) player.current.toggle(); },
+    pause: () => { if (player.current) player.current.pause(); },
+    forward: () => { if (player.current) player.current.skip(skipMsOf(st), 0, 0); },
+    back: () => { if (player.current) player.current.skip(-skipMsOf(st), 0, 0); },
+  });
+  useKeepPlaying(!!item.videoId, item.title || "");
   const state = (kind) => (kind === "state" ? "State" : "Independent");
   return (
     <View style={{ flex: 1, backgroundColor: t.bg, padding: space.pad, paddingBottom: 0 }}>

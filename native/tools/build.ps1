@@ -92,6 +92,9 @@ if ($Store) {
 # before every build; a failure here is a build whose drive mode misses presses.
 & node (Join-Path $root "tools\patch_expo_audio.mjs") 2>&1 | Out-File $log -Append -Encoding ascii
 if ($LASTEXITCODE -ne 0) { Write-Output "patch_expo_audio failed; see $log"; exit 4 }
+# The WebView keeps a YouTube video playing when the app is hidden (30dq).
+& node (Join-Path $root "tools\patch_webview.mjs") 2>&1 | Out-File $log -Append -Encoding ascii
+if ($LASTEXITCODE -ne 0) { Write-Output "patch_webview failed; see $log"; exit 4 }
 
 $gradlew = Join-Path $native "android\gradlew.bat"
 $task = "assembleRelease"

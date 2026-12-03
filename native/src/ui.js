@@ -1893,9 +1893,10 @@ export function Muted({ children, size = 13, style, testID, numberOfLines, selec
 export const HeaderLarge = React.createContext(false);
 export function HeaderTitle({ title, sub }) {
   const t = useChrome();
-  // true: a title on a line of its own (30); "row": on the tools' line, as large as fits (24).
+  // true: a title on a line of its own (30); "row": on the tools' line, which
+  // carries four of them since 2026-12-03 (Ask, Report, Home, More), so 20.
   const large = React.useContext(HeaderLarge);
-  const size = large === "row" ? 24 : large ? 30 : 17;
+  const size = large === "row" ? 20 : large ? 30 : 17;
   return (
     <View style={{ alignItems: look.bare ? "flex-start" : "center", justifyContent: "center" }}>
       <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={large ? 0.7 : 0.8}

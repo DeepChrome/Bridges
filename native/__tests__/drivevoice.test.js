@@ -355,6 +355,31 @@ it("says the lesson is complete and names the next before playing it", async () 
   expect(lessonDone(hub.tracks[hub.tracks.length - 1], other)).toContain(`${other.title}.`);
 });
 
+/* "next lesson" (the owner, 2026-12-03): on to the next drive at once, by
+   voice or by its key. The one left is not marked done, and the voice names
+   the next without calling the last one complete. */
+it("'next lesson', said or pressed, moves on a whole drive and names it", async () => {
+  const { hubs, nextLessonLine } = require("../src/screens/Drive");
+  const [scene, next, third] = hubs()[0].tracks;
+  await openEpisode(scene.id);
+  await act(async () => { fireEvent.press(await screen.findByTestId("drive-play")); });
+  await screen.findByTestId("drive-en", {}, { timeout: 5000 });
+  await hear("next lesson");
+  const line = nextLessonLine(next);
+  expect(line).toMatch(/^Next lesson: /);
+  await waitFor(() => expect(global.__spoke).toContain(line), { timeout: 8000 });
+  expect(global.__spoke.some((s) => /^Lesson complete/.test(s))).toBe(false);
+  await waitFor(() => expect(screen.getByTestId("drive-title")).toHaveTextContent(new RegExp(`Lesson ${next.part}$`)), { timeout: 8000 });
+  // The key does the same from the next one.
+  await act(async () => { fireEvent.press(screen.getByTestId("drive-next-lesson")); });
+  if (third) await waitFor(() => expect(global.__spoke).toContain(nextLessonLine(third)), { timeout: 8000 });
+  // Skipped, so neither is marked done.
+  await act(async () => { await flushState(); });
+  const saved = global.__db.saved("p1");
+  expect((saved.driveDone || {})[scene.id]).toBeUndefined();
+  expect((saved.driveDone || {})[next.id]).toBeUndefined();
+});
+
 it("at the end of a track the voice says it is complete and names the next, then plays it", async () => {
   const { hubs, lessonDone } = require("../src/screens/Drive");
   const [scene, next] = hubs()[0].tracks;

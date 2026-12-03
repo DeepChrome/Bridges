@@ -643,14 +643,15 @@ function TabShell() {
     ? { tabBarLabel: wordLabel(name, extra), tabBarIcon: () => null, tabBarIconStyle: { display: "none" },
         tabBarBadge: undefined }
     : null);
-  /* A look whose tab bar is icons (Night, the chosen design): no words, the
-     current tab's icon in a tinted pill. The name is still the tab's
-     accessibility label. */
+  /* A look whose tab bar is icons (Night, the chosen design): the current
+     tab's icon in a tinted pill, and the name under it (the owner,
+     2026-12-03: "I like the bottom bar's appearance but… bring back the old
+     button labels"). */
   const icons = look.tabs === "icons";
   const pilled = (Icon) => (icons ? ({ focused, color, size }) => (
-    <View style={{ width: 56, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center",
+    <View style={{ width: 56, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center",
                    backgroundColor: focused ? p.brandBg : "transparent" }}>
-      <Icon color={color} size={size} focused={focused} />
+      <Icon color={color} size={size - 2} focused={focused} />
     </View>
   ) : Icon);
   return (
@@ -676,13 +677,13 @@ function TabShell() {
           : {
             backgroundColor: chrome.bg,
             borderTopWidth: 1, borderTopColor: chrome.line,
-            height: 58 + insets.bottom,
+            height: (icons ? 64 : 58) + insets.bottom,
             paddingBottom: insets.bottom + 6,
             paddingTop: 6,
             elevation: 0, shadowOpacity: 0,
           },
-        tabBarItemStyle: { gap: 2 },
-        tabBarShowLabel: !icons,
+        tabBarItemStyle: { gap: icons ? 3 : 2 },
+        tabBarShowLabel: true,
         // The face by name and no weight: Android drops a custom family asked
         // for a weight it lacks (§30bj), and the semibold file is the weight.
         tabBarLabelStyle: { fontSize: 11, margin: 0, fontFamily: faceFor("600"), fontWeight: "normal" },

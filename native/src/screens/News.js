@@ -11,8 +11,10 @@ import { useTheme, radius, look } from "../theme";
 import { Text, Muted, Pill, Btn, Card, Dropdown, Lift } from "../ui";
 import { Linked } from "../words";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { NEWS_SOURCES, NEWS_KINDS, NEWS_TYPES, NEWS_REFRESH_MS, parseFeed, mergeNews, when } from "@core/news";
+import { NEWS_SOURCES, NEWS_KINDS, NEWS_TYPES, NEWS_REFRESH_MS, TOP_STORIES, parseFeed, mergeNews, when,
+         topStories } from "@core/news";
 import { translateLines, config } from "../lib/feedback";
+import { fetchArticle } from "./Article";
 
 const FETCH_MS = 9000;
 const FRESH_MS = 2 * 60000;             // a second look inside this is the same list
@@ -57,7 +59,7 @@ export async function loadNews(force) {
   kept = { at: Date.now(), items, failed };
   return kept;
 }
-export function resetNews() { kept = null; english = null; asking.clear(); }
+export function resetNews() { kept = null; topKept = null; english = null; asking.clear(); }
 
 /* **Headlines in English** (the owner, 2026-12-01: "super confusing for an
    English speaker learning the language… article titles… can be in English").
@@ -107,6 +109,66 @@ export async function englishFor(items, onBatch) {
 }
 
 const thumb = (id) => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
+
+/* **Top stories, whole** (the owner, 2026-12-03: "we only have partial
+   transcripts. I would rather embed entire articles in the app temporarily.
+   Maybe the 3-5 biggest stories of the day from varied outlets"). The
+   biggest are picked across outlets (core/news.js topStories) and each is
+   read off its page before it is shown, so a story on this list opens whole:
+   one that gives up fewer than STORY_MIN paragraphs is passed over for the
+   next. Held for the sitting, like the list. */
+const STORY_MIN = 4;
+const CANDIDATES = 10;
+let topKept = null;                      // { key, stories }
+export async function loadTop(items) {
+  const candidates = topStories(items, CANDIDATES);
+  const key = candidates.map((it) => it.link).join("|");
+  if (topKept && topKept.key === key) return topKept.stories;
+  const read = await Promise.all(candidates.map((it) => fetchArticle(it.link).catch(() => null)));
+  const stories = [];
+  const from = new Map();
+  // Varied outlets: one each first, a second from an outlet only after that.
+  for (const cap of [1, 2]) {
+    candidates.forEach((it, k) => {
+      const got = read[k];
+      if (stories.length >= TOP_STORIES || !got || got.paragraphs.length < STORY_MIN) return;
+      if (stories.some((s) => s.link === it.link) || (from.get(it.source) || 0) >= cap) return;
+      from.set(it.source, (from.get(it.source) || 0) + 1);
+      const words = got.paragraphs.join(" ").split(/\s+/).length;
+      stories.push({ ...it, minutes: Math.max(1, Math.round(words / READ_WPM)) });
+    });
+  }
+  topKept = { key, stories };
+  return stories;
+}
+// A learner's reading pace in Russian, for "N min read".
+const READ_WPM = 90;
+
+function StoryCard({ item, en, navigation, k }) {
+  const t = useTheme();
+  return (
+    <Lift testID={`news-top-${k}`} r={radius.xl} fill={t.surface} edge={t.surface} label={item.title}
+          onPress={() => navigation && navigation.navigate("Article", { item: { ...item, en } })} style={{ marginBottom: 10 }}>
+      <View style={{ padding: 16, gap: 6 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+          <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: item.kind === "state" ? t.warn : t.good }} />
+          <Text style={{ color: t.ink2, fontSize: 12, fontWeight: "600" }}>
+            {item.name + " · " + (item.kind === "state" ? "State" : "Independent")}
+          </Text>
+          <View style={{ flex: 1 }} />
+          <Muted style={{ fontSize: 12 }}>{`${item.minutes} min read`}</Muted>
+        </View>
+        <Text style={{ color: t.ink, fontSize: 18, lineHeight: 24, fontWeight: "700" }}>{item.title}</Text>
+        {en ? <Muted testID={`news-top-en-${k}`} style={{ lineHeight: 19 }}>{en}</Muted> : null}
+        {item.also && item.also.length ? (
+          <Text style={{ color: t.brandInk, fontSize: 12, fontWeight: "600" }} numberOfLines={1}>
+            {`Also ${item.also.slice(0, 3).join(", ")}`}
+          </Text>
+        ) : null}
+      </View>
+    </Lift>
+  );
+}
 
 /* A row opens in the app: an article in the reader (Article.js), a video in
    the player (NewsVideo.js). The outlet's own page is one press from either. */
@@ -175,7 +237,9 @@ function NewsRow({ item, en, navigation }) {
 export function News({ navigation }) {
   const t = useTheme();
   const [kind, setKind] = useState("all");
-  const [type, setType] = useState("all");
+  // Articles first: a news video's transcript is made only for the newest few.
+  const [type, setType] = useState("article");
+  const [top, setTop] = useState(() => (topKept ? topKept.stories : []));
   const [state, setState] = useState(kept ? { ...kept, busy: false } : { items: [], failed: 0, busy: true });
   const load = (force) => {
     setState((s) => ({ ...s, busy: true }));
@@ -192,27 +256,45 @@ export function News({ navigation }) {
     return () => { clearInterval(timer); if (sub && sub.remove) sub.remove(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  const topLinks = new Set(top.map((it) => it.link));
   const shown = state.items
+    .filter((it) => !topLinks.has(it.link))
     .filter((it) => (kind === "all" || it.kind === kind) && (type === "all" || (type === "video") === !!it.videoId))
     .slice(0, SHOWN);
+  const itemsKey = state.items.map((it) => it.link).join("|");
+  useEffect(() => {
+    if (!state.items.length) return undefined;
+    let alive = true;
+    loadTop(state.items).then((stories) => { if (alive) setTop(stories); });
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [itemsKey]);
   const [en, setEn] = useState({});
-  const shownKey = shown.map((it) => it.title).join("|");
+  const asked = top.concat(shown);
+  const shownKey = asked.map((it) => it.title).join("|");
   /* An answer is for whatever is on screen when it lands, not for the list
      that asked: a redraw in between must not throw it away. */
-  const shownNow = useRef(shown);
-  shownNow.current = shown;
+  const shownNow = useRef(asked);
+  shownNow.current = asked;
   const mounted = useRef(true);
   useEffect(() => () => { mounted.current = false; }, []);
   useEffect(() => {
-    if (!shown.length) return;
+    if (!asked.length) return;
     const show = (cache) => {
       if (mounted.current) setEn(Object.fromEntries(shownNow.current.map((it) => [it.title, cache.get(it.title)])));
     };
-    englishFor(shown, show).then(show);
+    englishFor(asked, show).then(show);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shownKey]);
   return (
     <View testID="news">
+      {top.length ? (
+        <View testID="news-top" style={{ marginBottom: 14 }}>
+          <Text style={{ color: t.ink, fontSize: 18, fontWeight: "700", marginBottom: 10 }}>Top stories</Text>
+          {top.map((it, k) => <StoryCard key={it.link} k={k} item={it} en={en[it.title]} navigation={navigation} />)}
+          <Text style={{ color: t.ink, fontSize: 18, fontWeight: "700", marginTop: 8 }}>More headlines</Text>
+        </View>
+      ) : null}
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 12, alignItems: "center" }}>
         <Dropdown testID="news-type" optionPrefix="news-type-" title="Show" label="Show"
                   value={type} options={NEWS_TYPES} onPick={setType} />

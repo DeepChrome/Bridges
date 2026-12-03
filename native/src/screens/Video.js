@@ -18,7 +18,7 @@ import { Transcript } from "../transcript";
 import { useWords } from "../words";
 import { libraryState, setLibraryState, openedVideo, setVideoPosition, videoPosition } from "../immerse";
 import { releaseAudio } from "../audio";
-import { useRemote } from "../remote";
+import { useRemote, useKeepPlaying } from "../remote";
 import { today } from "@core/util";
 import { newCard, cardFor } from "@core/scheduler";
 import { short, minutes, clock, isFave, toggleFave, skipMsOf, DEFAULT_SKIP } from "../video";
@@ -459,6 +459,8 @@ export function Video({ route, navigation }) {
     forward: () => { if (player.current) player.current.skip(skipMs, 0, 0); },
     back: () => { if (player.current) player.current.skip(-skipMs, 0, 0); },
   });
+  // On with the screen off or another app in front (remote.js; not in the store build).
+  useKeepPlaying(!!v && playing, v ? v.title : "");
   if (!v) return null;
   const script = transcriptOf(v.id);
   const seekTo = (ms) => {

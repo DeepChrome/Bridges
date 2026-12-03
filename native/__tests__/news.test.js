@@ -64,12 +64,16 @@ it("draws both kinds, says which is which, filters, and opens a row in the app",
   await render(<News navigation={nav} />);
   await waitFor(() => expect(screen.getByTestId("news-bbc")).toBeTruthy());
   expect(screen.getByTestId("news-tass")).toBeTruthy();
-  expect(screen.getByTestId("news-kremlin-video")).toBeTruthy();
-  expect(screen.getAllByTestId("news-kind-state").length).toBe(2);
-  expect(screen.getAllByTestId("news-kind-independent").length).toBe(1);
+  // Articles first (2026-12-03): a video is one choice away.
+  expect(screen.queryByTestId("news-kremlin-video")).toBeNull();
   // Each headline has its English under it, asked for once.
   await waitFor(() => expect(screen.getByTestId("news-en-bbc")).toBeTruthy());
   expect(require("../src/lib/feedback").translateLines).toHaveBeenCalledTimes(1);
+  await act(async () => { fireEvent.press(screen.getByTestId("news-type")); });
+  await act(async () => { fireEvent.press(screen.getByTestId("news-type-all")); });
+  expect(screen.getByTestId("news-kremlin-video")).toBeTruthy();
+  expect(screen.getAllByTestId("news-kind-state").length).toBe(2);
+  expect(screen.getAllByTestId("news-kind-independent").length).toBe(1);
   // An article opens in the reader, a video in the player.
   await act(async () => { fireEvent.press(screen.getByTestId("news-open-bbc")); });
   expect(nav.navigate).toHaveBeenCalledWith("Article", expect.objectContaining({ item: expect.objectContaining({ link: "https://bbc.example/a?a=1&b=2" }) }));
@@ -86,6 +90,65 @@ it("draws both kinds, says which is which, filters, and opens a row in the app",
   await act(async () => { fireEvent.press(screen.getByTestId("news-type-video")); });
   expect(screen.queryByTestId("news-bbc")).toBeNull();
   expect(screen.getByTestId("news-kremlin-video")).toBeTruthy();
+});
+
+/* Top stories (the owner, 2026-12-03: "embed entire articles in the app…
+   the 3-5 biggest stories of the day from varied outlets"). */
+it("picks the stories several outlets carry, one an outlet, never one TASS cannot give up", () => {
+  const { topStories, storyKeys } = require("@core/news");
+  const now = Date.parse("2026-12-03T12:00:00Z");
+  const at = now - 3600000;
+  const it_ = (source, name, kind, title, link) => ({ source, name, kind, title, link, at });
+  const items = [
+    it_("bbc", "BBC", "independent", "Путин и Пашинян договорились в Кремле о поставках", "b1"),
+    it_("dw", "DW", "independent", "Армения между ЕС и РФ: о чем договорились Путин и Пашинян", "d1"),
+    it_("tass", "ТАСС", "state", "Путин и Пашинян провели переговоры в Кремле", "t1"),
+    it_("ria", "РИА Новости", "state", "Пашинян прибыл в Кремль на переговоры с Путиным", "r1"),
+    it_("meduza", "Meduza", "independent", "В Москве открылась выставка кошек", "m1"),
+    it_("bbc", "BBC", "independent", "Удар по Киеву: погибли пять человек", "b2"),
+    it_("svoboda", "Радио Свобода", "independent", "Удар по Киеву повредил торговый центр", "s1"),
+  ];
+  expect(storyKeys("Пашинян прибыл в Кремль").has("пашин")).toBe(true);
+  const top = topStories(items, 5, now);
+  // The Kremlin story leads: three other outlets carry it.
+  expect(["b1", "d1", "r1"]).toContain(top[0].link);
+  expect(top[0].also.length).toBeGreaterThanOrEqual(2);
+  // One story once, however many carried it; TASS never (its pages give up no text).
+  const kremlin = top.filter((x) => ["b1", "d1", "r1"].includes(x.link));
+  expect(kremlin.length).toBe(1);
+  expect(top.some((x) => x.source === "tass")).toBe(false);
+  // The strike on Kyiv is the second story, and the cats come last.
+  expect(top.findIndex((x) => x.link === "b2" || x.link === "s1")).toBe(1);
+  expect(top[top.length - 1].link).toBe("m1");
+});
+
+it("shows the top stories whole, each opening read in the app, and not again below", async () => {
+  const { articleCache } = require("../src/screens/Article");
+  articleCache.clear();
+  const ARTICLE = `<html><body><article>${Array.from({ length: 5 }, (_, k) =>
+    `<p>Это предложение номер ${k + 1} из статьи о переговорах в Кремле сегодня утром.</p>`).join("")}</article></body></html>`;
+  global.fetch = jest.fn(async (url) => {
+    const src = NEWS_SOURCES.find((s) => s.url === url);
+    if (src && src.id === "bbc") return { ok: true, text: async () => RSS("Путин и Пашинян договорились в Кремле", "https://bbc.example/a", new Date().toUTCString()) };
+    if (src && src.id === "dw") return { ok: true, text: async () => RSS("Пашинян и Путин встретились в Кремле", "https://dw.example/a", new Date().toUTCString()) };
+    if (String(url).startsWith("https://bbc.example/a")) return { ok: true, text: async () => ARTICLE };
+    return { ok: false, text: async () => "" };
+  });
+  await render(<News navigation={nav} />);
+  await waitFor(() => expect(screen.getByTestId("news-top-0")).toBeTruthy());
+  // DW's page gave up nothing, so the one top story is the BBC's, read whole.
+  expect(screen.queryByTestId("news-top-1")).toBeNull();
+  expect(screen.getByText(/min read/)).toBeTruthy();
+  expect(screen.queryByTestId("news-bbc")).toBeNull();        // not listed twice
+  expect(screen.getByTestId("news-dw")).toBeTruthy();
+  await act(async () => { fireEvent.press(screen.getByTestId("news-top-0")); });
+  const [, params] = nav.navigate.mock.calls.find((c) => c[0] === "Article");
+  // The reader opens on the whole article at once: nothing to fetch.
+  global.fetch.mockClear();
+  await render(<SessionProvider><Article route={{ params }} /></SessionProvider>);
+  expect(screen.getByTestId("article-line-4")).toBeTruthy();
+  expect(screen.queryByTestId("article-loading")).toBeNull();
+  expect(global.fetch).not.toHaveBeenCalled();
 });
 
 it("keeps significant news and says what a piece is about, in English", () => {

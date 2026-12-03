@@ -1,2 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- A video playing on with the screen off (PlaybackService.kt). The
+       FOREGROUND_SERVICE permissions are already the app's, from expo-audio. -->
+  <application>
+    <service android:name="ya.remote.PlaybackService" android:exported="false"
+             android:foregroundServiceType="mediaPlayback" />
+  </application>
 </manifest>

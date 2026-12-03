@@ -24,3 +24,17 @@ export function onKey(fn) {
   const sub = Native.addListener("remoteKey", (e) => fn(e && e.key));
   return () => sub.remove();
 }
+
+/* A video keeps playing with the screen off (PlaybackService.kt and the
+   WebView patch). On while one is playing, off when it stops. */
+export function keepPlaying(on, title) { if (Native && Native.keepPlaying) Native.keepPlaying(!!on, String(title || "")); }
+
+/* The screen shows over the lock screen while `on` (Drive). */
+export function showWhenLocked(on) { if (Native && Native.showWhenLocked) Native.showWhenLocked(!!on); }
+export function isLocked() { return !!(Native && Native.isLocked && Native.isLocked()); }
+/* `fn(locked)` when the screen goes off, comes on, or the phone is unlocked. */
+export function onLockChange(fn) {
+  if (!Native) return () => {};
+  const sub = Native.addListener("lockChange", (e) => fn(!!(e && e.locked)));
+  return () => sub.remove();
+}

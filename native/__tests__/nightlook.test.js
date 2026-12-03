@@ -132,11 +132,12 @@ it("a switch wears the accent, and the search field is its fill", async () => {
 });
 
 /* Last in the file: the sheet it opens leaves later renders here empty (§30by). */
-/* Design C (2026-12-02; the owner: "I like C a lot… all on the same line as
-   the title… maybe remove the settings and the help buttons"): one line — the
-   back button, the title, a gold Ask, More and the profile — and More holds
-   the screen's options, help, a report and Home. */
-it("draws one header line: back, title, Ask, More; More holds the rest", async () => {
+/* Design C (2026-12-02), and then Report and Home back on the line (the owner,
+   2026-12-03: "I hate that the home button and report button aren't there. We
+   want to make sure feedback is quickly accessible"): back, title, Ask,
+   Report, Home, More; More holds the screen's options, help and the profile.
+   The face is on the home alone, which has no title. */
+it("draws one header line: back, title, Ask, Report, Home, More; More holds the rest", async () => {
   const { HeaderTools, NightHeader, useHeaderOptions } = require("../src/headermenu");
   const { HeaderTitle } = require("../src/ui");
   const { chromeOf } = require("../src/theme");
@@ -159,16 +160,16 @@ it("draws one header line: back, title, Ask, More; More holds the rest", async (
                    options={{ headerRight: tools, headerTitle: () => <HeaderTitle title="Practice" /> }} />
     </SessionProvider>
   );
-  expect(screen.getByTestId("ask")).toBeTruthy();
-  expect(screen.getByTestId("more-button")).toBeTruthy();
-  for (const id of ["report-button", "help-button", "options-button", "home"]) expect(screen.queryByTestId(id)).toBeNull();
-  expect(StyleSheet.flatten(screen.getByText("Practice").props.style).fontSize).toBe(24);
+  for (const id of ["ask", "report-button", "home", "more-button"]) expect(screen.getByTestId(id)).toBeTruthy();
+  for (const id of ["help-button", "options-button", "profile-button"]) expect(screen.queryByTestId(id)).toBeNull();
+  expect(StyleSheet.flatten(screen.getByText("Practice").props.style).fontSize).toBe(20);
   fireEvent.press(screen.getByTestId("header-back"));
   expect(goBack).toHaveBeenCalled();
-  // More: the screen's options first, then help, a report, Home.
+  // More: the screen's options first, then help; a report and Home are buttons now.
   await act(async () => { fireEvent.press(screen.getByTestId("more-button")); });
   expect(screen.getByText("Drill options")).toBeTruthy();
-  expect(screen.getByTestId("more-report")).toBeTruthy();
+  expect(screen.queryByTestId("more-report")).toBeNull();
+  expect(screen.queryByTestId("more-home")).toBeNull();
   await act(async () => { fireEvent.press(screen.getByTestId("more-options")); });
   expect(openOptions).toHaveBeenCalled();
   expect(chromeOf(t).bg).toBe(t.bg);                    // no bar laid over the page

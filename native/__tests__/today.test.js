@@ -27,33 +27,59 @@ async function open(state = {}, props = {}) {
 beforeEach(async () => { await flushState(); await AsyncStorage.clear(); nav.navigate.mockClear(); });
 afterEach(async () => { resetAppearance(); await flushState(); });
 
-it("opens on today: the next lesson, the day's figures, the chapters, and no path", async () => {
+it("opens on the day's four tiles, with Continue and Smart study side by side, and no path", async () => {
   await act(async () => { setTheme("night"); });
   await open({ streak: 4 });
   expect(await screen.findByTestId("today-home")).toBeTruthy();
-  // The path's discs are not under it.
+  // The path's discs are not under it, and no list of chapters either.
   expect(screen.queryByTestId(`face-${core1.id}`)).toBeNull();
+  expect(screen.queryByTestId("today-chapter-1")).toBeNull();
   expect(screen.getByTestId("today-chapter")).toHaveTextContent(/Chapter 1/);
-  // A fresh learner: the first lesson of the first unit, nothing done.
-  expect(screen.getAllByTestId("today-step-todo").length).toBeGreaterThan(0);
-  expect(screen.queryByTestId("today-step-done")).toBeNull();
+  // Four tiles: a lesson, a review, a drill, something to listen to.
+  for (const id of ["today-next", "today-cards", "today-grammar", "today-listen"]) expect(screen.getByTestId(id)).toBeTruthy();
+  // The lesson's steps are a ring with a count, not a row of bars that reads as a pager.
+  expect(screen.getByTestId("today-steps")).toBeTruthy();
+  expect(screen.queryByTestId("today-step-todo")).toBeNull();
+  // The old drive tile is gone.
+  expect(screen.queryByTestId("today-drive")).toBeNull();
+  // Continue and Smart study share one row.
+  const row = screen.getByTestId("today-actions");
+  expect(row).toContainElement(screen.getByTestId("next-step"));
+  expect(row).toContainElement(screen.getByTestId("smart-start"));
+  // A fresh learner: the first lesson of the first unit.
   await act(async () => { fireEvent.press(screen.getByTestId("next-step")); });
   expect(nav.navigate).toHaveBeenCalledWith("Vocab", expect.objectContaining({ unitId: core1.id, index: 0 }));
-  // Every chapter is a row; the first is open, the rest are locked.
-  for (let k = 1; k <= STAGES.length; k++) expect(screen.getByTestId(`today-chapter-${k}`)).toBeTruthy();
-  expect(screen.getAllByTestId("today-chapter-locked").length).toBe(STAGES.length - 1);
-  await act(async () => { fireEvent.press(screen.getByTestId("today-chapter-1")); });
-  expect(nav.navigate).toHaveBeenCalledWith("Unit", { unitId: core1.id });
   nav.navigate.mockClear();
-  // A locked chapter goes nowhere.
-  await act(async () => { fireEvent.press(screen.getByTestId("today-chapter-2")); });
-  expect(nav.navigate).not.toHaveBeenCalled();
+  await act(async () => { fireEvent.press(screen.getByTestId("today-next")); });
+  expect(nav.navigate).toHaveBeenCalledWith("Vocab", expect.objectContaining({ unitId: core1.id, index: 0 }));
   await act(async () => { fireEvent.press(screen.getByTestId("today-cards")); });
   expect(nav.navigate).toHaveBeenCalledWith("Study");
+  // Chapter 1 has no grammar point: the drill tile is the mixed drill.
+  await act(async () => { fireEvent.press(screen.getByTestId("today-grammar")); });
+  expect(nav.navigate).toHaveBeenCalledWith("Practice", expect.objectContaining({ screen: "Drill", params: { type: "mixed" } }));
   await act(async () => { fireEvent.press(screen.getByTestId("today-map")); });
   expect(nav.navigate).toHaveBeenCalledWith("Map");
   await act(async () => { fireEvent.press(screen.getByTestId("today-streak")); });
   expect(nav.navigate).toHaveBeenCalledWith("Stats");
+});
+
+it("the listening tile opens the episode its lesson works towards", async () => {
+  await act(async () => { setTheme("night"); });
+  await open();
+  await screen.findByTestId("today-home");
+  // The episode is worked out just after the first draw.
+  await act(async () => { await new Promise((r) => setTimeout(r, 60)); });
+  await act(async () => { fireEvent.press(screen.getByTestId("today-listen")); });
+  expect(nav.navigate).toHaveBeenCalledWith("Practice", expect.objectContaining({ screen: "Drive",
+    params: expect.objectContaining({ hub: expect.any(String) }) }));
+});
+
+it("a tile whose work is done today wears a tick", async () => {
+  await act(async () => { setTheme("night"); });
+  const { today } = require("@core/util");
+  await open({ drills: { mixed: { best: 90, runs: 1, day: today() } } });
+  expect(await screen.findByTestId("today-grammar-done")).toBeTruthy();
+  expect(screen.queryByTestId("today-listen-done")).toBeNull();
 });
 
 it("the Map is the path itself, under the same theme", async () => {

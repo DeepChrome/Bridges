@@ -439,6 +439,8 @@ export function courseDrivesOf(payload) {
 export const COMMANDS = [
   { id: "pause", does: "Pause", say: ["pause", "stop", "wait", "hold on", "пауза", "стоп", "подожди"] },
   { id: "play", does: "Carry on after a pause", say: ["play", "start", "играй"] },
+  { id: "nextLesson", does: "On to the next lesson", say: ["next lesson", "skip lesson", "skip this lesson", "next track",
+    "next episode", "new lesson", "следующий урок", "другой урок"] },
   { id: "next", does: "Skip to the next one", say: ["next", "skip", "forward", "дальше", "пропусти", "следующее"] },
   { id: "back", does: "Go back one", say: ["back", "go back", "previous", "назад"] },
   { id: "again", does: "Hear this one once more", say: ["again", "once more", "one more time", "say it again", "say that again", "еще раз", "повтори"] },

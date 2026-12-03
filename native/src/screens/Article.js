@@ -3,8 +3,9 @@
  * highlight like we have").
  *
  * The page is fetched by the phone from the outlet and its prose lifted out
- * (core/news.js extractArticle), the way a browser's reader view does; nothing
- * is kept. It is laid out a sentence to a line, like a video's transcript:
+ * (core/news.js extractArticle), the way a browser's reader view does; it is
+ * held in memory for the sitting and nowhere else. It is laid out a sentence
+ * to a line, like a video's transcript:
  *
  *   - every word is a link (two presses to its entry);
  *   - **Listen** reads it aloud a sentence at a time in the phone's Russian
@@ -32,7 +33,16 @@ const BATCH = 10;                         // sentences a translation request
 // A phone's browser, so an outlet serves the page a phone gets.
 const UA = "Mozilla/5.0 (Linux; Android 14) Chrome/124.0 Mobile Safari/537.36";
 
-async function fetchArticle(url) {
+/* Articles already read off their pages, by link: the News screen fetches the
+   day's top stories ahead (News.js) so they open whole at once. */
+export const articleCache = new Map();
+export async function fetchArticle(url) {
+  if (articleCache.has(url)) return articleCache.get(url);
+  const got = await readArticle(url);
+  if (got && got.paragraphs.length >= ARTICLE_MIN) articleCache.set(url, got);
+  return got;
+}
+async function readArticle(url) {
   const ctl = typeof AbortController === "function" ? new AbortController() : null;
   const timer = setTimeout(() => { if (ctl) ctl.abort(); }, FETCH_MS);
   try {
@@ -50,7 +60,8 @@ export function Article({ route, navigation }) {
   const t = useTheme();
   const insets = React.useContext(SafeAreaInsetsContext) || { bottom: 0 };
   const item = (route && route.params && route.params.item) || {};
-  const [state, setState] = useState({ busy: true, paragraphs: [] });
+  const [state, setState] = useState(() => (articleCache.has(item.link)
+    ? { busy: false, paragraphs: articleCache.get(item.link).paragraphs } : { busy: true, paragraphs: [] }));
   const [at, setAt] = useState(-1);                 // the sentence being read
   const [reading, setReading] = useState(false);
   const [showEn, setShowEn] = useState(false);
@@ -64,7 +75,7 @@ export function Article({ route, navigation }) {
 
   useEffect(() => {
     let alive = true;
-    fetchArticle(item.link).then((got) => {
+    if (!articleCache.has(item.link)) fetchArticle(item.link).then((got) => {
       if (alive) setState({ busy: false, paragraphs: got ? got.paragraphs : [] });
     });
     return () => { alive = false; run.current++; stop(); };

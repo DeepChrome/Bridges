@@ -41,6 +41,7 @@ import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 
 const val EVENT = "remoteKey"
+const val LOCK_EVENT = "lockChange"
 /* The broadcast the expo-audio patch sends; the package name is prefixed at
    runtime so it is this app's alone. */
 const val ACTION_SUFFIX = ".REMOTE_KEY"
@@ -67,21 +68,39 @@ fun keyName(intent: Intent?): String? {
 class RemoteModule : Module() {
   private val main = Handler(Looper.getMainLooper())
   private var player: StubPlayer? = null
-  private var session: MediaSession? = null
   private var receiver: BroadcastReceiver? = null
+  private var lockReceiver: BroadcastReceiver? = null
+
+  companion object {
+    /* The session the playback service's notification is drawn over. */
+    @Volatile var session: MediaSession? = null
+  }
 
   override fun definition() = ModuleDefinition {
     Name("YaRemote")
-    Events(EVENT)
+    Events(EVENT, LOCK_EVENT)
 
     Function("start") { title: String, playing: Boolean -> main.post { startSession(title, playing) } }
     Function("setPlaying") { playing: Boolean -> main.post { player?.setPlaying(playing) } }
     Function("setTitle") { title: String -> main.post { player?.setTitle(title) } }
     Function("stop") { main.post { stopSession() } }
 
-    OnCreate { listen() }
+    /* A video goes on playing when the screen is off or another app is in
+       front: the WebView told not to treat a hidden window as a reason to
+       pause (tools/patch_webview.mjs), and a media-playback foreground
+       service so Android does not freeze the app (PlaybackService). */
+    Function("keepPlaying") { on: Boolean, title: String -> main.post { keepPlaying(on, title) } }
+
+    /* The screen shows over the lock screen while it asks to (Drive, the way
+       a navigation app does), and whether the phone is locked now. */
+    Function("showWhenLocked") { on: Boolean -> main.post { showWhenLocked(on) } }
+    Function("isLocked") { isLocked() }
+
+    OnCreate { listen(); listenLock() }
     OnDestroy {
       unlisten()
+      unlistenLock()
+      main.post { keepPlaying(false, "") }
       main.post { stopSession() }
     }
   }
@@ -122,6 +141,73 @@ class RemoteModule : Module() {
     player = null
     try { s?.release() } catch (e: Exception) {}
     try { p?.release() } catch (e: Exception) {}
+  }
+
+  private var playing = false
+  private fun keepPlaying(on: Boolean, title: String) {
+    val context = appContext.reactContext ?: return
+    setWebViewKeepsPlaying(on)
+    val intent = Intent(context, PlaybackService::class.java).putExtra(EXTRA_TITLE, title)
+    try {
+      if (on) ContextCompat.startForegroundService(context, intent)
+      else if (playing) context.stopService(intent)
+      playing = on
+    } catch (e: Exception) {
+      // Android refused the service (the app was no longer in front): the
+      // video plays until the app is frozen, as it always did.
+      playing = false
+    }
+  }
+
+  /* The flag the WebView patch reads, set by reflection so this module needs
+     no compile-time dependency on react-native-webview. Absent (the patch not
+     applied), nothing changes. */
+  private fun setWebViewKeepsPlaying(on: Boolean) {
+    try {
+      Class.forName("com.reactnativecommunity.webview.YaKeepPlaying").getField("on").setBoolean(null, on)
+    } catch (e: Exception) {}
+  }
+
+  private fun showWhenLocked(on: Boolean) {
+    val activity = appContext.currentActivity ?: return
+    try {
+      if (Build.VERSION.SDK_INT >= 27) activity.setShowWhenLocked(on)
+      else if (on) activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED)
+      else activity.window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED)
+    } catch (e: Exception) {}
+  }
+
+  private fun isLocked(): Boolean {
+    val context = appContext.reactContext ?: return false
+    val km = context.getSystemService(Context.KEYGUARD_SERVICE) as? android.app.KeyguardManager ?: return false
+    return km.isKeyguardLocked
+  }
+
+  /* The screen going off, coming on, or the phone unlocked: JavaScript asks
+     isLocked() again rather than trusting which broadcast it was. */
+  private fun listenLock() {
+    val context = appContext.reactContext ?: return
+    if (lockReceiver != null) return
+    val r = object : BroadcastReceiver() {
+      override fun onReceive(c: Context?, intent: Intent?) {
+        main.postDelayed({ sendEvent(LOCK_EVENT, mapOf("locked" to isLocked())) }, 150)
+      }
+    }
+    val filter = IntentFilter().apply {
+      addAction(Intent.ACTION_SCREEN_OFF); addAction(Intent.ACTION_SCREEN_ON); addAction(Intent.ACTION_USER_PRESENT)
+    }
+    try {
+      ContextCompat.registerReceiver(context, r, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+      lockReceiver = r
+    } catch (e: Exception) {
+      lockReceiver = null
+    }
+  }
+
+  private fun unlistenLock() {
+    val r = lockReceiver ?: return
+    lockReceiver = null
+    try { appContext.reactContext?.unregisterReceiver(r) } catch (e: Exception) {}
   }
 
   /* The keys expo-audio's sessions hand over (see the patch). */

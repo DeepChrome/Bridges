@@ -299,8 +299,14 @@ jest.mock("expo-application", () => ({
 /* The media-key bridge (modules/ya-remote): which screen holds the session
    and with what, and `__remote.press(key)` for a headset's button. A press
    leaves nothing in the render tree but what the handler did. */
+/* `keeping`: the background-play service's title while it is held, else
+   null. `overLock`: whether the window asks to show over the lock screen;
+   `locked` is what isLocked answers, and `lock(on)` plays the screen going
+   off or the phone being unlocked. */
 global.__remote = { started: null, playing: null, title: null, stopped: 0, listeners: [],
-  press(key) { for (const fn of global.__remote.listeners) fn(key); } };
+  keeping: null, overLock: false, locked: false, lockListeners: [],
+  press(key) { for (const fn of global.__remote.listeners) fn(key); },
+  lock(on) { global.__remote.locked = on; for (const fn of global.__remote.lockListeners) fn(on); } };
 jest.mock("./modules/ya-remote", () => ({
   available: true,
   start: jest.fn((title, playing) => { global.__remote.started = title; global.__remote.title = title; global.__remote.playing = playing; }),
@@ -308,6 +314,13 @@ jest.mock("./modules/ya-remote", () => ({
   setTitle: jest.fn((t) => { global.__remote.title = t; }),
   stop: jest.fn(() => { global.__remote.stopped++; global.__remote.started = null; }),
   onKey: jest.fn((fn) => { global.__remote.listeners.push(fn); return () => {}; }),
+  keepPlaying: jest.fn((on, title) => { global.__remote.keeping = on ? title : null; }),
+  showWhenLocked: jest.fn((on) => { global.__remote.overLock = !!on; }),
+  isLocked: jest.fn(() => global.__remote.locked),
+  onLockChange: jest.fn((fn) => {
+    global.__remote.lockListeners.push(fn);
+    return () => { global.__remote.lockListeners = global.__remote.lockListeners.filter((f) => f !== fn); };
+  }),
 }));
 /* The clipboard: what was last copied, for a test to read back. */
 global.__clipboard = null;

@@ -30,7 +30,9 @@ export const NEWS_SOURCES = [
   { id: "dw", name: "DW", kind: "independent", url: "https://rss.dw.com/rdf/rss-ru-all" },
   { id: "meduza", name: "Meduza", kind: "independent", url: "https://meduza.io/rss/all" },
   { id: "svoboda", name: "Радио Свобода", kind: "independent", url: "https://www.svoboda.org/api/z-pqpiev-qpp" },
-  { id: "tass", name: "ТАСС", kind: "state", url: "https://tass.ru/rss/v2.xml" },
+  // `unread`: the outlet's page is built by script and gives up no text, so
+  // its stories cannot be top stories, which are read whole (topStories).
+  { id: "tass", name: "ТАСС", kind: "state", url: "https://tass.ru/rss/v2.xml", unread: true },
   { id: "ria", name: "РИА Новости", kind: "state", url: "https://ria.ru/export/rss2/index.xml" },
   // To listen to: each outlet's newest videos, from YouTube's own channel feed.
   { id: "bbc-video", name: "BBC", kind: "independent", video: true, url: "https://www.youtube.com/feeds/videos.xml?user=bbcrussian" },
@@ -106,6 +108,53 @@ export function significant(item) {
   if (WEIGHTY.test(title)) return true;
   if (LIGHT_TOPICS.has(item.topic)) return false;
   return !LIGHT.test(title);
+}
+
+/* **The day's biggest stories** (the owner, 2026-12-03: "embed entire
+   articles in the app… Maybe the 3-5 biggest stories of the day from varied
+   outlets"). Nothing tells a feed which story is big, but the outlets do
+   between them: a story several of them carry is a big one. A headline's
+   words are cut to their first five letters (Russian endings vary, roots do
+   not), and two headlines sharing STORY_SHARED of those are one story.
+   → up to `n` articles, each `{ ...item, also: [other outlets] }`, the most
+   widely carried first, never two of one story, one an outlet until every
+   outlet has had a turn, and only from an outlet whose pages can be read. */
+export const TOP_STORIES = 5;
+export const STORY_SHARED = 2;
+export const STORY_HOURS = 30;
+const STOP = new Set(["котор", "после", "заяви", "сообщ", "росси", "также", "может", "будет", "более",
+  "через", "своих", "сказа", "можно", "когда", "назва", "стало", "между", "около", "из-за", "время"]);
+export function storyKeys(title) {
+  const out = new Set();
+  for (const w of String(title || "").toLowerCase().replace(/ё/g, "е").match(/[а-яa-z-]{4,}/g) || []) {
+    const k = w.slice(0, 5);
+    if (!STOP.has(k)) out.add(k);
+  }
+  return out;
+}
+const sharedKeys = (a, b) => { let n = 0; for (const k of a) if (b.has(k)) n++; return n; };
+export function topStories(items, n = TOP_STORIES, now = Date.now()) {
+  const unread = new Set(NEWS_SOURCES.filter((s) => s.unread).map((s) => s.id));
+  const recent = (items || []).filter((it) => !it.video && !it.videoId && (!it.at || now - it.at < STORY_HOURS * 3600000));
+  const keyed = recent.map((it) => ({ it, keys: storyKeys(it.title) }));
+  const scored = keyed.filter((x) => !unread.has(x.it.source)).map((x) => {
+    const also = new Set();
+    for (const y of keyed) {
+      if (y.it.source !== x.it.source && sharedKeys(x.keys, y.keys) >= STORY_SHARED) also.add(y.it.name);
+    }
+    return { ...x, also: [...also], score: also.size * 3 + (WEIGHTY.test(x.it.title) ? 1 : 0) - (now - (x.it.at || now)) / (12 * 3600000) };
+  }).sort((a, b) => b.score - a.score);
+  const picked = [];
+  for (const round of [1, 2]) {
+    for (const x of scored) {
+      if (picked.length >= n) break;
+      if (picked.some((p) => p.it === x.it || sharedKeys(p.keys, x.keys) >= STORY_SHARED)) continue;
+      const fromHere = picked.filter((p) => p.it.source === x.it.source).length;
+      if (fromHere >= round) continue;
+      picked.push(x);
+    }
+  }
+  return picked.map((x) => ({ ...x.it, also: x.also }));
 }
 
 /* When, for a row: how long ago inside a day, the date after it. */

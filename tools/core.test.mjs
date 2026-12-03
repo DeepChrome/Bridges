@@ -5054,6 +5054,10 @@ group("drive mode: a Pimsleur lesson, played");
   ok(parseCommand("repeat").cmd === "repeat" && parseCommand("okay repeat").cmd === "repeat", "a command, alone or at the end");
   ok(parseCommand("Pause.").cmd === "pause" && parseCommand("say it again").cmd === "again", "punctuation and phrases");
   ok(parseCommand("go back").cmd === "back" && parseCommand("carry on").cmd === "continue", "the longer phrases win");
+  // "next lesson" is its own command (the owner, 2026-12-03), and "next" alone is still the next item.
+  ok(parseCommand("next lesson").cmd === "nextLesson" && parseCommand("okay, skip this lesson").cmd === "nextLesson"
+     && parseCommand("следующий урок").cmd === "nextLesson", "\"next lesson\" moves on a whole lesson");
+  ok(parseCommand("next").cmd === "next" && parseCommand("skip").cmd === "next", "\"next\" alone is still the next item");
   ok(parseCommand("genitive").cmd === "focus" && parseCommand("genitive").id === "genitive", "a case is a focus");
   ok(parseCommand("past tense").id === "past" && parseCommand("imperative").id === "imperative", "a tense is a focus");
   ok(parseCommand("mama") === null && parseCommand("") === null && parseCommand("backpack") === null,

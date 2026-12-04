@@ -42,7 +42,7 @@ import {
 } from "../data";
 import { launchOffer, clearRun } from "../resume";
 import { ResumeSheet } from "../resumesheet";
-import { launchUpdate, putBackUpdate, recheckUpdate, UpdateSheet, UpdateBanner, installState } from "../update";
+import { launchUpdate, putBackUpdate, recheckUpdate, UpdateSheet, UpdateBanner, installState, lastCheckResult } from "../update";
 import { nextOpening, markOpening } from "@core/openings";
 import { dayDone } from "@core/scheduler";
 import { today } from "@core/util";
@@ -503,7 +503,8 @@ export default function Learn({ navigation, route }) {
   }, [upToDate]);
   const refresh = async () => {
     const u = await recheckUpdate();
-    if (u) setUpd(u); else setUpToDate(true);
+    if (u) setUpd(u);
+    else setUpToDate(lastCheckResult() === "failed" ? "failed" : lastCheckResult() === "silent" ? "silent" : "ok");
   };
   const goRun = (run, params) => {
     setOffer(null);
@@ -549,7 +550,11 @@ export default function Learn({ navigation, route }) {
       {/* An install under way, or failed, whatever screen it was started from
           (update.js); a press reopens the sheet. */}
       <UpdateBanner onPress={() => { const s = installState(); if (s) setUpd(s.update); }} />
-      {upToDate ? <Muted testID="update-none" style={{ textAlign: "center", marginBottom: 10 }}>Up to date</Muted> : null}
+      {upToDate ? (
+        <Muted testID={upToDate === "failed" ? "update-failed" : "update-none"} style={{ textAlign: "center", marginBottom: 10 }}>
+          {upToDate === "failed" ? "Couldn't check for updates" : upToDate === "silent" ? "This build doesn't check for updates" : "Up to date"}
+        </Muted>
+      ) : null}
       {/* The streak and the "Review · N due" button used to open this screen.
           Both went on 2026-09-29 (the owner: "remove the review from the top
           of the Learn page"; the streak "can just be on the profile page").

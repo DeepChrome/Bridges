@@ -343,6 +343,11 @@ describe("installing in the app", () => {
     global.fetch = jest.fn(okJson({ ...LATEST, code: INSTALLED.code }));
     await pull();
     expect(screen.getByTestId("update-none")).toBeTruthy();
+    // A check that never reached the host is not "Up to date" (2026-12-03).
+    global.fetch = jest.fn(async () => { throw new Error("offline"); });
+    await pull();
+    expect(screen.getByTestId("update-failed")).toHaveTextContent("Couldn't check for updates");
+    expect(screen.queryByTestId("update-none")).toBeNull();
     expect(r).toBeTruthy();
   });
 

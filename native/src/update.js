@@ -110,17 +110,26 @@ export function notesList(notes) {
 }
 
 /* Ask the host. Resolves to the update or null, and never rejects. */
+/* Whether the last check reached the host: "ok", "failed" (offline, timed out,
+   not JSON), or "silent" (a store or development build, which asks nothing).
+   A pull to refresh reads it, so a check that failed is never reported as
+   "Up to date" (the owner, 2026-12-03, refreshing while a newer build was up). */
+let lastCheck = "silent";
+export const lastCheckResult = () => lastCheck;
 export async function checkForUpdate({ fetch: fetchFn = globalThis.fetch, url = LATEST_URL,
                                       installed = installedBuild(), timeoutMs = CHECK_TIMEOUT_MS } = {}) {
-  if (!url || !(installed.code > 0) || typeof fetchFn !== "function") return null;
+  if (!url || !(installed.code > 0) || typeof fetchFn !== "function") { lastCheck = "silent"; return null; }
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), timeoutMs);
   try {
-    const r = await fetchFn(url, { signal: ctl.signal, headers: { accept: "application/json" } });
-    if (!r || !r.ok) return null;
-    return newerBuild(await r.json(), installed);
+    const r = await fetchFn(url, { signal: ctl.signal, cache: "no-store", headers: { accept: "application/json" } });
+    if (!r || !r.ok) { lastCheck = "failed"; return null; }
+    const got = newerBuild(await r.json(), installed);
+    lastCheck = "ok";
+    return got;
   } catch (e) {
-    return null;                  // offline, timed out, or not JSON: nothing to say
+    lastCheck = "failed";         // offline, timed out, or not JSON
+    return null;
   } finally {
     clearTimeout(timer);
   }

@@ -541,7 +541,8 @@ export function useRecognizer({ onFinal, onError, onQuiet, onLive, enabled = tru
        is measured from the moment it started listening. */
     if (self) releasedAt.current = Date.now();
     try {
-      const hint = (cb.current.bias || []).filter((s) => typeof s === "string" && s.trim());
+      // An attempt may name its own (a drive's answer: the word it waits for).
+      const hint = ((over && over.bias) || cb.current.bias || []).filter((s) => typeof s === "string" && s.trim());
       /* Continuous for a hold as for conversation mode: the release ends a
          hold, never the engine's own idea of a pause (HOLD_RESTARTS above). */
       const opts = { lang: lang.current, requiresOnDeviceRecognition: true, interimResults: true,

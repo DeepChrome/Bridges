@@ -4968,7 +4968,22 @@ group("drive mode: a Pimsleur lesson, played");
 
   // A drive that builds sentences: a few targets, each worked up to.
   {
-    const { sentenceDrive, buildTails, sentenceParts, buildable, driveTexts, DRIVE_NEW_WORDS } = await import("../core/drive.js");
+    const { sentenceDrive, buildTails, sentenceParts, buildable, driveTexts, DRIVE_NEW_WORDS,
+            taskOf, TASK_CUES, answersFor } = await import("../core/drive.js");
+    /* What a spoken answer may be (2026-12-04: "if it's NOT a one to one
+       match, perhaps multiple answers are accepted… perfective vs imperfective
+       … should accept either"). */
+    {
+      const taught = [...new Set(DATA.units.flatMap((u) => u.w || []))];
+      const ctx = { lemmas: DATA.lemmas, ix: DATA.index, taught };
+      const has = (ru, ...want) => {
+        const got = answersFor(ru, ctx).map((x) => fold(x));
+        return want.every((w) => got.includes(fold(w)));
+      };
+      ok(has("смотреть", "посмотреть", "выглядеть") && has("ехать", "ездить", "поехать") && has("купить", "покупать"),
+         "a word prompt accepts every taught word with its English, and its aspect partner");
+      ok(answersFor("Я дома.", ctx).length === 1, "a sentence is asked for itself");
+    }
     ok(JSON.stringify(buildTails("Тут пицца и паста.")) === JSON.stringify(["Пицца и паста."]),
        "a sentence is built from its end, never on a lone word or a hanging «и»");
     ok(buildTails("Да тут.").length === 0, "two words build nothing");
@@ -5015,6 +5030,15 @@ group("drive mode: a Pimsleur lesson, played");
     ok(parseCommand("ещё раз", "again ещё раз") === null && parseCommand("дальше", "further да́льше") === null,
        "a command the answer itself contains is the answer");
     ok(COMMANDS.every((c) => c.does && c.say.length && /^[a-z]/.test(c.say[0])), "every command has a line for the list and an English way first");
+    // Heard by a recogniser following Russian while Feedback waits (2026-12-04).
+    for (const [said, cmd] of [["скип", "next"], ["бэк", "back"], ["ансер", "answer"], ["фидбэк", "feedback"],
+                               ["next chapter", "nextLesson"]]) {
+      ok((parseCommand(said) || {}).cmd === cmd, `"${said}" is ${cmd}`);
+    }
+    // The task said before it: an example, a repeat, a translation (2026-12-04).
+    ok(taskOf(sm.find((m) => m.preview)) === "example" && taskOf(sm.find((m) => m.build)) === "repeat"
+       && taskOf(sm.find((m) => !m.preview && !m.build)) === "translate" && taskOf({ t: "gap" }) === null
+       && Object.values(TASK_CUES).every((c) => /^[A-Z][a-z]+$/.test(c)), "every mark names its task, said in one English word");
     const cut = sentenceParts(new Array(13).fill(0)).map((x) => x.length);
     ok(DRIVE_NEW_WORDS <= 4 && cut.every((n) => n >= 3 && n <= 4) && cut.reduce((a, b) => a + b, 0) === 13, "a few sentences a drive");
     ok(buildable("Да тут пицца.") && !buildable("Да.") && !buildable(new Array(14).fill("слово").join(" ")), "a target is a short sentence");

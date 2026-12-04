@@ -389,9 +389,11 @@ it("plays the English first, holds the lock screen, pauses everything, and lets 
   await act(async () => { fireEvent.press(await screen.findByTestId("drive-play")); });
   // The first item shows after the carrier opens and the group's name is said.
   const en = await screen.findByTestId("drive-en", {}, { timeout: 5000 });
-  await waitFor(() => expect(global.__spoke.length).toBeGreaterThan(1));
+  await waitFor(() => expect(global.__spoke.length).toBeGreaterThan(2));
   expect(global.__spoke[0]).toBe(screen.getByTestId("drive-group").props.children);
-  expect(global.__spoke[1]).toBe(en.props.children);
+  // What is asked, said before it (2026-12-04), then the English.
+  expect(global.__spoke[1]).toBe("Translate");
+  expect(global.__spoke[2]).toBe(en.props.children);
   const carrier = global.__players[0];
   expect(carrier.loop).toBe(true);
   expect(carrier.sounding).toBe(true);

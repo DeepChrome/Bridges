@@ -188,7 +188,7 @@ it("the sleep timer ends the drive, and says so", async () => {
 /* Feedback (2026-11-30): the pause waits for the answer and checks it. */
 const heardLine = () => screen.getByTestId("drive-heard").props.children;
 
-it("with Feedback on, a wrong answer brings the challenge again and a right one the cue", async () => {
+it("with Feedback on, a wrong answer brings the challenge again, a right one the cue and a grade", async () => {
   await openEpisode(1, { drivePrefs: { interactive: true, names: false } });
   await act(async () => { fireEvent.press(await screen.findByTestId("drive-play")); });
   await screen.findByTestId("drive-en", {}, { timeout: 5000 });
@@ -210,9 +210,14 @@ it("with Feedback on, a wrong answer brings the challenge again and a right one 
   // The cue, then the answer said as ever.
   await waitFor(() => expect(global.__played.length).toBeGreaterThan(before + 1), { timeout: 6000 });
   expect(asked()).toBe(2);
-  // Nothing was graded.
+  /* Right on the second try: graded Hard, on the card and on English → Russian
+     (2026-12-04: a drive's right answers raise the word's score). */
+  await flushState();
   const saved = await global.__db.saved("p1");
-  expect(Object.keys((saved && saved.seen) || {})).toEqual([]);
+  const entry = saved.seen[item.b];
+  expect(entry && entry.recognise).toBeTruthy();
+  expect(entry.en2ru).toBeTruthy();
+  expect(entry.ru2en).toBeUndefined();
 });
 
 /* The way past an answer you do not know (2026-11-30): one large key. */

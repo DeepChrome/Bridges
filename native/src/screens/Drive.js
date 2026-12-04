@@ -62,8 +62,8 @@ import { useRemote, useOverLock } from "../remote";
 import { driveScript, sentenceDrive, digestible, DAILY, DRIVE_FRESH_DAYS, DRIVE_HEARD_KEPT, driveLength, drivePrefs, buildEpisodes, focusScript, focusTables,
          focusTableName, parseCommand, COMMANDS, FOCUS, COMMAND_WORDS, SLEEP_MINUTES,
          DRIVE_OPTIONS, DRIVE_RATES, REVIEW_GROUPS, FEEDBACK_TRIES, makeCourseDrives, directionChosen,
-         sceneScript, recallScript } from "@core/drive";
-import { cardFor, familiarity } from "@core/scheduler";
+         sceneScript, recallScript, TASK_CUES, taskOf, answersFor } from "@core/drive";
+import { cardFor, familiarity, applyGrade, reviewRows, schedulerOpts } from "@core/scheduler";
 import { firstSense, fold, today } from "@core/util";
 
 const SILENCE = require("../../assets/silence.mp3");
@@ -77,6 +77,11 @@ const RELISTEN_MS = 400;
 const HEARD_MS = 2500;
 /* Feedback listens in Russian and follows English, so a command is heard too. */
 const HEARS_ANSWER = { lang: LANG, langs: [LANG, LANG_EN] };
+/* The course's words, for what a word prompt accepts (core/drive.js answersFor). */
+let TAUGHT = null;
+const taught = () => TAUGHT || (TAUGHT = [...new Set(STAGES.flatMap((s) => [s.core].concat(s.branches)).flatMap((u) => u.w || []))]);
+const acceptsOf = (ru) => answersFor(ru, { lemmas: L, ix: IX, taught: taught() });
+const plain = (s) => String(s || "").normalize("NFD").replace(/[̀́]/g, "").normalize("NFC");
 const ANSWER_MAX_MS = 16000;              // one attempt, at the very most
 const CUE_MS = 700;                       // the right-answer cue, before the answer is said
 const CUE_SETTLE_MS = 300;                // the microphone handing the audio back, before the ding
@@ -1024,6 +1029,9 @@ export function DriveEpisode({ route, navigation }) {
   const t = useTheme();
   const { st, ready, update } = useSession();
   const prefs = drivePrefs(st.drivePrefs);
+  // The state as it is now, for a grade given inside the long-running play loop.
+  const stNow = useRef(st);
+  stNow.current = st;
   const [id, setId] = useState(route && route.params ? route.params.id : 1);
   /* Your cards runs on (the owner, 2026-11-30: "personal mode should just be
      continuous until stopped (unless a sleep time is set)"): each round is the
@@ -1108,7 +1116,7 @@ export function DriveEpisode({ route, navigation }) {
     const gs = live.current.groups;
     const group = s.focus ? (focusRef.current ? focusRef.current.entry.w || focusRef.current.entry.b : "")
       : s.label ? s.label : gs[s.group] ? gs[s.group].name : "";
-    setNow({ item: s.item, group, at: ms.indexOf(k), of: ms.length });
+    setNow({ item: s.item, group, at: ms.indexOf(k), of: ms.length, task: TASK_CUES[taskOf(s)] });
     setSaid(null);
   };
   /* What the ear is hearing of a spoken sentence, word by word (core/speech.js
@@ -1227,17 +1235,21 @@ export function DriveEpisode({ route, navigation }) {
   const settle = (v) => { const done = pendingAnswer.current; pendingAnswer.current = null; if (done) done(v); };
   const canCheck = () => interRef.current && !voiceDown.current && appActive.current
     && stateRef.current === "playing" && !!recRef.current;
-  const passes = (alts, target) => {
-    const said = closestTranscript(alts, target) || (alts && alts[0]) || "";
-    return sayPassed(compare(said, target).alignment, IX);
-  };
+  /* Right when any hearing passes as any accepted answer: the word, a taught
+     word with the same English, an aspect partner (acceptsOf). */
+  const passes = (alts, target) => acceptsOf(target).some((want) => {
+    const said = closestTranscript(alts, want) || (alts && alts[0]) || "";
+    return sayPassed(compare(said, want).alignment, IX);
+  });
   const hearAnswer = (gone, target) => {
     const got = new Promise((resolve) => { pendingAnswer.current = resolve; });
     heardText.current = "";
     const sentence = tokensOf(target || "").length > 1;
     saidFor.current = sentence ? target : null;
     setSaid(sentence ? { target, text: "", final: false } : null);
-    recRef.current.listen(HEARS_ANSWER);
+    /* The engine told what to expect: the answers, then the commands (the
+       owner, 2026-12-04: «искать» "doesn't seem to recognize sometimes"). */
+    recRef.current.listen({ ...HEARS_ANSWER, bias: acceptsOf(target).map(plain).concat(COMMAND_WORDS) });
     // A recogniser that never answers must not hold the drive for ever.
     return Promise.race([got, waitMs(ANSWER_MAX_MS, gone).then(() => null)]);
   };
@@ -1261,6 +1273,7 @@ export function DriveEpisode({ route, navigation }) {
       }
       if (got && got.giveUp) { noteFirstTry(mark, false); return; }
       if (got && passes(got.alts, s.answer)) {
+        gradeDrive(mark, n === 1 ? 3 : 2);
         const known = n === 1 && noteFirstTry(mark, true);
         setHeard(known ? "Known · moving on" : "Correct");
         // The microphone hands the audio back first, or the ding is swallowed
@@ -1289,7 +1302,31 @@ export function DriveEpisode({ route, navigation }) {
      built it is swapped for another word of the same unit (`trimmed`). Only
      with "Skip what I know well" on; a built piece of a sentence is not
      counted, since saying back what was just said is not recall. */
+  /* **A word answered right in a drive counts** (the owner, 2026-12-04: "If a
+     reader is consistently getting the answer correct, then their score in
+     that word… increases. The higher the score, the less likely they are to
+     encounter that word and the more time between"). A word heard right with
+     Feedback on is graded like a flashcard: Good on the first try, Hard after
+     a retry, on the card and on the skill the prompt asked (English → Russian
+     when saying it, Russian → English when understanding it). The schedule
+     then spaces it as it spaces every card. A miss grades nothing: a car is
+     loud and a recogniser that missed a word has said nothing about the
+     learner. Never a piece of a sentence said back, an example, or a table. */
+  const gradeDrive = (mark, grade) => {
+    if (!mark || mark.t !== "mark" || !mark.item || mark.item.kind !== "word" || !mark.item.b
+        || mark.build || mark.preview || mark.focus) return;
+    const word = mark.item.b;
+    const direction = mark.hear ? "listen" : "produce";
+    const skill = mark.hear ? "ru2en" : "en2ru";
+    const now = Date.now();
+    const rows = reviewRows(stNow.current.seen, [{ word, direction, grade }], now, "drive", schedulerOpts(stNow.current));
+    update((p) => {
+      const r = applyGrade(p.seen, p.trouble, word, direction, grade, now, schedulerOpts(p), skill);
+      return { ...p, seen: r.seen, trouble: r.trouble };
+    }, rows);
+  };
   const streaks = useRef(null);
+  const lastTask = useRef(null);
   const noteFirstTry = (mark, right) => {
     if (!mark || mark.t !== "mark" || !mark.item || mark.focus || mark.build || mark.preview) return false;
     const key = mark.item.kind === "word" ? mark.item.b || mark.item.ru : mark.item.ru;
@@ -1319,6 +1356,7 @@ export function DriveEpisode({ route, navigation }) {
   const play = async (from) => {
     const mine = ++run.current;
     const gone = () => run.current !== mine;
+    lastTask.current = null;              // a fresh start says what is asked
     go("playing");
     let k = from;
     for (;;) {
@@ -1344,6 +1382,13 @@ export function DriveEpisode({ route, navigation }) {
         at.current = k;
         if (!focusRef.current) markAt.current = k;
         show(k);
+        // What is asked, said when it changes (core/drive.js taskOf).
+        const task = taskOf(s);
+        if (task && task !== lastTask.current) {
+          lastTask.current = task;
+          await speakLine(TASK_CUES[task], { lang: "en", rate: rateOf(speed.current) });
+          if (gone()) return;
+        }
       } else if (s.t === "gap") {
         if (s.answer && canCheck()) await answerGap(sc, k, gone);
         else await gapWithEar(s.ms, gone);
@@ -1752,6 +1797,8 @@ export function DriveEpisode({ route, navigation }) {
           ) : now ? (
             <>
               {now.group ? <Text testID="drive-group" style={{ color: t.brand, fontSize: T.body, fontWeight: "700" }}>{now.group}</Text> : null}
+              {/* The task, as the voice says it (core/drive.js taskOf). */}
+              {now.task ? <Text testID="drive-task" style={{ color: t.ink3, fontSize: T.small, fontWeight: "700", letterSpacing: 0.6 }}>{now.task.toUpperCase()}</Text> : null}
               <View testID="drive-en-wrap">
                 <Text testID="drive-en" style={{ color: t.ink2, fontSize: T.title, textAlign: "center" }}>
                   {now.item.en}

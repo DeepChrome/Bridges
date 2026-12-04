@@ -439,16 +439,26 @@ export function courseDrivesOf(payload) {
 export const COMMANDS = [
   { id: "pause", does: "Pause", say: ["pause", "stop", "wait", "hold on", "пауза", "стоп", "подожди"] },
   { id: "play", does: "Carry on after a pause", say: ["play", "start", "играй"] },
+  /* The Cyrillic spellings of the English ("скип", "бэк") are how a recogniser
+     following Russian writes an English command, which is exactly what it
+     does while Feedback waits for a Russian answer (the owner, 2026-12-04:
+     "When waiting for the reply in feedback mode, the tool should also be
+     listening for specific commands like back, answer, skip, feedback, next
+     chapter"). */
   { id: "nextLesson", does: "On to the next lesson", say: ["next lesson", "skip lesson", "skip this lesson", "next track",
-    "next episode", "new lesson", "следующий урок", "другой урок"] },
-  { id: "next", does: "Skip to the next one", say: ["next", "skip", "forward", "дальше", "пропусти", "следующее"] },
-  { id: "back", does: "Go back one", say: ["back", "go back", "previous", "назад"] },
+    "next episode", "new lesson", "next chapter", "next chapter please", "некст лессон", "следующий урок", "другой урок",
+    "следующая глава"] },
+  { id: "next", does: "Skip to the next one", say: ["next", "skip", "forward", "дальше", "пропусти", "следующее",
+    "некст", "скип"] },
+  { id: "back", does: "Go back one", say: ["back", "go back", "previous", "назад", "бэк", "бек"] },
   { id: "again", does: "Hear this one once more", say: ["again", "once more", "one more time", "say it again", "say that again", "еще раз", "повтори"] },
   { id: "repeat", does: "Keep repeating this one", say: ["repeat", "keep repeating", "loop", "повторяй"] },
   { id: "continue", does: "Stop repeating; back to the lesson", say: ["continue", "carry on", "go on", "keep going", "resume", "продолжай"] },
-  { id: "answer", does: "Give me the answer", say: ["answer", "tell me", "i don't know", "show me", "give up", "не знаю", "ответ", "скажи"] },
+  { id: "answer", does: "Give me the answer", say: ["answer", "tell me", "i don't know", "show me", "give up", "не знаю", "ответ", "скажи",
+    "ансер", "ансвер"] },
   { id: "remove", does: "Set this one aside as low priority", say: ["remove", "remove it", "delete", "drop it", "i know this", "убери", "удали"] },
-  { id: "feedback", does: "Check my answers, on or off", say: ["feedback", "interactive", "check me", "проверка"] },
+  { id: "feedback", does: "Check my answers, on or off", say: ["feedback", "interactive", "check me", "проверка",
+    "фидбэк", "фидбек"] },
   { id: "slower", does: "Slower Russian", say: ["slower", "slow down", "медленнее"] },
   { id: "faster", does: "Normal speed", say: ["faster", "speed up", "быстрее"] },
   { id: "conjugate", does: "Drill this verb's tenses", say: ["conjugate", "conjugation", "conjugations", "tenses"] },
@@ -468,6 +478,48 @@ export const FOCUS = [
   { id: "instrumental", name: "Instrumental", say: ["instrumental"], row: "Instrumental", kind: "noun" },
   { id: "prepositional", name: "Prepositional", say: ["prepositional", "locative"], row: "Prepositional", kind: "noun" },
 ];
+/* **What is being asked, said before it** (the owner, 2026-12-04: "sometimes
+   the app just says something and it's unclear what its looking for… the
+   narrator voice should clearly identify what is being asked for with
+   commands like 'Example' 'repeat' and 'translate'"). A mark's task: a
+   sentence heard with its meaning and nothing asked is an example; a piece
+   of a sentence said back is a repeat; everything else is a prompt to
+   translate, either way. The cue is said when the task changes, not before
+   every word: fifty "Translate"s in a row would be the noise this removes. */
+export const TASK_CUES = { example: "Example", repeat: "Repeat", translate: "Translate" };
+export function taskOf(mark) {
+  if (!mark || mark.t !== "mark") return null;
+  if (mark.preview) return "example";
+  if (mark.build) return "repeat";
+  return "translate";
+}
+
+/* **What a spoken answer may be** (the owner, 2026-12-04: "the card needs to
+   be clear and distinct so it's a one to one match. and if it's NOT a one to
+   one match, perhaps multiple answers are accepted. Also if it's looking for
+   perfective vs imperfective… it should accept either answer"). 97 of the
+   course's English prompts name two or more of its words ("to look":
+   смотреть, посмотреть, выглядеть; "to go (by transport)": ехать, ездить,
+   поехать), so a word prompt accepts every taught word sharing its English,
+   and the verb's aspect partners. A sentence is asked for itself. */
+export function answersFor(ru, { lemmas, ix, taught }) {
+  const k = fold(ru);
+  if (!k || /\s/.test(k)) return [ru];
+  const own = (ix[k] || []).map((i) => lemmas[i]).find((x) => x && fold(x.b) === k);
+  if (!own) return [ru];
+  const out = new Set([ru]);
+  const en = firstSense(own).toLowerCase();
+  for (const i of taught) {
+    const x = lemmas[i];
+    if (x && x !== own && firstSense(x).toLowerCase() === en) out.add(x.w || x.b);
+  }
+  for (const p of String(own.pt || "").split(",")) {
+    const q = p.trim();
+    if (/[а-яё]/i.test(q) && q !== "-") out.add(q);
+  }
+  return [...out];
+}
+
 /* Every way a command can be said, for the recogniser's hint list. */
 export const COMMAND_WORDS = COMMANDS.concat(FOCUS).flatMap((c) => c.say);
 

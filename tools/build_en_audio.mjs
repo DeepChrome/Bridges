@@ -27,7 +27,7 @@ import { fileURLToPath } from "node:url";
 import { loadPayload } from "./payload.mjs";
 import { durationMs } from "./mp3.mjs";
 import { fold } from "../core/util.js";
-import { makeCourseDrives } from "../core/drive.js";
+import { makeCourseDrives, TASK_CUES } from "../core/drive.js";
 import { lessonWordsOf, lessonCountOf } from "../core/questions.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -67,6 +67,8 @@ export function englishOfDrives(payload) {
     const t = String(text || "").trim();
     if (t && /[a-z]/i.test(t) && !out.has(t)) out.set(t, chapter || null);
   };
+  // What a drive says before a task (core/drive.js TASK_CUES), heard from the first drive.
+  for (const c of Object.values(TASK_CUES)) add(c, 1);
   for (const e of course.episodes) {
     for (const g of e.groups || []) { add(g.name, e.chapter); for (const it of g.items) add(it.en, e.chapter); }
     for (const t of e.targets) { add(t.en, e.chapter); for (const w of t.words) add(w.en, e.chapter); }

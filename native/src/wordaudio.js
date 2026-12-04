@@ -14389,7 +14389,7 @@ export const WORD_CLIPS = {
 
 export const wordClip = (folded) => { const e = WORD_CLIPS[folded]; return e ? (Array.isArray(e) ? packedClip(e, PACKS) : e) : null; };
 
-/* The English drive mode speaks (tools/build_en_audio.mjs): 2037 clips,
+/* The English drive mode speaks (tools/build_en_audio.mjs): 2040 clips,
    keyed by the text exactly as a drive says it. */
 export const EN_CLIPS = {
   "(all) the (the better, the more)": [3, "e-c859390372b9"],
@@ -14548,6 +14548,7 @@ export const EN_CLIPS = {
   "Everything is fine.": [1, "e-277f9acc109a"],
   "Everything is so expensive.": [2, "e-aa29a6a51ebe"],
   "Everything is very good.": require("../assets/words/e-41ea64bf5459.mp3"),
+  "Example": require("../assets/words/e-2cb2b4b5ba3c.mp3"),
   "Faith": [6, "e-4dd4d843f200"],
   "Family": require("../assets/words/e-a5c35b8b9cef.mp3"),
   "Farm animals": [3, "e-d9efd762771b"],
@@ -14934,6 +14935,7 @@ export const EN_CLIPS = {
   "Ranks": [7, "e-892b98742732"],
   "Reactions": [3, "e-4c7e5d8dc2f1"],
   "Religious": [6, "e-8c5aeeb835f8"],
+  "Repeat": require("../assets/words/e-4c803e18085b.mp3"),
   "Rooms": require("../assets/words/e-361336b9f764.mp3"),
   "Russia": require("../assets/words/e-7cbf941a8e1e.mp3"),
   "Russian": require("../assets/words/e-0a294317b7c7.mp3"),
@@ -15083,6 +15085,7 @@ export const EN_CLIPS = {
   "Today, yesterday, tomorrow": [0, "e-e77f7f00ea22"],
   "Tomorrow, I will ask him.": [0, "e-c1588c4e0125"],
   "Topics": [3, "e-37a0bd97202a"],
+  "Translate": require("../assets/words/e-6c6cdde1dcb5.mp3"),
   "Transport": require("../assets/words/e-378d9fdd96be.mp3"),
   "Travelers": [1, "e-0f05aff6089e"],
   "Treatment": [6, "e-41dd964b5493"],

@@ -9194,6 +9194,41 @@ built to match.
   (`pickTarget`). Topic `Other` is kept out of the library list
   (`OTHER_TOPIC`). **Keep `core/media.js` and that channel list in step.**
 
+## 30dt. Drive says what it asks, counts what is right; drills stop looping (2026-12-04)
+
+The owner: drive mode *"will be one of the hallmark features… smoother and
+smarter"*, and the grammar drills were *"the same 10 questions on loop and
+frequently asking for the feminine termination"*.
+
+- **The task is said before it** (`TASK_CUES`, `taskOf` in core/drive.js):
+  Example (a sentence heard with its meaning, nothing asked), Repeat (a piece
+  said back), Translate (everything else, either direction). Said when the
+  task changes, and at every fresh start of play; shown on screen as
+  `drive-task`. The three words are bought clips in the drive's English voice
+  (`build_en_audio.mjs` adds them, bundled with chapter 1).
+- **A right answer in a drive is a grade** (reverses "nothing is graded" for
+  Feedback mode): Good on the first try, Hard after a retry, on the card and
+  on the skill the prompt asked (en2ru saying it, ru2en understanding it),
+  logged with source `drive`. A miss grades nothing (a car is loud; a missed
+  hearing says nothing about the learner). FSRS then spaces the word like any
+  card, which is the "higher score, less often" he asked for. Words only:
+  never a piece, an example or a table cell.
+- **A word prompt accepts more than one answer** (`answersFor`): every taught
+  word with the same first meaning (97 English prompts are shared — "to look",
+  "to go (by transport)") and the verb's aspect partners. A sentence is asked
+  for itself. The recogniser is biased towards the accepted answers and the
+  commands for that one attempt (`listen({ bias })`, new in speech.js).
+- **Commands while Feedback waits**: a recogniser following Russian writes
+  English commands in Cyrillic, so `COMMANDS` carries "скип", "бэк", "ансер",
+  "фидбэк"; "next chapter" is next lesson.
+- **Agreement asks every form evenly** (`AGREE_TARGETS`): masculine,
+  feminine, neuter or plural is drawn first, then a corpus pair that fits it;
+  the plural is now asked at all. One noun's own drill keeps to that noun.
+- **Every drill passes over what its last runs asked** (`RECENT_ASKED`,
+  `DRILL_RECENT` 60, for the life of the app): measured, ten runs of ten
+  agreement questions went from a handful repeating to 92–96 distinct. The
+  avoiding gives up after `want * 3` skips so a small bank still fills.
+
 ## 31. Verification
 
 `node tools/smoke.js` loads the *built* `site/index.html` in jsdom and drives it: boots,

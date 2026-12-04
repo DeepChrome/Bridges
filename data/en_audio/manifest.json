@@ -3,6 +3,9 @@
  "voice": "XrExE9yKIg1WjnnlVkGX (Matilda) eleven_multilingual_v2 speed 0.9",
  "note": "The English drive mode speaks (tools/build_en_audio.mjs): text as spoken → clip id. chapter: where it is first heard.",
  "files": {
+  "Example": "2cb2b4b5ba3cecc1",
+  "Repeat": "4c803e18085bbb50",
+  "Translate": "6c6cdde1dcb591b9",
   "Greetings": "2917b20ca5b8d55c",
   "hello (informal)": "5b766421210fa0cf",
   "hello": "6cd7c3d9faa5f2de",
@@ -2042,6 +2045,9 @@
   "And where are you headed? — To Moscow.": "3c9e7e16a3789660"
  },
  "ms": {
+  "2cb2b4b5ba3cecc1": 1019,
+  "4c803e18085bbb50": 914,
+  "6c6cdde1dcb591b9": 1097,
   "2917b20ca5b8d55c": 1097,
   "5b766421210fa0cf": 1855,
   "6cd7c3d9faa5f2de": 862,
@@ -4081,6 +4087,9 @@
   "3c9e7e16a3789660": 2743
  },
  "chapter": {
+  "Example": 1,
+  "Repeat": 1,
+  "Translate": 1,
   "Greetings": 1,
   "hello (informal)": 1,
   "hello": 1,

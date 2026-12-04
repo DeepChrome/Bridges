@@ -7,6 +7,7 @@
    same file drawing into a dead root (CLAUDE.md §23). */
 
 import React from "react";
+import { MEDIA } from "@core/media";
 import { render, screen, fireEvent, act, waitFor, within } from "@testing-library/react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
@@ -154,7 +155,7 @@ describe("the library", () => {
   /* The owner, 2026-11-23: "a whole list of reputable Russian movies, songs,
      podcasts, and other media". A second tab, kept like the rest of the
      library's place; a row opens its link. */
-  it("has a Recommended tab of films, music, channels and tools, each opening its link", async () => {
+  it("has an Other tab of films, cartoons, series and music, each playing in the app", async () => {
     const { Linking } = require("react-native");
     const spy = jest.spyOn(Linking, "openURL").mockResolvedValue(true);
     await withProfile(<Immerse navigation={nav} />);
@@ -162,8 +163,13 @@ describe("the library", () => {
     expect(screen.getByTestId("media-list")).toBeTruthy();
     expect(screen.queryByTestId("video-search")).toBeNull();
     expect(libraryState().tab).toBe("picks");
-    await act(async () => { fireEvent.press(screen.getByTestId("media-films-Брат")); });
-    expect(spy).toHaveBeenCalledWith(expect.stringMatching(/^https:\/\/www\.youtube\.com\//));
+    // A card plays in the app: nothing links out (Immerse.js pickTarget).
+    const song = MEDIA.find((g) => g.id === "music").items[0];
+    await act(async () => { fireEvent.press(screen.getByTestId(`media-music-${song.ru}`)); });
+    expect(spy).not.toHaveBeenCalled();
+    expect(nav.navigate).toHaveBeenCalledWith(expect.stringMatching(/^(VideoSummary|NewsVideo)$/), expect.anything());
+    // The tabs as the owner named them (2026-12-04).
+    for (const name of ["Videos", "Брат", "News", "Other"]) expect(screen.getByText(name)).toBeTruthy();
     spy.mockRestore();
   });
 
@@ -171,7 +177,7 @@ describe("the library", () => {
      if needed, have the text hidden in info button, perhaps have some filters
      based on the type of media." A card is a picture, a title and a level;
      the line on why is behind its "i"; a filter shows one kind. */
-  it("Recommended is cards filtered by kind, the description behind an info button", async () => {
+  it("Other is cards filtered by kind, the description behind an info button", async () => {
     const { MEDIA } = require("@core/media");
     await withProfile(<Immerse navigation={nav} />);
     await act(async () => { fireEvent.press(screen.getByTestId("immerse-tabs-picks")); });
@@ -179,17 +185,14 @@ describe("the library", () => {
     // No card prints its description.
     expect(screen.queryByText(films.items[0].why)).toBeNull();
     for (const g of MEDIA) expect(screen.getByTestId(`media-kind-${g.id}`)).toBeTruthy();
-    // Films known from elsewhere, in Russian, are a kind of their own.
-    expect(MEDIA.some((g) => g.id === "known" && g.items.length >= 8)).toBe(true);
     await act(async () => { fireEvent.press(screen.getByTestId("media-kind-music")); });
     expect(screen.getByTestId("media-group-music")).toBeTruthy();
     expect(screen.queryByTestId("media-group-films")).toBeNull();
     await act(async () => { fireEvent.press(screen.getByTestId("media-kind-all")); });
     await act(async () => { fireEvent.press(screen.getByTestId(`media-info-${films.items[0].ru}`)); });
     expect(await screen.findByText(films.items[0].why)).toBeTruthy();
-    // Most of what is watched has a picture.
-    const watched = MEDIA.filter((g) => ["films", "known", "cartoons"].includes(g.id)).flatMap((g) => g.items);
-    expect(watched.filter((x) => x.yt).length).toBeGreaterThan(watched.length / 2);
+    // Every card is a video, so every card has its picture.
+    for (const g of MEDIA) for (const x of g.items) expect(screen.getByTestId(`media-thumb-${x.ru}`)).toBeTruthy();
   });
 });
 

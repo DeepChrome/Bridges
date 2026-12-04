@@ -107,7 +107,8 @@ export function NewsVideo({ route }) {
       <VideoBar player={player} onTick={onTick} onCog={() => setCog(true)} />
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 8, marginBottom: 6 }}>
         <Text style={{ color: t.ink, fontSize: 13, fontWeight: "700" }}>{item.name}</Text>
-        <Pill tone={item.kind === "state" ? "irregular" : "good"}>{state(item.kind)}</Pill>
+        {/* A Pick opened here (Immerse.js pickTarget) is nobody's news: no State or Independent. */}
+        {item.kind ? <Pill tone={item.kind === "state" ? "irregular" : "good"}>{state(item.kind)}</Pill> : null}
       </View>
       {script ? (
         <>

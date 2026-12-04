@@ -3573,6 +3573,7 @@ export function makeQuestions(env) {
      failed whenever two genders share a form, which in the oblique cases they
      usually do. */
   const GENDER_COL = { m: "Masculine", f: "Feminine", n: "Neuter" };
+  const AGREE_TARGETS = ["m", "f", "n", "pl"];
   /* The noun is one the corpus actually puts after this adjective (`PAIRS`,
      built from adjacent tokens by build_site.py). Any adjective with any noun
      asked for «половая ягода» — "sexual berry" (the owner, 2026-09-24); a
@@ -3589,7 +3590,27 @@ export function makeQuestions(env) {
     /* Not the pronoun-like adjectives: the corpus pairs them with anything
        («тот приве́т», «сам факт», «весь мужчи́на»), and the pair reads as
        nonsense (the learner agents, 2026-10-08). */
-    const partners = (x) => (PAIRS[L.indexOf(x)] || []).map((i) => L[i]).filter(nounOk);
+    /* **Which form is asked is drawn first, evenly** — masculine, feminine,
+       neuter or plural — and then a pair that fits it (the owner, 2026-12-04:
+       "they're just the same 10 questions on loop and frequently asking for
+       the feminine termination… i dont want to always see 'new book' and
+       'good girl'"). Drawing the adjective first let the corpus decide, and
+       the corpus pairs adjectives with feminine nouns most; the plural was
+       never asked at all. */
+    const hasPlural = (x) => {
+      const tb = tableTitled(x, /Declension/), c = tb ? tb.columns.indexOf("Plural") : -1;
+      return c > 0 && tb.rows.some((r) => r[c] && r[c].length);
+    };
+    const fitsTarget = (tg) => (tg === "pl" ? hasPlural : (x) => x.g === tg);
+    /* A pool of words narrows the targets to what its nouns can be: one noun's
+       own drill (worddrills) asks only about that noun. */
+    const poolNouns = drillPool ? drillPool.filter((x) => nounOk(x)) : [];
+    const targets = poolNouns.length && poolNouns.length < 4
+      ? AGREE_TARGETS.filter((tg) => poolNouns.some(fitsTarget(tg))) : AGREE_TARGETS;
+    if (!targets.length) return null;
+    const target = targets[Math.floor(Math.random() * targets.length)];
+    const fits = fitsTarget(target);
+    const partners = (x) => (PAIRS[L.indexOf(x)] || []).map((i) => L[i]).filter((n) => nounOk(n) && fits(n));
     const eligible = (x) => x.p === "adjective" && stemOk(x) && tableTitled(x, /Declension/)
                                  && !PRONOMINAL.has(fold(x.b)) && partners(x).length;
     /* An adjective the corpus pairs with a noun the learner is practising,
@@ -3612,19 +3633,21 @@ export function makeQuestions(env) {
     if (!adj || !noun) return null;
     const t = tableTitled(adj, /Declension/);
     const nt = tableTitled(noun, /Declension/);
-    const col = t.columns.indexOf(GENDER_COL[noun.g]);
-    if (col < 1) return null;
+    const col = t.columns.indexOf(target === "pl" ? "Plural" : GENDER_COL[noun.g]);
+    // The noun's own column: its plural for a plural question.
+    const ncol = target === "pl" ? nt.columns.indexOf("Plural") : 1;
+    if (col < 1 || ncol < 1) return null;
     // A case both tables fill: the adjective's form is the answer, the noun's is
     // the prompt.
     const rows = t.rows.filter((r) => {
       const nr = nt.rows.find((x) => x[0] === r[0]);
-      return r[col] && r[col].length && nr && nr[1] && nr[1].length && allows(only, r[0]);
+      return r[col] && r[col].length && nr && nr[ncol] && nr[ncol].length && allows(only, r[0]);
     });
     if (!rows.length) return null;
     // The case by how often the noun is said in it.
     const ni = L.indexOf(noun);
-    const row = FREQ.draw(rows, (r) => FREQ.cellWeight(ni, nt, nt.rows.findIndex((x) => x[0] === r[0]), 1));
-    const nounForm = nt.rows.find((x) => x[0] === row[0])[1][0];
+    const row = FREQ.draw(rows, (r) => FREQ.cellWeight(ni, nt, nt.rows.findIndex((x) => x[0] === r[0]), ncol));
+    const nounForm = nt.rows.find((x) => x[0] === row[0])[ncol][0];
     /* The masculine accusative cell holds two forms — «твой» for a thing,
        «твоего́» for a person or an animal — and the first was always taken, so
        the drill asked «___ отца́» and wanted «тво́й». The noun says which: an
@@ -3668,15 +3691,16 @@ export function makeQuestions(env) {
        written, and never offered as a wrong option when chosen. */
     const readings = new Set(asked.map(fold));
     const nf = fold(nounForm);
+    const sgCol = t.columns.indexOf(GENDER_COL[noun.g]);
     for (const nr of nt.rows) {
       if (!CASE_ROWS.includes(nr[0])) continue;
-      for (const [nc, ac] of [[1, col], [pl, aPl]]) {
+      for (const [nc, ac] of [[1, sgCol], [pl, aPl]]) {
         if (nc < 1 || ac < 1 || !(nr[nc] || []).some((f) => fold(f) === nf)) continue;
         agreeing(nr[0], ac).forEach((f) => readings.add(fold(f)));
       }
     }
     const at = [t.rows.indexOf(row), col];
-    const sub = `${firstSense(adj)} ${firstSense(noun)} · ${row[0].toLowerCase()}`;
+    const sub = `${firstSense(adj)} ${firstSense(noun)} · ${row[0].toLowerCase()}${target === "pl" ? " plural" : ""}`;
     if (typed) {
       return written({ kind: "agreement", i: L.indexOf(adj), cyr: true,
                        prompt: `___ ${nounForm}`, sub: `${adj.w} · ${sub}`,
@@ -4190,6 +4214,8 @@ export function makeQuestions(env) {
   /* `only`: the focus ids the learner ticked (drillFocus), or nothing for all. */
   /* `weight(i)`, optional: how much more to ask one word of the pool than
      another (withPool). */
+  const RECENT_ASKED = new Map();
+  const DRILL_RECENT = 60;
   function drillQuestions(type, n, pool, cells, typed, only, weight) {
     const out = [];
     const seen = new Set();
@@ -4200,20 +4226,33 @@ export function makeQuestions(env) {
     // The chapter card that teaches this drill rides on every question, for the
     // runner to show under a wrong answer. Aspect's generator sets its own.
     const note = noteForDrill(type);
+    /* What the last runs of this drill asked is passed over while anything else
+       can be found (the owner, 2026-12-04: "they're just the same 10 questions
+       on loop"). For the life of the app, not saved: a run tomorrow may meet an
+       old question; the next run five minutes on should not. */
+    const recent = RECENT_ASKED.get(type) || [];
+    const avoid = new Set(recent);
+    const tries = want * 25;
+    /* A small bank is mostly repeats, so the avoiding stops after a few: it
+       must not cost a short run its questions or the generator its time. */
+    let skipped = 0;
     withPool(pool, () => {
-      for (let k = 0; k < want * 25 && out.length < want; k++) {
+      for (let k = 0; k < tries && out.length < want; k++) {
         const made = GEN[type] && GEN[type](cells, typed, set);
         if (!made) continue;
         // A generator may answer with a pair to be asked one after the other
         // (a moving stress: the dictionary form, then the form it moves in).
         const group = Array.isArray(made) ? made : [made];
         if (group.some((q) => seen.has(drillKey(q)))) continue;
+        // An old question is better than a short run.
+        if (skipped < want * 3 && group.some((q) => avoid.has(drillKey(q)))) { skipped++; continue; }
         for (const q of group) {
           seen.add(drillKey(q));
           out.push(!q.note && note ? { ...q, note } : q);
         }
       }
     }, weight);
+    RECENT_ASKED.set(type, recent.concat(out.map(drillKey)).slice(-DRILL_RECENT));
     // A pair may overrun the count by one; a whole word's table is never cut.
     return type === "whole" ? out : out.slice(0, want);
   }

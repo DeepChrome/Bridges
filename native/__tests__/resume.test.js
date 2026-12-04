@@ -178,7 +178,8 @@ describe("opening the app", () => {
       const learn = await withProfile(<Learn navigation={nav} />);
       expect(await screen.findByTestId("resume-sheet")).toBeTruthy();
       await act(async () => { fireEvent.press(screen.getByTestId("resume-continue")); });
-      expect(nav.navigate).toHaveBeenCalledWith("Quiz", { unitId: unit.id, index: 0, resume: true });
+      // A lesson's run opens on the Learn tab, with the path under it.
+      expect(nav.navigate).toHaveBeenCalledWith("Learn", { screen: "Quiz", params: { unitId: unit.id, index: 0, resume: true }, initial: false });
       await act(async () => { learn.unmount(); });
 
       await withProfile(<Learn navigation={nav} />);

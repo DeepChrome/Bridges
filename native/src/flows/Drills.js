@@ -138,7 +138,7 @@ export function BuildDrillFlow({ navigation }) {
   if (result) {
     return (
       <Done
-        title="Word building"
+        title="Pronunciation"
         detail={`${result.total} ${result.total === 1 ? "word" : "words"}`}
         onAgain={() => { setResult(null); setListen(null); setSeed(seed + 1); }}
         againLabel="Again"
@@ -149,7 +149,7 @@ export function BuildDrillFlow({ navigation }) {
   if (!buildupDrill(words, BUILD_DRILL_N).length) {
     return (
       <Done
-        title="Word building"
+        title="Pronunciation"
         detail="No long words yet"
         onBack={() => navigation.goBack()}
       />

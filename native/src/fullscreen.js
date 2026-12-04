@@ -41,7 +41,6 @@ export const RUNS = [
   "Translate",    // speaking Russian to be read back in English
   "Video",        // an episode, which wants the whole screen
   "VideoSummary", // what the episode holds, on the way to it
-  "VideoQuiz",    // the episode's five questions
   "Article",      // a news article, with its read-aloud bar at the foot
   "NewsVideo",    // a news video in the player
   "ListCards",    // a lesson's or a video's words as one flashcard round
@@ -80,7 +79,8 @@ export function profileDepth(state) {
  * here would have kept the bar and nothing would have said so (docs/PLAYBOOK.md
  * Phase 0.3: completeness, not existence). */
 export const TAB_BAR_SCREENS = [
-  "Path", "Map", "Unit", "Lesson", "Summary",          // Learn
+  "Home",                                              // Home
+  "Path", "Unit", "Lesson", "Summary",                 // Learn
   "Drills", "QuizSetup", "SceneList", "Drive", "Sounds", "Grammar", "Endings",  // Practice
   "CaseHub", "CaseModule",
   "Episodes", "VideoHistory",                          // Immerse

@@ -14,7 +14,7 @@ import { libraryState, setLibraryState, watchHistory } from "../immerse";
 import { today } from "@core/util";
 import { familiarity, cardFor } from "@core/scheduler";
 import { talkLevelFor } from "./Talk";
-import { short, minutes, clock, isFave, toggleFave, VIDEO_SORTS, searchVideos, channelsOf, topicsOf, TOPIC_PREFIX,
+import { short, minutes, clock, isFave, toggleFave, VIDEO_SORTS, searchVideos, channelsOf, topicsOf, TOPIC_PREFIX, OTHER_TOPIC,
          suggestVideos } from "../video";
 
 /* ------------------------------------------------------------- immerse */
@@ -201,17 +201,27 @@ export function VideoHistory({ navigation }) {
    year and level — with the line on why behind the card's "i". A card with
    a YouTube id shows YouTube's own thumbnail (fetched from YouTube; nothing
    stored); a book or a site has none and shows its initial on its kind's
-   colour. A press opens it. */
-const MEDIA_TONES = { films: "brand", known: "brand", cartoons: "good", series: "info", music: "good",
-                      channels: "info", tools: "brand", books: "info" };
+   colour. A press opens it — in the app where it can (pickTarget). */
+const MEDIA_TONES = { films: "brand", cartoons: "good", series: "info", music: "good" };
 const ALL_MEDIA = "all";
-function MediaCard({ g, x, onInfo }) {
+/* Where a card goes (the owner, 2026-12-04: "embed anything you can in the
+   app and have the same interactive learning interface that we use for
+   videos"): the library's own summary and player where the video was
+   harvested with captions (transcript, words, English), and otherwise the
+   app's player with YouTube's own captions. Everything listed plays here
+   (core/media.js). */
+export function pickTarget(g, x) {
+  if (videoById(x.yt)) return { route: "VideoSummary", params: { videoId: x.yt } };
+  return { route: "NewsVideo", params: { item: { videoId: x.yt, title: x.ru, en: x.en,
+                                                  name: [x.by, x.year].filter(Boolean).join(" · ") } } };
+}
+function MediaCard({ g, x, onInfo, onOpen }) {
   const t = useTheme();
   const tone = MEDIA_TONES[g.id] || "brand";
-  const open = () => Linking.openURL(x.url).catch(() => {});
+  const open = () => onOpen(g, x);
   return (
     <View style={{ flexBasis: "47%", flexGrow: 1, maxWidth: "50%" }}>
-      <Pressable testID={`media-${g.id}-${x.ru}`} accessibilityRole="link" accessibilityLabel={`${x.ru}, ${x.en}: open`}
+      <Pressable testID={`media-${g.id}-${x.ru}`} accessibilityRole="button" accessibilityLabel={`${x.ru}, ${x.en}: watch`}
                  onPress={open} style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
         <View style={{ aspectRatio: 16 / 9, borderRadius: 12, overflow: "hidden", backgroundColor: t[`${tone}Bg`],
                        alignItems: "center", justifyContent: "center" }}>
@@ -239,10 +249,14 @@ function MediaCard({ g, x, onInfo }) {
     </View>
   );
 }
-function Recommended() {
+function Recommended({ navigation }) {
   const t = useTheme();
   const [kind, setKind] = useState(ALL_MEDIA);
   const [info, setInfo] = useState(null);
+  const openPick = (g, x) => {
+    const to = pickTarget(g, x);
+    navigation.navigate(to.route, to.params);
+  };
   const groups = kind === ALL_MEDIA ? MEDIA : MEDIA.filter((g) => g.id === kind);
   return (
     <View testID="media-list">
@@ -256,14 +270,14 @@ function Recommended() {
         <View key={g.id} testID={`media-group-${g.id}`} style={{ marginTop: 14 }}>
           {kind === ALL_MEDIA ? <SectionLabel>{g.name}</SectionLabel> : null}
           <View style={{ flexDirection: "row", flexWrap: "wrap", columnGap: 12, rowGap: 16 }}>
-            {g.items.map((x) => <MediaCard key={x.ru} g={g} x={x} onInfo={setInfo} />)}
+            {g.items.map((x) => <MediaCard key={x.ru} g={g} x={x} onInfo={setInfo} onOpen={openPick} />)}
           </View>
         </View>
       ))}
       {info ? (
         <Bubble testID="media-about" title={info.x.ru} onClose={() => setInfo(null)}
-                footer={<Btn block kind="pri" testID="media-open" label="Open"
-                             onPress={() => { Linking.openURL(info.x.url).catch(() => {}); setInfo(null); }} />}>
+                footer={<Btn block kind="pri" testID="media-open" label="Watch"
+                             onPress={() => { const it = info; setInfo(null); openPick(it.g, it.x); }} />}>
           <Muted>{[info.x.en, info.x.year, info.x.by, info.x.level].filter(Boolean).join(" · ")}</Muted>
           <Text style={{ color: t.ink, fontSize: T.body, marginTop: 10 }}>{info.x.why}</Text>
         </Bubble>
@@ -300,13 +314,11 @@ function Films({ navigation, st }) {
             <List>
               {parts.map((p) => {
                 const seen = videoWatched(st, p.video);
-                const quiz = (st.drills || {})[`vquiz:${p.id}`];
                 return (
                   <Row key={p.id} testID={`film-part-${p.n}`} onPress={() => open(p)}>
                     <Thumb n={p.n} tone={p === next ? "brand" : undefined} />
                     <RowText title={p.title}
                              sub={[minutes(p.video.dur), seen ? "watched" : null].filter(Boolean).join(" · ")} />
-                    {quiz && quiz.best !== undefined ? <Pill>{`${Math.round(quiz.best)}%`}</Pill> : null}
                   </Row>
                 );
               })}
@@ -320,9 +332,11 @@ function Films({ navigation, st }) {
 
 const HAS_FILMS = Object.keys(FILMS).length > 0;
 const IMMERSE_TABS = [{ id: "videos", name: "Videos" }]
-  .concat(HAS_FILMS ? [{ id: "films", name: "Films" }] : [])
+  /* Named for the film while there is one (the owner, 2026-12-04: "lets have
+     the tabs be videos brat News and other"). */
+  .concat(HAS_FILMS ? [{ id: "films", name: Object.keys(FILMS).length === 1 ? Object.values(FILMS)[0].title : "Films" }] : [])
   // Today's headlines, from outlets the state runs and outlets it does not (News.js).
-  .concat([{ id: "news", name: "News" }, { id: "picks", name: "Picks" }]);
+  .concat([{ id: "news", name: "News" }, { id: "picks", name: "Other" }]);
 
 /* One row of the library. Memoised, because the list is drawn a page at a
    time (LIBRARY_PAGE) and a row already on screen must not be drawn again for
@@ -383,7 +397,8 @@ export function Immerse({ navigation }) {
   const [credits, setCredits] = useState(false);
   // A film's parts are the Films tab's: scene four of a B2 film is not a
   // video to come across between two beginner episodes.
-  const all = useMemo(() => videos().filter((v) => !isFilmPart(v)), []);
+  // Not a film's parts nor the videos of Other (their own tabs).
+  const all = useMemo(() => videos().filter((v) => !isFilmPart(v) && v.topic !== OTHER_TOPIC), []);
   /* A subject (cybersecurity: several channels on one thing, the owner,
      2026-11-30) is offered above the channels it is made of, on the same
      drop-down: it is the same question, "whose videos". */
@@ -449,7 +464,7 @@ export function Immerse({ navigation }) {
     return (
       <Screen>
         <View style={{ marginBottom: 12 }}>{tabs}</View>
-        <Recommended />
+        <Recommended navigation={navigation} />
       </Screen>
     );
   }

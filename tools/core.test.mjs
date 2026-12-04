@@ -2883,16 +2883,14 @@ group("the score a word shows");
   ok(S.overallScore({}, 5, { inflects: true }) === null, "no card, no score");
 }
 
-/* Russian beyond the app (core/media.js): every item a name, its English, a
-   level, a short why and an address. */
+/* Immerse → Other (core/media.js): every item a name, its English, a level,
+   a short why and a video that plays in the app. */
 group("media beyond the app");
 {
   const M = await import("../core/media.js");
   const errs = M.checkMedia();
-  ok(!errs.length, "every recommendation has its fields, a level, a why under ten words and an https link", errs.join("; "));
-  ok(M.MEDIA.some((g) => g.items.some((x) => x.ru === "Брат")), "Brother is on the list");
-  ok(["films", "cartoons", "music", "channels", "tools", "books"].every((id) => M.MEDIA.some((g) => g.id === id)),
-     "films, cartoons, music, channels, tools and books");
+  ok(!errs.length, "every item has its fields, a level, a why under ten words and a video that plays in the app", errs.join("; "));
+  ok(["films", "cartoons", "series", "music"].every((id) => M.MEDIA.some((g) => g.id === id)), "films, cartoons, series and music");
 }
 
 /* News (core/news.js): both kinds of outlet to read and to watch, every feed

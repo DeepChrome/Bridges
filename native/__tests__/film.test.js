@@ -46,12 +46,12 @@ describe("the pause at a line", () => {
 describe("Брат, in parts", () => {
   const film = FILMS.brat;
 
-  it("ships eight parts, each a library video with questions and lines to catch", () => {
+  it("ships eight parts, each a library video with lines to catch and no questions after it", () => {
     expect(film).toBeTruthy();
     const parts = partsOf(film);
     expect(parts.map((p) => p.n)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
     for (const p of parts) {
-      expect(p.video.quiz && p.video.quiz.length).toBe(5);
+      expect(p.video.quiz).toBeUndefined();          // the end questions went on 2026-12-04
       expect(p.moments.length).toBeGreaterThanOrEqual(3);
       for (const m of p.moments) {
         expect(/[а-яё]/i.test(m.ru)).toBe(true);

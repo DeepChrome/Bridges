@@ -74,6 +74,11 @@
    "handle": "OFFZONE_MOSCOW",
    "name": "OFFZONE",
    "url": "https://www.youtube.com/channel/UCv-eZGMbMt-L6nHabgUasHQ"
+  },
+  {
+   "handle": "YaPicks",
+   "name": "Other",
+   "url": "https://www.youtube.com/channel/UCEK3tT7DcfWGWJpNEDBdWog"
   }
  ],
  "units": {
@@ -11298,6 +11303,298 @@
    "upload": "20260911",
    "chapters": [],
    "topic": "Cybersecurity"
+  },
+  {
+   "id": "L5GnqepBJkE",
+   "title": "Ирония судьбы, или С легким паром, 1 серия (FullHD, комедия, реж. Эльдар Рязанов, 1976 г.)",
+   "ch": "FSUE Mosfilm cinema concern",
+   "dur": 6016,
+   "kw": "fullhd ирония судьбы или с легким паром серия комедия реж эльдар рязанов г intermediate home emotion feelings mind speech phones fsue mosfilm cinema concern russkie komedii filmy family friendly mosfilmruofficial other ",
+   "topics": [
+    "home",
+    "emotion",
+    "speech"
+   ],
+   "level": "intermediate",
+   "ease": 0.624,
+   "cefr": "B1",
+   "upload": "20250124",
+   "chapters": [],
+   "topic": "Other"
+  },
+  {
+   "id": "hR-1QGMK75c",
+   "title": "Служебный роман, 1 серия (FullHD, комедия, реж. Эльдар Рязанов, 1977 г.)",
+   "ch": "FSUE Mosfilm cinema concern",
+   "dur": 5230,
+   "kw": "fullhd служебный роман серия комедия реж эльдар рязанов г intermediate family home emotion feelings mind food fsue mosfilm cinema concern russkie komedii other ",
+   "topics": [
+    "family",
+    "home",
+    "emotion"
+   ],
+   "level": "intermediate",
+   "ease": 0.595,
+   "cefr": "B1",
+   "upload": "20130312",
+   "chapters": [
+    {
+     "t": 0,
+     "title": "Начало. Знакомство с Новосельцевым"
+    },
+    {
+     "t": 1020,
+     "title": "Совет Самохвалова: план по покорению начальницы"
+    },
+    {
+     "t": 2040,
+     "title": "Первые неловкие попытки ухаживания"
+    },
+    {
+     "t": 3120,
+     "title": "Людмила Прокофьевна: железная «мымра» или живой человек?"
+    },
+    {
+     "t": 4140,
+     "title": "Тайны личной жизни. Напряжение нарастает"
+    },
+    {
+     "t": 5160,
+     "title": "Неожиданный поворот в отношениях"
+    }
+   ],
+   "topic": "Other"
+  },
+  {
+   "id": "TQ8onQu5QKY",
+   "title": "Иван Васильевич меняет профессию (4К, комедия, реж. Леонид Гайдай, 1973 г.)",
+   "ch": "FSUE Mosfilm cinema concern",
+   "dur": 5534,
+   "kw": "иван васильевич меняет профессию к комедия реж леонид гайдай г intermediate speech body health emotion feelings mind travel talk clothes fsue mosfilm cinema concern russkie komedii mosfilmruofficial other ",
+   "topics": [
+    "speech",
+    "body",
+    "emotion"
+   ],
+   "level": "intermediate",
+   "ease": 0.522,
+   "cefr": "B1",
+   "upload": "20250120",
+   "chapters": [],
+   "topic": "Other"
+  },
+  {
+   "id": "M9cGHdVbNXI",
+   "title": "Бриллиантовая рука (4К, комедия, реж. Леонид Гайдай, 1968 г.)",
+   "ch": "FSUE Mosfilm cinema concern",
+   "dur": 5935,
+   "kw": "бриллиантовая рука к комедия реж леонид гайдай г intermediate family city around town travel transport food fsue mosfilm cinema concern russkie komedii mosfilmruofficial other ",
+   "topics": [
+    "family",
+    "city",
+    "travel"
+   ],
+   "level": "intermediate",
+   "ease": 0.575,
+   "cefr": "B1",
+   "upload": "20250120",
+   "chapters": [],
+   "topic": "Other"
+  },
+  {
+   "id": "0f1LxDfNpv0",
+   "title": "Кавказская пленница, или Новые приключения Шурика (4К, комедия, реж. Леонид Гайдай, 1966 г.)",
+   "ch": "FSUE Mosfilm cinema concern",
+   "dur": 4870,
+   "kw": "кавказская пленница или новые приключения шурика к комедия реж леонид гайдай г intermediate speech law crime family travel talk clothes fsue mosfilm cinema concern mosfilmruofficial other ",
+   "topics": [
+    "speech",
+    "law",
+    "family"
+   ],
+   "level": "intermediate",
+   "ease": 0.572,
+   "cefr": "B1",
+   "upload": "20250207",
+   "chapters": [],
+   "topic": "Other"
+  },
+  {
+   "id": "GqnqFhc9aho",
+   "title": "Белое солнце пустыни (FullHD, приключения, реж. Владимир Мотыль, 1969 г.)",
+   "ch": "FSUE Mosfilm cinema concern",
+   "dur": 4820,
+   "kw": "fullhd белое солнце пустыни приключения реж владимир мотыль г intermediate family emotion feelings mind body health food fsue mosfilm cinema concern russkie komedii other ",
+   "topics": [
+    "family",
+    "emotion",
+    "body"
+   ],
+   "level": "intermediate",
+   "ease": 0.556,
+   "cefr": "B1",
+   "upload": "20170119",
+   "chapters": [],
+   "topic": "Other"
+  },
+  {
+   "id": "UPerb922QGM",
+   "title": "Сталкер (4К, фантастика, реж. Андрей Тарковский, 1979 г.)",
+   "ch": "FSUE Mosfilm cinema concern",
+   "dur": 9722,
+   "kw": "сталкер к фантастика реж андрей тарковский г intermediate emotion feelings mind speech nature weather work business fsue mosfilm cinema concern stalker mosfilmruofficial other ",
+   "topics": [
+    "emotion",
+    "speech",
+    "nature"
+   ],
+   "level": "intermediate",
+   "ease": 0.614,
+   "cefr": "B1",
+   "upload": "20250620",
+   "chapters": [
+    {
+     "t": 0,
+     "title": "Начало"
+    },
+    {
+     "t": 794,
+     "title": "Встреча в баре"
+    },
+    {
+     "t": 1220,
+     "title": "Прорыв в Зону"
+    },
+    {
+     "t": 2100,
+     "title": "Въезд в Зону"
+    },
+    {
+     "t": 2500,
+     "title": "Первые правила Зоны"
+    },
+    {
+     "t": 3264,
+     "title": "Вид на Комнату"
+    },
+    {
+     "t": 4005,
+     "title": "Монолог Сталкера о слабости"
+    },
+    {
+     "t": 5518,
+     "title": "Путь через «Мясорубку»"
+    },
+    {
+     "t": 6880,
+     "title": "Звонок в прошлое"
+    },
+    {
+     "t": 7425,
+     "title": "Порог Комнаты"
+    },
+    {
+     "t": 7980,
+     "title": "Истинные желания"
+    },
+    {
+     "t": 8990,
+     "title": "Возвращение и финал"
+    }
+   ],
+   "topic": "Other"
+  },
+  {
+   "id": "8tJPKSz6Gaw",
+   "title": "Джентльмены удачи (FullHD, комедия, реж. Александр Серый, 1971 г.)",
+   "ch": "FSUE Mosfilm cinema concern",
+   "dur": 4991,
+   "kw": "fullhd джентльмены удачи комедия реж александр серый г intermediate family home speech food fsue mosfilm cinema concern komediya russkie komedii mosfilmruofficial other ",
+   "topics": [
+    "family",
+    "home",
+    "speech"
+   ],
+   "level": "intermediate",
+   "ease": 0.584,
+   "cefr": "B1",
+   "upload": "20170118",
+   "chapters": [],
+   "topic": "Other"
+  },
+  {
+   "id": "W8n52P1Fg5Q",
+   "title": "ИНТЕРНЫ 4K: 1 сезон | 1-2 серии @TNT_serials",
+   "ch": "ТНТ - сериалы",
+   "dur": 3034,
+   "kw": "tnt serials интерны сезон серии intermediate body health speech family animals science rutube other ",
+   "topics": [
+    "body",
+    "speech",
+    "family"
+   ],
+   "level": "intermediate",
+   "ease": 0.569,
+   "cefr": "B1",
+   "upload": "20251126",
+   "chapters": [],
+   "topic": "Other"
+  },
+  {
+   "id": "xpJ_fYyAeYk",
+   "title": "Земфира — Хочешь? (Official Video)",
+   "ch": "Zemfira",
+   "dur": 221,
+   "kw": "official земфира хочешь intermediate zemfira music lyric rock hochesh site other ",
+   "topics": [],
+   "level": "intermediate",
+   "ease": 0.645,
+   "cefr": "B1",
+   "upload": "20101130",
+   "chapters": [],
+   "topic": "Other"
+  },
+  {
+   "id": "SDTD4pL0mLc",
+   "title": "СПЛИН - Выхода нет [Клип]",
+   "ch": "Официальный канал группы Сплин",
+   "dur": 230,
+   "kw": "сплин выхода нет клип intermediate other ",
+   "topics": [],
+   "level": "intermediate",
+   "ease": 0.641,
+   "cefr": "B1",
+   "upload": "20201106",
+   "chapters": [],
+   "topic": "Other"
+  },
+  {
+   "id": "nj5nuYYrZvg",
+   "title": "Мумий Тролль - Владивосток 2000",
+   "ch": "Мумий Тролль (Mumiy Troll)",
+   "dur": 171,
+   "kw": "мумий тролль владивосток intermediate mumiy troll vladivostok lagutenko rockapops rock youtube other ",
+   "topics": [],
+   "level": "intermediate",
+   "ease": 0.524,
+   "cefr": "B1",
+   "upload": "20110202",
+   "chapters": [],
+   "topic": "Other"
+  },
+  {
+   "id": "vA0aWBGqTR4",
+   "title": "Владимир Высоцкий - Кони привередливые | Запись выступления",
+   "ch": "Владимир Высоцкий",
+   "dur": 242,
+   "kw": "владимир высоцкий кони привередливые запись выступления intermediate vysotsky vladimir other ",
+   "topics": [],
+   "level": "intermediate",
+   "ease": 0.486,
+   "cefr": "B1",
+   "upload": "20110905",
+   "chapters": [],
+   "topic": "Other"
   }
  ]
 }

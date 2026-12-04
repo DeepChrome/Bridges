@@ -237,7 +237,7 @@ it("answers how to use the app from the map and the screen's own lines", async (
   const sent = fb.ask.mock.calls[0][0];
   expect(sent.mode).toBe("app");
   expect(sent.about).toBeUndefined();
-  expect(sent.guide).toContain("Five tabs at the bottom");
+  expect(sent.guide).toContain("Six tabs at the bottom");
   expect(sent.guide).toMatch(/This screen \(Study\): Show, then grade/);
   expect(await screen.findByTestId("help-answer-0")).toBeTruthy();
 });
@@ -249,30 +249,34 @@ it("answers how to use the app from the map and the screen's own lines", async (
    pair in the exercise is gone from Run.js. */
 function Registers({ label, open }) { useHeaderOptions({ key: "r1" }, open, label); return null; }
 const AskStub = () => null;
-const HomeStub = ({ off }) => <Text testID="home-stub">{off ? "off" : "on"}</Text>;
-/* The same five on every screen, in the same places, the ones with nothing
-   to do faint (the owner, 2026-11-23: "the same exact toolbar at the top on
-   every page… maybe no longer use the plus bar… gray it out"). */
-it("draws the same toolbar everywhere: options lit only where the screen has some", async () => {
+/* Ask, Report and the title, nothing else (the owner, 2026-12-04: "at the top,
+   you just have the Ask button and the report button along with the title (you
+   can remove the submenu ellipses)"): Home is a tab, the face is on Home, and a
+   screen's options button is there only where it registered some. */
+it("draws Ask and Report everywhere, options only where the screen has some, the face on Home", async () => {
   await seed();
   const open = jest.fn();
   const nav = { getState: () => ({ routeNames: ["You"] }), navigate: jest.fn() };
+  // A drill with options, and Home with none, side by side in one tree.
   await render(<SessionProvider><Registers label="Drill options" open={open} />
-    <HeaderTools navigation={nav} route={{ key: "r1", name: "Drill" }} AskButton={AskStub} HomeButton={HomeStub} /></SessionProvider>);
-  const opts = await screen.findByTestId("options-button");
-  expect(opts.props.accessibilityState.disabled).toBe(false);
-  expect(opts.props.accessibilityLabel).toBe("Drill options");
-  await act(async () => { fireEvent.press(opts); });
+    <HeaderTools navigation={nav} route={{ key: "r1", name: "Drill" }} AskButton={AskStub} />
+    <HeaderTools navigation={nav} route={{ key: "r2", name: "Home" }} AskButton={AskStub} /></SessionProvider>);
+  const opts = await screen.findAllByTestId("options-button");
+  expect(opts).toHaveLength(1);
+  expect(opts[0].props.accessibilityLabel).toBe("Drill options");
+  await act(async () => { fireEvent.press(opts[0]); });
   expect(open).toHaveBeenCalledTimes(1);
-  expect(screen.getByTestId("help-button").props.accessibilityState.disabled).toBe(false);
+  expect(screen.getAllByTestId("report-button")).toHaveLength(2);
+  for (const id of ["help-button", "more-button", "home-button"]) expect(screen.queryByTestId(id)).toBeNull();
+  // The face on Home alone.
+  expect(screen.getAllByTestId("profile-button")).toHaveLength(1);
   await act(async () => { fireEvent.press(screen.getByTestId("profile-button")); });
   expect(nav.navigate).toHaveBeenCalledWith("You");
-  expect(screen.getByTestId("home-stub").props.children).toBe("on");
   const appSrc = require("fs").readFileSync(require("path").join(__dirname, "../App.js"), "utf8");
   expect(appSrc).toMatch(/<HeaderTools /);
+  expect(appSrc).toMatch(/<Tabs\.Screen name="Home"/);
   expect(require("fs").readFileSync(require("path").join(__dirname, "../src/screens/Run.js"), "utf8")).not.toMatch(/RunTools/);
 });
-
 /* The flag is one press from every screen and carries what is on it (the
    owner, 2026-11-26: "not buried in a submenu"; the reports sent from the
    help sheet arrived with no question attached). */
@@ -282,7 +286,7 @@ it("reports from the header with the card on screen attached", async () => {
   const go = jest.spyOn(navRef, "navigate").mockImplementation(() => {});
   const ready = jest.spyOn(navRef, "isReady").mockReturnValue(true);
   await render(<SessionProvider>
-    <HeaderTools navigation={{}} route={{ key: "r3", name: "Study" }} AskButton={AskStub} HomeButton={HomeStub} /></SessionProvider>);
+    <HeaderTools navigation={{}} route={{ key: "r3", name: "Study" }} AskButton={AskStub} /></SessionProvider>);
   await act(async () => { fireEvent.press(await screen.findByTestId("report-button")); });
   // screenAbout is the reading the sparkle uses too; here it is mocked to the cases question.
   expect(go).toHaveBeenCalledWith("Feedback", { from: "Study", about: casesQuestion });
@@ -300,7 +304,7 @@ it("draws the flag faint and inert on the Feedback screen", async () => {
   const go = jest.spyOn(navRef, "navigate").mockImplementation(() => {});
   const ready = jest.spyOn(navRef, "isReady").mockReturnValue(true);
   await render(<SessionProvider>
-    <HeaderTools navigation={{}} route={{ key: "r4", name: "Feedback" }} AskButton={AskStub} HomeButton={HomeStub} /></SessionProvider>);
+    <HeaderTools navigation={{}} route={{ key: "r4", name: "Feedback" }} AskButton={AskStub} /></SessionProvider>);
   const flag = await screen.findByTestId("report-button");
   expect(flag.props.accessibilityState.disabled).toBe(true);
   await act(async () => { fireEvent.press(flag); });
@@ -308,19 +312,10 @@ it("draws the flag faint and inert on the Feedback screen", async () => {
   go.mockRestore(); ready.mockRestore();
 });
 
-it("greys Options where no screen registered any, and Home on the path", async () => {
-  await seed();
-  await render(<SessionProvider>
-    <HeaderTools navigation={{}} route={{ key: "r2", name: "Path" }} AskButton={AskStub} HomeButton={HomeStub} /></SessionProvider>);
-  expect((await screen.findByTestId("options-button")).props.accessibilityState.disabled).toBe(true);
-  expect(screen.getByTestId("home-stub").props.children).toBe("off");
-  expect(screen.queryByTestId("more-button")).toBeNull();
-});
-
 it("keeps the map honest: every Practice row and tab it names exists", () => {
-  for (const name of ["Quiz", "Listening", "Repeat", "Word building", "Translate",
+  for (const name of ["Quiz", "Listening", "Repeat", "Pronunciation", "Translate",
                       "Talk", "Tutor", "Alphabet", "Word endings", "Rules", "This chapter", "Cases",
-                      "Learn, Study, Practice, Immerse, Search"]) {
+                      "Home, Learn, Study, Practice, Immerse, Search"]) {
     expect(APP_GUIDE).toContain(name);
   }
 });

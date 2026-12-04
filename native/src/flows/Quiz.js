@@ -1,5 +1,5 @@
-/* Quizzes outside a lesson: the learner's own, built on Practice, and the
- * day's recap. */
+/* Quizzes outside a lesson: the learner's own, built on Practice, and
+ * questions on a list of words handed in. */
 
 import React, { useMemo, useState } from "react";
 import { View } from "react-native";
@@ -10,7 +10,7 @@ import { Runner, Done, useAudioStopOnLeave } from "../screens/Run";
 import { clearRun, savedRun, useResume, ResumePrompt } from "../resume";
 import { Q, QUIZ_KINDS, QUIZ_LENGTHS } from "../questions";
 import {
-  UN, STAGES, PASS_MARK, unitUnlocked, reachedUnits, todaysWork, recapKey,
+  UN, STAGES, PASS_MARK, unitUnlocked, reachedUnits,
 } from "../data";
 import { scoreOf, bestOf } from "./shared";
 
@@ -124,36 +124,25 @@ export function CustomQuizFlow({ route, navigation }) {
   );
 }
 
-/* The day's recap (core/questions.js `recapQuestions`): a refresher over the
-   whole day's work, with today's weak spots mixed in, 10 to 20 questions,
-   graded through the scheduler like any quiz — another meeting the same day
-   is what consolidates it. Done once a day: kept under `drills["recap:<day>"]`. */
+/* Questions on a list of words handed in (core/questions.js `recapQuestions`):
+   the words of a drive just finished (Drive.js). The day's recap that this
+   also was went on 2026-12-04 (the owner: "remove today's recap"). */
 export function RecapFlow({ route, navigation }) {
-  const { st, update, ready } = useSession();
+  const { ready } = useSession();
   const [result, setResult] = useState(null);
   const [seed, setSeed] = useState(0);
-  const given = route && route.params && Array.isArray(route.params.words) ? route.params.words : null;
-  /* Drawn once a run, not on every grade — the run's own answers change `st`.
-     Not before the profile has loaded, or the store's empty defaults would
-     decide there was nothing to recap and nothing would ask again. */
-  const steps = useMemo(() => {
-    if (!ready) return null;
-    // A list handed in (the words of a drive just finished, Drive.js): the
-    // same questions over those words, not over the day.
-    if (given) return Q.recapQuestions({ words: given, focus: [] });
-    const work = todaysWork(st);
-    return Q.recapQuestions({ words: work.words.concat(work.missed), focus: work.focus });
-  }, [seed, ready]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const given = route && route.params && Array.isArray(route.params.words) ? route.params.words : [];
+  const steps = useMemo(() => (ready ? Q.recapQuestions({ words: given, focus: [] }) : null),
+    [seed, ready]);   // eslint-disable-line react-hooks/exhaustive-deps
   useAudioStopOnLeave();
-  // Today's only: yesterday's recap is not where anyone left off.
-  const title = (given && route.params.title) || "Today's recap";
-  const save = { key: given ? "checkup" : recapKey(), route: "Recap", params: given ? { words: given, title } : {}, title };
+  const title = (route && route.params && route.params.title) || "Questions";
+  const save = { key: "checkup", route: "Recap", tab: "Practice", params: { words: given, title }, title };
   const resume = useResume(save.key, route && route.params);
   if (resume.prompt) return resume.prompt;
 
   if (!steps) return <Screen><Loading /></Screen>;
   if (!steps.length) {
-    return <Done title="Nothing to recap yet" onBack={() => navigation.goBack()} />;
+    return <Done title="Nothing to ask yet" onBack={() => navigation.goBack()} />;
   }
   if (result) {
     return (
@@ -165,11 +154,6 @@ export function RecapFlow({ route, navigation }) {
   }
   return (
     <Runner steps={steps} navigation={navigation} save={save} restore={resume.restore}
-            onFinish={(r) => {
-              const score = scoreOf(r);
-              // A list handed in is not the day's recap, and leaves it to be done.
-              if (!given) update((prev) => bestOf(prev, recapKey(), score));
-              setResult({ ...r, score });
-            }} />
+            onFinish={(r) => setResult({ ...r, score: scoreOf(r) })} />
   );
 }

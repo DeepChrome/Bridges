@@ -10,10 +10,9 @@ import { YouTube } from "../youtube";
 import { useSession } from "../session";
 import { useTheme, radius, space } from "../theme";
 import { Screen, List, Row, Btn, Pill, Muted, Title, Sheet, Text, COG_PATH, RowText, ToggleRow, IconButton } from "../ui";
-import { markComponent, videoById, videoWatched, unitById, transcriptOf, transcriptEnOf, nextRoute, idxOfWord,
+import { markComponent, videoById, videoWatched, unitById, transcriptOf, transcriptEnOf, idxOfWord,
          goalOpts } from "../data";
 import { tackOn } from "@core/queue";
-import { StackActions } from "@react-navigation/native";
 import { Transcript } from "../transcript";
 import { useWords } from "../words";
 import { libraryState, setLibraryState, openedVideo, setVideoPosition, videoPosition } from "../immerse";
@@ -279,6 +278,8 @@ function MomentBody({ m, done, onAnswered }) {
    the word rather than landing on top of it. */
 const LEAD_MS = 5000;
 const HOLD_MS = 10000;
+/* How much of a video has to go by for it to count as watched. */
+export const WATCHED_SHARE = 0.5;
 // A sentence is played from just before it, and not stopped: it is heard in its place.
 const LINE_LEAD_MS = 800;
 
@@ -382,8 +383,19 @@ export function Video({ route, navigation }) {
     [moments, answered]);
   const stopsOn = useRef(false);
   stopsOn.current = stops && moments.length > 0;
+  /* Watched is marked by playing, not by a button (the owner, 2026-12-04:
+     "remove the continue button and remove the questions from the videos"):
+     once half the video has gone by, it counts, for the library and for a
+     unit's lesson. Once a visit. */
+  const markRef = useRef(null);
+  const markedRef = useRef(false);
   const onTime = (ms, len) => {
     lastAt.current = ms;
+    const whole = len || (v && v.dur ? v.dur * 1000 : 0);
+    if (!markedRef.current && whole > 0 && ms >= whole * WATCHED_SHARE && markRef.current) {
+      markedRef.current = true;
+      markRef.current();
+    }
     if (stopsOn.current) {
       // Before the line, where the moment has something to say first…
       const p = preDue(moments, ms, shownPre.current);
@@ -514,43 +526,20 @@ export function Video({ route, navigation }) {
     else pending.current = [at, hold];      // the player is still mounting; run it on ready
   };
 
-  /* Continue marks the video watched and goes on to its questions; with none,
-     back to wherever the summary was opened from. A unit's episode also
-     counts for its lessons. Opened through the summary, the questions' end
-     pops past it too. */
-  const finish = () => {
-    /* The state as it will be once this video is marked — computed once, from
-       `st`, and handed to the store; the update has not landed when `onward`
-       is read, so it is read off the same value. */
+  /* The video marked watched; a unit's episode also counts for its lesson. */
+  markRef.current = () => {
     const own = unit && unit.v && unit.v.id === v.id;
-    const marked = (s) => {
+    update((s) => {
       let next = { ...s, watched: { ...(s.watched || {}), [v.id]: today() } };
       /* The words this video says that the learner has not met join today's
          pile (core/queue.js tackOn; the owner, 2026-11-19: "any time a user
          gets exposed to new words in an immersion video, that can become part
-         of their main stack… flag those words as eligible for the person's
-         general review stack"). The cards before the video (VideoSummary's
-         list round) are a separate thing and unchanged. */
+         of their main stack"). */
       const fresh = Object.keys(v.words || {}).filter((w) => idxOfWord(w) >= 0 && !cardFor((s.seen || {})[w]));
       next = tackOn(next, fresh, Date.now(), goalOpts(next));
       return own ? markComponent(next, unit, params.index || 0, "video") : next;
-    };
-    update(marked);
-    if (player.current) player.current.pause();
-    const behind = params.viaSummary ? 2 : 1;
-    /* A unit's video with no questions goes on along the path, as its
-       questions' Continue does (2026-10-09). */
-    const onward = own ? nextRoute(marked(st)) : null;
-    if (v.quiz && v.quiz.length) {
-      navigation.navigate("VideoQuiz",
-        { videoId: v.id, unitId: params.unitId, index: params.index, depth: behind + 1 });
-    } else if (onward && navigation.pop) {
-      navigation.pop(behind);
-      navigation.dispatch(StackActions.push(...onward));
-    } else if (navigation.pop) navigation.pop(behind);
-    else navigation.goBack();
+    });
   };
-
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
       {/* The player sits above the scrolling page once it plays, so the
@@ -624,14 +613,10 @@ export function Video({ route, navigation }) {
                     }}
                     onContinue={() => { setMoment(null); if (player.current && !running) player.current.toggle(); }} />
       ) : null}
-    {/* The page is the player and the transcript rolling under it, and one
-        way on (the owner, 2026-10-05: "video page just have the video player
-        and the transcript rolling… at the bottom of the page, there will be a
-        continue button"). What the video holds — its words, their scores,
-        its sentences — is the next screen, VideoSummary; its questions the
-        one after. */}
-    <Screen scroll={false} fill footer={
-      <Btn block kind="pri" testID="video-continue" label="Continue" onPress={finish} />}>
+    {/* The page is the player and the transcript rolling under it. What the
+        video holds (its words, their scores, its sentences) is the screen
+        before, VideoSummary. No button at the foot: watching marks it. */}
+    <Screen scroll={false} fill>
       {/* A screen that does not scroll has no padding of its own (ui.js
           Screen), and the title and transcript sat against the glass (read
           off the emulator, 2026-11-28). */}

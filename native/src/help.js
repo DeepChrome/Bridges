@@ -27,12 +27,16 @@ import { APP_GUIDE } from "./appguide";
 export { APP_GUIDE };
 
 export const HELP = {
+  Home: { title: "Today", lines: [
+    ["Tiles", "Today's lesson, review, grammar and listening; a tick when done"],
+    ["Continue", "Opens the next step for you"],
+    ["Smart study", "Leads you through cards, lessons and drills"],
+    ["Update available", "A newer build; Download fetches it"],
+  ] },
   Path: { title: "The path", lines: [
     ["Discs", "Lessons; the filled one is next"],
     ["Side quests", "Open once a chapter's main lessons are done"],
     ["Continue", "Opens the next step for you"],
-    ["Recap", "Today's words, once there are enough"],
-    ["Update available", "A newer build; Download fetches it"],
   ] },
   Lesson: { title: "A lesson", lines: [
     ["Vocabulary", "The new words, the rule, and drills on both"],
@@ -42,7 +46,7 @@ export const HELP = {
   ] },
   Cards: { title: "Study", lines: [
     ["Show, then grade", "Again, Hard, Good, Easy set the next review"],
-    ["Counter", "Done, coming back, left; tap it for more"],
+    ["Counter", "Done and left; tap it for more"],
     ["Options", "Sliders, top right: review, front, cards, order, new words"],
     ["Goal reached", "A note; the cards keep coming"],
     ["Finish", "Past the goal: stop, and choose another round"],

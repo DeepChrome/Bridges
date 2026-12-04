@@ -44,7 +44,7 @@ const ACTIVITIES = [
   { id: "listen", testID: "practice-listen", name: "Listening", tone: "info", route: "SceneList" },
   { id: "drive", testID: "practice-drive", name: "Drive", tone: "info", route: "Drive" },
   { id: "shadow", testID: "practice-shadow", name: "Repeat", tone: "brand", route: "Shadow" },
-  { id: "buildup", testID: "practice-buildup", name: "Word building", tone: "brand", route: "BuildDrill" },
+  { id: "buildup", testID: "practice-buildup", name: "Pronunciation", tone: "brand", route: "BuildDrill" },
   { id: "translate", testID: "practice-translate", name: "Translate", tone: "brand", route: "Translate" },
   { id: "talk", testID: "practice-talk", name: "Talk", tone: "brand", route: "Talk" },
   { id: "tutor", testID: "practice-tutor", name: "Tutor", tone: "brand", route: "Tutor" },

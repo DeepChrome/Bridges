@@ -259,10 +259,18 @@ export function AskInput({ th, placeholder, prefix = "ask", autoFocus, voice }) 
    menu items… should be the same for every slide"). From 2026-10-08 to then
    an exercise carried it in its own row beside the speaker and the bulb
    (`RunTools`), and the header changed shape from screen to screen. */
-export function AskButton() {
+export function AskButton({ route } = {}) {
   const t = useTheme();
   const th = useAskThread();
   const [open, setOpen] = useState(false);
+  /* How to use this screen, at the foot of the sheet: the header lost its "?"
+     (the owner, 2026-12-04: "at the top, you just have the Ask button and the
+     report button along with the title"). help.js imports this file, so it is
+     read when drawn rather than at load. */
+  const [help, setHelp] = useState(false);
+  const { HELP, HelpSheet } = require("./help");
+  const name = route && route.name;
+  const hasHelp = !!(name && HELP[name]);
   /* Spoken questions and the hands-free exchange (converse.js): a turn is
      sent as a question of this screen with `converse` set, so the model may
      answer with a question of its own about what is on it. */
@@ -297,15 +305,23 @@ export function AskButton() {
                header={(
                  <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 12 }}>
                    <GuidePop pose="wave" size={64} />
-                   <Text testID="ask-hello" style={{ color: t.ink, fontSize: T.head, fontWeight: "700" }}>
+                   <Text testID="ask-hello" style={{ color: t.ink, fontSize: T.head, fontWeight: "700", flex: 1 }}>
                      How can I help?
                    </Text>
+                   {hasHelp ? (
+                     <Pressable testID="ask-howto" accessibilityRole="button" hitSlop={8}
+                                onPress={() => { voice.stop(); setOpen(false); setHelp(true); }}
+                                style={{ minHeight: 44, justifyContent: "center" }}>
+                       <Text style={{ color: t.brandInk, fontSize: 14, fontWeight: "600" }}>This screen</Text>
+                     </Pressable>
+                   ) : null}
                  </View>
                )}
                footer={<AskInput th={th} placeholder="Why is it «книгу» here?" voice={voice} />}>
           <AskTurns thread={th.thread} busy={th.busy} />
         </Sheet>
       ) : null}
+      {help ? <HelpSheet route={name} onClose={() => setHelp(false)} /> : null}
     </>
   );
 }

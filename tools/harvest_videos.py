@@ -217,6 +217,10 @@ def main():
                         row["dur"] = int(meta["duration"])
                     if meta.get("title"):
                         row["title"] = html.unescape(meta["title"])
+                    # A list gathered from many channels (the Picks) credits
+                    # each video to the channel that made it.
+                    if ch.get("own_channel") and meta.get("channel"):
+                        row["channel"] = meta["channel"]
                 except ValueError:
                     pass
             for k in ("film", "cefr"):

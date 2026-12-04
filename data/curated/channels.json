@@ -31,6 +31,12 @@
     { "handle": "hackerdom", "name": "Хакердом", "max": 10, "min_sec": 180, "max_sec": 1500, "topic": "Cybersecurity", "cefr": "C1",
       "site": "https://hackerdom.ru" },
     { "handle": "OFFZONE_MOSCOW", "name": "OFFZONE", "max": 8, "min_sec": 180, "max_sec": 1500, "topic": "Cybersecurity", "cefr": "C1",
-      "site": "https://offzone.moscow" }
+      "site": "https://offzone.moscow" },
+    { "_": "Immerse → Other (core/media.js): the films, cartoons, series and music that play embedded (tools/yt_embed.mjs, 2026-12-04). The owner, 2026-12-04: 'embed anything you can in the app and have the same interactive learning interface that we use for videos'. Named, never listed; `topic` keeps them off the course like the cybersecurity channels, and `own_channel` credits each row to the channel its metadata names. Keep this list and core/media.js in step.",
+      "handle": "YaPicks", "name": "Other", "topic": "Other", "cefr": "B1", "own_channel": true,
+      "videos": ["L5GnqepBJkE", "X7GuhjGZ-xs", "hR-1QGMK75c", "TQ8onQu5QKY", "M9cGHdVbNXI", "0f1LxDfNpv0", "GqnqFhc9aho",
+                 "UPerb922QGM", "8tJPKSz6Gaw", "jlyzTjzseOk", "1V3ZY_TXKwU", "5GE1DmY-qdI", "cK8af0m4HpA", "aMHFMdAaBTQ",
+                 "_Rugwd8ZNHY", "YE2IL5kPZBo", "cHeRDRAxowQ", "8Cb-kMNNn1w", "W8n52P1Fg5Q", "xtxjm7ciwmc", "b8EqSR4VNuY",
+                 "LvaYk-phy14", "xpJ_fYyAeYk", "SDTD4pL0mLc", "1u7WN2zBEDc", "nj5nuYYrZvg", "qyrDASgwAI8", "vA0aWBGqTR4"] }
   ]
 }

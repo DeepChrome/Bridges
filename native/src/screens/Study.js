@@ -758,9 +758,8 @@ function WordStudy({ navigation, route, active = true }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [finished, st.seen, setsKey, session && session.practice]);
   /* Where the sitting stands. A review (the day's pile, a video's list, a
-     chosen round) counts its own cards: done, coming back, left, and the
-     total, which the scheduler's cards past the dealt chunks are part of and
-     an Again never adds to. Learning new words ahead of schedule is free
+     chosen round) counts its own cards: done and left, the scheduler's cards
+     past the dealt chunks among what is left, and an Again never adding to it. Learning new words ahead of schedule is free
      study, and what it shows is the words themselves: how many of the ticked
      sources are mastered, still learning, and not met yet — no total, since
      the point there is progress across the set, not a pile to clear. */
@@ -774,10 +773,11 @@ function WordStudy({ navigation, route, active = true }) {
     { id: "learning", n: mastery.learning, dot: t.warn, label: "Learning", desc: "Met, not yet held" },
     { id: "new", n: mastery.fresh, short: `${mastery.fresh} new`, label: "New", desc: "Not met yet" },
   ] : tally ? [
-    { id: "done", n: tally.done, dot: t.good, label: "Done", desc: "Answered, finished for today" },
-    { id: "again", n: tally.again, dot: t.warn, label: "Coming back", desc: "Missed, asked again soon" },
-    { id: "left", n: tally.left, short: `${tally.left} left`, label: "Left", desc: "Still to answer today" },
-    { id: "total", n: tally.total, muted: true, label: "In this review", desc: "Every card, each counted once" },
+    /* Done and left, nothing else (the owner, 2026-12-04: "remove the 'in this
+       review' number and the 'coming back' number. Just have done and left.
+       super clear"). A missed card is still to answer, so it is in left. */
+    { id: "done", n: tally.done, short: `${tally.done} done`, dot: t.good, label: "Done", desc: "Answered, finished for today" },
+    { id: "left", n: tally.left, short: `${tally.left} left`, label: "Left", desc: "Still to answer today, missed cards included" },
   ] : [];
 
   /* The controls belong to the screen, not to the card, and they are pinned

@@ -114,7 +114,7 @@ function useListenHub(st, unitId) {
 // A YouTube title as a tile's title: before its " | " tail, and without emoji.
 const titleOf = (s) => String(s || "").split(" | ")[0].replace(/[\uD83C-\uD83E][\uDC00-\uDFFF]|[☀-➿️]/g, "").trim();
 
-export function TodayHome({ navigation, done: dayDone, recapDue }) {
+export function TodayHome({ navigation, done: dayDone }) {
   const t = useTheme();
   const { st } = useSession();
   const next = nextStep(st);
@@ -135,14 +135,17 @@ export function TodayHome({ navigation, done: dayDone, recapDue }) {
   const nextTrack = hub ? hub.tracks.find((e) => !(st.driveDone || {})[e.id]) : null;
   const started = next && unitFineProgress(st, next.unit) > 0;
 
-  const openLesson = () => { if (next) navigation.navigate(...stepRoute(next.step, next.unit, next.index)); };
+  /* A lesson opens on the Learn tab with the path under it, so Back from it
+     lands on the course rather than on the dashboard. */
+  const toLearn = (name, params) => navigation.navigate("Learn", name ? { screen: name, params, initial: false } : { screen: "Path" });
+  const openLesson = () => { if (next) toLearn(...stepRoute(next.step, next.unit, next.index)); };
   return (
     <View testID="today-home">
       {/* "Today" is the header's title, on the bar with Ask and Report; under it
           only the chapter (the course is one press away, from its own name). */}
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 44 }}>
         <Pressable testID="today-map" accessibilityRole="button" accessibilityLabel="The course map"
-                   onPress={() => navigation.navigate("Map")} hitSlop={8}
+                   onPress={() => toLearn()} hitSlop={8}
                    style={{ flexDirection: "row", alignItems: "center", gap: 4, flexShrink: 1 }}>
           <Muted testID="today-chapter" numberOfLines={1} style={{ flexShrink: 1 }}>
             {`Chapter ${stage.n || at.stage + 1}${stage.title ? ` · ${stage.title}` : ""}`}
@@ -169,7 +172,7 @@ export function TodayHome({ navigation, done: dayDone, recapDue }) {
                      onPress={openLesson} />
           ) : (
             <DayTile testID="today-next" icon={ICONS.book} kicker="COURSE" title="Every lesson done" done
-                     onPress={() => navigation.navigate("Map")} />
+                     onPress={() => toLearn()} />
           )}
           <DayTile testID="today-cards" icon={ICONS.cards} color={t.info} tint={t.infoBg}
                    kicker="REVIEW" title={due ? `${due} ${due === 1 ? "card" : "cards"}` : "All caught up"}
@@ -182,7 +185,7 @@ export function TodayHome({ navigation, done: dayDone, recapDue }) {
                    title={grammar ? (note && note.title) || grammar.name : "Mixed drill"}
                    sub={grammar ? "10 questions" : "Words you know"}
                    done={drill.day === day}
-                   onPress={() => (grammar ? navigation.navigate("GrammarRun", { unitId: grammar.id })
+                   onPress={() => (grammar ? toLearn("GrammarRun", { unitId: grammar.id })
                      : navigation.navigate("Practice", { screen: "Drill", initial: false, params: { type: "mixed" } }))} />
           <DayTile testID="today-listen" icon={ICONS.ear} color={t.coral || t.good} tint={t.coralBg || t.goodBg}
                    kicker="LISTEN" title={hub ? titleOf(hub.title) : "Drive"}
@@ -215,12 +218,6 @@ export function TodayHome({ navigation, done: dayDone, recapDue }) {
           <Text style={{ color: t.ink, fontSize: 16, fontWeight: "700" }}>Smart study</Text>
         </Pressable>
       </View>
-      {recapDue ? (
-        <Pressable testID="recap-open" accessibilityRole="button" onPress={() => navigation.navigate("Recap")}
-                   style={{ alignSelf: "center", minHeight: 44, justifyContent: "center", marginTop: 4 }}>
-          <Text style={{ color: t.brandInk, fontSize: 15, fontWeight: "600" }}>Today's recap</Text>
-        </Pressable>
-      ) : null}
     </View>
   );
 }

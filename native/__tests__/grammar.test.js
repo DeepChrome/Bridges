@@ -129,8 +129,9 @@ describe("the grammar reference", () => {
   it("draws the course's own card rather than restating it", async () => {
     await withProfile(<Grammar route={{ params: { topic: "gender" } }} />);
     const core3 = UN.find((u) => u.id === "core3");
-    expect(await screen.findByTestId("card-core3")).toBeTruthy();
-    expect(screen.getByText(core3.g.title)).toBeTruthy();
+    const card = await screen.findByTestId("card-core3");
+    // The card's title is a label ("Gender") that its own table can repeat.
+    expect(within(card).getAllByText(core3.g.title).length).toBeGreaterThan(0);
   });
 });
 

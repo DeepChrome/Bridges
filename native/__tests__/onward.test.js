@@ -25,8 +25,7 @@ const base = { v: 10, seen: {}, trouble: {}, pinned: [], sets: [], drills: {}, u
 const finish = (st, u, k, all) => components(st, u, k)
   .filter((c) => all || !c.optional)
   .reduce((acc, c) => {
-    const key = c.id === "listen" ? `scene:${u.id}:${k}` : c.id === "case" ? `case:${c.caseId}`
-      : c.id === "vquiz" ? `vquiz:${u.v.id}` : null;
+    const key = c.id === "listen" ? `scene:${u.id}:${k}` : c.id === "case" ? `case:${c.caseId}` : null;
     if (key) return { ...acc, drills: { ...acc.drills, [key]: { best: 100 } } };
     return markComponent(acc, u, k, c.id, 100);
   }, st);
@@ -44,7 +43,7 @@ describe("where a step leads", () => {
     st = markComponent(st, unit, 0, "quiz", 100);
     // What follows the quiz is the lesson's own next step, whatever it is.
     const after = components(st, unit, 0).find((c) => !c.done && c.id !== "vocab" && c.id !== "quiz");
-    expect(onwardFrom(st, unit, 0, "quiz")[0]).toBe(after ? { summary: "Summary", listen: "Scenes", video: "VideoSummary", vquiz: "VideoQuiz", case: "CaseRun" }[after.id] : "Vocab");
+    expect(onwardFrom(st, unit, 0, "quiz")[0]).toBe(after ? { summary: "Summary", listen: "Scenes", video: "VideoSummary", case: "CaseRun" }[after.id] : "Vocab");
   });
 
   it("the end of a lesson leads to the next lesson of the unit", () => {

@@ -84,10 +84,10 @@ function go(leg) {
   navRef.navigate("Tabs", { screen: leg.tab, params: { screen: leg.route, params: leg.params } });
 }
 
-/* Stop, and back to the path. */
+/* Stop, and back to Home. */
 export function smartQuit() {
   smartStop();
-  if (navRef.isReady && navRef.isReady()) go({ tab: "Learn", route: "Path" });
+  if (navRef.isReady && navRef.isReady()) go({ tab: "Home", route: "Home" });
 }
 
 /* On to the next leg; false when there is nothing left to do (or no navigator). */

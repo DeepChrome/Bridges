@@ -38,7 +38,7 @@ import { Screen, Btn, Pill, UnitIcon, Muted, SectionLabel, Text } from "../ui";
 import {
   STAGES, lessonCount, lessonDone, unitFineProgress, unitProgress, unitState,
   stageDone, stageUnlocked, unitUnlocked, nextStep, forkOpen, optional, dueCount,
-  routePosition, todaysWork, recapKey, RECAP_FROM, stepRoute,
+  routePosition, stepRoute,
 } from "../data";
 import { launchOffer, clearRun } from "../resume";
 import { ResumeSheet } from "../resumesheet";
@@ -468,12 +468,20 @@ function Fork({ stage, chapterOpen, onOpen }) {
   );
 }
 
-export default function Learn({ navigation, route }) {
+/* The Home tab: this screen as the day at a glance (Today.js). Its own name,
+   so what it can open is checked against the Home stack (routes.test.js). */
+export function Home(props) {
+  return <Learn {...props} home />;
+}
+
+export default function Learn({ navigation, route, home = false }) {
   const { st, update, ready } = useSession();
-  /* Night's home is "today first" (Today.js); the path map is then a screen
-     of its own, this component again with `map` set (route `Map`). */
-  const asMap = !!(route && route.params && route.params.map);
-  const todayFirst = look.path === "today" && !asMap;
+  /* The Home tab is the day at a glance (Today.js) in every theme; the Learn
+     tab is the path, this component again with `map` set. With neither (a
+     test, an older caller) Night's home is still the day. */
+  const params = (route && route.params) || {};
+  const asMap = !!params.map;
+  const todayFirst = home || (look.path === "today" && !asMap);
   const t = useTheme();
   /* A run left part-way, offered once each time the app is opened (resume.js;
      the owner, 2026-10-02: "if the app restarts it can prompt them if they'd
@@ -508,16 +516,12 @@ export default function Learn({ navigation, route }) {
   };
   const goRun = (run, params) => {
     setOffer(null);
-    if (run.tab) navigation.navigate(run.tab, { screen: run.route, params });
-    else navigation.navigate(run.route, params);
+    // A run saved with no tab is a lesson's, on the Learn stack.
+    navigation.navigate(run.tab || "Learn", { screen: run.route, params, initial: false });
   };
   const next = nextStep(st);
   const done = dayDone(st, dueCount(st), today());
   const openUnit = (unit) => navigation.navigate("Unit", { unitId: unit.id });
-  const recapDue = useMemo(() => {
-    if ((st.drills || {})[recapKey()]) return false;
-    return todaysWork(st).words.length >= RECAP_FROM;
-  }, [st.seen, st.drills, st.misses]);
 
   const opening = useMemo(
     () => nextOpening({ ...routePosition(st), met: st.met }),
@@ -605,7 +609,7 @@ export default function Learn({ navigation, route }) {
           Every established learning app puts one primary call to action on
           the screen and makes the secondary one a text link; two equal
           buttons in a row only work with one-word labels. */}
-      {ready && todayFirst ? <TodayHome navigation={navigation} done={done} recapDue={recapDue} /> : null}
+      {ready && todayFirst ? <TodayHome navigation={navigation} done={done} /> : null}
       {ready && !todayFirst ? (
         <View testID="path-actions" style={{ alignItems: "center", gap: 6, marginTop: 12 }}>
           {/* Night's map (the owner, 2026-12-03: "put the smart study button
@@ -631,13 +635,6 @@ export default function Learn({ navigation, route }) {
           <Btn kind="plain" block={!look.bare} style={look.bare ? { flex: 1 } : null} testID="smart-start"
                label="Smart study" onPress={() => smartStart(st)} />
           </View>
-          {/* The day's recap, once there is a day's work to recap and until it is
-              done (the owner, 2026-10-01: "a daily recap… that reviews things you
-              specifically did that day"). Under Continue, quieter than it. */}
-          {recapDue ? (
-            <Btn kind={next || metro ? "link" : "plain"} testID="recap-open" label="Today's recap"
-                 onPress={() => navigation.navigate("Recap")} />
-          ) : null}
         </View>
       ) : null}
 

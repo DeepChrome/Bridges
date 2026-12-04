@@ -420,8 +420,6 @@ export const VIEWS = {
   shadow: (q, r) => <Shadow q={q} r={r} />,
   // A long word built from its end, a syllable at a time (core/buildup.js).
   buildup: (q, r) => <Build q={q} r={r} />,
-  // What a video said, in English, four options (VideoQuiz in Misc.js).
-  video: asOptions,
 };
 
 /* ------------------------------------------------------------------ runner */

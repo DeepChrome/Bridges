@@ -24,6 +24,7 @@ jest.mock("../src/youtube", () => {
   const React = require("react");
   const { View } = require("react-native");
   return { YouTube: React.forwardRef((props, ref) => {
+    global.__ytVideo = props;
     React.useImperativeHandle(ref, () => ({ seek: jest.fn(), pause: jest.fn(), watch: jest.fn() }));
     return React.createElement(View, { testID: "yt-player" });
   }) };
@@ -203,10 +204,13 @@ describe("Immerse", () => {
   it("filters by channel, listing every channel the library holds", async () => {
     // A film's parts are the Films tab's, so its studio is not a library channel.
     const { isFilmPart } = require("../src/films");
-    const real = channelsOf(VIDEOS.filter((v) => !isFilmPart(v)));
+    // …and Immerse → Other's videos are its own tab.
+    const { OTHER_TOPIC } = require("../src/video");
+    const inLibrary = (v) => !isFilmPart(v) && v.topic !== OTHER_TOPIC;
+    const real = channelsOf(VIDEOS.filter(inLibrary));
     expect(real.length).toBeGreaterThan(1);
     // Every channel in the data is offered, and the counts add up to the library.
-    expect(real.reduce((n, c) => n + c.count, 0)).toBe(VIDEOS.filter((v) => v.ch && !isFilmPart(v)).length);
+    expect(real.reduce((n, c) => n + c.count, 0)).toBe(VIDEOS.filter((v) => v.ch && inLibrary(v)).length);
 
     await withProfile(<Immerse navigation={nav} />, { notices: { immerse: 1 } });
     await act(async () => { fireEvent.press(await screen.findByTestId("video-channel")); });
@@ -385,56 +389,22 @@ describe("Video", () => {
     expect(nav.navigate).toHaveBeenCalledWith("Video", expect.objectContaining({ videoId: libraryVideo.id, viaSummary: true }));
   });
 
-  /* Continue marks the video watched; a unit's episode counts for its unit
-     too. It goes on to the questions where the video has them, and back past
-     the video (and the summary it came through) where it has none. */
-  it("Continue records the video as watched and goes on to its questions", async () => {
-    const withQuiz = VIDEOS.find((v) => v.quiz && v.quiz.length);
-    const without = VIDEOS.find((v) => !v.quiz);
-    const n = { ...nav, pop: jest.fn() };
-    if (withQuiz) {
-      await withProfile(<Video route={{ params: { videoId: withQuiz.id, viaSummary: true } }} navigation={n} />);
-      await act(async () => { fireEvent.press(await screen.findByTestId("video-continue")); });
-      expect(typeof (await saved()).watched[withQuiz.id]).toBe("number");
-      expect(n.navigate).toHaveBeenCalledWith("VideoQuiz", expect.objectContaining({ videoId: withQuiz.id, depth: 3 }));
-      await flushState(); await AsyncStorage.clear();
-    }
-    if (without) {
-      await withProfile(<Video route={{ params: { videoId: without.id, viaSummary: true } }} navigation={n} />);
-      await act(async () => { fireEvent.press(await screen.findByTestId("video-continue")); });
-      expect(n.pop).toHaveBeenCalledWith(2);
-      await flushState(); await AsyncStorage.clear();
-      // Opened straight from a word's moment, only the video is behind.
-      await withProfile(<Video route={{ params: { videoId: without.id } }} navigation={n} />);
-      await act(async () => { fireEvent.press(await screen.findByTestId("video-continue")); });
-      expect(n.pop).toHaveBeenLastCalledWith(1);
-      await flushState(); await AsyncStorage.clear();
-    }
-    await withProfile(<Video route={{ params: { unitId: unitVideo.unit, index: 0 } }} navigation={n} />);
-    await act(async () => { fireEvent.press(await screen.findByTestId("video-continue")); });
+  /* No Continue and no questions (the owner, 2026-12-04: "remove the continue
+     button and remove the questions from the videos"): half the video going
+     by marks it watched, and for a unit's episode its lesson step too. */
+  it("marks the video watched once half of it has played, with no button to press", async () => {
+    await withProfile(<Video route={{ params: { unitId: unitVideo.unit, index: 0 } }} navigation={nav} />);
+    await screen.findByTestId("yt-player");
+    expect(screen.queryByTestId("video-continue")).toBeNull();
+    const len = 600000;
+    await act(async () => { global.__ytVideo.onTime(len * 0.3, len); });
+    expect((await saved()).watched[unitVideo.id]).toBeUndefined();
+    await act(async () => { global.__ytVideo.onTime(len * 0.6, len); });
     const st = await saved();
-    expect(st.unit[unitVideo.unit].video).toBe(true);
     expect(typeof st.watched[unitVideo.id]).toBe("number");
+    expect(st.unit[unitVideo.unit].video).toBe(true);
   });
 });
-
-/* The video's questions (tools/build_video_quiz.mjs): the right answer was
-   written first and is shuffled; a run keeps its best and goes back. */
-describe("the video's questions", () => {
-  const quiz = [["Who joins the host?", ["Her friend", "Her sister", "Her teacher", "Her cat"], 5000]];
-  it("shuffles each question's options and keeps one right answer", () => {
-    const { videoQuizSteps } = require("../src/flows/VideoQuiz");
-    const seen = new Set();
-    for (let k = 0; k < 40; k++) {
-      const [q] = videoQuizSteps({ quiz });
-      expect(q.kind).toBe("video");
-      expect(q.options.filter((o) => o.right).map((o) => o.label)).toEqual(["Her friend"]);
-      seen.add(q.options.findIndex((o) => o.right));
-    }
-    expect(seen.size).toBeGreaterThan(1);
-  });
-});
-
 describe("the transcript", () => {
   it("is on the video page from the start, with its English", async () => {
     await withProfile(<Video route={{ params: { videoId: libraryVideo.id } }} navigation={nav} />);

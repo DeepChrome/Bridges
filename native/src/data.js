@@ -313,23 +313,15 @@ export function components(st, u, i) {
      video should be taught prior to the video"). A unit's words are cut from
      its video (§30bf), so only its last lesson has taught them all; offered
      after lesson 1, the video came before most of what prepares for it. Its
-     words, the video and its questions are the last lesson's steps. Earlier
+     words and the video are the last lesson's steps. Earlier
      lessons simply no longer list it, which finishes them sooner rather than
      undoing anything. */
   const closes = i === lessonCount(u) - 1;
   /* The video step opens its summary first — the words it says, with their
      flashcards — and the video from there (the owner, 2026-10-06: "summary
-     (flashcard option…) -> video -> questions"); the separate "Video words"
+     (flashcard option…) -> video"); the separate "Video words"
      step that did the same cards went with it. */
   if (u.v && closes) out.push({ id: "video", label: "Video", done: !!s.video, shared: true });
-  /* The video's five questions, after it (the owner, 2026-10-05: "you can
-     throw video questions on that page after the video"). Optional, like
-     every step added to lessons already finished, and shared with the video:
-     done is the run recorded under its key (flows/VideoQuiz.js videoQuizKey). */
-  if (u.v && u.v.quiz && closes) {
-    out.push({ id: "vquiz", label: "Video questions", optional: true, shared: true,
-               done: !!((st.drills || {})[`vquiz:${u.v.id}`]) });
-  }
   return out;
 }
 
@@ -342,7 +334,6 @@ export function components(st, u, i) {
    none of them can send a step somewhere the others do not. */
 export function stepRoute(id, u, i) {
   if (id === "listen") return ["Scenes", { key: `${u.id}:${i}` }];
-  if (id === "vquiz") return ["VideoQuiz", { unitId: u.id, index: i, videoId: u.v && u.v.id }];
   if (id === "case") {
     const c = caseOfLesson(u, i);
     return ["CaseRun", { caseId: c && c.id, mode: "learn", unitId: u.id, index: i }];
@@ -810,38 +801,6 @@ export const exactIdx = (w) => {
   const same = hits.find((i) => L[i] && L[i].b === w);
   return same === undefined ? -1 : same;
 };
-
-/* What the learner did today, for the day's recap (core/questions.js
-   `recapQuestions`): `words`, every word whose card was graded today, in the
-   order the day met them, so the recap can walk the whole day; `missed`, the
-   words of today's wrong answers, newest first; and `focus`, those misses and
-   then the day's weakest few — what the recap may lean on, never what it is.
-   Words only — a sentence card is a string with a space in it and has no lemma
-   to ask about. */
-const RECAP_WEAKEST = 4;
-export function todaysWork(st, day = dayOf(Date.now())) {
-  const seen = st.seen || {};
-  const graded = [];
-  for (const w in seen) {
-    if (w.includes(" ")) continue;
-    const card = cardFor(seen[w]);
-    if (!card || card.lastAt === undefined || card.lastAt === null || dayOf(card.lastAt) !== day) continue;
-    const i = exactIdx(w);
-    if (i >= 0) graded.push({ i, at: card.lastAt, s: card.s || 0 });
-  }
-  const missed = [];
-  for (const m of st.misses || []) {
-    if (!m || !m.w || !m.at || dayOf(m.at) !== day) continue;
-    const i = exactIdx(m.w);
-    if (i >= 0 && !missed.includes(i)) missed.push(i);
-  }
-  const weakest = graded.slice().sort((a, b) => a.s - b.s).slice(0, RECAP_WEAKEST).map((g) => g.i);
-  const focus = missed.concat(weakest.filter((i) => !missed.includes(i)));
-  return { words: graded.sort((a, b) => a.at - b.at).map((g) => g.i), missed, focus };
-}
-/* Enough done today for a recap to be worth taking. */
-export const RECAP_FROM = 5;
-export const recapKey = (day = dayOf(Date.now())) => `recap:${day}`;
 
 /* A studied word's frequency rank, 1 for the commonest — which is its lemma
  * index plus one, since the build assigns indices by frequency (§30ap reads it

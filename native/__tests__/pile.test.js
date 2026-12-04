@@ -1,7 +1,7 @@
 /* Where a review stands (the owner): the counter spans the day's pile, not the
    chunk — "Still says 157 due but 20 cards" (2026-09-30) — and it counts cards,
    not attempts — "the total count increases per attempt. That's not helpful"
-   (2026-10-01). Green done, yellow coming back, the number left, grey total. */
+   (2026-10-01). Since 2026-12-04, done and left alone. */
 
 import React from "react";
 jest.setTimeout(30000);   // the pile is dealt past twenty cards; slow under a full-suite load
@@ -51,36 +51,39 @@ const answer = async (g) => {
 
 it("counts every card due today, and runs on past the first twenty", async () => {
   await withPile(25);
-  expect(figure("total")).toBe("25");
+  expect(figure("done")).toBe("0 done");
   expect(figure("left")).toBe("25 left");
   for (let k = 0; k < 20; k++) await answer(3);
-  // The second chunk follows by itself; the count goes on and the total holds.
+  // The second chunk follows by itself; the count goes on.
   await screen.findByTestId("tally");
-  expect(figure("done")).toBe("20");
+  expect(figure("done")).toBe("20 done");
   expect(figure("left")).toBe("5 left");
-  expect(figure("total")).toBe("25");
   // The tally is the one count on screen (2026-10-05): no second line of
   // totals under the heading.
   expect(screen.queryByTestId("pile")).toBeNull();
 });
 
-it("an Again is one card coming back, and the total does not grow", async () => {
+/* Done and left, nothing else (the owner, 2026-12-04: "remove the 'in this
+   review' number and the 'coming back' number. Just have done and left"). A
+   missed card is still to answer, so it stays in left. */
+it("shows done and left only, a missed card still left", async () => {
   await withPile(5);
   await answer(1);
-  expect(figure("again")).toBe("1");
-  expect(figure("done")).toBe("0");
-  expect(figure("total")).toBe("5");
+  expect(figure("done")).toBe("0 done");
   expect(figure("left")).toBe("5 left");
+  expect(screen.queryByTestId("tally-again")).toBeNull();
+  expect(screen.queryByTestId("tally-total")).toBeNull();
 });
 
 it("opens what each figure means", async () => {
   await withPile(5);
   await act(async () => { fireEvent.press(screen.getByTestId("tally")); });
   expect(screen.getByTestId("tally-sheet")).toBeTruthy();
-  expect(screen.getByText("Coming back")).toBeTruthy();
-  expect(screen.getByText("In this review")).toBeTruthy();
+  expect(screen.getByText("Done")).toBeTruthy();
+  expect(screen.getByText("Left")).toBeTruthy();
+  expect(screen.queryByText("Coming back")).toBeNull();
+  expect(screen.queryByText("In this review")).toBeNull();
 });
-
 describe("the arithmetic", () => {
   it("counts by card: done, coming back, left, total", () => {
     const words = new Set(["a", "b", "c", "d"]);

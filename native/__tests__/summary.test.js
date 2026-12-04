@@ -66,7 +66,7 @@ describe("the summary", () => {
     const ids = components(base, unit, last).map((c) => c.id);
     expect(ids.indexOf("summary")).toBeGreaterThan(ids.indexOf("quiz"));
     // The video, then its questions where it has them (2026-10-05).
-    if (unit.v) expect(ids.filter((x) => x !== "vquiz").pop()).toBe("video");
+    if (unit.v) expect(ids.pop()).toBe("video");
     expect(components(base, unit, 0).find((c) => c.id === "summary").optional).toBe(true);
   });
 });
@@ -115,7 +115,7 @@ describe("the unit's video", () => {
       const last = lessonCount(u) - 1;
       for (let k = 0; k < last; k++) {
         const ids = components(base, u, k).map((c) => c.id);
-        expect({ unit: u.id, lesson: k, video: ids.includes("video") || ids.includes("prep") || ids.includes("vquiz") })
+        expect({ unit: u.id, lesson: k, video: ids.includes("video") || ids.includes("prep") })
           .toEqual({ unit: u.id, lesson: k, video: false });
       }
       expect(components(base, u, last).map((c) => c.id)).toContain("video");
@@ -141,22 +141,14 @@ describe("a lesson's flow", () => {
 
   /* The grammar is inside the words' walk now, not a step of its own (the
      learner agents, 2026-10-08: it duplicated the walk on every lesson). */
-  it("runs words, quiz, summary, video, its questions", () => {
+  /* No questions after the video since 2026-12-04 (the owner: "remove the
+     questions from the videos"). */
+  it("runs words, quiz, summary, video, and nothing after the video", () => {
     const order = ids(graded).filter((x) => x !== "listen" && x !== "case");
-    expect(order).toEqual(["vocab", "quiz", "summary", "video"]
-      .concat(graded.v.quiz ? ["vquiz"] : []));
-  });
-
-  /* The video's questions are an optional step after the video, opened on
-     their own (depth 1: back to the lesson), and done once a run is kept. */
-  it("lists the video's questions after the video, done once answered", () => {
-    const u = UN.find((x) => x.v && x.v.quiz);
-    const k = lastOf(u);
-    const step = components(base, u, k).find((c) => c.id === "vquiz");
-    expect(step.optional).toBe(true);
-    expect(stepRoute("vquiz", u, k)).toEqual(["VideoQuiz", { unitId: u.id, index: k, videoId: u.v.id }]);
-    const done = { ...base, drills: { [`vquiz:${u.v.id}`]: { best: 80 } } };
-    expect(components(done, u, k).find((c) => c.id === "vquiz").done).toBe(true);
+    expect(order).toEqual(["vocab", "quiz", "summary", "video"]);
+    for (const u of UN) for (let k = 0; k < lessonCount(u); k++) {
+      expect(components(base, u, k).some((c) => c.id === "vquiz")).toBe(false);
+    }
   });
 
   /* The video step opens the video's summary — its words, sentences and

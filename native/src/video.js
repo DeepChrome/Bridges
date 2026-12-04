@@ -143,6 +143,9 @@ export function searchVideos(videos, query, sort) {
    with how many videos each has. An id on the channel drop-down is a channel's
    name, or this prefix and a subject's. */
 export const TOPIC_PREFIX = "topic:";
+/* The subject the videos of Immerse → Other are harvested under
+   (data/curated/channels.json): their own tab, not the library's list. */
+export const OTHER_TOPIC = "Other";
 export function topicsOf(list) {
   const n = new Map();
   for (const v of list) if (v.topic) n.set(v.topic, (n.get(v.topic) || 0) + 1);

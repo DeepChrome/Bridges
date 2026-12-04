@@ -136,26 +136,21 @@ it("a switch wears the accent, and the search field is its fill", async () => {
 });
 
 /* Last in the file: the sheet it opens leaves later renders here empty (§30by). */
-/* Design C (2026-12-02), and then Report and Home back on the line (the owner,
-   2026-12-03: "I hate that the home button and report button aren't there. We
-   want to make sure feedback is quickly accessible"): back, title, Ask,
-   Report, Home, More; More holds the screen's options, help and the profile.
-   The face is on the home alone, which has no title. */
-it("draws one header line: back, title, Ask, Report, Home, More; More holds the rest", async () => {
+/* Design C (2026-12-02), and since 2026-12-04 the bar is back, the title,
+   Ask and Report (the owner: "at the top, you just have the Ask button and the
+   report button along with the title (you can remove the submenu ellipses)").
+   Home is a tab; a screen's options button is there only where it has some. */
+it("draws one header line: back, title, Ask, Report, and the screen's options", async () => {
   const { HeaderTools, NightHeader, useHeaderOptions } = require("../src/headermenu");
   const { HeaderTitle } = require("../src/ui");
   const { chromeOf } = require("../src/theme");
   const { View } = require("react-native");
   const t = palette();
   const Stub = ({ id }) => <View testID={id} />;
-  const onHome = jest.fn();
   const openOptions = jest.fn();
   const route = { name: "Practice", key: "k" };
   const Opts = () => { useHeaderOptions(route, openOptions, "Drill options"); return null; };
-  const tools = () => (
-    <HeaderTools route={route} navigation={{}} onHome={onHome}
-                 AskButton={() => <Stub id="ask" />} HomeButton={() => <Stub id="home" />} />
-  );
+  const tools = () => <HeaderTools route={route} navigation={{}} AskButton={() => <Stub id="ask" />} />;
   const goBack = jest.fn();
   await render(
     <SessionProvider>
@@ -164,17 +159,12 @@ it("draws one header line: back, title, Ask, Report, Home, More; More holds the 
                    options={{ headerRight: tools, headerTitle: () => <HeaderTitle title="Practice" /> }} />
     </SessionProvider>
   );
-  for (const id of ["ask", "report-button", "home", "more-button"]) expect(screen.getByTestId(id)).toBeTruthy();
-  for (const id of ["help-button", "options-button", "profile-button"]) expect(screen.queryByTestId(id)).toBeNull();
+  for (const id of ["ask", "report-button"]) expect(screen.getByTestId(id)).toBeTruthy();
+  for (const id of ["help-button", "more-button", "home-button", "profile-button"]) expect(screen.queryByTestId(id)).toBeNull();
   expect(StyleSheet.flatten(screen.getByText("Practice").props.style).fontSize).toBe(20);
   fireEvent.press(screen.getByTestId("header-back"));
   expect(goBack).toHaveBeenCalled();
-  // More: the screen's options first, then help; a report and Home are buttons now.
-  await act(async () => { fireEvent.press(screen.getByTestId("more-button")); });
-  expect(screen.getByText("Drill options")).toBeTruthy();
-  expect(screen.queryByTestId("more-report")).toBeNull();
-  expect(screen.queryByTestId("more-home")).toBeNull();
-  await act(async () => { fireEvent.press(screen.getByTestId("more-options")); });
+  await act(async () => { fireEvent.press(await screen.findByTestId("options-button")); });
   expect(openOptions).toHaveBeenCalled();
   expect(chromeOf(t).bg).toBe(t.bg);                    // no bar laid over the page
 });

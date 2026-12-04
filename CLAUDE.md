@@ -9151,6 +9151,49 @@ built to match.
   state, each read whole (`STORY_MIN` 5 paragraphs) before it is listed. The
   headline list is videos only.
 
+## 30ds. Home is a tab; the video is just the video (2026-12-04)
+
+- **Six tabs: Home, Learn, Study, Practice, Immerse, Search** (the owner:
+  *"move the home button from the top and make it the default dashboard
+  page… Learn can be the lessons page by itself"*). Home is `HomeStack` →
+  `Home` in Learn.js (Learn with `home`, so routes.test.js checks what Home
+  itself can reach): the day's four tiles (Today.js) in **every** theme. Its
+  tiles open lessons on the Learn tab with `initial: false`, so a lesson's
+  Back lands on the path; a resumed run with no tab is a lesson's and opens
+  there too. Learn's root is `Path` with `{ map: true }`; the `Map` route is
+  gone. `goHome` and the header's Home button are gone; Smart study's Stop
+  goes to Home.
+- **The header is the title, Ask and Report**, nothing else (*"you can remove
+  the submenu ellipses"*). A screen's options button appears only where the
+  screen registered options (`useHeaderOptions`); the face sits on Home; a
+  screen's help ("This screen") is at the top of Ask's sheet.
+- **Today's recap is gone.** `RecapFlow` is only questions on a list handed in
+  (a drive's words); `todaysWork`, `recapKey`, `RECAP_FROM` went.
+- **The flashcard counter is done and left** (`sittingTally` still counts
+  `again` and `total`; nothing draws them). A missed card is in left.
+- **Word building is "Pronunciation"** on every screen; the route stays
+  `BuildDrill`.
+- **No Continue under a video and no questions after it.** Half the video
+  going by (`WATCHED_SHARE`) marks it watched, tacks its new words onto the
+  review and, for a unit's episode, marks the lesson's video step. The
+  `vquiz` step, `VideoQuiz`, `build_video_quiz.mjs`, `audit_video_quiz.mjs`,
+  `data/video_quiz.json` and the build's `attach_video_quiz` are deleted. The
+  kind `video` stays in `DIRECTION_OF_KIND` and `SKILL_OF_KIND` because old
+  review-log rows name it and the skill replay must grade them as nothing.
+- **Immerse is Videos · Брат · News · Other.** The film tab takes the film's
+  title while there is one. Other is `core/media.js` cut to what plays in the
+  app (*"If it's not a link to a live movie, cartoon that can be embedded in
+  the app, i dont want it in there"*): full films, cartoons, two series,
+  music; no searches, trailers, books or sites. `tools/yt_embed.mjs` drives
+  the real player and says which ids play embedded — 44 of 46 did; the full
+  «Брат» and «Брат 2» are refused by their owners. The same ids are a named
+  channel in `channels.json` (`YaPicks`, topic `Other`, `own_channel` credits
+  each row to its real channel), harvested like the library, so the ones with
+  Russian captions (13) open on the library's summary, transcript and
+  English; the rest play in the news player with YouTube's captions
+  (`pickTarget`). Topic `Other` is kept out of the library list
+  (`OTHER_TOPIC`). **Keep `core/media.js` and that channel list in step.**
+
 ## 31. Verification
 
 `node tools/smoke.js` loads the *built* `site/index.html` in jsdom and drives it: boots,

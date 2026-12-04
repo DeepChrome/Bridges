@@ -59,7 +59,9 @@ export const SKILL_OF_KIND = {
   "choose-ru": "en2ru", type: "en2ru",
   stress: "forms", form: "forms", cases: "forms", aspect: "forms", agreement: "forms", conjugation: "forms",
   cloze: "usage", hear: "usage", say: "usage", scene: "usage", shadow: "usage",
-  "pair-say": null, "pair-hear": null, buildup: null, video: null,
+  "pair-say": null, "pair-hear": null, buildup: null,
+  // The video's questions, removed 2026-12-04; their log rows remain and grade nothing.
+  video: null,
 };
 
 /* The skill a graded answer belongs to: the question's kind where it is one

@@ -1,4 +1,4 @@
-/* The five tabs' icons, in one place: the tab bar draws them and the tour's
+/* The six tabs' icons, in one place: the tab bar draws them and the tour's
    last card shows the same five so a learner meets the bar before the bar
    (the owner, 2026-09-19). Two copies of a path drift; one list cannot. */
 
@@ -6,6 +6,7 @@ import React from "react";
 import Svg, { Path } from "react-native-svg";
 
 export const TABS = [
+  { id: "Home", d: "M4 11 12 4l8 7M6 10v9h12v-9M10 19v-5h4v5" },
   { id: "Learn", d: "M4 19V6a2 2 0 0 1 2-2h5v15H6a2 2 0 0 0-2 2zM20 19V6a2 2 0 0 0-2-2h-5v15h5a2 2 0 0 1 2 2z" },
   { id: "Study", d: "M3 6h14v12H3zM7 3h14v13" },
   { id: "Practice", d: "M6 9v6M18 9v6M4 11v2M20 11v2M8 7v10M16 7v10M8 12h8" },

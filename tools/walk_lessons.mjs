@@ -71,7 +71,7 @@ for (let s = from - 1; s < to && s < STAGES.length; s++) {
       steps.push("Quiz");
       if ((data.scripts || {})[`${u.id}:${i}`]) steps.push("Listening (optional)");
       steps.push("Summary (optional)");
-      if (u.v && i === n - 1) steps.push("Video", ...(u.v.quiz ? ["Video questions (optional)"] : []));
+      if (u.v && i === n - 1) steps.push("Video");
       const lw = new Set(lessonWords(u, i));
       const groups = (u.gr || []).filter(([, , ws]) => ws.some((w) => lw.has(w))).map(([name]) => name);
       console.log(`\n  --- Lesson ${i + 1}/${n} (${groups.join(" · ") || "no groups"}): ${lessonWords(u, i).map(word).join(", ")}`);

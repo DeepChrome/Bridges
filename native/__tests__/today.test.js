@@ -8,7 +8,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import { SessionProvider } from "../src/session";
 import { flushState } from "../src/store";
-import Learn from "../src/screens/Learn";
+import Learn, { Home } from "../src/screens/Learn";
 import { setTheme, resetAppearance } from "../src/appearance";
 import { STAGES } from "../src/data";
 
@@ -21,7 +21,9 @@ async function open(state = {}, props = {}) {
   await AsyncStorage.setItem("rb.state.p1", JSON.stringify({
     v: 10, seen: {}, trouble: {}, pinned: [], sets: [], drills: {}, unit: {}, watched: {},
     speech: { attempts: [], tagCounts: {} }, streak: 0, dev: false, flash: ["recognise"], ...state }));
-  await render(<SessionProvider><Learn navigation={nav} {...props} /></SessionProvider>);
+  const Screen = props.map ? Learn : Home;
+  const { map, ...rest } = props;
+  await render(<SessionProvider><Screen navigation={nav} {...rest} /></SessionProvider>);
 }
 
 beforeEach(async () => { await flushState(); await AsyncStorage.clear(); nav.navigate.mockClear(); });
@@ -48,17 +50,21 @@ it("opens on the day's four tiles, with Continue and Smart study side by side, a
   expect(row).toContainElement(screen.getByTestId("smart-start"));
   // A fresh learner: the first lesson of the first unit.
   await act(async () => { fireEvent.press(screen.getByTestId("next-step")); });
-  expect(nav.navigate).toHaveBeenCalledWith("Vocab", expect.objectContaining({ unitId: core1.id, index: 0 }));
+  // A lesson opens on the Learn tab, with the path under it.
+  expect(nav.navigate).toHaveBeenCalledWith("Learn", expect.objectContaining({ screen: "Vocab", initial: false,
+    params: expect.objectContaining({ unitId: core1.id, index: 0 }) }));
   nav.navigate.mockClear();
   await act(async () => { fireEvent.press(screen.getByTestId("today-next")); });
-  expect(nav.navigate).toHaveBeenCalledWith("Vocab", expect.objectContaining({ unitId: core1.id, index: 0 }));
+  // A lesson opens on the Learn tab, with the path under it.
+  expect(nav.navigate).toHaveBeenCalledWith("Learn", expect.objectContaining({ screen: "Vocab", initial: false,
+    params: expect.objectContaining({ unitId: core1.id, index: 0 }) }));
   await act(async () => { fireEvent.press(screen.getByTestId("today-cards")); });
   expect(nav.navigate).toHaveBeenCalledWith("Study");
   // Chapter 1 has no grammar point: the drill tile is the mixed drill.
   await act(async () => { fireEvent.press(screen.getByTestId("today-grammar")); });
   expect(nav.navigate).toHaveBeenCalledWith("Practice", expect.objectContaining({ screen: "Drill", params: { type: "mixed" } }));
   await act(async () => { fireEvent.press(screen.getByTestId("today-map")); });
-  expect(nav.navigate).toHaveBeenCalledWith("Map");
+  expect(nav.navigate).toHaveBeenCalledWith("Learn", { screen: "Path" });
   await act(async () => { fireEvent.press(screen.getByTestId("today-streak")); });
   expect(nav.navigate).toHaveBeenCalledWith("Stats");
 });
@@ -89,14 +95,14 @@ it("a tile whose work is done today wears a tick", async () => {
 
 it("the Map is the path itself, under the same theme", async () => {
   await act(async () => { setTheme("night"); });
-  await open({}, { route: { params: { map: true } } });
+  await open({}, { map: true, route: { params: { map: true } } });
   expect(await screen.findByTestId(`face-${core1.id}`)).toBeTruthy();
   expect(screen.queryByTestId("today-home")).toBeNull();
 });
 
-it("another theme keeps the path as its home", async () => {
+it("Home is the day in every theme, and Learn the path", async () => {
   await act(async () => { setTheme("classic"); });
   await open();
-  expect(await screen.findByTestId(`face-${core1.id}`)).toBeTruthy();
-  expect(screen.queryByTestId("today-home")).toBeNull();
+  expect(await screen.findByTestId("today-home")).toBeTruthy();
+  expect(screen.queryByTestId(`face-${core1.id}`)).toBeNull();
 });

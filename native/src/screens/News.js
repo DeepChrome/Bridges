@@ -117,7 +117,7 @@ const thumb = (id) => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
    read off its page before it is shown, so a story on this list opens whole:
    one that gives up fewer than STORY_MIN paragraphs is passed over for the
    next. Held for the sitting, like the list. */
-const STORY_MIN = 4;
+const STORY_MIN = 5;
 const CANDIDATES = 10;
 let topKept = null;                      // { key, stories }
 export async function loadTop(items) {
@@ -256,21 +256,25 @@ export function News({ navigation }) {
     return () => { clearInterval(timer); if (sub && sub.remove) sub.remove(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const topLinks = new Set(top.map((it) => it.link));
-  const shown = state.items
-    .filter((it) => !topLinks.has(it.link))
-    .filter((it) => (kind === "all" || it.kind === kind) && (type === "all" || (type === "video") === !!it.videoId))
+  /* Articles are the top stories and nothing else: each is read whole before
+     it is listed, so none sends the learner out of the app (the owner,
+     2026-12-03: "I only want articles that can be fully in the app"). The
+     list below is for videos, which all play here. */
+  const articles = type === "article";
+  const [looked, setLooked] = useState(() => !!topKept);
+  const shown = articles ? [] : state.items
+    .filter((it) => !!it.videoId && (kind === "all" || it.kind === kind))
     .slice(0, SHOWN);
   const itemsKey = state.items.map((it) => it.link).join("|");
   useEffect(() => {
     if (!state.items.length) return undefined;
     let alive = true;
-    loadTop(state.items).then((stories) => { if (alive) setTop(stories); });
+    loadTop(state.items).then((stories) => { if (alive) { setTop(stories); setLooked(true); } });
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [itemsKey]);
   const [en, setEn] = useState({});
-  const asked = top.concat(shown);
+  const asked = (articles ? top : []).concat(shown);
   const shownKey = asked.map((it) => it.title).join("|");
   /* An answer is for whatever is on screen when it lands, not for the list
      that asked: a redraw in between must not throw it away. */
@@ -288,24 +292,32 @@ export function News({ navigation }) {
   }, [shownKey]);
   return (
     <View testID="news">
-      {top.length ? (
-        <View testID="news-top" style={{ marginBottom: 14 }}>
-          <Text style={{ color: t.ink, fontSize: 18, fontWeight: "700", marginBottom: 10 }}>Top stories</Text>
-          {top.map((it, k) => <StoryCard key={it.link} k={k} item={it} en={en[it.title]} navigation={navigation} />)}
-          <Text style={{ color: t.ink, fontSize: 18, fontWeight: "700", marginTop: 8 }}>More headlines</Text>
-        </View>
-      ) : null}
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 12, alignItems: "center" }}>
         <Dropdown testID="news-type" optionPrefix="news-type-" title="Show" label="Show"
                   value={type} options={NEWS_TYPES} onPick={setType} />
-        <Dropdown testID="news-kind" optionPrefix="news-filter-" title="From" label="From"
-                  value={kind} options={NEWS_KINDS} onPick={setKind} />
+        {articles ? null : (
+          <Dropdown testID="news-kind" optionPrefix="news-filter-" title="From" label="From"
+                    value={kind} options={NEWS_KINDS} onPick={setKind} />
+        )}
         <View style={{ flex: 1 }} />
         {state.busy ? <ActivityIndicator color={t.brand} />
           : <Btn kind="link" testID="news-refresh" label="Refresh" onPress={() => load(true)} />}
       </View>
       {!state.busy && !state.items.length ? (
         <Muted testID="news-empty" style={{ textAlign: "center", marginTop: 24 }}>No connection</Muted>
+      ) : articles && state.items.length ? (
+        top.length ? (
+          <View testID="news-top">
+            {top.map((it, k) => <StoryCard key={it.link} k={k} item={it} en={en[it.title]} navigation={navigation} />)}
+          </View>
+        ) : looked ? (
+          <Muted testID="news-top-none" style={{ textAlign: "center", marginTop: 24 }}>No big stories readable here yet</Muted>
+        ) : (
+          <View testID="news-top-loading" style={{ alignItems: "center", gap: 10, marginTop: 24 }}>
+            <ActivityIndicator color={t.brand} />
+            <Muted>Reading today's top stories</Muted>
+          </View>
+        )
       ) : null}
       {shown.map((it) => <NewsRow key={`${it.source}:${it.link}`} item={it} en={en[it.title]} navigation={navigation} />)}
     </View>

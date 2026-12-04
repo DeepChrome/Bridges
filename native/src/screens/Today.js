@@ -16,11 +16,11 @@
  * (the owner, same day: "it looks like that bar with the 3 segments on the
  * home page is swipeable but it doesn't appear to be swipeable"). */
 
-import React, { useEffect, useState } from "react";
-import { View, Pressable } from "react-native";
+import React, { useEffect, useRef, useState } from "react";
+import { View, Pressable, Animated } from "react-native";
 import Svg, { Path, Circle, Text as SvgText } from "react-native-svg";
 import { useSession } from "../session";
-import { useTheme, radius, faceFor } from "../theme";
+import { useTheme, radius, faceFor, motion } from "../theme";
 import { Text, Muted, Unselectable } from "../ui";
 import { hubOf, hubs } from "./Drive";
 import { STAGES, nextStep, components, lessonGroups, unitFineProgress, routePosition, dueCount, stepRoute,
@@ -58,15 +58,25 @@ function StepRing({ done, of, color, track, ink }) {
   );
 }
 
-/* One of the day's four. The colour says which kind of work it is; a tile whose
-   work is done for today turns its badge to a green tick. */
+/* One of the day's four. The colour says which kind of work it is. A tile whose
+   work is done for today fades back and its badge becomes a green tick (the
+   owner, 2026-12-03: "after the user completed a tile… fade it out with a
+   check mark showing it's complete"): still pressable, since more is allowed,
+   but no longer asking for anything. */
+export const DONE_FADE = 0.4;
 function DayTile({ testID, icon, color, tint, kicker, title, sub, done, corner, onPress }) {
   const t = useTheme();
+  const fade = useRef(new Animated.Value(done ? DONE_FADE : 1)).current;
+  useEffect(() => {
+    Animated.timing(fade, { toValue: done ? DONE_FADE : 1, duration: motion.settle, useNativeDriver: true }).start();
+  }, [done, fade]);
   return (
-    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={`${kicker}: ${title}${sub ? `, ${sub}` : ""}`}
+    <Pressable testID={testID} accessibilityRole="button"
+               accessibilityLabel={`${kicker}: ${title}${sub ? `, ${sub}` : ""}${done ? ", done for today" : ""}`}
                accessibilityState={{ checked: !!done }} onPress={onPress}
-               style={({ pressed }) => ({ flex: 1, minHeight: 168, backgroundColor: t.surface, borderRadius: radius.xl,
-                                          padding: 16, opacity: pressed ? 0.8 : 1 })}>
+               style={({ pressed }) => ({ flex: 1, minHeight: 168, backgroundColor: done ? t.bg : t.surface,
+                                          borderWidth: done ? 1 : 0, borderColor: t.lineSoft || t.line,
+                                          borderRadius: radius.xl, padding: 16, opacity: pressed ? 0.8 : 1 })}>
       <Unselectable>
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" }}>
           <View testID={done ? `${testID}-done` : undefined}
@@ -74,13 +84,13 @@ function DayTile({ testID, icon, color, tint, kicker, title, sub, done, corner, 
                          backgroundColor: done ? t.goodBg : tint }}>
             <Glyph d={done ? ICONS.check : icon} color={done ? t.good : color} size={22} width={done ? 2.6 : 2} />
           </View>
-          {corner || null}
+          {done ? null : corner || null}
         </View>
-        <View style={{ flex: 1, justifyContent: "flex-end", marginTop: 12, gap: 3 }}>
-          <Text style={{ color: done ? t.good : color, fontSize: 12, fontWeight: "700", letterSpacing: 0.5 }}>{kicker}</Text>
+        <Animated.View testID={`${testID}-body`} style={{ flex: 1, justifyContent: "flex-end", marginTop: 12, gap: 3, opacity: fade }}>
+          <Text style={{ color: color, fontSize: 12, fontWeight: "700", letterSpacing: 0.5 }}>{kicker}</Text>
           <Text numberOfLines={2} style={{ color: t.ink, fontSize: 18, fontWeight: "700", lineHeight: 22 }}>{title}</Text>
           {sub ? <Muted numberOfLines={1} style={{ fontSize: 13 }}>{sub}</Muted> : null}
-        </View>
+        </Animated.View>
       </Unselectable>
     </Pressable>
   );
@@ -128,19 +138,17 @@ export function TodayHome({ navigation, done: dayDone, recapDue }) {
   const openLesson = () => { if (next) navigation.navigate(...stepRoute(next.step, next.unit, next.index)); };
   return (
     <View testID="today-home">
-      <View style={{ flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", marginTop: 4 }}>
-        <View style={{ flexShrink: 1 }}>
-          {/* The course is one press away, from the chapter's own name. */}
-          <Pressable testID="today-map" accessibilityRole="button" accessibilityLabel="The course map"
-                     onPress={() => navigation.navigate("Map")} hitSlop={8}
-                     style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-            <Muted testID="today-chapter" numberOfLines={1} style={{ flexShrink: 1 }}>
-              {`Chapter ${stage.n || at.stage + 1}${stage.title ? ` · ${stage.title}` : ""}`}
-            </Muted>
-            <Glyph d={ICONS.chevron} color={t.ink3} size={14} width={2.2} />
-          </Pressable>
-          <Text style={{ color: t.ink, fontSize: 30, fontWeight: "700", letterSpacing: -0.3 }}>Today</Text>
-        </View>
+      {/* "Today" is the header's title, on the bar with Ask and Report; under it
+          only the chapter (the course is one press away, from its own name). */}
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 44 }}>
+        <Pressable testID="today-map" accessibilityRole="button" accessibilityLabel="The course map"
+                   onPress={() => navigation.navigate("Map")} hitSlop={8}
+                   style={{ flexDirection: "row", alignItems: "center", gap: 4, flexShrink: 1 }}>
+          <Muted testID="today-chapter" numberOfLines={1} style={{ flexShrink: 1 }}>
+            {`Chapter ${stage.n || at.stage + 1}${stage.title ? ` · ${stage.title}` : ""}`}
+          </Muted>
+          <Glyph d={ICONS.chevron} color={t.ink3} size={14} width={2.2} />
+        </Pressable>
         {st.streak ? (
           <Pressable testID="today-streak" accessibilityRole="button" accessibilityLabel={`${st.streak} day streak`}
                      onPress={() => navigation.navigate("Stats")} hitSlop={8}

@@ -30,21 +30,25 @@ beforeEach(async () => { resetNews(); nav.navigate.mockClear(); await act(async 
 afterEach(() => { resetAppearance(); });
 
 it("a news row is one control: a plain headline, its English, and a press that opens it", async () => {
+  // Since 2026-12-03 the list is videos: articles are the top stories alone.
+  const ATOM = `<feed><entry><yt:videoId>abc123XYZ_-</yt:videoId><title>Новость дня</title>
+    <link rel="alternate" href="https://www.youtube.com/watch?v=abc123XYZ_-"/><published>2026-12-01T10:00:00+00:00</published></entry></feed>`;
   global.fetch = jest.fn(async (url) => {
     const src = NEWS_SOURCES.find((s) => s.url === url);
-    return src && src.id === "bbc" ? { ok: true, text: async () => RSS("Новость дня", "https://bbc.example/a") }
+    return src && src.id === "kremlin-video" ? { ok: true, text: async () => ATOM }
       : { ok: false, text: async () => "" };
   });
   await render(<News navigation={nav} />);
-  await waitFor(() => expect(screen.getByTestId("news-bbc")).toBeTruthy());
-  // The headline is plain type: not one link a word, and no summary or Read link under it.
+  await act(async () => { fireEvent.press(await screen.findByTestId("news-type")); });
+  await act(async () => { fireEvent.press(screen.getByTestId("news-type-video")); });
+  await waitFor(() => expect(screen.getByTestId("news-kremlin-video")).toBeTruthy());
+  // The headline is plain type: not one link a word, and no Watch link under it.
   expect(screen.getByText("Новость дня")).toBeTruthy();
-  expect(screen.queryByText("Read")).toBeNull();
-  expect(screen.queryByText(/Первое предложение/)).toBeNull();
-  expect(screen.getByTestId("news-kind-independent")).toBeTruthy();
-  await waitFor(() => expect(screen.getByTestId("news-en-bbc")).toBeTruthy());
-  await act(async () => { fireEvent.press(screen.getByTestId("news-bbc")); });
-  expect(nav.navigate).toHaveBeenCalledWith("Article", expect.objectContaining({ item: expect.objectContaining({ link: "https://bbc.example/a" }) }));
+  expect(screen.queryByText("Watch")).toBeNull();
+  expect(screen.getByTestId("news-kind-state")).toBeTruthy();
+  await waitFor(() => expect(screen.getByTestId("news-en-kremlin-video")).toBeTruthy());
+  await act(async () => { fireEvent.press(screen.getByTestId("news-kremlin-video")); });
+  expect(nav.navigate).toHaveBeenCalledWith("NewsVideo", expect.objectContaining({ item: expect.objectContaining({ videoId: "abc123XYZ_-" }) }));
 });
 
 /* The English under a headline went missing on a phone: the list redraws while

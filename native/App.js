@@ -239,8 +239,10 @@ const unitTitled = ({ navigation, route }) => {
 function LearnStack() {
   return (
     <Stack.Navigator screenOptions={withMe}>
-      {/* Night's home opens on its own large "Today": a "Learn" title over it is two headings in a row. */}
-      <Stack.Screen name="Path" component={Learn} options={{ title: "Learn", largeTitle: !look.bare || look.path !== "today" }} />
+      {/* Night's home is "Today", on the one bar with Ask and Report (the owner,
+          2026-12-03: "make the ask, the title, the report button all on one bar"). */}
+      <Stack.Screen name="Path" component={Learn}
+                    options={{ title: look.bare && look.path === "today" ? "Today" : "Learn" }} />
       {/* The path itself, for a theme whose home is "today first" (Today.js). */}
       <Stack.Screen name="Map" component={Learn} initialParams={{ map: true }} options={{ title: "Map" }} />
       <Stack.Screen name="Unit" component={UnitScreen} options={unitTitled} />

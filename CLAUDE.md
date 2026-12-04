@@ -9126,6 +9126,31 @@ built to match.
   black box (§30dd), so whether the sound carries on with the screen off is
   the owner's phone to say.
 
+## 30dr. Fifty at most, short rules, a quieter drive (2026-12-04)
+
+- **The review never shows more than fifty** (`GOAL_MAX` in core/queue.js;
+  the owner: *"daily min is 25 but they should never accumulate past 50…
+  Anything over 50 is demotivating"*). Skipped days and the day's tacked-on
+  words both stop there; a goal saved over it reads capped. Tacked-on words
+  are still dealt; only the number is held.
+- **A grammar card's title is a label of a few words** («Gender», «Past
+  tense», «My: мой, моя́») and its body one or two short lines
+  (grammar_notes.json; *"'every noun has a gender' is way way too
+  verbose"*). Titles and bodies do not move lessons (`card_words` reads only
+  the examples). On the lesson's slide the rule is in full ink, the table
+  under it, then EXAMPLES; Night draws the card on the plain surface.
+- **Night's home title "Today" is on the header bar** with Ask and Report;
+  the chapter line sits under it. A tile done for today fades its words to
+  `DONE_FADE` on the page's own ground, the tick at full strength.
+- **Drive (Night): three tall keys and a line of words** (Again · Next
+  lesson · More, `QuietKey`). With Feedback waiting for an answer the Next
+  key becomes the answer key, where the headset's forward already reveals
+  it; there is no fourth key above the three.
+- **News articles are the top stories alone**: four at most
+  (`TOP_STORIES`), each carried by another outlet or naming something of
+  state, each read whole (`STORY_MIN` 5 paragraphs) before it is listed. The
+  headline list is videos only.
+
 ## 31. Verification
 
 `node tools/smoke.js` loads the *built* `site/index.html` in jsdom and drives it: boots,

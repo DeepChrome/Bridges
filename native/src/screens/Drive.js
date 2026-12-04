@@ -958,6 +958,22 @@ function Key({ label, on, onPress, testID, style, size = "normal", children, hin
   );
 }
 
+/* A key that is only its word: the line of lesser actions under Night's three
+   tall keys. 52 high, so it is still a thumb's target; lit in the brand ink
+   when what it opens is in force. */
+function QuietKey({ testID, label, onPress, on }) {
+  const t = useTheme();
+  return (
+    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label}
+               accessibilityState={on === undefined ? undefined : { selected: !!on }} onPress={onPress}
+               style={({ pressed }) => ({ flex: 1, minHeight: 52, alignItems: "center", justifyContent: "center",
+                                          borderRadius: radius.md, backgroundColor: pressed ? t.surface2 : "transparent" })}>
+      <Text selectable={false} numberOfLines={1}
+            style={{ color: on ? t.brandInk : t.ink2, fontSize: 16, fontWeight: "600" }}>{label}</Text>
+    </Pressable>
+  );
+}
+
 const Glyph = ({ d, size = 30, color }) => (
   <Svg width={size} height={size} viewBox="0 0 24 24" fill={color}><Path d={d} /></Svg>
 );
@@ -1799,16 +1815,13 @@ export function DriveEpisode({ route, navigation }) {
           </View>
         ) : night ? (
           /* Night: three tall keys for the thumb at the wheel (taller still
-             over the lock screen), and one short row — Again, Next lesson,
-             and More for everything else. Reveal stands above them while
-             Feedback is on, so no key moves under a thumb. */
-          <View style={{ gap: 12 }}>
-            {inter ? (
-              <View style={{ flexDirection: "row" }}>
-                <Key testID="drive-reveal" label="Reveal answer" tall={64} on={waiting}
-                     onPress={() => settle({ giveUp: true })} />
-              </View>
-            ) : null}
+             over the lock screen) and one quiet line of words under them —
+             Again, Next lesson, More (the owner, 2026-12-03: "a little less
+             busy and more functional"). While Feedback waits for an answer the
+             Next key is the answer key: the same place the headset's forward
+             already reveals it, so nothing moves under a thumb and no fourth
+             key stands over the three. */
+          <View style={{ gap: 8 }}>
             <View style={{ flexDirection: "row", gap: 12, alignItems: "stretch" }}>
               <Key testID="drive-back" hint="Previous" tall={locked ? 112 : 88} onPress={() => jump(-1)}>
                 <Glyph d="M6 5h2v14H6zM20 5v14L9 12z" color={t.ink} />
@@ -1817,9 +1830,17 @@ export function DriveEpisode({ route, navigation }) {
                    onPress={playing ? () => pause(false) : begin} style={{ flex: 1.4 }}>
                 <Glyph d={playing ? "M6 5h4v14H6zM14 5h4v14h-4z" : "M8 5v14l11-7z"} size={40} color={t.brandOn} />
               </Key>
-              <Key testID="drive-next" hint="Next" tall={locked ? 112 : 88} onPress={() => jump(1)}>
-                <Glyph d="M16 5h2v14h-2zM4 5v14l11-7z" color={t.ink} />
-              </Key>
+              {inter && waiting ? (
+                <Key testID="drive-reveal" hint="Reveal the answer" label="Answer" tall={locked ? 112 : 88} on
+                     onPress={() => settle({ giveUp: true })}>
+                  <Glyph d="M12 5C6.5 5 2.7 9.2 2 12c.7 2.8 4.5 7 10 7s9.3-4.2 10-7c-.7-2.8-4.5-7-10-7zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8z"
+                         size={26} color={t.brandInk} />
+                </Key>
+              ) : (
+                <Key testID="drive-next" hint="Next" tall={locked ? 112 : 88} onPress={() => jump(1)}>
+                  <Glyph d="M16 5h2v14h-2zM4 5v14l11-7z" color={t.ink} />
+                </Key>
+              )}
             </View>
             {focus ? (
               <>
@@ -1834,11 +1855,11 @@ export function DriveEpisode({ route, navigation }) {
                 </View>
               </>
             ) : null}
-            <View style={{ flexDirection: "row", gap: 10 }}>
-              <Key testID="drive-once" label="Again" tall={56} onPress={tap(onceAgain)} />
-              <Key testID="drive-next-lesson" label="Next lesson" tall={56} onPress={tap(nextLesson)} />
+            <View style={{ flexDirection: "row" }}>
+              <QuietKey testID="drive-once" label="Again" onPress={tap(onceAgain)} />
+              <QuietKey testID="drive-next-lesson" label="Next lesson" onPress={tap(nextLesson)} />
               {locked ? null : (
-                <Key testID="drive-menu" label="More" tall={56} on={inter || looping || !!sleep} onPress={() => setMenu(true)} />
+                <QuietKey testID="drive-menu" label="More" on={inter || looping || !!sleep} onPress={() => setMenu(true)} />
               )}
             </View>
           </View>

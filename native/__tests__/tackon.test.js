@@ -20,7 +20,7 @@ import { flushState } from "../src/store";
 import { Runner } from "../src/screens/Run";
 import { sessionFor } from "../src/studycards";
 import { L, exactIdx, goalNow, lessonWords, UN } from "../src/data";
-import { tackOn, tackedToday, untack, goalSession, rollGoal, goalPerDay } from "@core/queue";
+import { tackOn, tackedToday, untack, goalSession, rollGoal, goalPerDay, GOAL_MAX } from "@core/queue";
 import { DAY, REVIEW, dayOf } from "@core/scheduler";
 
 const now = Date.now();
@@ -54,7 +54,16 @@ describe("tacking on", () => {
     expect(tackedToday(b.daily, now + DAY)).toEqual([]);
     // The baseline rolls over as before — a day skipped adds its goal — and
     // yesterday's tack-ons are not carried as words, only as the number owed.
-    expect(rollGoal(b.goal, now + DAY, {}).owed).toBe(28 + goalPerDay(undefined));
+    // …and never past fifty (the owner, 2026-12-03).
+    expect(rollGoal(b.goal, now + DAY, {}).owed).toBe(Math.min(GOAL_MAX, 28 + goalPerDay(undefined)));
+  });
+
+  it("never pushes the number past fifty, though every word is still dealt", () => {
+    const st = { daily: { day: dayOf(now), new: 0, reviews: 0 }, goal: { day: dayOf(now), owed: 45, done: 0 } };
+    const words = Array.from({ length: 30 }, (_, k) => `слово${k}`);
+    const a = tackOn(st, words, now, {});
+    expect(a.goal.owed).toBe(GOAL_MAX);
+    expect(tackedToday(a.daily, now)).toHaveLength(30);
   });
 
   it("deals a tacked word in the chunk whatever its schedule says, before the fill", () => {

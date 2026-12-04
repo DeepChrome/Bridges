@@ -20,7 +20,7 @@
 import React, { useState } from "react";
 import { View, ScrollView, Pressable } from "react-native";
 import Svg, { Path } from "react-native-svg";
-import { useTheme, radius, type as T } from "./theme";
+import { useTheme, radius, type as T, look } from "./theme";
 import { Text, Card, Muted, Note, Speaker, Sheet, Btn, SectionLabel, Marked, Bubble, Flag, Subheading } from "./ui";
 import { Linked, navRef } from "./words";
 import { tableLabel } from "@core/forms";
@@ -280,24 +280,32 @@ export function RuleCard({ note, tone, testID, style }) {
       {/* On its own teaching step the rule's name is the screen's title;
           anywhere else it sits under a section's Heading and is the
           Subheading, so a page carries two heading styles, not three. */}
+      {/* The title is a label of a few words and the rule one short line
+          under it, in full ink (the owner, 2026-12-03: "more clear and direct
+          and organized… 'every noun has a gender' is way too verbose"). */}
       {brand ? (
         <Text style={{ color: t.ink, fontSize: T.title, fontWeight: "700" }}>{note.title}</Text>
       ) : (
         <Subheading>{note.title}</Subheading>
       )}
-      <Note text={note.body} color={t.ink2} style={{ marginTop: 6 }} />
+      <Note text={note.body} color={brand ? t.ink : t.ink2} size={brand ? T.body + 1 : undefined}
+            style={{ marginTop: brand ? 8 : 6 }} />
       {/* A set of endings, pairs or choices is a table, not a sentence (the
           owner, 2026-10-09: "side by side tables when that would help
           organization… not just a wall of text"). Forms in it say themselves. */}
       {note.table ? <Table table={note.table} speak labelHead testID={testID ? `${testID}-table` : "rule-table"} /> : null}
+      {brand && note.examples && note.examples.length ? (
+        <Text style={{ color: t.ink3, fontSize: T.tiny, fontWeight: "700", letterSpacing: 0.6, marginTop: 18 }}>EXAMPLES</Text>
+      ) : null}
       <Examples examples={note.examples} line={brand ? t.brandDim : t.lineSoft} />
     </>
   );
   if (!brand) return <View testID={testID} style={style}>{body}</View>;
   return (
     <Card testID={testID}
-          style={[{ borderLeftWidth: 4, borderLeftColor: t.brand, backgroundColor: t.brandBg,
-                    borderColor: t.brandDim }, style]}>
+          style={[look.bare ? { backgroundColor: t.surface }
+                            : { borderLeftWidth: 4, borderLeftColor: t.brand, backgroundColor: t.brandBg, borderColor: t.brandDim },
+                  style]}>
       {body}
     </Card>
   );

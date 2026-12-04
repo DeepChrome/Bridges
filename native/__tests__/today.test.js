@@ -80,6 +80,11 @@ it("a tile whose work is done today wears a tick", async () => {
   await open({ drills: { mixed: { best: 90, runs: 1, day: today() } } });
   expect(await screen.findByTestId("today-grammar-done")).toBeTruthy();
   expect(screen.queryByTestId("today-listen-done")).toBeNull();
+  // …and fades back, its words faint, the tick at full strength (2026-12-03).
+  const opacity = (id) => [].concat(screen.getByTestId(id).props.style).reduce((a, s) => ({ ...a, ...(s || {}) }), {}).opacity;
+  const { DONE_FADE } = require("../src/screens/Today");
+  expect(opacity("today-grammar-body")).toBe(DONE_FADE);
+  expect(opacity("today-listen-body")).toBe(1);
 });
 
 it("the Map is the path itself, under the same theme", async () => {

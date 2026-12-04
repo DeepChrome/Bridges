@@ -290,6 +290,13 @@ export const GOAL_REVIEWS = 20;
    meaning "today" and starts meaning "you were away", which is the wall
    §30at's owner did not want to show (*"120 notifications"*). */
 export const GOAL_CAP_DAYS = 7;
+/* …and never past fifty, whatever was skipped or tacked on (the owner,
+   2026-12-03: *"the flash cards need to never go over 50… daily min is 25 but
+   they should never accumulate past 50 because they are expected to clear
+   that number. Anything over 50 is demotivating"*). A day's goal larger than
+   this (a very high new-word setting) is its own cap. */
+export const GOAL_MAX = 50;
+const goalCap = (per) => Math.max(per, Math.min(GOAL_MAX, per * GOAL_CAP_DAYS));
 export const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6];
 /* The day of the week of a study day (`dayOf`): day 0 was a Thursday. 0 is
    Sunday, as Date.getDay() counts. */
@@ -305,11 +312,12 @@ export const goalPerDay = (newPerDay) =>
 export function rollGoal(goal, now, { newPerDay, days } = {}) {
   const today = dayOf(now);
   const per = goalPerDay(newPerDay);
-  const cap = per * GOAL_CAP_DAYS;
+  const cap = goalCap(per);
   if (!goal || !Number.isFinite(goal.day)) {
     return { day: today, owed: isStudyDay(today, days) ? per : 0, done: 0 };
   }
-  if (goal.day >= today) return goal;
+  // A goal saved over the cap (tacked on before the cap existed) reads capped.
+  if (goal.day >= today) return (goal.owed || 0) > cap ? { ...goal, owed: cap } : goal;
   let owed = Math.max(0, goal.owed || 0);
   // A year away is not 365 loops of work: past the cap, nothing changes.
   for (let d = Math.max(goal.day + 1, today - 60); d <= today && owed < cap; d++) {
@@ -543,7 +551,7 @@ export function drawKeys(list, weightOf, random) {
  * plus the new-word setting a study day, carried when skipped) and the words
  * the learner was exposed to today — a lesson's words as its quiz first makes
  * their cards, a video's words when it is watched (Video.js). `tackOn` records
- * them on the day (`daily.met`) and adds them to what is owed, uncapped; the
+ * them on the day (`daily.met`) and adds them to what is owed, up to GOAL_MAX; the
  * session deals them beside the due cards whatever their schedule says
  * (`goalSession` `tacked`), and a card answered in Study leaves the list
  * (`untack`). Nothing of this touches the schedule: a lesson's card is still
@@ -554,8 +562,10 @@ export function tackOn(state, words, now, opts) {
   const fresh = (words || []).filter((w) => w && !have.has(w));
   if (!fresh.length) return state;
   const goal = rollGoal(state.goal, now, opts);
+  // Still dealt first, but the number never passes the cap (GOAL_MAX).
+  const cap = goalCap(goalPerDay(opts && opts.newPerDay));
   return { ...state, daily: { ...daily, met: (daily.met || []).concat(fresh) },
-           goal: { ...goal, owed: (goal.owed || 0) + fresh.length } };
+           goal: { ...goal, owed: Math.min(cap, (goal.owed || 0) + fresh.length) } };
 }
 /* The words tacked on today and not yet answered in Study. */
 export const tackedToday = (daily, now) => dailyFor(daily, now).met || [];

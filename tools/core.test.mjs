@@ -22,7 +22,7 @@ import * as S from "../core/scheduler.js";
 import * as SK from "../core/skills.js";
 import { buildSession, requeue, interleave, dailyFor, QUEUE_DEFAULTS, frontFor, stepToday,
          cardKind, kindsOf, mixNew, practiceSession, rollGoal, spendGoal, goalBadge, goalSession, goalPerDay,
-         weekdayOf, isStudyDay, GOAL_REVIEWS, GOAL_CAP_DAYS, fillPriority, meaningHole, cooledDown,
+         weekdayOf, isStudyDay, GOAL_REVIEWS, GOAL_CAP_DAYS, GOAL_MAX,fillPriority, meaningHole, cooledDown,
          FILL_COOLDOWN_DAYS, RARE_CHANCE, RARE_HOLD_DAYS, fillHoldDays, fillReady, FILL_HOLD_MAX_DAYS,
          STUCK_AT, REST_DAYS, noteAnswer, isResting, againGap } from "../core/queue.js";
 import { SCENARIOS } from "../core/scenarios.js";
@@ -4784,18 +4784,24 @@ group("the review, 2026-10-01");
   const spent = spendGoal(spendGoal(g0));
   ok(spent.owed === per - 2 && spent.done === 2, "each card answered takes one off");
   ok(spendGoal({ day: day0, owed: 0, done: 25 }).owed === 0, "and never below zero");
-  const skipped = rollGoal(spent, t0 + 2 * DAY, { newPerDay: 5 });
-  ok(skipped.owed === per - 2 + 2 * per && skipped.done === 0, "a skipped day carries and the number climbs",
+  const skipped = rollGoal(spent, t0 + DAY, { newPerDay: 5 });
+  ok(skipped.owed === per - 2 + per && skipped.done === 0, "a day not finished carries and the number climbs",
      String(skipped.owed));
+  ok(rollGoal(spent, t0 + 2 * DAY, { newPerDay: 5 }).owed === GOAL_MAX, "but never past fifty");
   const away = rollGoal(g0, t0 + 40 * DAY, { newPerDay: 5 });
-  ok(away.owed === per * GOAL_CAP_DAYS, "a long absence stops at a week's goals", String(away.owed));
+  ok(away.owed === GOAL_MAX, "nor after a long absence", String(away.owed));
+  ok(rollGoal({ day: day0, owed: 90, done: 0 }, t0, { newPerDay: 5 }).owed === GOAL_MAX,
+     "a goal saved over the cap reads capped");
+  ok(rollGoal(null, t0, { newPerDay: 60 }).owed === goalPerDay(60), "a day's goal larger than the cap is its own cap");
+  ok(GOAL_CAP_DAYS > 1, "the week's carry still bounds a small goal");
   // Weekdays only: Saturday and Sunday add nothing and the badge is quiet.
   const weekdays = [1, 2, 3, 4, 5];
   const sat = t0 + 5 * DAY;
   ok(!isStudyDay(S.dayOf(sat), weekdays) && isStudyDay(day0, weekdays), "study days are the ones chosen");
   ok(goalBadge(g0, sat, { newPerDay: 5, days: weekdays }) === 0, "nothing is pushed on a day off");
-  ok(rollGoal(g0, sat, { newPerDay: 5, days: weekdays }).owed === per * 5,
-     "a week of weekdays adds five days' goals, not seven");
+  const friday = { day: day0 + 4, owed: 0, done: 0 };
+  ok(rollGoal(friday, t0 + 7 * DAY, { newPerDay: 0, days: weekdays }).owed === goalPerDay(0),
+     "Friday to Monday on weekdays adds Monday's goal alone");
 
   /* The session meets the goal from the learner's own cards when little is
      due — a weighted draw (fillPriority); with a constant rng it is a sort by

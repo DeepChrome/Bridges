@@ -62,34 +62,27 @@ it("draws both kinds, says which is which, filters, and opens a row in the app",
     return body ? { ok: true, text: async () => body } : { ok: false, text: async () => "" };
   });
   await render(<News navigation={nav} />);
-  await waitFor(() => expect(screen.getByTestId("news-bbc")).toBeTruthy());
-  expect(screen.getByTestId("news-tass")).toBeTruthy();
-  // Articles first (2026-12-03): a video is one choice away.
-  expect(screen.queryByTestId("news-kremlin-video")).toBeNull();
-  // Each headline has its English under it, asked for once.
-  await waitFor(() => expect(screen.getByTestId("news-en-bbc")).toBeTruthy());
-  expect(require("../src/lib/feedback").translateLines).toHaveBeenCalledTimes(1);
-  await act(async () => { fireEvent.press(screen.getByTestId("news-type")); });
-  await act(async () => { fireEvent.press(screen.getByTestId("news-type-all")); });
-  expect(screen.getByTestId("news-kremlin-video")).toBeTruthy();
-  expect(screen.getAllByTestId("news-kind-state").length).toBe(2);
-  expect(screen.getAllByTestId("news-kind-independent").length).toBe(1);
-  // An article opens in the reader, a video in the player.
-  await act(async () => { fireEvent.press(screen.getByTestId("news-open-bbc")); });
-  expect(nav.navigate).toHaveBeenCalledWith("Article", expect.objectContaining({ item: expect.objectContaining({ link: "https://bbc.example/a?a=1&b=2" }) }));
-  await act(async () => { fireEvent.press(screen.getByTestId("news-open-kremlin-video")); });
-  expect(nav.navigate).toHaveBeenCalledWith("NewsVideo", expect.objectContaining({ item: expect.objectContaining({ videoId: "abc123XYZ_-" }) }));
-  // Whose: independent only. What: videos only, which leaves the Kremlin's out too.
-  await act(async () => { fireEvent.press(screen.getByTestId("news-kind")); });
-  await act(async () => { fireEvent.press(screen.getByTestId("news-filter-independent")); });
+  /* Articles (2026-12-03, "just a few… the heavy hitting ones… only articles
+     that can be fully in the app"): no list of headlines, only the top stories
+     read whole, and neither of these is one — no other outlet carries either,
+     and neither page gives up an article. */
+  await waitFor(() => expect(screen.getByTestId("news-top-none")).toBeTruthy());
+  expect(screen.queryByTestId("news-bbc")).toBeNull();
   expect(screen.queryByTestId("news-tass")).toBeNull();
-  expect(screen.getByTestId("news-bbc")).toBeTruthy();
-  await act(async () => { fireEvent.press(screen.getByTestId("news-kind")); });
-  await act(async () => { fireEvent.press(screen.getByTestId("news-filter-all")); });
+  expect(screen.queryByTestId("news-kind")).toBeNull();
+  // Videos: the list, each with its English, opening in the player.
   await act(async () => { fireEvent.press(screen.getByTestId("news-type")); });
   await act(async () => { fireEvent.press(screen.getByTestId("news-type-video")); });
-  expect(screen.queryByTestId("news-bbc")).toBeNull();
   expect(screen.getByTestId("news-kremlin-video")).toBeTruthy();
+  expect(screen.queryByTestId("news-bbc")).toBeNull();
+  expect(screen.getAllByTestId("news-kind-state").length).toBe(1);
+  await waitFor(() => expect(screen.getByTestId("news-en-kremlin-video")).toBeTruthy());
+  await act(async () => { fireEvent.press(screen.getByTestId("news-open-kremlin-video")); });
+  expect(nav.navigate).toHaveBeenCalledWith("NewsVideo", expect.objectContaining({ item: expect.objectContaining({ videoId: "abc123XYZ_-" }) }));
+  // Whose: independent only leaves the Kremlin's channel out.
+  await act(async () => { fireEvent.press(screen.getByTestId("news-kind")); });
+  await act(async () => { fireEvent.press(screen.getByTestId("news-filter-independent")); });
+  expect(screen.queryByTestId("news-kremlin-video")).toBeNull();
 });
 
 /* Top stories (the owner, 2026-12-03: "embed entire articles in the app…
@@ -117,9 +110,11 @@ it("picks the stories several outlets carry, one an outlet, never one TASS canno
   const kremlin = top.filter((x) => ["b1", "d1", "r1"].includes(x.link));
   expect(kremlin.length).toBe(1);
   expect(top.some((x) => x.source === "tass")).toBe(false);
-  // The strike on Kyiv is the second story, and the cats come last.
+  // The strike on Kyiv is the second story, and the cats are not news at all:
+  // no other outlet carries them and the headline names nothing of state.
   expect(top.findIndex((x) => x.link === "b2" || x.link === "s1")).toBe(1);
-  expect(top[top.length - 1].link).toBe("m1");
+  expect(top.some((x) => x.link === "m1")).toBe(false);
+  expect(top.length).toBe(2);
 });
 
 it("shows the top stories whole, each opening read in the app, and not again below", async () => {
@@ -139,8 +134,9 @@ it("shows the top stories whole, each opening read in the app, and not again bel
   // DW's page gave up nothing, so the one top story is the BBC's, read whole.
   expect(screen.queryByTestId("news-top-1")).toBeNull();
   expect(screen.getByText(/min read/)).toBeTruthy();
-  expect(screen.queryByTestId("news-bbc")).toBeNull();        // not listed twice
-  expect(screen.getByTestId("news-dw")).toBeTruthy();
+  // Nothing but the top stories: DW's piece, unreadable, is not listed at all.
+  expect(screen.queryByTestId("news-bbc")).toBeNull();
+  expect(screen.queryByTestId("news-dw")).toBeNull();
   await act(async () => { fireEvent.press(screen.getByTestId("news-top-0")); });
   const [, params] = nav.navigate.mock.calls.find((c) => c[0] === "Article");
   // The reader opens on the whole article at once: nothing to fetch.

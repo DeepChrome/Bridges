@@ -43,10 +43,12 @@ it("Night keeps the transport and one short row on screen, the rest behind More"
   for (const id of ["drive-repeat", "drive-sleep", "drive-feedback", "drive-commands", "drive-conjugate", "drive-forms", "drive-more"]) {
     expect(screen.getByTestId(id)).toBeTruthy();
   }
-  // Feedback still turns on from there, and brings its Reveal key to the screen.
+  // Feedback still turns on from there. No fourth key stands over the three:
+  // the answer key takes Next's place only while a pause waits for an answer.
   expect(screen.queryByTestId("drive-reveal")).toBeNull();
   await act(async () => { fireEvent.press(screen.getByTestId("drive-feedback")); });
-  expect(screen.getByTestId("drive-reveal")).toBeTruthy();
+  expect(screen.queryByTestId("drive-reveal")).toBeNull();
+  expect(screen.getByTestId("drive-next")).toBeTruthy();
   // Commands closes the menu and opens its own sheet, which lists "next lesson".
   await act(async () => { fireEvent.press(screen.getByTestId("drive-commands")); });
   expect(screen.queryByTestId("drive-menu-sheet")).toBeNull();
@@ -85,6 +87,18 @@ it("a drive under way shows over the lock screen; locked, it is the keys and not
   expect(setOptions).toHaveBeenLastCalledWith({ headerShown: true });
   await act(async () => { await view.unmount(); });
   expect(global.__remote.overLock).toBe(false);
+});
+it("with Feedback on, a pause waiting for an answer turns Next into the answer key", async () => {
+  await act(async () => { setTheme("night"); });
+  await AsyncStorage.setItem("rb.accounts", JSON.stringify({
+    list: [{ id: "p1", name: "Jared", avatar: "yuri", placed: null }], active: "p1" }));
+  await AsyncStorage.setItem("rb.state.p1", JSON.stringify({ ...base, drivePrefs: { ...base.drivePrefs, interactive: true } }));
+  await render(<SessionProvider><DriveEpisode route={{ params: { id: episodes()[0].id } }} /></SessionProvider>);
+  await act(async () => { fireEvent.press(await screen.findByTestId("drive-play")); });
+  const reveal = await screen.findByTestId("drive-reveal", {}, { timeout: 4000 });
+  expect(screen.queryByTestId("drive-next")).toBeNull();
+  await act(async () => { fireEvent.press(reveal); });
+  expect(await screen.findByTestId("drive-next")).toBeTruthy();
 });
 it("another theme keeps every key on the screen", async () => {
   await open("classic");

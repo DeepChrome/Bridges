@@ -156,14 +156,12 @@ export function GrammarNote({ unit, note, at, total, onEpisode, label }) {
     <>
       <StepBar at={at} total={total} />
       <Animated.View style={anim}>
-        <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 10, marginBottom: 12 }}>
-          <Guide pose="point" size={58} />
-          <View style={{ flex: 1, paddingBottom: 6 }}>
-            <Muted numberOfLines={1}>{unit ? unit.name : label}</Muted>
-            <Text style={{ color: t.brand, fontSize: T.tiny, fontWeight: "700", marginTop: 2 }}>
-              The rule
-            </Text>
-          </View>
+        {/* One small line over the card: what it is and where it belongs. */}
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 10 }}>
+          <Guide pose="point" size={44} />
+          <Text numberOfLines={1} style={{ flex: 1, color: t.brand, fontSize: T.tiny, fontWeight: "700", letterSpacing: 0.6 }}>
+            {`GRAMMAR · ${(unit ? unit.name : label || "").toUpperCase()}`}
+          </Text>
         </View>
         <RuleCard note={note} tone="brand" testID="grammar-note" />
         {/* The chapter's grammar episode, where the library has one (Phase 14):

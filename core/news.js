@@ -119,7 +119,12 @@ export function significant(item) {
    → up to `n` articles, each `{ ...item, also: [other outlets] }`, the most
    widely carried first, never two of one story, one an outlet until every
    outlet has had a turn, and only from an outlet whose pages can be read. */
-export const TOP_STORIES = 5;
+/* …and only a few, and only heavy ones (the owner, same day, on seeing five
+   and a list under them: "Still too many… Just a few articles is fine… the
+   heavy hitting ones not the random garbage ones"). A story makes the list
+   when another outlet carries it too, or when its headline names something of
+   state (WEIGHTY); nothing else, however recent. */
+export const TOP_STORIES = 4;
 export const STORY_SHARED = 2;
 export const STORY_HOURS = 30;
 const STOP = new Set(["котор", "после", "заяви", "сообщ", "росси", "также", "может", "будет", "более",
@@ -142,8 +147,9 @@ export function topStories(items, n = TOP_STORIES, now = Date.now()) {
     for (const y of keyed) {
       if (y.it.source !== x.it.source && sharedKeys(x.keys, y.keys) >= STORY_SHARED) also.add(y.it.name);
     }
-    return { ...x, also: [...also], score: also.size * 3 + (WEIGHTY.test(x.it.title) ? 1 : 0) - (now - (x.it.at || now)) / (12 * 3600000) };
-  }).sort((a, b) => b.score - a.score);
+    return { ...x, also: [...also], weighty: WEIGHTY.test(x.it.title),
+             score: also.size * 3 + (WEIGHTY.test(x.it.title) ? 1 : 0) - (now - (x.it.at || now)) / (12 * 3600000) };
+  }).filter((x) => x.also.length || x.weighty).sort((a, b) => b.score - a.score);
   const picked = [];
   for (const round of [1, 2]) {
     for (const x of scored) {
@@ -211,8 +217,8 @@ export function ago(at, now = Date.now()) {
 }
 
 /* What a row is: something to read or something to watch. */
+/* Articles are the top stories alone, read whole; videos are the list. */
 export const NEWS_TYPES = [
-  { id: "all", name: "Everything" },
   { id: "article", name: "Articles" },
   { id: "video", name: "Videos" },
 ];

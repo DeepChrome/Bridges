@@ -3,7 +3,7 @@
  * The bought clips (Chirp3-HD, and ElevenLabs's Matilda for what was bought or
  * re-voiced since 2026-12-02): the curriculum words (ROADMAP 13.32, then every
  * Core 5000 one) and the speaking and listening pools' sentences
- * (2026-09-19). 14354 clips, keyed by the **folded** utterance, which
+ * (2026-09-19). 14361 clips, keyed by the **folded** utterance, which
  * is the key `say()` already derives (rule 20.2 — the manifest folds ё to е
  * and a lemma's bare form does not, which is how the first count of these
  * came out at 75 instead of 61).
@@ -7138,6 +7138,7 @@ export const WORD_CLIPS = {
   "он поцеловал жену и вышел.": require("../assets/words/s-0975dd746ebc.mp3"),
   "он почти ничему не учился и был едва грамотен.": [10, "s-ff6b0f15a5cb"],
   "он почувствовал приближение опасности.": [9, "s-b09981822993"],
+  "он пошел в магазин.": require("../assets/words/s-f7b7b3850476.mp3"),
   "он пошел к врачу.": [3, "s-0950962f16e6"],
   "он пошел на работу.": [3, "s-b67fb21a75b5"],
   "он предпринял неудачную попытку побега.": [8, "s-22d7e9a2a538"],
@@ -7291,6 +7292,7 @@ export const WORD_CLIPS = {
   "он учится у своих друзей.": [4, "s-2d31323c360f"],
   "он ушел из офиса, не сказав никому ни слова.": require("../assets/words/s-bca7df2c8edb.mp3"),
   "он ушел на пенсию по болезни.": require("../assets/words/s-b92e94cc87b3.mp3"),
+  "он ходил в магазин.": require("../assets/words/s-8a5065bf816f.mp3"),
   "он хорошо говорит по-французски, прямо как настоящий француз.": [0, "s-2c5c0db7660f"],
   "он хорошо говорит.": require("../assets/words/s-8e49ab922a2f.mp3"),
   "он хорошо готовит.": [9, "s-908685822efb"],
@@ -13357,7 +13359,9 @@ export const WORD_CLIPS = {
   "я - не ты.": require("../assets/words/s-90e871ea2204.mp3"),
   "я аккуратно завязал узел галстука.": [1, "s-9e9432e97317"],
   "я баптист в пятом поколении.": [8, "s-1f56fb7e21e4"],
+  "я бегаю в парке.": require("../assets/words/s-a4527dfa035d.mp3"),
   "я бегаю почти каждый день.": [1, "s-aacae8eb2d19"],
+  "я бегу домой.": require("../assets/words/s-f55a88341832.mp3"),
   "я без проблем нашел его дом.": [4, "s-327199257800"],
   "я бережно храню старинные книги.": [2, "s-2b62cde2dd6b"],
   "я беру чистый лист бумаги и ручку.": [4, "s-be2af68758c1"],
@@ -13657,6 +13661,7 @@ export const WORD_CLIPS = {
   "я играл в футбол.": [4, "s-676174442980"],
   "я играл с чемпионом.": [8, "s-3a0d93a4de67"],
   "я играю в теннис один час в день.": [5, "s-800b08861714"],
+  "я иду в кино.": require("../assets/words/s-425ca18de0e0.mp3"),
   "я иду в магазин.": require("../assets/words/s-0d980b2413e3.mp3"),
   "я иду в школу.": require("../assets/words/s-a2a9ec900f6c.mp3"),
   "я иду домой.": require("../assets/words/s-acb1231844af.mp3"),
@@ -13990,6 +13995,7 @@ export const WORD_CLIPS = {
   "я поеду. — пойдем выпьем.": [9, "s-871fff599ca7"],
   "я позвоню, как только буду в аэропорту.": [9, "s-bf280a9e1be3"],
   "я познакомился с ней через одного из своих друзей.": [8, "s-4136c8978793"],
+  "я пойду в кино.": require("../assets/words/s-b416d8ebaa81.mp3"),
   "я пойду первым.": [3, "s-c2e0cc787d54"],
   "я пойду.": [3, "s-c686da15359a"],
   "я поймал форель.": [5, "s-345244ce1a60"],
@@ -14038,6 +14044,7 @@ export const WORD_CLIPS = {
   "я приехала в россию шесть месяцев назад.": [1, "s-82701d9da8b0"],
   "я приехала сюда в надежде обрести покой.": [2, "s-7f7370388f8a"],
   "я принимаю ванну": [7, "s-2d970556b4d2"],
+  "я прихожу домой в шесть.": require("../assets/words/s-ddb54d58f381.mp3"),
   "я прихожу сюда.": [4, "s-c783c47d3c8b"],
   "я пришел поговорить о них.": [9, "s-6b4c087b3f12"],
   "я пришел с друзьями.": [9, "s-9873685f6fad"],

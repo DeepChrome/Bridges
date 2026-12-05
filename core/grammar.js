@@ -866,9 +866,43 @@ export const TOPICS = [
   {
     id: "motion",
     title: "Going somewhere",
-    blurb: "Walking, driving, one way or many",
+    blurb: "Every going verb, sorted",
     from: "travel",
     sections: [
+      /* The map first (the owner, 2026-12-05: "explains all the different
+         usages of going somewhere. I swear I've seen at least 9 different
+         words"). The course teaches twenty-odd of them; this table is every
+         one in its place, and the sections under it take each choice apart. */
+      {
+        heading: "Every way of going",
+        rule: "Three choices make each going verb: on foot or by transport, one trip or a habit, and a prefix for the direction.",
+        why: [
+          "Russian has no single word for go, and every going verb is built from the same three choices, which is why there seem to be so many.",
+          "The root says how: «-йти» and «-ходить» are on foot, «-ехать» and «-езжать» are by car, bus, train or anything else with wheels.",
+          "In each cell the top verb is one trip, finished or under way, and the verb under it is the habit or the process.",
+          "The prefix adds the direction the way English adds in, out, up or across: «при-» arriving, «у-» leaving, «вы-» going out.",
+        ],
+        table: {
+          title: "One trip, and under it the habit",
+          columns: ["", "On foot", "By transport"],
+          rows: [
+            ["go", ["идти́", "ходи́ть"], ["е́хать", "е́здить"]],
+            ["set off", "пойти́", "пое́хать"],
+            ["arrive", ["прийти́", "приходи́ть"], ["прие́хать", "приезжа́ть"]],
+            ["leave", ["уйти́", "уходи́ть"], ["уе́хать", "уезжа́ть"]],
+            ["go in", ["войти́", "входи́ть"], ["въе́хать", "въезжа́ть"]],
+            ["go out", ["вы́йти", "выходи́ть"], ["вы́ехать", "выезжа́ть"]],
+            ["come up to", ["подойти́", "подходи́ть"], ["подъе́хать", "подъезжа́ть"]],
+            ["pass, go through", ["пройти́", "проходи́ть"], ["прое́хать", "проезжа́ть"]],
+            ["cross", ["перейти́", "переходи́ть"], ["перее́хать", "переезжа́ть"]],
+            ["drop in", ["зайти́", "заходи́ть"], ["зае́хать", "заезжа́ть"]],
+          ],
+        },
+        examples: [
+          ["Я иду́ домо́й.", "I am walking home."],
+          ["Он пришёл домо́й.", "He came home."],
+        ],
+      },
       {
         heading: "On foot or by transport",
         rule: "Russian says how you go: идти́ is on foot, е́хать is by car, bus or train.",
@@ -907,6 +941,26 @@ export const TOPICS = [
         ] }],
       },
       {
+        heading: "Setting off",
+        rule: "пойти́ and пое́хать start one trip: I will go, let's go, he has gone.",
+        why: [
+          "«идти́» describes being on the way, and «пойти́» names the moment of setting off, so it is the verb for plans and for someone who has left.",
+          "Its present forms mean the future: «пойду́» is I will go, and «пойдём» on its own is let's go.",
+          "In the past the difference is where the person is now: «ходи́л» went and came back, «пошёл» set off and is still away.",
+          "«пойти́» keeps the irregular past of «идти́»: «пошёл», «пошла́», «пошли́».",
+        ],
+        contrast: [
+          { lines: [
+            ["Я иду́ в кино́.", "I am on my way to the cinema.", "under way now"],
+            ["Я пойду́ в кино́.", "I will go to the cinema.", "a plan"],
+          ] },
+          { lines: [
+            ["Он ходи́л в магази́н.", "He went to the shop and came back.", "there and back"],
+            ["Он пошёл в магази́н.", "He has gone to the shop.", "set off, still away"],
+          ] },
+        ],
+      },
+      {
         heading: "The four in the present",
         rule: "идти́ and е́хать follow the first pattern; ходи́ть and е́здить the second, with a changed я form.",
         why: [
@@ -930,28 +984,40 @@ export const TOPICS = [
       },
       {
         heading: "A prefix gives the direction",
-        rule: "A prefix on идти́ says where the movement goes, and makes the verb perfective.",
+        rule: "On -йти or -ехать a prefix makes one finished trip; on -ходить or -езжать, the habit or the process.",
         why: [
-          "A prefix is a short piece added to the front of a verb, and on the verbs of motion it does the work of English \"arrive\", \"leave\" or \"go out\".",
-          "The table shows four of them on «идти́», which changes its shape to «-йти» after a prefix; that is why «прийти́» and «уйти́» do not contain «идти́» whole.",
-          "Adding the prefix also makes the verb perfective, so each of these names one completed movement, and its present endings point to the future: «приду» is \"I will arrive\".",
-          "For the process or the habit the same prefixes go on «ходить» instead, and that verb stays imperfective: «приходить» is \"to come\" regularly or to be on the way.",
-          "The prefixed verbs keep the irregular past of «идти́», as «пришёл» and «ушла́» in the examples show.",
+          "After a prefix «идти́» becomes «-йти», which is why «прийти́» and «уйти́» do not contain «идти́» whole.",
+          "The prefixed «-йти» and «-ехать» verbs are perfective, so their present endings point to the future: «приду́» is I will arrive.",
+          "The habit by transport is built on «-езжать», not on «е́здить»: arriving by car every day is «приезжа́ть».",
+          "The perfective ones keep the irregular past of «идти́», as «пришёл» and «ушла́» show.",
         ],
-        table: {
-          title: "Prefixes",
-          columns: ["Prefix", "Meaning", "Example"],
-          rows: [
-            ["при-", "arrive", "прийти́"],
-            ["у-", "leave", "уйти́"],
-            ["в-", "go in", "войти́"],
-            ["вы-", "go out", "вы́йти"],
-          ],
-        },
         examples: [
           ["Он пришёл домо́й.", "He came home."],
           ["Она́ ушла́.", "She has left."],
+          ["Я прихожу́ домо́й в шесть.", "I get home at six."],
         ],
+      },
+      {
+        heading: "Flying, running, swimming",
+        rule: "Three more pairs split the same way: one direction now, or round trips and habits.",
+        why: [
+          "The split between «идти́» and «ходи́ть» runs through three more pairs, and they take the same prefixes.",
+          "«лете́ть», «бежа́ть» and «плыть» are one direction, under way: a plane flying to Moscow, someone running home.",
+          "«лета́ть», «бе́гать» and «пла́вать» are habits, ability and moving about with no one direction: I can swim, I run in the park.",
+        ],
+        table: {
+          title: "Three more pairs",
+          columns: ["", "One way, now", "Round trips, habits"],
+          rows: [
+            ["fly", "лете́ть", "лета́ть"],
+            ["run", "бежа́ть", "бе́гать"],
+            ["swim, sail", "плыть", "пла́вать"],
+          ],
+        },
+        contrast: [{ lines: [
+          ["Я бегу́ домо́й.", "I am running home.", "one way, now"],
+          ["Я бе́гаю в па́рке.", "I run in the park.", "a habit"],
+        ] }],
       },
     ],
   },

@@ -3618,6 +3618,15 @@ group("the facts about a word");
      "and the facts drawn on real words carry those links", String(linked.length));
   const noteFor = (w, label) => (wordFacts(w).find((f) => f.label === label) || {}).note || "";
 
+  /* The going verbs (2026-12-05) carry a pill that opens the map of them,
+     and a word built on a going root that no longer means going does not. */
+  ok(["идти", "ходить", "приехать", "уезжать", "плавать"].every((b) => labels(by(b)).includes("Verb of going")),
+     "a going verb says so and links to the map of them");
+  ok(!["найти", "происходить", "избегать"].some((b) => by(b) && labels(by(b)).includes("Verb of going")),
+     "find, happen and avoid are not going verbs");
+  ok(noteFor(by("съездить"), "Verb of going") === "One trip there and back.",
+     "a perfective on a habit root is one round trip", noteFor(by("съездить"), "Verb of going"));
+
   /* «вре́мя» is neuter and ends in -я. The reason used to be looked up by
      gender rather than read off the word, so the app told the learner it was
      neuter "because nouns ending in -о or -е are neuter" — false about the

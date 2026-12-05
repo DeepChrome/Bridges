@@ -298,7 +298,34 @@ export const FACT_REFS = {
   "First conjugation": ["verbs", "Two patterns"],
   "Second conjugation": ["verbs", "Two patterns"],
   Reflexive: ["verbs", "Verbs ending in -ся"],
+  "Verb of going": ["motion", "Every way of going"],
 };
+
+/* The verbs of going are a closed set of roots, which is grammar rather than
+   a curriculum list: the same roots with any prefix. Words built on a root
+   that no longer mean going are left out by name («найти́» is find,
+   «происходи́ть» happen, «избега́ть» avoid). Returns the one line for the
+   pill, or null. */
+const GOING_ROOTS = [
+  [/(^идти|йти)$/, "On foot, one trip."],
+  [/ходить$/, "On foot, the habit or the process."],
+  [/ехать$/, "By transport, one trip."],
+  [/(ездить|езжать)$/, "By transport, the habit or the process."],
+  [/(лететь|бежать|плыть)$/, "One direction, under way."],
+  [/(летать|бегать|плавать)$/, "Round trips, habits, ability."],
+];
+const NOT_GOING = /^(найти|находить|происходить|произойти|избежать|избегать)$/;
+export function goingVerb(bare, aspect) {
+  const s = fold(bare);
+  if (NOT_GOING.test(s)) return null;
+  const hit = GOING_ROOTS.find(([re]) => re.test(s));
+  if (!hit) return null;
+  /* A perfective on a habit root is one round trip («сходи́ть», «съе́здить»);
+     on a one-way root, with по-, the moment of setting off («побежа́ть»). */
+  if (aspect === "perfective" && /(ходить|ездить)$/.test(s)) return "One trip there and back.";
+  if (aspect === "perfective" && /^по(лететь|бежать|плыть)$/.test(s)) return "Setting off.";
+  return hit[1];
+}
 const withRef = (f, pos) => {
   /* An adjective's stem is the adjectives topic's business, not a noun's. */
   const ref = pos === "adjective" && /stem$/.test(f.label) ? ["adjectives", "Which of the three"]
@@ -396,6 +423,8 @@ function factsOf(w) {
     if (/ся$|сь$/.test(bare)) {
       out.push({ label: "Reflexive", note: "Conjugate it as normal, then add -ся after a consonant and -сь after a vowel." });
     }
+    const going = goingVerb(bare, w.a);
+    if (going) out.push({ label: "Verb of going", note: going });
   }
   /* What breaks the rules goes first, marked `irregular` so a screen can
      draw it apart. The -мя note is left to the gender line, which says the

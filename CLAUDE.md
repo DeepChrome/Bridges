@@ -9229,6 +9229,22 @@ frequently asking for the feminine termination"*.
   agreement questions went from a handful repeating to 92–96 distinct. The
   avoiding gives up after `want * 3` skips so a small bank still fills.
 
+## 30du. The going verbs, on one page (2026-12-05)
+
+The owner: *"a block that explains all the different usages of going
+somewhere. I swear I've seen at least 9 different words."* The course teaches
+about forty of them. The grammar reference's "Going somewhere" opens on
+**Every way of going**: one table, a row per meaning (go, set off, arrive,
+leave, in, out, up to, through, across, drop in), on foot against by
+transport, the one-trip verb over its habit partner in each cell. Two
+sections were missing and were added: **Setting off** (пойти, поехать, and
+ходил against пошёл) and **Flying, running, swimming**. A **Verb of going**
+pill on every such verb's entry opens the table (`goingVerb` in
+core/facts.js: a closed set of roots, with find/happen/avoid left out by
+name, and a perfective on a habit root read as one round trip). The table's
+stress marks were checked by hand: the dictionary stores these headwords
+unmarked. The seven new sentences are bought clips.
+
 ## 31. Verification
 
 `node tools/smoke.js` loads the *built* `site/index.html` in jsdom and drives it: boots,

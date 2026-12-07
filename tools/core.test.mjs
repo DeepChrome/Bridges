@@ -44,7 +44,7 @@ import { ENDINGS, checkEndings, rankEndings } from "../core/endings.js";
 import { quirks, quirkOfForm, QUIRK_GROUPS } from "../core/quirks.js";
 import { ambiguousSpellings, spokenKey } from "./build_form_audio.mjs";
 import { sentenceLemmas, gradeAlignment, feedbackTags, nearMiss, alignmentCredit, SPEECH_SKIP_TOP,
-         sayPassed, closestTranscript, liveMarks }
+         sayPassed, closestTranscript, liveMarks, drivePassed, soundsLike, soundKey }
   from "../core/speech.js";
 import { describeForm, summarise, formFlags, grammarTags, tableLabel } from "../core/forms.js";
 import { parseDeep, makeSearch, makeResolve, MATCH } from "../core/search.js";
@@ -112,6 +112,25 @@ group("each word of a spoken sentence marked as it is said (2026-12-03)");
   const near = liveMarks("Где мой книга", T, IX, true);
   const passes = sayPassed(compare("Где мой книга", T).alignment, IX);
   ok((near[1] === "near") === passes && near[1] !== "ok", "amber where the verdict lets a near miss pass", JSON.stringify(near));
+}
+
+group("drive mode hears a word by its sound (2026-12-07)");
+{
+  /* "Really doesn't accept how I pronounce zhili": a recogniser writes a
+     word it half-heard as another word that sounds like it. */
+  const IX = DATA.index || {};
+  const pass = (said, want) => drivePassed(compare(said, want).alignment, IX);
+  ok(soundKey("жили") === soundKey("шили"), "ж and ш sound alike", soundKey("шили"));
+  ok(soundKey("жили") === soundKey("жыли"), "ы after ж is и");
+  ok(pass("шили", "жили") && pass("жилы", "жили"), "a sound-alike passes in a drive");
+  ok(!sayPassed(compare("шили", "жили").alignment, IX), "…and not in Say, which stays strict");
+  ok(!pass("были", "жили") && !pass("мили", "жили"), "another consonant does not");
+  ok(pass("Мы шили в Москве", "Мы жили в Москве"), "inside a sentence too");
+  ok(!pass("Мы были в Москве", "Мы жили в Москве"), "but a different word in a sentence is still wrong");
+  ok(pass("унивирситет", "университет"), "a long word one sound off passes");
+  ok(soundsLike("шили", "жили") && !soundsLike("", "жили"), "soundsLike needs a hearing");
+  const marks = liveMarks("Мы шили в Москве", "Мы жили в Москве", IX, true, true);
+  ok(marks[1] === "near", "the drive's colours agree: a sound-alike is amber", JSON.stringify(marks));
 }
 
 group("re-buying a flagged recording");

@@ -29,7 +29,7 @@ import { Animated, View } from "react-native";
 import { useTheme, radius, type as T, look } from "./theme";
 import { Card, Bar, Pill, Speaker, Muted, List, Row, Senses, Text, Btn, ActionChip } from "./ui";
 import { RuleCard, IrregularNotes } from "./rules";
-import { Linked, GrammarLine, navRef } from "./words";
+import { Linked, GrammarLine, navRef, useWords } from "./words";
 import { WordDrillsButton } from "./worddrills";
 import { ScoreRing } from "./skills";
 import { useSession } from "./session";
@@ -109,9 +109,13 @@ function WordRow({ i, unit, last, delay }) {
   // small: a list that flies in from far away is a toy, not a lesson.
   const anim = useEnter([i], { delay, distance: 6 });
   const pic = pictureOf(word.b);
+  // The whole row opens the word's entry (the owner, 2026-12-04: "On the vocab
+  // page, all should be clickable to pull up the entry").
+  const words = useWords();
   return (
     <Animated.View style={anim}>
-      <Row testID={`new-${word.b}`} last={last}>
+      <Row testID={`new-${word.b}`} last={last}
+           onPress={words && words.openFull ? () => words.openFull(i) : undefined}>
         {pic ? (
           <Photo pic={pic} size={46} bg={t.brandBg} label={`Picture: ${firstSense(word)}`}
                  style={{ borderRadius: radius.sm }} />

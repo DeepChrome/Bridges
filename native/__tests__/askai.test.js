@@ -238,7 +238,7 @@ it("answers how to use the app from the map and the screen's own lines", async (
   expect(sent.mode).toBe("app");
   expect(sent.about).toBeUndefined();
   expect(sent.guide).toContain("Six tabs at the bottom");
-  expect(sent.guide).toMatch(/This screen \(Study\): Show, then grade/);
+  expect(sent.guide).toMatch(/This screen \(Cards\): Show, then grade/);
   expect(await screen.findByTestId("help-answer-0")).toBeTruthy();
 });
 
@@ -315,7 +315,7 @@ it("draws the flag faint and inert on the Feedback screen", async () => {
 it("keeps the map honest: every Practice row and tab it names exists", () => {
   for (const name of ["Quiz", "Listening", "Repeat", "Pronunciation", "Translate",
                       "Talk", "Tutor", "Alphabet", "Word endings", "Rules", "This chapter", "Cases",
-                      "Home, Learn, Study, Practice, Immerse, Search"]) {
+                      "Home, Learn, Cards, Practice, Immerse, Search"]) {
     expect(APP_GUIDE).toContain(name);
   }
 });

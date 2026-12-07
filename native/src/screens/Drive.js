@@ -57,8 +57,9 @@ import { say, speakLine, stop, whenIdle, hasRealAudio, hasRecording, warmClips, 
          resumeCarrier, stopCarrier, waitMs } from "../audio";
 import { useRecognizer, LANG, LANG_EN, TRANSIENT } from "../speech";
 import { compare, words as tokensOf } from "@core/compare";
-import { sayPassed, closestTranscript, liveMarks } from "@core/speech";
+import { drivePassed, soundsLike, closestTranscript, liveMarks } from "@core/speech";
 import { useRemote, useOverLock } from "../remote";
+import { useAbout } from "../about";
 import { driveScript, sentenceDrive, digestible, DAILY, DRIVE_FRESH_DAYS, DRIVE_HEARD_KEPT, driveLength, drivePrefs, buildEpisodes, focusScript, focusTables,
          focusTableName, parseCommand, COMMANDS, FOCUS, COMMAND_WORDS, SLEEP_MINUTES,
          DRIVE_OPTIONS, DRIVE_RATES, REVIEW_GROUPS, FEEDBACK_TRIES, makeCourseDrives, directionChosen,
@@ -1125,6 +1126,14 @@ export function DriveEpisode({ route, navigation }) {
      Correct and the cue. */
   const [said, setSaid] = useState(null);
   const saidFor = useRef(null);
+  /* What a report from here is about (about.js): the item on screen and where
+     it sits. A report reading "the voice says школу but the text says школ"
+     (the owner, 2026-12-04) arrived with nothing but the screen's name, and
+     could not be traced. */
+  useAbout(now && now.item ? {
+    kind: "drive", word: now.item.ru, answer: now.item.en, ask: now.task || now.group || "",
+    step: `${now.at + 1} of ${now.of}`, list: list && (list.title || list.name) || "",
+  } : null);
 
   /* `skipped`: "next lesson", said or pressed, ends this one unfinished: it is
      not marked done, and the next one starts whatever "Next episode" says. */
@@ -1239,7 +1248,9 @@ export function DriveEpisode({ route, navigation }) {
      word with the same English, an aspect partner (acceptsOf). */
   const passes = (alts, target) => acceptsOf(target).some((want) => {
     const said = closestTranscript(alts, want) || (alts && alts[0]) || "";
-    return sayPassed(compare(said, want).alignment, IX);
+    if (drivePassed(compare(said, want).alignment, IX)) return true;
+    // One word heard as two («жи ли» for «жили»): the hearing run together.
+    return !/\s/.test(want.trim()) && (alts || []).some((a) => soundsLike(String(a).replace(/[\s-]+/g, ""), want));
   });
   const hearAnswer = (gone, target) => {
     const got = new Promise((resolve) => { pendingAnswer.current = resolve; });
@@ -1808,7 +1819,7 @@ export function DriveEpisode({ route, navigation }) {
                 {/* Every word a link (the sheet, then More); touching one pauses the drive. */}
                 <View onStartShouldSetResponderCapture={() => { if (stateRef.current === "playing") pause(false); return false; }}>
                   {said && fold(said.target) === fold(now.item.ru) ? (
-                    <SaidWords target={said.target} marks={liveMarks(said.text, said.target, IX, said.final)} size={T.title} />
+                    <SaidWords target={said.target} marks={liveMarks(said.text, said.target, IX, said.final, true)} size={T.title} />
                   ) : (
                     <Linked testID="drive-ru" text={now.item.ru} size={now.item.kind === "word" ? T.hero : T.title}
                             selectable={false} style={{ fontWeight: "700", textAlign: "center" }} />

@@ -44,7 +44,7 @@ export const HELP = {
     ["Summary", "Everything taught, before the video"],
     ["Video", "Native speakers using what you learned"],
   ] },
-  Cards: { title: "Study", lines: [
+  Cards: { title: "Cards", lines: [
     ["Show, then grade", "Again, Hard, Good, Easy set the next review"],
     ["Counter", "Done and left; tap it for more"],
     ["Options", "Sliders, top right: review, front, cards, order, new words"],

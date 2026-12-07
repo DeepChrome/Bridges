@@ -6,7 +6,7 @@
  * heading is the defect, not the exception (§30s).
  */
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { createContext, useContext, useEffect, useRef, useState } from "react";
 import {
   View, Pressable, ScrollView, ActivityIndicator, StyleSheet, Modal, Animated, Image, Switch, Keyboard,
   RefreshControl,
@@ -813,11 +813,43 @@ export function splitMarked(text) {
   return out;
 }
 
+/* The Russian a `Marked` line sets apart is a link to its entry, as every
+   other Russian word in the app is (the owner, 2026-12-04, of the grammar
+   pages: "Highlighted words maybe should also be underlined and clickable").
+   words.js fills this — ui.js cannot import it — with `open` and `linkable`;
+   with no provider (a test, the tour) the marks stay plain. */
+export const MarkLinks = createContext(null);
+const MARK_WORD = /[А-Яа-яЁё́-]+/g;
+
 export function Marked({ text, size = 15, color, italic, style, testID, numberOfLines,
                          accessibilityLabel, selectable }) {
   const t = useTheme();
-  const parts = splitMarked(text);
   const canSelect = useSelectable();
+  // Never inside a control (a Row, a Lift, a Chip set NoSelect): a link there
+  // would take the press meant for the control.
+  const markLinks = useContext(MarkLinks);
+  const links = canSelect ? markLinks : null;
+  const parts = splitMarked(text);
+  const markStyle = { color: t.brandInk, fontWeight: "700", fontStyle: "normal" };
+  // A marked span, its words each a link where the dictionary has them.
+  const marked = (p, k) => {
+    if (!links) return <Text key={k} style={markStyle}>{p.text}</Text>;
+    const bits = [];
+    let last = 0, m;
+    const re = new RegExp(MARK_WORD.source, "g");
+    while ((m = re.exec(p.text))) {
+      if (m.index > last) bits.push(<Text key={bits.length}>{p.text.slice(last, m.index)}</Text>);
+      const w = m[0].replace(/^-+|-+$/g, "");
+      bits.push(w && links.linkable(w) ? (
+        <Text key={bits.length} accessibilityRole="link" accessibilityLabel={`${w}, open word`}
+              onPress={() => links.open(w)} onLongPress={() => {}}
+              style={{ textDecorationLine: "underline", textDecorationColor: t.brand }}>{m[0]}</Text>
+      ) : <Text key={bits.length}>{m[0]}</Text>);
+      last = m.index + m[0].length;
+    }
+    if (last < p.text.length) bits.push(<Text key={bits.length}>{p.text.slice(last)}</Text>);
+    return <Text key={k} testID="marked-span" style={markStyle}>{bits}</Text>;
+  };
   /* One label for the whole line when a caller gives one: a reader announcing
      each marked span separately would read the sentence in pieces. */
   return (
@@ -825,9 +857,7 @@ export function Marked({ text, size = 15, color, italic, style, testID, numberOf
           selectable={selectable === undefined ? canSelect : selectable}
           style={[{ color: color || t.ink, fontSize: size, lineHeight: Math.round(size * 1.4),
                     fontStyle: italic ? "italic" : "normal" }, style]}>
-      {parts.map((p, k) => (p.mark ? (
-        <Text key={k} style={{ color: t.brandInk, fontWeight: "700", fontStyle: "normal" }}>{p.text}</Text>
-      ) : <Text key={k}>{p.text}</Text>))}
+      {parts.map((p, k) => (p.mark ? marked(p, k) : <Text key={k}>{p.text}</Text>))}
     </Text>
   );
 }

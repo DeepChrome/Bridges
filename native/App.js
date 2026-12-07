@@ -351,7 +351,7 @@ function ImmerseStack() {
 function StudyStack() {
   return (
     <Stack.Navigator screenOptions={withMe}>
-      <Stack.Screen name="Cards" component={Study} options={{ title: "Study" }} />
+      <Stack.Screen name="Cards" component={Study} options={{ title: "Cards" }} />
       {/* A card whose word was mined from a video offers "from video" on its
           back, and that control was dead on this tab — the route was on Learn
           and Immerse but not here. Found by routes.test.js, not by anybody
@@ -661,7 +661,8 @@ function TabShell() {
       <Tabs.Screen name="Learn" component={LearnStack}
                    options={{ tabBarIcon: pilled(LearnIcon), ...wordTab("Learn") }} />
       <Tabs.Screen name="Study" component={StudyStack}
-                   options={{ tabBarIcon: pilled(StudyIcon), tabBarBadge: due > 0 ? (due > 999 ? "999+" : due) : undefined,
+                   // "Cards", not "Study" (the owner, 2026-12-04); the route keeps its name.
+                   options={{ tabBarLabel: "Cards", tabBarIcon: pilled(StudyIcon), tabBarBadge: due > 0 ? (due > 999 ? "999+" : due) : undefined,
                               tabBarBadgeStyle: { backgroundColor: p.brand, color: p.brandOn, fontSize: 11 },
                               ...wordTab("Cards", due > 0 ? (due > 999 ? "999+" : due) : null) }} />
       <Tabs.Screen name="Practice" component={PracticeStack}

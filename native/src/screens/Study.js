@@ -451,12 +451,18 @@ function WordStudy({ navigation, route, active = true }) {
     });
     const offFocus = navigation.addListener("focus", () => {
       if (pushedOver.current) { pushedOver.current = false; return; }
-      if (started && !Object.keys(marks).length && !(session && session.practice)) {
+      /* A round that is over — played, skipped through, or stopped — is not
+         where the tab opens next time: the options are, with the day's number
+         and the review (the owner, 2026-12-07: a "Review" round skipped to its
+         end left the tab on "Round finished." with 17 cards due). */
+      const over = !!session && at >= session.items.length;
+      if (over || (started && !Object.keys(marks).length && !(session && session.practice))) {
         setStarted(false); dealtKey.current = null; setSession(null);
+        setAfter(null); setOnward(null); setStopped(false); setBeyondMode(false);
       }
     });
     return () => { offBlur(); offFocus(); };
-  }, [navigation, route, marks, started, session]);
+  }, [navigation, route, marks, started, session, at]);
 
   /* The nudge, read off the scores (core/lean.js leanNudge), and stamped the
      day it is shown so it stays quiet afterwards. Stamped only while the
@@ -926,7 +932,14 @@ function WordStudy({ navigation, route, active = true }) {
                  onPress={() => {
                    // In smart study the round leads on to the next leg (smart.js).
                    if (smartActive() && smartNext(st)) return;
-                   if (onward) navigation.replace(...onward); else navigation.goBack();
+                   if (onward) { navigation.replace(...onward); return; }
+                   /* With nowhere to go back to — smart study's round, left
+                      and come back to on the tab, sits at the root of the
+                      stack — Continue goes on into the day's review rather
+                      than doing nothing (the owner, 2026-12-07: "it will just
+                      say round finished and not allow me to continue"). */
+                   if (typeof navigation.canGoBack !== "function" || navigation.canGoBack()) navigation.goBack();
+                   else deal(false);
                  }} />
           ) : null}
           {after && session && session.practice && finished ? null : (
@@ -940,7 +953,11 @@ function WordStudy({ navigation, route, active = true }) {
                the familiarity of their words up faster (the owner,
                2026-10-05). */
             if (moreToGo) ways.push({ id: "keep-going", label: "Keep going", go: () => deal(false, undefined, { beyond: true }) });
-            if (session && session.practice && more) ways.push({ id: "continue", label: `Today's cards · ${more}`, go: () => deal(false) });
+            /* A round over is never the end of studying (the owner, 2026-12-07:
+               "You should never be able to finish all flash cards. There's just
+               the daily goal and then the spaced repetition"): the day's review
+               is always one press on, past the goal once it is met. */
+            if (session && session.practice) ways.push({ id: "continue", label: more ? `Today's cards · ${more}` : "Keep reviewing", go: () => deal(false) });
             if (trouble.length) ways.push({ id: "trouble-round", label: `Trouble words · ${trouble.length}`, go: () => deal(false, "trouble") });
             if (unmet) ways.push({ id: "study-ahead", label: "New words", go: () => deal(true) });
             if (knownCount) ways.push({ id: "known-round", label: "Known words", go: () => deal(false, "known") });

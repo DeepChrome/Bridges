@@ -111,6 +111,40 @@ export function nearMiss(a, IX) {
   return charDistance(s, e) <= 2;
 }
 
+/* How a word sounds, near enough for a recogniser's spelling of it: the
+   letters an ear cannot tell apart in speech are folded together — voiced and
+   voiceless pairs (ж/ш, з/с, д/т, б/п, в/ф, г/к), ы after ж ш ц, unstressed
+   о as а, е and я as и, the signs dropped, a doubled letter single. */
+const VOICELESS = { б: "п", в: "ф", г: "к", д: "т", ж: "ш", з: "с" };
+export function soundKey(w) {
+  return fold(w).replace(/[ьъ]/g, "")
+    .replace(/[бвгджз]/g, (c) => VOICELESS[c])
+    .replace(/щ/g, "ш").replace(/ы/g, "и").replace(/о/g, "а").replace(/[ея]/g, "и").replace(/ю/g, "у")
+    .replace(/(.)\1+/g, "$1");
+}
+/* A recogniser's spelling of the word that sounds like it: the same key, or
+   one letter off it on a word of five letters or more. Never a different
+   lemma by meaning alone — «шили» for «жили» passes because it is what a
+   phone writes for «жили» said a little soft, not because they are related. */
+export function soundsLike(said, expected) {
+  if (!said || !expected) return false;
+  const a = soundKey(said), b = soundKey(expected);
+  if (a === b) return true;
+  return b.length >= 5 && charDistance(a, b) <= 1;
+}
+
+/* Drive mode's verdict (the owner, 2026-12-07: "Really doesn't accept how I
+   pronounce zhili"). In a car, over road noise, the recogniser's spelling of a
+   short word is often another word that sounds like it; a drive asks whether
+   the learner can say it, and only a first-try right is graded at all. So a
+   word passes when it was said, was a near miss of itself, or sounds like it. */
+export function drivePassed(alignment, IX) {
+  const expected = (alignment || []).filter((a) => a.expected);
+  if (!expected.length) return false;
+  return expected.every((a) => a.status === "ok" || nearMiss(a, IX)
+    || (a.status === "sub" && soundsLike(a.said, a.expected)));
+}
+
 /* Whether a spoken sentence passes (the owner, 2026-09-19: "it almost always
    marks me wrong"). The recogniser was measured on correct speech at a median
    WER of 17 % (§30c) — it hears «сделала» for «сделал» and «твоя» for «твой»
@@ -144,7 +178,7 @@ export function sayPassed(alignment, IX) {
    - Final, every word not said is a miss. The same `nearMiss` that lets a
      sentence pass decides amber, so the colours cannot disagree with the
      verdict. */
-export function liveMarks(heard, target, IX, final = false) {
+export function liveMarks(heard, target, IX, final = false, lenient = false) {
   const said = words(heard || "");
   const expected = words(target || "");
   const n = said.length, m = expected.length;
@@ -176,7 +210,9 @@ export function liveMarks(heard, target, IX, final = false) {
       const same = said[i - 1] === expected[j - 1] ? 0 : 1;
       if (d[i][j] === d[i - 1][j - 1] + same) {
         const a = { said: said[i - 1], expected: expected[j - 1], status: same ? "sub" : "ok" };
-        status[j - 1] = a.status === "ok" ? "ok" : nearMiss(a, IX) ? "near" : "miss";
+        // `lenient`: drive mode's verdict (drivePassed), so its colours agree with it.
+        status[j - 1] = a.status === "ok" ? "ok"
+          : nearMiss(a, IX) || (lenient && soundsLike(a.said, a.expected)) ? "near" : "miss";
         if (last < 0) last = j - 1;
         i--; j--; continue;
       }

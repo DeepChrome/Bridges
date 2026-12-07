@@ -20,7 +20,7 @@ import React, {
 import { View, Pressable } from "react-native";
 import { createNavigationContainerRef, StackActions, CommonActions } from "@react-navigation/native";
 import { useTheme, radius } from "./theme";
-import { Sheet, Btn, Senses, SenseList, Text, Speaker, Flag, useSelectable } from "./ui";
+import { Sheet, Btn, Senses, SenseList, Text, Speaker, Flag, useSelectable, MarkLinks } from "./ui";
 import { cardSenses } from "@core/util";
 import { L, IX, deepFormOf, resolveWord, sensesOf } from "./data";
 import { fold, TOKEN } from "@core/util";
@@ -340,10 +340,14 @@ export function WordsProvider({ children }) {
   // `close` puts the sheet away, for a control inside it that leaves for a screen.
   const close = useCallback(() => { setState(null); showing.current = null; }, []);
   const value = useMemo(() => ({ open, openFull, lookup, close }), [open, openFull, close]);
+  // What `Marked` needs to make its Russian links (ui.js MarkLinks).
+  const marks = useMemo(() => ({ open, linkable }), [open]);
 
   return (
     <Ctx.Provider value={value}>
+      <MarkLinks.Provider value={marks}>
       {children}
+      </MarkLinks.Provider>
       <WordSheet
         state={state}
         onClose={close}

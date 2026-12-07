@@ -16,7 +16,15 @@ import { buildSession, practiceSession, QUEUE_DEFAULTS, cardKind, kindsOf,
    the review until its days are up — and, like a card set aside, out of every
    pile that is not a round the learner asked for by name. */
 const resting = (st, w) => isResting(st.rest, w, Date.now());
-const outOfRotation = (st, w) => isLowPriority(st, w) || resting(st, w);
+/* A sentence card whose sentence the app no longer carries — dropped by the
+   sentence review after the learner met it (data/curated/sentence_review.json:
+   «С часов до это вечер.», a caption with its numbers lost) — has nothing on
+   its back, and a blank card is not dealt (the owner, 2026-12-06: "This card
+   is blank"). Its schedule is kept; it simply never comes round. */
+const faceless = (st, w) => cardKind(w) === "sentences" && exactIdx(w) < 0
+  && !((sentenceRow(w) || [])[1]) && !englishOfSentence(w)
+  && !(st.decks || []).some((d) => d.cards.some((c) => c.ru === w && c.en));
+const outOfRotation = (st, w) => isLowPriority(st, w) || resting(st, w) || faceless(st, w);
 
 /* Words not met yet, in the order the route would bring them: the personal
    review's own pool first (finished lessons and the next one), then the

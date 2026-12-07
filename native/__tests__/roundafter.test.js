@@ -139,6 +139,39 @@ describe("a list round with a way back", () => {
     expect(await screen.findByTestId("grammar-line")).toBeTruthy();
   });
 
+  /* "If I skip a bunch of questions on the flashcards and then I change my
+     mind later and want to do some flashcards, it will just say round
+     finished and not allow me to continue studying" (the owner, 2026-12-07):
+     smart study's "Review" round, skipped to its end, sits at the root of the
+     Cards stack, where going back does nothing. */
+  it("a round skipped to its end goes on into the review, never a dead end", async () => {
+    const root = { ...nav, canGoBack: () => false, addListener: jest.fn(() => () => {}) };
+    await withProfile(<Study navigation={root}
+      route={{ key: "cards-1", params: { round: "list", words: ["город", "хотеть"], title: "Review", after: "Continue" } }} />);
+    await act(async () => { fireEvent.press(await screen.findByText("Skip ▶")); });
+    await act(async () => { fireEvent.press(await screen.findByText("Skip ▶")); });
+    const on = await screen.findByTestId("round-after");
+    await act(async () => { fireEvent.press(on); });
+    expect(root.goBack).not.toHaveBeenCalled();
+    // The day's review is dealt in its place: a card, not "Round finished."
+    expect(screen.queryByText("Round finished.")).toBeNull();
+    expect(await screen.findByText("Show")).toBeTruthy();
+  });
+
+  it("coming back to the tab after a finished round opens the options", async () => {
+    const handlers = {};
+    const tab = { ...nav, canGoBack: () => false,
+                  addListener: jest.fn((ev, fn) => { handlers[ev] = fn; return () => {}; }),
+                  getState: () => ({ index: 0, routes: [{ key: "cards-2" }] }) };
+    await withProfile(<Study navigation={tab}
+      route={{ key: "cards-2", params: { round: "list", words: ["город"], title: "Review", after: "Continue" } }} />);
+    await act(async () => { fireEvent.press(await screen.findByText("Skip ▶")); });
+    expect(await screen.findByText("Round finished.")).toBeTruthy();
+    await act(async () => { handlers.blur(); handlers.focus(); });
+    expect(screen.queryByText("Round finished.")).toBeNull();
+    expect(await screen.findByTestId("study-start")).toBeTruthy();
+  });
+
   it("without one, ends on the day's options as before", async () => {
     await withProfile(<Study navigation={nav}
       route={{ params: { round: "list", words: ["город"], title: "Gaps" } }} />);

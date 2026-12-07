@@ -9245,6 +9245,29 @@ name, and a perfective on a habit root read as one round trip). The table's
 stress marks were checked by hand: the dictionary stores these headwords
 unmarked. The seven new sentences are bought clips.
 
+## 30dv. No flashcard dead end; the portal's December reports (2026-12-07)
+
+- **A round never ends studying** (the owner: *"You should never be able to
+  finish all flash cards. There's just the daily goal and then the spaced
+  repetition"*). Smart study's "Review" round, skipped to its end and come
+  back to on the tab, sat at the root of the Cards stack on "Round finished."
+  with a Continue whose `goBack` went nowhere. Now: a tab focus over a
+  finished session opens the options; a round's Continue with nothing to go
+  back to deals the day's review; a finished round without one offers Keep
+  reviewing. `roundafter.test.js`.
+- **A sentence card with no English anywhere is not dealt** (`faceless` in
+  studycards.js): a card met before the sentence review dropped its sentence
+  keeps its schedule and never comes round blank.
+- **Drive hears a word by its sound** (`soundKey`, `soundsLike`,
+  `drivePassed` in core/speech.js): voiced and voiceless pairs, ы after
+  ж ш ц, unstressed о/е/я, the signs. «шили» passes for «жили» in a drive;
+  Say stays strict. A drive item is registered with `useAbout`, so a report
+  from Drive carries what was on screen.
+- **`Marked` Russian is a link** where the dictionary has it (`MarkLinks`
+  context in ui.js, filled by WordsProvider; never inside a control). A
+  lesson's word list rows open the entry. The Study tab is labelled Cards
+  (route names unchanged).
+
 ## 31. Verification
 
 `node tools/smoke.js` loads the *built* `site/index.html` in jsdom and drives it: boots,

@@ -553,7 +553,7 @@ export default function Stats() {
       <SectionLabel style={{ marginTop: 26 }}>The week ahead</SectionLabel>
       <Bars testID="forecast" values={plan} labels={labels} hot={0}
             onBar={(i) => setTip({ title: i === 0 ? "Today" : labels[i], value: String(plan[i]),
-              lines: [i === 0 ? "Cards in today's review, the number on the Study tab."
+              lines: [i === 0 ? "Cards in today's review, the number on the Cards tab."
                               : `Cards your review will deal that day, at most ${perDayGoal}.`,
                       waiting ? `${waiting} more are waiting their turn after this week.` : null].filter(Boolean) })} />
 

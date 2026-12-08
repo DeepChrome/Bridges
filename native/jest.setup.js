@@ -316,6 +316,7 @@ jest.mock("./modules/ya-remote", () => ({
   onKey: jest.fn((fn) => { global.__remote.listeners.push(fn); return () => {}; }),
   keepPlaying: jest.fn((on, title) => { global.__remote.keeping = on ? title : null; }),
   showWhenLocked: jest.fn((on) => { global.__remote.overLock = !!on; }),
+  keepScreenOn: jest.fn((on) => { global.__remote.awake = !!on; }),
   isLocked: jest.fn(() => global.__remote.locked),
   onLockChange: jest.fn((fn) => {
     global.__remote.lockListeners.push(fn);

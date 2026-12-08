@@ -102,5 +102,15 @@ export function useOverLock(on) {
   return locked;
 }
 
+/* The screen kept on while `on`: hands-free flashcards listen between cards,
+   and a screen that goes dark takes the microphone with it. */
+export function useKeepScreenOn(on) {
+  useEffect(() => {
+    if (!on) return undefined;
+    Remote.keepScreenOn(true);
+    return () => Remote.keepScreenOn(false);
+  }, [on]);
+}
+
 /* Tests start each case with nobody in charge. */
 export function resetRemote() { inCharge = null; }

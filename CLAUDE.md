@@ -9268,6 +9268,40 @@ unmarked. The seven new sentences are bought clips.
   lesson's word list rows open the entry. The Study tab is labelled Cards
   (route names unchanged).
 
+## 30dw. Hands-free flashcards (2026-12-08)
+
+The owner: *"a flashcard specific drive mode. This will wait after each card
+is presented for the user to give the verbal self assessment"*, *"initiated
+with a little drive icon and the scoring and results count exactly as that
+would for any flash card"*. Drive's steering wheel beside the Cards heading
+(on the options too, where it starts the review); the code calls it
+hands-free.
+
+- **One loop, the screen's own actions** (`native/src/handsfree.js`
+  `useHandsFree`): per card, the front read (the Russian clip, or the English
+  on an English front), `THINK_MS` (3 s a word, 5 s a sentence), the card
+  turned, the back read, then the microphone open in English (following into
+  Russian) until a grade is said. The grade goes through Study's own `grade`,
+  so a voice grade schedules, logs and counts exactly as the button does.
+  Keyed on the card in front: a grade, Undo, Skip or a button pressed by hand
+  ends that card's run and starts the next (a token checked after every
+  await, §23's trackSeq rule). Study's own autoplay is off while it runs.
+- **What was said** (`core/handsfree.js` `parseHandsFree`): again / hard /
+  good / easy and the usual ways of saying them (ok, forgot, too easy,
+  хорошо, легко…); repeat, undo, skip, stop. The last thing said wins;
+  "say it again" is repeat, not Again; a grade beside "next" is the grade.
+- **It waits; it never grades for the learner.** Speech that is not an answer
+  is shown ("Heard …") and the question asked aloud; after `QUIET_TRIES`
+  silences the microphone goes down and the card waits for a tap or
+  **Listen**. A short ding confirms a grade was heard.
+- **The screen stays on while it runs** (`useKeepScreenOn` in remote.js;
+  `keepScreenOn` in the ya-remote module, FLAG_KEEP_SCREEN_ON): Android takes
+  the microphone from an app whose screen has gone off. Off this screen
+  (an entry pushed over it, another tab, Cases) it stops, and picks up on the
+  card in front when the screen is back. Not a setting: for the sitting.
+- **Not verified on a device**: how the English recogniser hears one-word
+  grades in a car, and the ding after the microphone lets the audio go.
+
 ## 31. Verification
 
 `node tools/smoke.js` loads the *built* `site/index.html` in jsdom and drives it: boots,

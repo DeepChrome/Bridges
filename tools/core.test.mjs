@@ -133,6 +133,21 @@ group("drive mode hears a word by its sound (2026-12-07)");
   ok(marks[1] === "near", "the drive's colours agree: a sound-alike is amber", JSON.stringify(marks));
 }
 
+group("hands-free flashcards: what a spoken grade means (2026-12-08)");
+{
+  const { parseHandsFree: P, HANDS_WORDS } = await import("../core/handsfree.js");
+  const g = (s) => (P(s) || {}).grade, c = (s) => (P(s) || {}).command;
+  ok(g("again") === 1 && g("Hard.") === 2 && g("good") === 3 && g("Easy!") === 4, "the four buttons by name");
+  ok(g("ok") === 3 && g("okay") === 3 && g("I forgot") === 1 && g("too easy") === 4, "the ways people say them");
+  ok(g("хорошо") === 3 && g("легко") === 4 && g("трудно") === 2, "and in Russian");
+  ok(g("good, no wait, easy") === 4, "the last word said wins");
+  ok(c("say it again") === "repeat" && c("repeat") === "repeat", "\"say it again\" repeats, not Again");
+  ok(c("undo") === "undo" && c("go back") === "undo" && c("skip") === "skip" && c("stop") === "stop", "the commands");
+  ok(g("good, next") === 3, "a grade beside \"next\" is the grade");
+  ok(P("banana") === null && P("") === null && P("goodbye") === null, "nothing else is an answer, not inside another word");
+  ok(HANDS_WORDS.includes("easy") && HANDS_WORDS.includes("repeat"), "the engine is told the words");
+}
+
 group("re-buying a flagged recording");
 {
   /* A flag moves a recording on to a rendering not yet tried — never back to

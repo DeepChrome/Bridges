@@ -18,7 +18,9 @@ import { useSession } from "../session";
 import { smartActive, smartNext } from "../smart";
 import { useTheme, radius, space, type as T } from "../theme";
 import { Screen, Card, Btn, Bar, Pill, Speaker, Muted, List, Row, Senses, SenseList, Tick, Sheet, Lift, Text, Unselectable,
-         Familiarity, familiarityColor, RowText, ActionChip, SegmentTabs } from "../ui";
+         Familiarity, familiarityColor, RowText, ActionChip, SegmentTabs, IconButton } from "../ui";
+import Svg, { Path } from "react-native-svg";
+import { ACTIVITY_ICONS } from "@core/icons";
 import { CaseStack } from "../flows/CaseCards";
 import { PartialHintButton, PartialHintLine } from "../hint";
 import { hintSteps, hintMask } from "@core/hint";
@@ -28,7 +30,10 @@ import { L, idxOfWord, exactIdx, sensesOf, goalNow, goalOpts, rankOf, lowPriorit
 import { Linked, GrammarLine } from "../words";
 import { useAbout, cardAbout } from "../about";
 import { IrregularTag } from "../rules";
-import { say, warmClips } from "../audio";
+import { say, warmClips, speakLine, whenIdle } from "../audio";
+import { useHandsFree } from "../handsfree";
+import { useKeepScreenOn } from "../remote";
+import { THINK_MS } from "@core/handsfree";
 import { tap as buzzTap } from "../haptics";
 import { useFlip } from "../motion";
 import { applyGrade, reviewRows, preview, schedulerOpts, cardFor } from "@core/scheduler";
@@ -100,6 +105,45 @@ function Notice({ notice, onDone }) {
       {notice.action ? (
         <Btn kind="link" testID={notice.action.testID} label={notice.action.label}
              onPress={() => { onDone(); notice.action.run(); }} />
+      ) : null}
+    </View>
+  );
+}
+
+/* Where hands-free is, above the buttons: what it is doing, what it heard
+   that was not an answer, and a way to pick it up after it gave up listening.
+   The buttons stay — a tap grades as ever. */
+const HANDS_STATUS = {
+  reading: "Reading",
+  thinking: "Think of the answer",
+  listening: "Say again, hard, good or easy",
+  waiting: "Stopped listening",
+};
+function HandsLine({ hands }) {
+  const t = useTheme();
+  if (hands.blocked) {
+    return (
+      <View testID="hands-line" style={{ marginBottom: 10 }}>
+        <Muted testID="hands-blocked">{hands.blocked.text}</Muted>
+        {hands.blocked.why === "model" && hands.blocked.canGet
+          ? <Btn kind="link" label="Get English" onPress={hands.getModel} /> : null}
+      </View>
+    );
+  }
+  if (!hands.status) return null;
+  return (
+    <View testID="hands-line" accessibilityLiveRegion="polite"
+          style={{ flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 10, minHeight: 36 }}>
+      <View style={{ width: 10, height: 10, borderRadius: 5,
+                     backgroundColor: hands.status === "listening" ? t.bad : t.ink3 }} />
+      <View style={{ flex: 1 }}>
+        <Text testID="hands-status" style={{ color: t.ink, fontSize: 14, fontWeight: "600" }}>
+          {HANDS_STATUS[hands.status]}
+        </Text>
+        {hands.heard ? <Muted testID="hands-heard">{`Heard “${hands.heard}”`}</Muted> : null}
+      </View>
+      {hands.status === "waiting" ? (
+        <Btn kind="link" testID="hands-resume" label="Listen" onPress={hands.resume} />
       ) : null}
     </View>
   );
@@ -178,6 +222,15 @@ export function frontAnswer(face, direction, senses) {
   const brief = cardSenses(senses);
   const group = brief ? brief[0].g : String(face.e || "").split(";")[0];
   return String(group || "").split(",")[0].trim();
+}
+
+/* The English a card says aloud in hands-free mode: a sentence's translation,
+   a word's first meaning as the card shows it. Exported for the test. */
+export function cardEnglish(face, senses) {
+  if (!face) return "";
+  if (face.sentence) return String(face.e || "");
+  const brief = cardSenses(senses);
+  return String((brief ? brief[0].g : String(face.e || "").split(";")[0]) || "").trim();
 }
 
 /* The front's partial hint (the owner, 2026-11-06: "add this mechanism to the
@@ -272,6 +325,17 @@ function WordStudy({ navigation, route, active = true }) {
      immediately"). Tapping the card turns it either way once revealed. */
   const [revealed, setRevealed] = useState(false);
   const [last, setLast] = useState(null);         // the answer just given, for Undo
+  /* Hands-free (handsfree.js): read, turn, read, listen for the grade. For
+     the sitting, not a setting — a microphone that opens itself the moment a
+     screen is opened is not a preference to inherit from last week (§30aw). */
+  const [handsFree, setHandsFree] = useState(false);
+  const [focused, setFocused] = useState(true);
+  useEffect(() => {
+    if (!navigation || typeof navigation.addListener !== "function") return undefined;
+    const a = navigation.addListener("focus", () => setFocused(true));
+    const b = navigation.addListener("blur", () => setFocused(false));
+    return () => { a(); b(); };
+  }, [navigation]);
 
   /* What each card in the session looks like, keyed by its Russian.
    *
@@ -539,7 +603,8 @@ function WordStudy({ navigation, route, active = true }) {
      so the same word at the same place in a new session still reads. */
   const heard = useRef(new Set());
   useEffect(() => {
-    if (!item || !face) return;
+    // Hands-free reads the card itself, in its own order.
+    if (!item || !face || handsFree) return;
     const russianShowing = item.direction === "produce" ? shown : !shown;
     const key = `${dealt.current}:${at}:${item.word}`;
     if (russianShowing && !heard.current.has(key)) {
@@ -688,6 +753,28 @@ function WordStudy({ navigation, route, active = true }) {
     setLast(null);
   };
 
+  /* Hands-free: the card read and turned, then graded by voice through the
+     same `grade` the buttons call. Off this screen (a word's entry pushed over
+     it, another tab, the Cases cards) it stops, and picks up on the card in
+     front when the screen is back. */
+  const readRussian = async () => { if (face && !blank) { await say(face.b, { repeat: false }); await whenIdle(); } };
+  const readEnglish = async () => { const en = cardEnglish(face, senses); if (en) await speakLine(en, { lang: "en" }); };
+  const hands = useHandsFree({
+    on: handsFree && active && focused,
+    cardKey: item ? `${dealt.current}:${at}:${item.word}` : null,
+    revealed,
+    think: face && face.sentence ? THINK_MS.sentence : THINK_MS.word,
+    front: item && item.direction === "produce" ? readEnglish : readRussian,
+    back: item && item.direction === "produce" ? readRussian : readEnglish,
+    turn: () => { setShown(true); setRevealed(true); },
+    grade: (g) => grade(g),
+    undo: () => { if (!last) return false; undo(); return true; },
+    skip: () => { setAt(at + 1); setShown(false); setRevealed(false); },
+    off: () => setHandsFree(false),
+  });
+  useKeepScreenOn(handsFree && active && focused);
+  const stopHands = () => setHandsFree(false);
+
   const finished = session && at >= items.length;
   /* What a fresh deal would hold once this pile is through: the rest of a
      backlog past the session's twenty, and the learning steps that have come
@@ -800,6 +887,7 @@ function WordStudy({ navigation, route, active = true }) {
   const controls = !item ? null : (
     <>
       {notice ? <Notice notice={notice} onDone={() => setNotice(null)} /> : null}
+      {handsFree ? <HandsLine hands={hands} /> : null}
       {!revealed ? (
         <Btn kind="pri" label="Show" onPress={() => { setShown(true); setRevealed(true); }} />
       ) : (
@@ -864,6 +952,17 @@ function WordStudy({ navigation, route, active = true }) {
             counts the sitting; the start panel and the tab badge carry the
             day's goal. The options are in the header's menu (headermenu.js). */}
         <RowText testID="study-heading" title={heading} bold={false} />
+        {/* Drive mode for the cards (handsfree.js): the review read aloud and
+            graded by voice, behind Drive's own steering wheel (the owner,
+            2026-12-08: "initiated with a little drive icon"). */}
+        <IconButton testID="hands-free" size={36} on={handsFree} border={handsFree} selected={handsFree}
+                    label={handsFree ? "Stop drive mode" : "Drive mode: cards read aloud, graded by voice"}
+                    onPress={() => { if (handsFree) stopHands(); else { setHandsFree(true); if (!session) setStarted(true); } }}>
+          <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={handsFree ? t.brand : t.ink2}
+               strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+            <Path d={ACTIVITY_ICONS.drive} />
+          </Svg>
+        </IconButton>
       </View>
 
       {!started && !session ? (

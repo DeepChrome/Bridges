@@ -95,6 +95,9 @@ class RemoteModule : Module() {
        a navigation app does), and whether the phone is locked now. */
     Function("showWhenLocked") { on: Boolean -> main.post { showWhenLocked(on) } }
     Function("isLocked") { isLocked() }
+    /* The screen stays on while asked (hands-free flashcards): Android gives
+       no microphone to an app whose screen has gone off. */
+    Function("keepScreenOn") { on: Boolean -> main.post { keepScreenOn(on) } }
 
     OnCreate { listen(); listenLock() }
     OnDestroy {
@@ -174,6 +177,14 @@ class RemoteModule : Module() {
       if (Build.VERSION.SDK_INT >= 27) activity.setShowWhenLocked(on)
       else if (on) activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED)
       else activity.window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED)
+    } catch (e: Exception) {}
+  }
+
+  private fun keepScreenOn(on: Boolean) {
+    val activity = appContext.currentActivity ?: return
+    try {
+      if (on) activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+      else activity.window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     } catch (e: Exception) {}
   }
 

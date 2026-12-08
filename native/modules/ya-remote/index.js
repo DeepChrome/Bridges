@@ -31,6 +31,8 @@ export function keepPlaying(on, title) { if (Native && Native.keepPlaying) Nativ
 
 /* The screen shows over the lock screen while `on` (Drive). */
 export function showWhenLocked(on) { if (Native && Native.showWhenLocked) Native.showWhenLocked(!!on); }
+/* The screen stays on while `on` (hands-free flashcards). */
+export function keepScreenOn(on) { if (Native && Native.keepScreenOn) Native.keepScreenOn(!!on); }
 export function isLocked() { return !!(Native && Native.isLocked && Native.isLocked()); }
 /* `fn(locked)` when the screen goes off, comes on, or the phone is unlocked. */
 export function onLockChange(fn) {

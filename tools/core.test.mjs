@@ -153,6 +153,10 @@ group("hands-free flashcards: what a spoken grade means (2026-12-08)");
   const { isSpeech, gradeCue, HANDS_TIMEOUT_MS, HANDS_TICKS } = await import("../core/handsfree.js");
   ok(isSpeech("next") && isSpeech("город") && isSpeech("um"), "anything written out was said (2026-12-09)");
   ok(!isSpeech("") && !isSpeech("   ") && !isSpeech(null) && !isSpeech("…"), "an empty hearing is not speech");
+  const { isEcho } = await import("../core/handsfree.js");
+  ok(isEcho("город", "го́род") && isEcho("To go", "to go (on foot)"), "the card's own reading heard back is an echo");
+  ok(!isEcho("city", "го́род") && !isEcho("to go home", "to go") && !isEcho("", "город") && !isEcho("next", ""),
+     "anything else said is the learner");
   ok(gradeCue(1) === "wrong" && gradeCue(2) === "wrong" && gradeCue(3) === "right" && gradeCue(4) === "right",
      "again and hard sound wrong, good and easy right");
   ok(HANDS_TIMEOUT_MS === 30000 && HANDS_TICKS > 0 && HANDS_TICKS * 1000 < HANDS_TIMEOUT_MS,

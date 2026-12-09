@@ -97,6 +97,19 @@ export function parseHandsFree(text, avoid) {
    audio input… Whatever they say, then the answer comes"). */
 export const isSpeech = (text) => /[a-zа-яё]/i.test(String(text || ""));
 
+/* Whether a hearing is the phone's own reading come back through the
+   microphone: every word of it is a word of what was just read aloud. A
+   speaker, a car's Bluetooth above all, is still sounding after the player
+   says it has finished, and the card turned on its own voice (the owner,
+   2026-12-09: "drive is still immediately reading the answer rather than
+   waiting for input"). Asked only in the first moments after the microphone
+   opens; the learner saying the same word later is the learner. */
+export function isEcho(said, read) {
+  const a = norm(said).trim().split(" ").filter(Boolean);
+  const b = new Set(norm(read).trim().split(" ").filter(Boolean));
+  return a.length > 0 && b.size > 0 && a.every((w) => b.has(w));
+}
+
 /* The microphone stays open until this long passes with nothing said (the
    owner, 2026-12-09: "I don't want drive to toggle off listening unless no
    input is heard for 30 seconds"). The last HANDS_TICKS seconds tick, then the

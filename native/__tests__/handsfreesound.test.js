@@ -75,25 +75,43 @@ it("good and easy sound right, again and hard sound wrong, and the others fade",
   expect(cues().filter((c) => c === "right")).toHaveLength(1);
 });
 
-it("keeps listening through silence, ticks down the last seconds, then sounds wrong and stops", async () => {
+/* The owner, 2026-12-09: "It needs to wait for input… Maybe it plays auto
+   after 30 seconds or something but if it hears input it should reveal the
+   answer". Front up, the wait ends on the answer; the pause is the grade's. */
+it("front up, silence ticks down and then gives the answer; nothing is graded", async () => {
   await open(["город"]);
   await waitFor(() => expect(status()).toMatch(/answer/), { timeout: 12000 });
+  // The card's own reading, come back through the microphone, turns nothing.
+  await say("город");
+  await act(async () => { await new Promise((r) => setTimeout(r, 400)); });
+  expect(screen.queryByTestId("grade-3")).toBeNull();
+  await waitFor(() => expect(screen.getByTestId("grade-3")).toBeTruthy(), { timeout: 8000 });
+  expect(cues().filter((c) => c === "tick")).toHaveLength(2);
+  expect(cues()).not.toContain("wrong");
+  await waitFor(() => expect(status()).toMatch(/good/), { timeout: 12000 });
+});
+
+it("waiting for the grade, silence ticks down the last seconds, then sounds wrong and stops", async () => {
+  await open(["город"]);
+  await waitFor(() => expect(status()).toMatch(/answer/), { timeout: 12000 });
+  await say("city");
+  await waitFor(() => expect(status()).toMatch(/good/), { timeout: 12000 });
   // Silence ends an attempt; it listens again rather than giving up.
   const before = global.__stt.calls.length;
   await act(async () => { global.__stt.emit("error", { error: "no-speech", message: "" }); });
   await waitFor(() => expect(global.__stt.calls.length).toBeGreaterThan(before), { timeout: 4000 });
-  expect(status()).toMatch(/answer/);
+  expect(status()).toMatch(/good/);
+  cue.mockClear();
   await waitFor(() => expect(status()).toMatch(/Stopped/), { timeout: 8000 });
   await waitFor(() => expect(cues()).toContain("wrong"), { timeout: 4000 });
   expect(cues().filter((c) => c === "tick")).toHaveLength(2);
   expect(cues().indexOf("wrong")).toBeGreaterThan(cues().lastIndexOf("tick"));
-  // Nothing graded, nothing turned, and the microphone is down until Listen.
-  expect(screen.queryByTestId("grade-3")).toBeNull();
+  // Nothing graded, and the microphone is down until Listen.
   const n = global.__stt.calls.length;
   await act(async () => { await new Promise((r) => setTimeout(r, 1000)); });
   expect(global.__stt.calls.length).toBe(n);
   await act(async () => { fireEvent.press(screen.getByTestId("hands-resume")); });
-  await waitFor(() => expect(status()).toMatch(/answer|Reading/), { timeout: 4000 });
+  await waitFor(() => expect(status()).toMatch(/good|Reading/), { timeout: 4000 });
 });
 
 /* The owner, 2026-12-09: "sometimes it only waits like a second or two for the

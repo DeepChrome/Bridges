@@ -12,9 +12,9 @@
  * Easy.
  *
  * It waits. Nothing is graded for the learner, and the microphone stays open
- * until HANDS_TIMEOUT_MS go by with nothing said; the last HANDS_TICKS seconds
- * tick, the wrong-answer sound plays, and the card sits there for a tap or
- * "Listen". "Repeat", "undo", "skip" and "stop" work while it listens
+ * until HANDS_TIMEOUT_MS go by with nothing said, the last HANDS_TICKS seconds
+ * ticking. Front up, the answer is then given anyway; waiting for the grade,
+ * the wrong-answer sound plays and the card sits there for a tap or "Listen". "Repeat", "undo", "skip" and "stop" work while it listens
  * (core/handsfree.js says what was said).
  *
  * The screen hands in what it already knows how to do — read a side, turn,
@@ -26,13 +26,20 @@
 import { useEffect, useRef, useState } from "react";
 import { useRecognizer, LANG, LANG_EN } from "./speech";
 import { speakLine, stop, whenIdle, waitMs, cue } from "./audio";
-import { parseHandsFree, HANDS_WORDS, isSpeech, gradeCue,
+import { parseHandsFree, HANDS_WORDS, isSpeech, isEcho, gradeCue,
          HANDS_TIMEOUT_MS, HANDS_TICKS } from "@core/handsfree";
 
 /* English first, following into Russian where the engine can («хорошо», or
    the card's own word said back). */
 const HEAR = { lang: LANG_EN, langs: [LANG_EN, LANG], bias: HANDS_WORDS };
-const HEAR_SETTLE_MS = 400;          // the speaker falling quiet before the microphone opens
+/* The speaker falling quiet before the microphone opens. A player reports the
+   end of a clip before the last of it has left the speaker, and a car's
+   Bluetooth is several hundred milliseconds behind that: at 400 the card
+   heard its own reading and turned at once (2026-12-09). */
+const HEAR_SETTLE_MS = 1000;
+/* …and for this long after it opens, a hearing made only of the words just
+   read is that reading, not the learner (core/handsfree.js isEcho). */
+const ECHO_MS = 3000;
 const LIVE_HOLD_MS = 700;            // a partial that reads as an answer, unchanged this long, is one
 const GRADE_NAMES = { 1: "Again", 2: "Hard", 3: "Good", 4: "Easy" };
 const PAUSED = "Paused. Tap Listen.";
@@ -45,13 +52,14 @@ const ASK = "Again, hard, good, or easy?";
 /* → { status, heard, chosen, resume, blocked, getModel }
    status: "reading" | "answer" | "listening" | "waiting" | null (off).
    chosen: the grade being applied (1–4), while the buttons show it. */
-export function useHandsFree({ on, cardKey, revealed, avoid, front, back, turn, grade, undo, skip, off }) {
+export function useHandsFree({ on, cardKey, revealed, avoid, front, back, frontText, backText,
+                               turn, grade, undo, skip, off }) {
   const [status, setStatus] = useState(null);
   const [heard, setHeard] = useState(null);
   const [chosen, setChosen] = useState(null);
   const [wake, setWake] = useState(0);
   const cb = useRef({});
-  cb.current = { front, back, turn, grade, undo, skip, off, avoid };
+  cb.current = { front, back, frontText, backText, turn, grade, undo, skip, off, avoid };
   const revealedRef = useRef(revealed);
   revealedRef.current = revealed;
   const run = useRef(0);
@@ -116,12 +124,13 @@ export function useHandsFree({ on, cardKey, revealed, avoid, front, back, turn, 
 
   /* Listens until a person says something, or HANDS_TIMEOUT_MS of nothing.
      → { said } | { timeout } | { blocked } | { interrupted } (stopIf). */
-  const awaitSpeech = async (gone, label, stopIf = () => false) => {
+  const awaitSpeech = async (gone, label, read, stopIf = () => false) => {
     // What was just read aloud must not be what is heard.
     await waitMs(HEAR_SETTLE_MS, () => gone() || stopIf());
     if (gone()) return {};
     setStatus(label);   // shown when the microphone really opens
-    const deadline = Date.now() + HANDS_TIMEOUT_MS;
+    const opened = Date.now();
+    const deadline = opened + HANDS_TIMEOUT_MS;
     let over = false;
     countdown(gone, deadline, () => over);
     try {
@@ -134,7 +143,8 @@ export function useHandsFree({ on, cardKey, revealed, avoid, front, back, turn, 
         recRef.current.cancel();
         // The microphone refused (no model, no permission): nothing to wait on.
         if (recRef.current.block) return { blocked: true };
-        if (said && isSpeech(said)) return { said };
+        const own = Date.now() - opened < ECHO_MS && read && isEcho(said, read);
+        if (said && isSpeech(said) && !own) return { said };
         await waitMs(RETRY_MS, () => gone() || stopIf());
       }
     } finally { over = true; }
@@ -169,10 +179,13 @@ export function useHandsFree({ on, cardKey, revealed, avoid, front, back, turn, 
             readFront = false;
           }
           // Turned by hand in the meantime: no more waiting.
-          const r = await awaitSpeech(gone, "answer", () => revealedRef.current);
+          const r = await awaitSpeech(gone, "answer", cb.current.frontText, () => revealedRef.current);
           if (gone()) return;
           if (r.blocked) { setStatus("waiting"); return; }
-          if (r.timeout) { await giveUp(); return; }
+          /* Thirty seconds and nothing said: the answer is given anyway (the
+             owner, 2026-12-09: "Maybe it plays auto after 30 seconds"). The
+             countdown has ticked; the grade is still theirs to say. */
+          if (r.timeout) { if (!revealedRef.current) cb.current.turn(); break; }
           if (r.interrupted) break;
           const p = parse(r.said);
           if (p && p.command === "stop") { cb.current.off(); return; }
@@ -192,7 +205,7 @@ export function useHandsFree({ on, cardKey, revealed, avoid, front, back, turn, 
           if (gone()) return;
           readBack = false;
         }
-        const r = await awaitSpeech(gone, "listening");
+        const r = await awaitSpeech(gone, "listening", cb.current.backText);
         if (gone()) return;
         if (r.blocked) { setStatus("waiting"); return; }
         if (r.timeout) { await giveUp(); return; }

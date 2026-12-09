@@ -9332,6 +9332,21 @@ hands-free.
   sentences above level (apply `formTaught` to every token), chapter 1
   drive sentences, side-quest cards with no drill of their own, glosses
   with two right answers («где»/«куда»), a headset key to resume.
+- **The card turned on its own reading** (the owner, the same day: *"drive
+  is still immediately reading the answer rather than waiting for input"*).
+  The loop waited in every test. The one way it turns early on a phone is
+  the microphone catching the end of the front being read: a player reports
+  a clip finished before the sound has left the speaker, a car's Bluetooth
+  more so, and any transcript counted as an answer. `HEAR_SETTLE_MS` is
+  1000 (was 400), and for `ECHO_MS` after the microphone opens a hearing
+  made only of the words just read is not an answer (`isEcho` in
+  core/handsfree.js; `frontText`/`backText` from Study). **Not reproduced**:
+  this is the path the code allows, guarded. If it happens again, the
+  "Heard …" line on the card says what turned it.
+- **Front up, thirty silent seconds give the answer** (*"Maybe it plays auto
+  after 30 seconds"*): the ticks, then the card turns and is read, and the
+  grade is waited for. The wrong sound and the Listen key are the grade's
+  wait alone.
 - **Not verified on a device**: how the English recogniser hears one-word
   grades in a car, the sounds after the microphone lets the audio go, and
   whether a tick played *while* the microphone is open is audible (the

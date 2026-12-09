@@ -802,6 +802,9 @@ function WordStudy({ navigation, route, active = true }) {
     avoid: face ? `${face.b || ""} ${cardEnglish(face, senses) || ""}` : "",
     front: item && item.direction === "produce" ? readEnglish : readRussian,
     back: item && item.direction === "produce" ? readRussian : readEnglish,
+    // What each reading says, so the microphone can tell its own echo.
+    frontText: !face ? "" : item && item.direction === "produce" ? cardEnglish(face, senses) || "" : face.b || "",
+    backText: !face ? "" : item && item.direction === "produce" ? face.b || "" : cardEnglish(face, senses) || "",
     turn: () => { setShown(true); setRevealed(true); },
     grade: (g) => grade(g),
     undo: () => { if (!last) return false; undo(); return true; },

@@ -98,7 +98,7 @@ describe("grammar trouble", () => {
     const unit = UN.find((u) => u.id === tagInfo("CASE").unit);
     expect(screen.getByText(unit.name)).toBeTruthy();
     fireEvent.press(screen.getByText(tagInfo("CASE").en));
-    expect(nav.navigate).toHaveBeenCalledWith("Learn", { screen: "Unit", params: { unitId: unit.id } });
+    expect(nav.navigate).toHaveBeenCalledWith("Learn", { screen: "Unit", params: { unitId: unit.id }, initial: false });
     // WORD_ORDER has no unit to send anyone to: listed, not pressable.
     fireEvent.press(screen.getByText(tagInfo("WORD_ORDER").en));
     expect(nav.navigate).toHaveBeenCalledTimes(1);

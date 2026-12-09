@@ -561,7 +561,10 @@ export function useRecognizer({ onFinal, onError, onQuiet, onLive, enabled = tru
           if (!engine.current || !selfEnding.current) return;
           quiet();
           try { M.abort(); } catch (e) { /* nothing to abort */ }
-        }, NOTHING_MS);
+        /* A caller may wait longer for the first word (hands-free cards hold
+           one session for their whole thirty seconds: restarting every nine
+           left a gap in which a one-word answer was lost). */
+        }, Math.min((over && over.nothingMs) || NOTHING_MS, LISTEN_MAX_MS));
         /* And a ceiling whatever happens, so the microphone cannot be left
            open for the rest of the session by an engine that never closes. */
         cap.current = setTimeout(() => {

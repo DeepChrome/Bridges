@@ -840,7 +840,9 @@ export function Marked({ text, size = 15, color, italic, style, testID, numberOf
     while ((m = re.exec(p.text))) {
       if (m.index > last) bits.push(<Text key={bits.length}>{p.text.slice(last, m.index)}</Text>);
       const w = m[0].replace(/^-+|-+$/g, "");
-      bits.push(w && links.linkable(w) ? (
+      // «-а», «-и»: an ending named in a rule is not the word «а» or «и».
+      const ending = m[0].startsWith("-");
+      bits.push(w && !ending && links.linkable(w) ? (
         <Text key={bits.length} accessibilityRole="link" accessibilityLabel={`${w}, open word`}
               onPress={() => links.open(w)} onLongPress={() => {}}
               style={{ textDecorationLine: "underline", textDecorationColor: t.brand }}>{m[0]}</Text>

@@ -9279,9 +9279,12 @@ hands-free.
 
 - **One loop, the screen's own actions** (`native/src/handsfree.js`
   `useHandsFree`): per card, the front read (the Russian clip, or the English
-  on an English front), `THINK_MS` (3 s a word, 5 s a sentence), the card
-  turned, the back read, then the microphone open in English (following into
-  Russian) until a grade is said. The grade goes through Study's own `grade`,
+  on an English front), the microphone open until **anything** is said
+  (`isSpeech`: a transcript with a letter in it — the word, its translation,
+  "next"; noise ends an attempt with no transcript; since 2026-12-09, the
+  owner: *"Whatever they say, then the answer comes"*), the card turned, the
+  back read, then the microphone open in English (following into Russian)
+  until a grade is said. The grade goes through Study's own `grade`,
   so a voice grade schedules, logs and counts exactly as the button does.
   Keyed on the card in front: a grade, Undo, Skip or a button pressed by hand
   ends that card's run and starts the next (a token checked after every
@@ -9291,16 +9294,48 @@ hands-free.
   хорошо, легко…); repeat, undo, skip, stop. The last thing said wins;
   "say it again" is repeat, not Again; a grade beside "next" is the grade.
 - **It waits; it never grades for the learner.** Speech that is not an answer
-  is shown ("Heard …") and the question asked aloud; after `QUIET_TRIES`
-  silences the microphone goes down and the card waits for a tap or
-  **Listen**. A short ding confirms a grade was heard.
+  is shown ("Heard …") and the question asked aloud. The microphone stays
+  open, attempt after attempt, until `HANDS_TIMEOUT_MS` (30 s) pass with
+  nothing said (*"I don't want drive to toggle off listening unless no input
+  is heard for 30 seconds"*): the last `HANDS_TICKS` (5) seconds tick
+  (`cue("tick")`, assets/sfx/tick.wav, made with ffmpeg), the wrong-answer
+  sound plays, and the card waits for a tap or **Listen**.
+- **A grade has a sound and a moment** (`gradeCue`, `chosen`, `GradeChoice`
+  in Study.js): Again and Hard the wrong-answer cue, Good and Easy the right
+  one; for `CHOSEN_MS` the other three buttons fade and the chosen one
+  pulses twice (a sequence, never `Animated.loop`, §30cq), then the card is
+  graded. A button pressed by hand grades at once, as ever.
+  `handsfreesound.test.js` cuts the wait to three seconds by mocking the
+  two constants.
 - **The screen stays on while it runs** (`useKeepScreenOn` in remote.js;
   `keepScreenOn` in the ya-remote module, FLAG_KEEP_SCREEN_ON): Android takes
   the microphone from an app whose screen has gone off. Off this screen
   (an entry pushed over it, another tab, Cases) it stops, and picks up on the
   card in front when the screen is back. Not a setting: for the sitting.
+- **The wait is by the clock, in one session** (2026-12-09; the owner:
+  *"sometimes it only waits like a second or two"*). The first build counted
+  four ended attempts as silence, and an engine that errors at once ends
+  four in a second. `listen({ nothingMs })` (speech.js) holds one session for
+  the whole wait; an attempt that ends early is simply started again.
+- **What the review agents found, fixed the same day**: a command inside the
+  card's own words is not a command (`parseHandsFree(text, avoid)`: «назад»
+  said as the answer undid the last card); a denied grade is no grade ("not
+  good"); a partial acts only after standing `LIVE_HOLD_MS`; the microphone
+  opens `HEAR_SETTLE_MS` after the reading; the grade is said back ("Hard");
+  giving up says "Paused. Tap Listen."; Listen is a 64 px key and clears a
+  microphone block (`clearBlock`), which had been a dead end. Drive proper
+  plays the wrong cue on a miss. Also from that review: no plural in a
+  lesson's agreement drill before the plural card, no unsaid imperative in
+  the stress drill, smart study skips video steps and pushes with
+  `initial: false` (a lesson had become the Learn tab's root), an ending
+  («-а») in a `Marked` line is not a link. **Open from it**: Say and gap
+  sentences above level (apply `formTaught` to every token), chapter 1
+  drive sentences, side-quest cards with no drill of their own, glosses
+  with two right answers («где»/«куда»), a headset key to resume.
 - **Not verified on a device**: how the English recogniser hears one-word
-  grades in a car, and the ding after the microphone lets the audio go.
+  grades in a car, the sounds after the microphone lets the audio go, and
+  whether a tick played *while* the microphone is open is audible (the
+  recogniser holds Android's audio route, §30h′).
 
 ## 31. Verification
 

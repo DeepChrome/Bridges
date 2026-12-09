@@ -48,10 +48,14 @@ export function nextLeg(st, last, now = Date.now()) {
     lesson: () => {
       const n = nextStep(st);
       if (!n) return null;
+      /* Not a video or its summary: those screens have no Next (a video is
+         simply watched, §30ds), so the chain dead-ended there and Back to the
+         path ended it silently (the review, 2026-12-09). */
+      if (n.step === "video" || n.step === "summary") return null;
       const [route, params] = stepRoute(n.step, n.unit, n.index);
-      return { kind: "lesson", tab: "Learn", route, params };
+      return { kind: "lesson", tab: "Learn", route, params, pushed: true };
     },
-    drill: () => ({ kind: "drill", tab: "Practice", route: "Drill", params: { type: "mixed", all: true } }),
+    drill: () => ({ kind: "drill", tab: "Practice", route: "Drill", params: { type: "mixed", all: true }, pushed: true }),
   };
   const from = (SMART_ORDER.indexOf(last) + 1) % SMART_ORDER.length;
   for (let k = 0; k < SMART_ORDER.length; k++) {
@@ -81,7 +85,11 @@ function go(leg) {
       navRef.dispatch({ ...StackActions.popToTop(), target: r.state.key });
     }
   }
-  navRef.navigate("Tabs", { screen: leg.tab, params: { screen: leg.route, params: leg.params } });
+  /* `initial: false` keeps the tab's own first screen under a pushed one: a
+     tab never opened is not mounted yet, and without it the lesson became the
+     Learn tab's root, with no path beneath it until a restart. */
+  navRef.navigate("Tabs", { screen: leg.tab, params: { screen: leg.route, params: leg.params,
+                                                       ...(leg.pushed ? { initial: false } : {}) } });
 }
 
 /* Stop, and back to Home. */

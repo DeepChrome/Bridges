@@ -1024,6 +1024,9 @@ const CUES = {
     wrong3: require("../assets/sfx/wrong-3.wav"),
     wrong4: require("../assets/sfx/wrong-4.wav"),
   },
+  /* The last seconds of a hands-free wait counting down (2026-12-09). Made
+     with ffmpeg: a 60 ms click of filtered noise over a 1.9 kHz tone. */
+  tick: require("../assets/sfx/tick.wav"),
 };
 const cuePlayers = {};
 
@@ -1048,6 +1051,7 @@ function playCue(key, src, volume) {
 export function cue(kind, volume) {
   if (kind === "wrong") return playCue("wrong:" + prefs.wrongCue, CUES.wrong[prefs.wrongCue], volume || 0.5);
   if (kind === "right") return playCue("right:" + prefs.cue, CUES.right[prefs.cue], volume || 0.45);
+  if (kind === "tick") return playCue("tick", CUES.tick, volume || 0.5);
   return false;
 }
 

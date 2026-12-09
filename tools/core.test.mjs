@@ -146,6 +146,17 @@ group("hands-free flashcards: what a spoken grade means (2026-12-08)");
   ok(g("good, next") === 3, "a grade beside \"next\" is the grade");
   ok(P("banana") === null && P("") === null && P("goodbye") === null, "nothing else is an answer, not inside another word");
   ok(HANDS_WORDS.includes("easy") && HANDS_WORDS.includes("repeat"), "the engine is told the words");
+  ok(P("not good") === null && P("not easy") === null && P("не легко") === null, "a grade denied is no grade");
+  ok(g("not good, hard") === 2 && g("no idea") === 1 && g("I don't know") === 1, "and what follows it still counts");
+  ok(P("назад", "назад back") === null && P("stop", "стоп stop") === null, "the card's own word is not a command");
+  ok(c("stop", "город city") === "stop" && g("good", "хорошо good") === 3, "other cards' commands work, and a grade is always a grade");
+  const { isSpeech, gradeCue, HANDS_TIMEOUT_MS, HANDS_TICKS } = await import("../core/handsfree.js");
+  ok(isSpeech("next") && isSpeech("город") && isSpeech("um"), "anything written out was said (2026-12-09)");
+  ok(!isSpeech("") && !isSpeech("   ") && !isSpeech(null) && !isSpeech("…"), "an empty hearing is not speech");
+  ok(gradeCue(1) === "wrong" && gradeCue(2) === "wrong" && gradeCue(3) === "right" && gradeCue(4) === "right",
+     "again and hard sound wrong, good and easy right");
+  ok(HANDS_TIMEOUT_MS === 30000 && HANDS_TICKS > 0 && HANDS_TICKS * 1000 < HANDS_TIMEOUT_MS,
+     "thirty seconds of nothing, the last few ticking");
 }
 
 group("re-buying a flagged recording");

@@ -271,7 +271,7 @@ export default function You({ navigation }) {
   const trouble = troubleWords(st);
   const grammar = grammarTrouble(st);
   const openUnit = (unitId) =>
-    navigation.navigate("Learn", { screen: "Unit", params: { unitId } });
+    navigation.navigate("Learn", { screen: "Unit", params: { unitId }, initial: false });
   /* The flashcards. Reached from the Study tab's own You, `navigate("Study")`
      names the tab the learner is already on and does nothing, and a nested
      navigate would push a second Cards on top of this screen; popping back to

@@ -30,6 +30,15 @@ async function open(words) {
   await screen.findByText("Show");
 }
 const ear = () => global.__stt.calls.length;
+const say = (transcript) => act(async () => {
+  global.__stt.emit("result", { results: [{ transcript, confidence: 0.9 }], isFinal: true });
+});
+/* Front up: anything said turns the card, and then it waits for the grade. */
+async function toBack() {
+  await waitFor(() => expect(screen.getByTestId("hands-status").props.children).toMatch(/answer/), { timeout: 12000 });
+  await say("next");
+  await waitFor(() => expect(screen.getByTestId("hands-status").props.children).toMatch(/good/), { timeout: 12000 });
+}
 
 beforeEach(async () => {
   await flushState();
@@ -40,10 +49,16 @@ beforeEach(async () => {
 });
 afterEach(async () => { await flushState(); });
 
-it("reads the card, turns it, listens, and grades it by what is said", async () => {
+it("reads the card, waits for anything said, turns it, and grades it by what is said", async () => {
   await open(["город", "хотеть"]);
   await act(async () => { fireEvent.press(screen.getByTestId("hands-free")); });
-  // Turned by itself after the pause, and then listening in English.
+  // Front up, it waits for speech, and does not turn by itself.
+  await waitFor(() => expect(screen.getByTestId("hands-status").props.children).toMatch(/answer/), { timeout: 10000 });
+  expect(global.__stt.calls[ear() - 1].lang).toBe("en-US");
+  await act(async () => { await new Promise((r) => setTimeout(r, 1200)); });
+  expect(screen.queryByTestId("grade-3")).toBeNull();
+  // Whatever is said, the answer comes.
+  await say("city");
   await screen.findByTestId("grade-3", {}, { timeout: 10000 });
   await waitFor(() => expect(screen.getByTestId("hands-status").props.children).toMatch(/good/), { timeout: 10000 });
   expect(global.__stt.calls[ear() - 1].lang).toBe("en-US");
@@ -79,7 +94,7 @@ it("a spoken grade counts exactly as the button", async () => {
   await flushState(); await AsyncStorage.clear(); global.__stt.reset();
   await open(["город"]);
   await act(async () => { fireEvent.press(screen.getByTestId("hands-free")); });
-  await waitFor(() => expect(screen.getByTestId("hands-status").props.children).toMatch(/good/), { timeout: 12000 });
+  await toBack();
   await act(async () => { global.__stt.emit("result", { results: [{ transcript: "good", confidence: 0.9 }], isFinal: true }); });
   await waitFor(async () => {
     await flushState();
@@ -92,7 +107,7 @@ it("a spoken grade counts exactly as the button", async () => {
 it("asks again when what it heard is not an answer, and repeats on request", async () => {
   await open(["город"]);
   await act(async () => { fireEvent.press(screen.getByTestId("hands-free")); });
-  await waitFor(() => expect(screen.getByTestId("hands-status").props.children).toMatch(/good/), { timeout: 12000 });
+  await toBack();
   const english = global.__spoke.length;
   await act(async () => { global.__stt.emit("result", { results: [{ transcript: "banana", confidence: 0.9 }], isFinal: true }); });
   await waitFor(() => expect(global.__spoke).toContain("Again, hard, good, or easy?"), { timeout: 8000 });
@@ -110,7 +125,7 @@ it("asks again when what it heard is not an answer, and repeats on request", asy
 it("switching it off puts the microphone down", async () => {
   await open(["город"]);
   await act(async () => { fireEvent.press(screen.getByTestId("hands-free")); });
-  await waitFor(() => expect(screen.getByTestId("hands-status").props.children).toMatch(/good/), { timeout: 12000 });
+  await toBack();
   await act(async () => { fireEvent.press(screen.getByTestId("hands-free")); });
   expect(screen.queryByTestId("hands-line")).toBeNull();
   const n = ear();

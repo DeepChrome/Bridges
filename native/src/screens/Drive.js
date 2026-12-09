@@ -1298,6 +1298,14 @@ export function DriveEpisode({ route, navigation }) {
       if (n === 1) noteFirstTry(mark, false);
       if (n === FEEDBACK_TRIES || !canCheck()) return;
       setHeard(got ? "Try again" : "Once more");
+      // A miss is heard, not only shown: the driver is not looking (2026-12-09).
+      if (got) {
+        await waitMs(CUE_SETTLE_MS, gone);
+        if (gone()) return;
+        cue("wrong", DRIVE_CUE_VOLUME * 0.6);
+        await waitMs(CUE_MS, gone);
+        if (gone()) return;
+      }
       if (asked && asked.t === "en") await speakLine(asked.text, { lang: "en", rate: rateOf(speed.current) });
       else if (asked && asked.t === "ru") { await say(asked.text, { repeat: false, rate: rateOf(speed.current) }); await whenIdle(); }
       if (gone()) return;

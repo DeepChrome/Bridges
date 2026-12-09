@@ -3605,8 +3605,12 @@ export function makeQuestions(env) {
     /* A pool of words narrows the targets to what its nouns can be: one noun's
        own drill (worddrills) asks only about that noun. */
     const poolNouns = drillPool ? drillPool.filter((x) => nounOk(x)) : [];
+    /* Inside a lesson, no plural before the plural's own card: chapter 3's
+       gender drill asked «мои́ ма́тери» a chapter early (the learner review,
+       2026-12-09). Practice is outside `route` and asks all four. */
+    const taught = route && route.stage < PLURAL_FROM ? AGREE_TARGETS.filter((tg) => tg !== "pl") : AGREE_TARGETS;
     const targets = poolNouns.length && poolNouns.length < 4
-      ? AGREE_TARGETS.filter((tg) => poolNouns.some(fitsTarget(tg))) : AGREE_TARGETS;
+      ? taught.filter((tg) => poolNouns.some(fitsTarget(tg))) : taught;
     if (!targets.length) return null;
     const target = targets[Math.floor(Math.random() * targets.length)];
     const fits = fitsTarget(target);
@@ -4011,8 +4015,13 @@ export function makeQuestions(env) {
     // instrumental («ма́мою», «страно́ю»), which nobody says.
     if (Math.random() < 0.5) {
       const bookish = (f) => fold(f).length > 4 && /(ою|ею)$/.test(fold(f));
+      // «моги́те»: the lexicon lists an imperative nobody says (NO_IMPERATIVE).
+      const unsaid = NO_IMPERATIVE.has(fold(w.b))
+        ? new Set((w.t || []).filter((t) => /^Imperative/.test(t.title))
+            .flatMap((t) => t.rows.flatMap((r) => r.slice(1).flat())).map((f) => fold(f)))
+        : null;
       const forms = shuffle(paradigmForms(w).filter((f) => /́/.test(f) && !bookish(f)
-        && formTaught(L.indexOf(w), f)));
+        && !(unsaid && unsaid.has(fold(f))) && formTaught(L.indexOf(w), f)));
       for (const f of forms.slice(0, 6)) {
         const q = stressQuestion(w, f);
         if (q) return q;

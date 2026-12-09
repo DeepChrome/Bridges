@@ -33,9 +33,8 @@ import { IrregularTag } from "../rules";
 import { say, warmClips, speakLine, whenIdle } from "../audio";
 import { useHandsFree } from "../handsfree";
 import { useKeepScreenOn } from "../remote";
-import { THINK_MS } from "@core/handsfree";
 import { tap as buzzTap } from "../haptics";
-import { useFlip } from "../motion";
+import { useFlip, motionOff } from "../motion";
 import { applyGrade, reviewRows, preview, schedulerOpts, cardFor } from "@core/scheduler";
 import { requeue, dailyFor, kindsOf, rollGoal, spendGoal, isStudyDay, noteAnswer, againGap, frontFor,
          REST_DAYS, untack } from "@core/queue";
@@ -115,10 +114,35 @@ function Notice({ notice, onDone }) {
    The buttons stay — a tap grades as ever. */
 const HANDS_STATUS = {
   reading: "Reading",
-  thinking: "Think of the answer",
+  answer: "Say the answer",
   listening: "Say again, hard, good or easy",
   waiting: "Stopped listening",
 };
+
+/* A grade button in hands-free mode: when a grade is said, the other three
+   fade away and the chosen one pulses twice, while its sound plays (the owner,
+   2026-12-09). Two pulses, not a loop: the card moves on within a second.
+   Reduced motion jumps to the end state (§30n′). */
+function GradeChoice({ g, chosen, children }) {
+  const fade = useRef(new Animated.Value(1)).current;
+  const scale = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    if (!chosen) { fade.setValue(1); scale.setValue(1); return; }
+    if (g !== chosen) {
+      if (motionOff()) { fade.setValue(0.15); return; }
+      Animated.timing(fade, { toValue: 0.15, duration: 260, useNativeDriver: true }).start();
+      return;
+    }
+    if (motionOff()) return;
+    const beat = (to, ms) => Animated.timing(scale, { toValue: to, duration: ms, useNativeDriver: true });
+    Animated.sequence([beat(1.08, 180), beat(1, 180), beat(1.06, 160), beat(1, 160)]).start();
+  }, [chosen, g, fade, scale]);
+  return (
+    <Animated.View testID={`grade-wrap-${g}`} style={{ flex: 1, opacity: fade, transform: [{ scale }] }}>
+      {children}
+    </Animated.View>
+  );
+}
 function HandsLine({ hands }) {
   const t = useTheme();
   if (hands.blocked) {
@@ -127,24 +151,35 @@ function HandsLine({ hands }) {
         <Muted testID="hands-blocked">{hands.blocked.text}</Muted>
         {hands.blocked.why === "model" && hands.blocked.canGet
           ? <Btn kind="link" label="Get English" onPress={hands.getModel} /> : null}
+        <Btn kind="pri" block testID="hands-resume" label="Listen" onPress={hands.resume}
+             style={{ minHeight: 64, marginTop: 6 }} />
       </View>
     );
   }
   if (!hands.status) return null;
+  /* Stopped after thirty seconds of nothing: one large key to pick it up, since
+     this is used at the wheel (the owner, 2026-12-09: "we can't have this…
+     requiring them to press a small button"). */
+  if (hands.status === "waiting") {
+    return (
+      <View testID="hands-line" style={{ marginBottom: 10, gap: 6 }}>
+        <Muted testID="hands-status">{HANDS_STATUS.waiting}</Muted>
+        <Btn kind="pri" block testID="hands-resume" label="Listen" onPress={hands.resume}
+             style={{ minHeight: 64 }} />
+      </View>
+    );
+  }
   return (
     <View testID="hands-line" accessibilityLiveRegion="polite"
           style={{ flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 10, minHeight: 36 }}>
       <View style={{ width: 10, height: 10, borderRadius: 5,
-                     backgroundColor: hands.status === "listening" ? t.bad : t.ink3 }} />
+                     backgroundColor: hands.status === "listening" || hands.status === "answer" ? t.bad : t.ink3 }} />
       <View style={{ flex: 1 }}>
         <Text testID="hands-status" style={{ color: t.ink, fontSize: 14, fontWeight: "600" }}>
           {HANDS_STATUS[hands.status]}
         </Text>
         {hands.heard ? <Muted testID="hands-heard">{`Heard “${hands.heard}”`}</Muted> : null}
       </View>
-      {hands.status === "waiting" ? (
-        <Btn kind="link" testID="hands-resume" label="Listen" onPress={hands.resume} />
-      ) : null}
     </View>
   );
 }
@@ -763,7 +798,8 @@ function WordStudy({ navigation, route, active = true }) {
     on: handsFree && active && focused,
     cardKey: item ? `${dealt.current}:${at}:${item.word}` : null,
     revealed,
-    think: face && face.sentence ? THINK_MS.sentence : THINK_MS.word,
+    // The card's own words: «назад» said as the answer is not "undo".
+    avoid: face ? `${face.b || ""} ${cardEnglish(face, senses) || ""}` : "",
     front: item && item.direction === "produce" ? readEnglish : readRussian,
     back: item && item.direction === "produce" ? readRussian : readEnglish,
     turn: () => { setShown(true); setRevealed(true); },
@@ -901,13 +937,15 @@ function WordStudy({ navigation, route, active = true }) {
               accent, filled. Every pair here is one tools/contrast.js audits. */}
           {[[1, "Again", t.badBg, t.bad, t.badDim], [2, "Hard", t.surface2, t.ink, t.surface3],
             [3, "Good", t.good, t.goodOn, t.goodDim], [4, "Easy", t.infoBg, t.info, t.surface3]].map(([g, label, fill, fg, edge]) => (
-              <Lift key={g} testID={`grade-${g}`} fill={fill} edge={edge} border={fill} r={radius.md}
-                    style={{ flex: 1 }} onPress={() => grade(g)}>
-                <View style={{ alignItems: "center", justifyContent: "center", minHeight: 60, gap: 2 }}>
-                  <Text style={{ fontWeight: "700", fontSize: 15, color: fg }}>{label}</Text>
-                  <Text style={{ fontSize: 12, fontWeight: "500", color: fg }}>{iv[g].label}</Text>
-                </View>
-              </Lift>
+              <GradeChoice key={g} g={g} chosen={handsFree ? hands.chosen : null}>
+                <Lift testID={`grade-${g}`} fill={fill} edge={edge} border={fill} r={radius.md}
+                      onPress={() => grade(g)}>
+                  <View style={{ alignItems: "center", justifyContent: "center", minHeight: 60, gap: 2 }}>
+                    <Text style={{ fontWeight: "700", fontSize: 15, color: fg }}>{label}</Text>
+                    <Text style={{ fontSize: 12, fontWeight: "500", color: fg }}>{iv[g].label}</Text>
+                  </View>
+                </Lift>
+              </GradeChoice>
           ))}
         </View>
       )}

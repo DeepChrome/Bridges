@@ -65,6 +65,7 @@ import { tabIcon } from "./src/tabicons";
 import { flushState } from "./src/store";
 import { startSync } from "./src/sync";
 import { Practice } from "./src/screens/Practice";
+import { SplitSetup, SplitRun } from "./src/screens/Split";
 import { VocabFlow, QuizFlow } from "./src/flows/Lesson";
 import { DrillFlow, SoundDrillFlow, ShadowFlow, BuildDrillFlow, GrammarFlow, WordDrillFlow } from "./src/flows/Drills";
 import { FormCardsFlow } from "./src/flows/FormCards";
@@ -267,6 +268,11 @@ function PracticeStack() {
       <Stack.Screen name="Tutor" component={Tutor} options={{ title: "Tutor" }} />
       {/* Speak Russian, read it back in English (2026-09-22). */}
       <Stack.Screen name="Translate" component={Translate} options={{ title: "Translate" }} />
+      {/* Two modules at once, one above the other (screens/Split.js,
+          2026-12-10): the chooser, then the halves, which draw their own bars
+          in place of the app's header. */}
+      <Stack.Screen name="Split" component={SplitSetup} options={{ title: "Split" }} />
+      <Stack.Screen name="SplitRun" component={SplitRun} options={{ headerShown: false }} />
       <Stack.Screen name="QuizSetup" component={QuizSetup} options={{ title: "Quiz" }} />
       <Stack.Screen name="CustomQuiz" component={CustomQuizFlow} options={{ title: "Quiz" }} />
       {/* "Scenes" is the historical name for the lesson-level listening;

@@ -1177,7 +1177,7 @@ function WordStudy({ navigation, route, active = true }) {
                 <View testID="card-actions" style={{ flexDirection: "row", gap: 6, flexShrink: 1 }}>
                   <WordDrillsButton word={face.b}
                                     onPick={(drill) => navigation.navigate("WordDrill", { word: face.b, drill })} />
-                  <ActionChip label="More" testID="full-entry"
+                  <ActionChip label="More" tint go testID="full-entry"
                               onPress={() => navigation.navigate("Word", { word: face.b })} />
                 </View>
               ) : !revealed && st.dev ? (

@@ -51,7 +51,7 @@ export function openScreenOptions() {
   return !!newest;
 }
 /* The options registered for a route, kept current. */
-function useOptionsFor(route) {
+export function useOptionsFor(route) {
   const [entry, setEntry] = useState(() => optionsFor(route));
   useEffect(() => {
     const read = () => setEntry(optionsFor(route));

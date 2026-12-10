@@ -213,7 +213,7 @@ export function CardActions({ word, testID = "word-card-actions" }) {
       <Speaker text={word} />
       <WordDrillsButton word={word} testID={`${testID}-drills`}
                         onPick={(drill) => go("WordDrill", { word, drill })} />
-      <ActionChip label="More" testID={`${testID}-entry`} onPress={() => go("Word", { word })} />
+      <ActionChip label="More" tint go testID={`${testID}-entry`} onPress={() => go("Word", { word })} />
       <ScoreRing word={word} score={score} size={30} testID={`${testID}-score`} />
     </View>
   );

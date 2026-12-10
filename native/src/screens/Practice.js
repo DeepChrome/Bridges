@@ -48,6 +48,8 @@ const ACTIVITIES = [
   { id: "translate", testID: "practice-translate", name: "Translate", tone: "brand", route: "Translate" },
   { id: "talk", testID: "practice-talk", name: "Talk", tone: "brand", route: "Talk" },
   { id: "tutor", testID: "practice-tutor", name: "Tutor", tone: "brand", route: "Tutor" },
+  /* Two of these at once, one above the other (Split.js, 2026-12-10). */
+  { id: "split", testID: "practice-split", name: "Split screen", tone: "info", route: "Split" },
 ];
 
 /* The grammar tiles: the reference and its practice, then each form drill.

@@ -31,6 +31,13 @@ import { FactBubble } from "./rules";
 
 export const navRef = createNavigationContainerRef();
 
+/* Somewhere else for a full entry to open than over the whole screen: split
+   screen with the dictionary in one half hands one in (screens/Split.js), so
+   "More" on a word tapped in a drill opens its entry in the other half and
+   the drill stays where it was. Answers true when it took the entry. */
+let fullSink = null;
+export const setFullSink = (fn) => { fullSink = fn; };
+
 /* How many meanings the summary sheet lists; the rest are behind More. */
 const SHEET_SENSES = 2;
 
@@ -316,6 +323,7 @@ export function WordsProvider({ children }) {
     showing.current = null;
     const entry = typeof target === "number" ? { w: L[target], key: L[target].b } : target;
     if (!entry || !entry.w) return;
+    if (fullSink && fullSink(entry)) { setState(null); return; }
     /* By word, not by index — see the note in Word.js. `isReady` alone is not
        enough: the container is mounted before any navigator is (the gate, the
        tour), and a navigate then does nothing at all. With no current route

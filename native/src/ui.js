@@ -251,18 +251,24 @@ function measureBottom(node, cb) {
    exists on the bottom"); a screen with the tab bar leaves the inset to it.
    Which it is comes off the navigator's current route (fullscreen.js), and
    nothing when there is no navigator, as in the tests. */
+/* True inside one half of split screen (screens/Split.js). The split's own
+   frame makes room for the keyboard and the gesture bar once, for both
+   halves; a screen drawn in a half must not make it again. */
+export const PaneContext = createContext(false);
+
 export function Screen({ children, scroll = true, fill = false, safeTop = false, footer,
                          restoreY, onScrollY, keyboard = false, onRefresh }) {
   const t = useTheme();
   const Body = scroll ? ScrollView : View;
+  const inPane = useContext(PaneContext);
   // `keyboard`: the screen has a text field, and makes room for the keys.
   const pad = useKeyboardPad();
-  const keyboardPad = keyboard ? pad : 0;
+  const keyboardPad = keyboard && !inPane ? pad : 0;
   // The context, not the hook: the hook throws with no provider above it,
   // which is every screen a test renders on its own; no provider is no inset.
   const insets = React.useContext(SafeAreaInsetsContext) || { bottom: 0 };
   const route = navRef.isReady && navRef.isReady() && navRef.getCurrentRoute ? navRef.getCurrentRoute() : null;
-  const bare = route && hidesTabBar(route.name) ? insets.bottom || 0 : 0;   // no tab bar under the screen
+  const bare = !inPane && route && hidesTabBar(route.name) ? insets.bottom || 0 : 0;   // no tab bar under the screen
   const footerInset = footer ? bare : 0;
   /* A screen that lays itself out to the foot (scroll off, no footer) on a
      run with no tab bar: its last row sat on the gesture bar. Translate's two
@@ -1043,18 +1049,36 @@ export function Chip({ on, label, onPress, testID }) {
    which on a card full of grey words read as more text. A tinted fill and a
    hairline make each one a control; 36 drawn, 44 to the finger (rule 20.12).
    `on` marks a state the action has set. */
-export function ActionChip({ label, onPress, testID, on, accessibilityLabel }) {
+/* `tint`: the card's own two ways on, Drills and More (the owner, 2026-12-10:
+   "make the drill/more buttons more clearly buttons. Right now they just look
+   awkwardly placed"). Grey boxes in the corner of a card of grey text still
+   read as labels; these are capsules in the accent's tint, the label in the
+   accent's ink, with a mark that says what a press does — `icon` before the
+   label (an activity mark, core/icons.js), `go` a chevron after it. */
+export function ActionChip({ label, onPress, testID, on, accessibilityLabel, tint, icon, go }) {
   const t = useTheme();
+  const lit = on || tint;
+  const ink = lit ? t.brandInk : t.ink;
   return (
     <Pressable onPress={onPress} testID={testID} hitSlop={4}
                accessibilityRole="button" accessibilityLabel={accessibilityLabel}
                accessibilityState={on === undefined ? undefined : { selected: !!on }}
-               style={({ pressed }) => ({ minHeight: 36, paddingHorizontal: 12, justifyContent: "center",
-                 borderRadius: radius.sm, borderWidth: 1, borderColor: on ? (look.bare ? t.brandBg : t.brand) : t.surface3,
-                 backgroundColor: on ? t.brandBg : t.surface3, opacity: pressed ? 0.6 : 1 })}>
-      <Text selectable={false} style={{ color: on ? t.brandInk : t.ink, fontSize: 14, fontWeight: "600" }}>
+               style={({ pressed }) => ({ minHeight: tint ? 38 : 36, paddingHorizontal: tint ? 14 : 12,
+                 flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6,
+                 borderRadius: tint ? 19 : radius.sm, borderWidth: 1,
+                 borderColor: on ? (look.bare ? t.brandBg : t.brand) : tint ? t.brandBg : t.surface3,
+                 backgroundColor: lit ? t.brandBg : t.surface3, opacity: pressed ? 0.6 : 1 })}>
+      {icon ? (
+        <Svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke={ink} strokeWidth={2.1}
+             strokeLinecap="round" strokeLinejoin="round"><Path d={iconFor(icon)} /></Svg>
+      ) : null}
+      <Text selectable={false} style={{ color: ink, fontSize: 14, fontWeight: tint ? "700" : "600" }}>
         {label}
       </Text>
+      {go ? (
+        <Svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke={ink} strokeWidth={2.4}
+             strokeLinecap="round" strokeLinejoin="round"><Path d="M9 5l7 7-7 7" /></Svg>
+      ) : null}
     </Pressable>
   );
 }

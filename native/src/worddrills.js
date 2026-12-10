@@ -77,7 +77,7 @@ export function WordDrillsButton({ word, onPick, testID = "word-drills-open" }) 
   if (wordIndex(word) < 0) return null;
   return (
     <>
-      <ActionChip label="Drills" testID={testID} onPress={() => setOpen(true)} />
+      <ActionChip label="Drills" tint icon="aim" testID={testID} onPress={() => setOpen(true)} />
       {open ? (
         <WordDrillsSheet word={word} onClose={() => setOpen(false)}
                          onPick={(drill) => { setOpen(false); onPick(drill); }} />

@@ -71,7 +71,15 @@ export const HELP = {
     ["Missed", "Comes back once at the end"],
     ["Sparkle", "Ask the AI about this question"],
   ] },
+  Split: { title: "Split screen", lines: [
+    ["Top, Bottom", "Tap a half, then what goes in it"],
+    ["Start", "Opens both, one above the other"],
+    ["A half's name", "Tap it to change what is there"],
+    ["The grip", "Drag the lower bar to resize"],
+    ["Dictionary", "More on any word opens there"],
+  ] },
   Drills: { title: "Practice", lines: [
+    ["Split screen", "Two of these at once"],
     ["Grammar drills", "Cases, form cards, agreement, conjugation, aspect, stress"],
     ["Irregulars", "Only forms that break the pattern"],
     ["Listening", "A conversation and five questions"],

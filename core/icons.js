@@ -92,6 +92,12 @@ export const ACTIVITY_ICONS = {
   cog: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8",
   help: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01",
   flag: "M5 21V3M5 4h12l-3 4 3 4H5M3 21h4",
+  /* Split screen (native/src/screens/Split.js): a screen cut in two halves.
+     And the two modules in its catalogue that had no mark of their own: the
+     flashcards (two cards, one behind the other) and the dictionary (a lens). */
+  split: "M5 3h14a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM4 12h16",
+  cards: "M3 7h14v12H3zM7 4h14v12",
+  dictionary: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-3.5-3.5",
 };
 
 export const iconFor = (id) =>

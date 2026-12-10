@@ -39,6 +39,7 @@ export const RUNS = [
   "Talk",         // a conversation
   "Tutor",        // the free conversation with the tutor
   "Translate",    // speaking Russian to be read back in English
+  "SplitRun",     // two modules at once: every pixel is theirs (screens/Split.js)
   "Video",        // an episode, which wants the whole screen
   "VideoSummary", // what the episode holds, on the way to it
   "Article",      // a news article, with its read-aloud bar at the foot
@@ -82,7 +83,7 @@ export const TAB_BAR_SCREENS = [
   "Home",                                              // Home
   "Path", "Unit", "Lesson", "Summary",                 // Learn
   "Drills", "QuizSetup", "SceneList", "Drive", "Sounds", "Grammar", "Endings",  // Practice
-  "CaseHub", "CaseModule",
+  "CaseHub", "CaseModule", "Split",
   "Episodes", "VideoHistory",                          // Immerse
   "Cards",                                             // Study
   "Words",                                             // Search

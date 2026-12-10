@@ -72,8 +72,9 @@ export const HELP = {
     ["Sparkle", "Ask the AI about this question"],
   ] },
   Split: { title: "Split screen", lines: [
+    ["Side by side, Flip", "Both at once, or one at a time"],
     ["Top, Bottom", "Tap a half, then what goes in it"],
-    ["Start", "Opens both, one above the other"],
+    ["Flip key", "Names the other module; tap to switch"],
     ["A half's name", "Tap it to change what is there"],
     ["The grip", "Drag the lower bar to resize"],
     ["Dictionary", "More on any word opens there"],

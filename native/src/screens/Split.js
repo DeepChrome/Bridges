@@ -29,6 +29,12 @@
  * bar, the gesture bar and the keyboard. With the keyboard up, the half last
  * touched takes the larger share of what is left.
  *
+ * **Flip** is the other layout (the owner, the same day: "a persistent button
+ * that allows them to return quickly to the other page. Almost like two
+ * separate browser instances"): the same two halves, one drawn at a time on
+ * the whole screen, the other kept exactly as it was behind a key on the bar
+ * that names it. One key turns either layout into the other.
+ *
  * With the dictionary in one half, "More" on any word opens its entry there
  * (words.js setFullSink) instead of over the whole screen.
  */
@@ -43,7 +49,7 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
 import { useTheme, radius } from "../theme";
 import { useSession } from "../session";
-import { Screen, SectionLabel, List, Row, Thumb, RowText, Btn, Sheet, Text, Tick,
+import { Screen, SectionLabel, List, Row, Thumb, RowText, Btn, Sheet, Text, Tick, SegmentTabs,
          PaneContext, useKeyboardPad } from "../ui";
 import { navRef, setFullSink } from "../words";
 import { useOptionsFor, openFeedback } from "../headermenu";
@@ -70,7 +76,7 @@ import { CaseHub, CaseModule, CaseFlow } from "../flows/Cases";
 const DRILLS = DRILL_TYPES.filter((d) => !["mixed", "quirks", "cases"].includes(d.id));
 export const MODULES = [
   { group: "Cards", items: [
-    { id: "cards", name: "Flashcards", icon: "cards", tone: "brand", route: "Cards" },
+    { id: "cards", name: "Flashcards", icon: "cards", tone: "brand", route: "Cards", params: { tab: "words" } },
     { id: "casecards", name: "Case cards", icon: "casecards", tone: "brand", route: "Cards", params: { tab: "cases" } },
     { id: "formcards", name: "Form cards", icon: "formcards", tone: "brand", route: "FormCards" },
   ] },
@@ -159,6 +165,8 @@ function Slot({ label, mod, on, onPress, testID }) {
   );
 }
 
+const LAYOUTS = [{ id: "split", name: "Side by side" }, { id: "flip", name: "Flip" }];
+
 /* Putting `id` in half `at` of a pair. A module already in the other half
    changes places with what was here: the same module is never open twice. */
 export function placed(pair, at, id) {
@@ -174,17 +182,22 @@ export function SplitSetup({ navigation }) {
   const [at, setAt] = useState(0);
   // The pair used last is the profile's: read once it has loaded (§30bc).
   useEffect(() => { if (ready) setPair(splitPair(st.split)); }, [ready]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const [flip, setFlip] = useState(!!st.splitFlip);
+  useEffect(() => { if (ready) setFlip(!!st.splitFlip); }, [ready]);   // eslint-disable-line react-hooks/exhaustive-deps
   if (!ready) return <Screen />;
   const pick = (id) => { setPair((p) => placed(p, at, id)); setAt(1 - at); };
   const start = () => {
-    update((p) => ({ ...p, split: pair }));
-    navigation.navigate("SplitRun", { top: pair[0], bottom: pair[1] });
+    update((p) => ({ ...p, split: pair, splitFlip: flip }));
+    navigation.navigate("SplitRun", { top: pair[0], bottom: pair[1], flip });
   };
   return (
     <Screen footer={<Btn block kind="pri" label="Start" testID="split-start" onPress={start} />}>
-      <View style={{ flexDirection: "row", gap: 10, marginBottom: 6 }}>
-        <Slot testID="split-slot-top" label="Top" mod={moduleById(pair[0])} on={at === 0} onPress={() => setAt(0)} />
-        <Slot testID="split-slot-bottom" label="Bottom" mod={moduleById(pair[1])} on={at === 1} onPress={() => setAt(1)} />
+      {/* Both at once, or one at a time with a key to flip between them. */}
+      <SegmentTabs testID="split-layout" options={LAYOUTS} value={flip ? "flip" : "split"}
+                   onPick={(id) => setFlip(id === "flip")} />
+      <View style={{ flexDirection: "row", gap: 10, marginTop: 14, marginBottom: 6 }}>
+        <Slot testID="split-slot-top" label={flip ? "First" : "Top"} mod={moduleById(pair[0])} on={at === 0} onPress={() => setAt(0)} />
+        <Slot testID="split-slot-bottom" label={flip ? "Second" : "Bottom"} mod={moduleById(pair[1])} on={at === 1} onPress={() => setAt(1)} />
       </View>
       <Catalogue value={pair[at]} other={pair[1 - at]} onPick={pick} />
     </Screen>
@@ -233,7 +246,12 @@ function BarKey({ testID, label, onPress, children }) {
 /* A half's bar. On the upper half it carries the way out and the report flag;
    on the lower it is the divide itself: its middle is the grip, and the swap
    key sits at its end. */
-function PaneBar({ id, mod, info, upper, grip, onBack, onPick, onLeave, onSwap }) {
+/* `solo` (the Flip layout): the one bar on screen. It names the other module
+   on a key that flips to it, as it was left (the owner, 2026-12-10: "a
+   persistent button that allows them to return quickly to the other page.
+   Almost like two separate browser instances"). `onLayout` turns one layout
+   into the other without restarting either module. */
+function PaneBar({ id, mod, info, upper, solo, other, grip, onBack, onPick, onLeave, onSwap, onFlip, onLayout }) {
   const t = useTheme();
   // Only for a route of this half: with none, the registry answers with the
   // newest screen anywhere, which may be the other half's.
@@ -261,7 +279,19 @@ function PaneBar({ id, mod, info, upper, grip, onBack, onPick, onLeave, onSwap }
         <Text numberOfLines={1} style={{ color: t.ink, fontSize: 14, fontWeight: "700", flexShrink: 1 }}>{mod.name}</Text>
         <Glyph color={t.ink3} size={14}><Path d="M6 9l6 6 6-6" /></Glyph>
       </Pressable>
-      {upper ? <View style={{ flex: 1 }} /> : (
+      {solo ? (
+        <>
+          <View style={{ flex: 1, minWidth: 4 }} />
+          <Pressable testID="split-flip" onPress={onFlip} accessibilityRole="button"
+                     accessibilityLabel={`Flip to ${other.name}`} hitSlop={{ top: 6, bottom: 6 }}
+                     style={({ pressed }) => ({ height: 32, flexDirection: "row", alignItems: "center", gap: 6,
+                                                paddingHorizontal: 12, borderRadius: 16, flexShrink: 1,
+                                                backgroundColor: t.brandBg, opacity: pressed ? 0.6 : 1 })}>
+            <Glyph color={t.brandInk} size={16}><Path d="M4 8h14M18 8l-3.5-3.5M18 8l-3.5 3.5M20 16H6M6 16l3.5-3.5M6 16l3.5 3.5" /></Glyph>
+            <Text numberOfLines={1} style={{ color: t.brandInk, fontSize: 14, fontWeight: "700", flexShrink: 1 }}>{other.name}</Text>
+          </Pressable>
+        </>
+      ) : upper ? <View style={{ flex: 1 }} /> : (
         <View testID="split-grip" {...grip} accessibilityLabel="Drag to resize"
               style={{ flex: 1, height: BAR, alignItems: "center", justifyContent: "center" }}>
           <View style={{ width: 44, height: 5, borderRadius: 3, backgroundColor: t.ink3, opacity: 0.6 }} />
@@ -275,9 +305,17 @@ function PaneBar({ id, mod, info, upper, grip, onBack, onPick, onLeave, onSwap }
         </BarKey>
       ) : null}
       {upper ? (
-        <BarKey testID="split-report" label="Report a problem" onPress={() => openFeedback("SplitRun")}>
-          <Glyph color={t.ink2}><Path d="M5 21V4M5 4h11l-2 4 2 4H5" /></Glyph>
-        </BarKey>
+        <>
+          <BarKey testID="split-layout-key" label={solo ? "Show both" : "One at a time"} onPress={onLayout}>
+            <Glyph color={t.ink2}>
+              <Path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z" />
+              {solo ? <Path d="M4 12h16" /> : null}
+            </Glyph>
+          </BarKey>
+          <BarKey testID="split-report" label="Report a problem" onPress={() => openFeedback("SplitRun")}>
+            <Glyph color={t.ink2}><Path d="M5 21V4M5 4h11l-2 4 2 4H5" /></Glyph>
+          </BarKey>
+        </>
       ) : (
         <BarKey testID="split-swap" label="Swap the halves" onPress={onSwap}>
           <Glyph color={t.ink2}><Path d="M8 4v16M8 4L4.5 7.5M8 4l3.5 3.5M16 20V4M16 20l-3.5-3.5M16 20l3.5-3.5" /></Glyph>
@@ -330,6 +368,11 @@ export function SplitRun({ navigation, route }) {
   const [info, setInfo] = useState([EMPTY, EMPTY]);
   const [picking, setPicking] = useState(null);
   const [active, setActive] = useState(0);
+  /* The Flip layout: one half on screen, the other kept as it was behind a
+     key on the bar. The half on show is the one last touched (`active`). */
+  const [solo, setSolo] = useState(!!p.flip);
+  const soloRef = useRef(solo);
+  soloRef.current = solo;
   const refs = useRef([createNavigationContainerRef(), createNavigationContainerRef()]).current;
   const upper = flipped ? 1 : 0;
 
@@ -355,15 +398,17 @@ export function SplitRun({ navigation, route }) {
   const pick = (k, id) => {
     setPicking(null);
     // The module the other half holds: the halves change places instead.
-    if (mods[1 - k].id === id) { setFlipped((f) => !f); return; }
+    if (mods[1 - k].id === id) { if (solo) setActive(1 - k); else setFlipped((f) => !f); return; }
     setMods((old) => { const next = old.slice(); next[k] = { id, n: old[k].n + 1 }; return next; });
     setInfo((old) => { const next = old.slice(); next[k] = EMPTY; return next; });
   };
   // What is open is what the chooser offers next time, in the order drawn.
   const ids = flipped ? [mods[1].id, mods[0].id] : [mods[0].id, mods[1].id];
   const idsKey = ids.join(",");
-  useEffect(() => { update((s) => (String(s.split) === idsKey ? s : { ...s, split: idsKey.split(",") })); },
-            [idsKey]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    update((s) => (String(s.split) === idsKey && !!s.splitFlip === solo ? s
+      : { ...s, split: idsKey.split(","), splitFlip: solo }));
+  }, [idsKey, solo]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   /* Hardware Back belongs to the half last touched, then to leaving. Every
      navigation container listens for Back whether or not it is on screen, a
@@ -398,6 +443,8 @@ export function SplitRun({ navigation, route }) {
       const ref = refs[dict];
       if (!ref.isReady()) return false;
       ref.dispatch(StackActions.push("Word", entry.pos ? { word: entry.key, pos: entry.pos } : { word: entry.key }));
+      // One at a time: the entry is what was asked for, so it comes forward.
+      if (soloRef.current) setActive(dict);
       return true;
     };
     setFullSink(sink);
@@ -423,15 +470,19 @@ export function SplitRun({ navigation, route }) {
 
   const keys = useKeyboardPad();
   const upperShare = keys > 0 ? (active === upper ? Math.max(share, KEYS_SHARE) : Math.min(share, 1 - KEYS_SHARE)) : share;
-  const flexOf = (k) => (k === upper ? upperShare : 1 - upperShare);
-  const touch = (k) => () => { if (activeRef.current !== k) setActive(k); };
+  const flexOf = (k) => (solo ? 1 : k === upper ? upperShare : 1 - upperShare);
+  const isUpper = (k) => (solo ? k === active : k === upper);
+  const touch = (k) => () => { if (!soloRef.current && activeRef.current !== k) setActive(k); };
 
   const half = (k) => {
     const mod = moduleById(mods[k].id);
     return (
       <View key={k} testID={`split-pane-${k}`} onTouchStart={touch(k)}
-            style={{ flex: flexOf(k), minHeight: 0, minWidth: 0, overflow: "hidden" }}>
-        <PaneBar id={k} mod={mod} info={info[k]} upper={k === upper} grip={grip.panHandlers}
+            style={{ flex: flexOf(k), minHeight: 0, minWidth: 0, overflow: "hidden",
+                     display: solo && k !== active ? "none" : "flex" }}>
+        <PaneBar id={k} mod={mod} info={info[k]} upper={isUpper(k)} grip={grip.panHandlers}
+                 solo={solo} other={moduleById(mods[1 - k].id)}
+                 onFlip={() => setActive(1 - k)} onLayout={() => setSolo((v) => !v)}
                  onBack={() => { if (refs[k].isReady() && refs[k].canGoBack()) refs[k].goBack(); }}
                  onPick={() => setPicking(k)}
                  onLeave={() => navigation.goBack()}
@@ -457,7 +508,7 @@ export function SplitRun({ navigation, route }) {
         </View>
       </View>
       {picking !== null ? (
-        <Sheet testID="split-picker" title={picking === upper ? "Top" : "Bottom"} onClose={() => setPicking(null)}
+        <Sheet testID="split-picker" title={solo ? "Change" : picking === upper ? "Top" : "Bottom"} onClose={() => setPicking(null)}
                maxHeight="80%">
           <Catalogue prefix="split-pick" value={mods[picking].id} other={mods[1 - picking].id}
                      onPick={(id) => pick(picking, id)} />

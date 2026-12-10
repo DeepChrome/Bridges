@@ -51,7 +51,9 @@ export const DRIVE_OPTIONS = {
      a profile that held it is asked again (`directionChosen`). */
   direction: [{ id: "say", name: "English → Russian" }, { id: "hear", name: "Russian → English" }],
   pause: [{ id: "short", name: "Short" }, { id: "normal", name: "Normal" }, { id: "long", name: "Long" }],
-  speed: [{ id: "relaxed", name: "Relaxed" }, { id: "normal", name: "Normal" }, { id: "slower", name: "Slower" }],
+  /* Named by the rate, fastest first (a tester, 2026-12-08: "What is relaxed
+     vs slower? Seems confusing"); the ids are what profiles store. */
+  speed: [{ id: "normal", name: "1×" }, { id: "relaxed", name: "0.95×" }, { id: "slower", name: "0.8×" }],
   repeat: [{ id: "light", name: "Light" }, { id: "full", name: "Full" }],
 };
 /* The rate each speed plays at, Russian and English alike. Relaxed is the

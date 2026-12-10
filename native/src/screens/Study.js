@@ -18,7 +18,7 @@ import { useSession } from "../session";
 import { smartActive, smartNext } from "../smart";
 import { useTheme, radius, space, type as T } from "../theme";
 import { Screen, Card, Btn, Bar, Pill, Speaker, Muted, List, Row, Senses, SenseList, Tick, Sheet, Lift, Text, Unselectable,
-         Familiarity, familiarityColor, RowText, ActionChip, SegmentTabs, IconButton } from "../ui";
+         Familiarity, familiarityColor, RowText, ActionChip, SegmentTabs, IconButton, PaneContext } from "../ui";
 import Svg, { Path } from "react-native-svg";
 import { ACTIVITY_ICONS } from "@core/icons";
 import { CaseStack } from "../flows/CaseCards";
@@ -328,12 +328,18 @@ export default function Study({ navigation, route }) {
   const [tab, setTab] = useState(asked || lastTab);
   useEffect(() => { if (asked) setTab(asked); }, [asked]);
   useEffect(() => { lastTab = tab; }, [tab]);
+  /* In one half of split screen (Split.js) the tabs are left out: the half's
+     module already chose between the flashcards and the case cards, and half
+     a screen has no room to say it twice. */
+  const inPane = React.useContext(PaneContext);
   if (!route || route.name !== "Cards") return <WordStudy navigation={navigation} route={route} />;
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
-      <View style={{ paddingHorizontal: space.pad, paddingTop: 10 }}>
-        <SegmentTabs testID="study-tabs" options={TABS} value={tab} onPick={setTab} />
-      </View>
+      {inPane ? null : (
+        <View style={{ paddingHorizontal: space.pad, paddingTop: 10 }}>
+          <SegmentTabs testID="study-tabs" options={TABS} value={tab} onPick={setTab} />
+        </View>
+      )}
       <View style={{ flex: 1, display: tab === "words" ? "flex" : "none" }}>
         <WordStudy navigation={navigation} route={route} active={tab === "words"} />
       </View>
@@ -348,6 +354,7 @@ function WordStudy({ navigation, route, active = true }) {
   const { st, update, ready } = useSession();
   const t = useTheme();
   const [picker, setPicker] = useState(false);
+  const inPane = React.useContext(PaneContext);
   // The header menu's "Study options" row opens the picker (headermenu.js).
   useHeaderOptions(route, () => setPicker(true), "Study options", active);
   const [session, setSession] = useState(null);   // core/queue.js buildSession
@@ -986,7 +993,11 @@ function WordStudy({ navigation, route, active = true }) {
           both — the same control the drills carry (2026-09-26). It was a row
           with a "Change" button, which the owner read as a menu; the cog is
           what every other screen means by "options". */}
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+      {/* In a half of split screen, once cards are being dealt, the row goes:
+          the card needs the room (the emulator, 2026-12-10: it was squeezed
+          to its top edge). Drive mode is started from the options there. */}
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 12,
+                     display: inPane && (started || session) ? "none" : "flex" }}>
         {/* The heading alone (the owner, 2026-10-05: "remove the top left
             where it says mastered and total cards… I just like the
             standalone system on the top right"). The tally beside the bar

@@ -5,6 +5,7 @@
    handed on rather than dropped. */
 
 import React from "react";
+import { StyleSheet } from "react-native";
 import { render, screen, fireEvent, act, waitFor, within } from "@testing-library/react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { NavigationContainer } from "@react-navigation/native";
@@ -81,7 +82,7 @@ describe("the chooser", () => {
     await act(async () => { fireEvent.press(screen.getByTestId("split-mod-drill-conjugation")); });
     await act(async () => { fireEvent.press(screen.getByTestId("split-mod-dictionary")); });
     await act(async () => { fireEvent.press(screen.getByTestId("split-start")); });
-    expect(nav.navigate).toHaveBeenCalledWith("SplitRun", { top: "drill-conjugation", bottom: "dictionary" });
+    expect(nav.navigate).toHaveBeenCalledWith("SplitRun", { top: "drill-conjugation", bottom: "dictionary", flip: false });
     await waitFor(async () => {
       await flushState();
       expect((await global.__db.saved("p1")).split).toEqual(["drill-conjugation", "dictionary"]);
@@ -141,5 +142,39 @@ describe("the two halves", () => {
     // The upper bar's keys moved to the other half's bar.
     expect(within(screen.getByTestId("split-bar-1")).getByTestId("split-leave")).toBeTruthy();
     expect(screen.getAllByTestId("split-leave").length).toBe(1);
+  });
+
+  /* Flip (the owner, 2026-12-10: "a persistent button that allows them to
+     return quickly to the other page"): one module on screen, the other kept
+     mounted behind a key that names it. */
+  it("flips between the two, one on screen at a time, neither restarted", async () => {
+    await open({ top: "rules", bottom: "endings", flip: true });
+    const shown = (k) => StyleSheet.flatten(
+      screen.getByTestId(`split-pane-${k}`, { includeHiddenElements: true }).props.style).display;
+    expect(shown(0)).toBe("flex");
+    expect(shown(1)).toBe("none");
+    expect(screen.getByTestId("split-flip").props.accessibilityLabel).toBe("Flip to Word endings");
+    await act(async () => { fireEvent.press(screen.getByTestId("split-flip")); });
+    expect(shown(0)).toBe("none");
+    expect(shown(1)).toBe("flex");
+    expect(screen.getByTestId("split-flip").props.accessibilityLabel).toBe("Flip to Rules");
+    // Both at once from here, with the layout key.
+    await act(async () => { fireEvent.press(screen.getByTestId("split-layout-key")); });
+    expect(shown(0)).toBe("flex");
+    expect(shown(1)).toBe("flex");
+    expect(screen.queryByTestId("split-flip")).toBeNull();
+    expect(screen.getByTestId("split-grip")).toBeTruthy();
+  });
+
+  it("the chooser starts either layout and remembers which", async () => {
+    const nav = { navigate: jest.fn(), goBack: jest.fn(), addListener: () => () => {} };
+    await seed();
+    await render(<SessionProvider><SplitSetup navigation={nav} /></SessionProvider>);
+    await screen.findByTestId("split-start");
+    await act(async () => { fireEvent.press(screen.getByText("Flip")); });
+    expect(screen.getByTestId("split-slot-top").props.accessibilityLabel).toMatch(/^First: /);
+    await act(async () => { fireEvent.press(screen.getByTestId("split-start")); });
+    expect(nav.navigate).toHaveBeenCalledWith("SplitRun", expect.objectContaining({ flip: true }));
+    await waitFor(async () => { await flushState(); expect((await global.__db.saved("p1")).splitFlip).toBe(true); });
   });
 });

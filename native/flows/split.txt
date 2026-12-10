@@ -1,0 +1,22 @@
+# Split screen (CLAUDE.md 30dx, 2026-12-10): the chooser, two halves, a word
+# looked up in the dictionary half, a module changed, the halves swapped.
+# Start from the app open on any tab with a profile.
+#
+#   .\native\tools\walk.ps1 -Flow native\flows\split.txt -Device emulator-5554
+#
+# Read the shots: that is the check.
+
+tap:^Practice$
+wait:2
+scroll
+tap:^Split screen$
+wait:2
+shot:split-00-chooser
+tap:^Mixed$
+tap:^Dictionary$
+wait:1
+shot:split-01-chosen
+tap:^Start$
+wait:4
+shot:split-02-run
+texts

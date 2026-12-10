@@ -9352,6 +9352,45 @@ hands-free.
   whether a tick played *while* the microphone is open is audible (the
   recogniser holds Android's audio route, §30h′).
 
+## 30dx. Split screen and Flip: two modules at once (2026-12-10)
+
+The owner: *"Modular split screen mode where you can load two modules side by
+side… doing some drill but want to look up a word or try and use it in their
+own sentence simultaneously"*, and *"a persistent button that allows them to
+return quickly to the other page. Almost like two separate browser
+instances"*. Practice → Split screen (`screens/Split.js`).
+
+- **Two routes**: `Split` is the chooser (layout Side by side or Flip, two
+  slots, the modules as a list; the last choice is `st.split`,
+  `st.splitFlip`); `SplitRun` is the run, with no app header and no tab bar.
+- **A half is a navigator of its own**: every module is an ordinary screen,
+  unchanged, in a `NavigationIndependentTree` with a small stack (`SCREENS`:
+  the modules and what they open from inside). A screen that navigates to
+  something a half does not hold is handed to the app's navigator and opens
+  over the split (`forwarded`); a Back with nothing behind it offers the
+  module list for that half. To add a module: a `MODULES` entry and its route
+  in `SCREENS`.
+- **The frame owns the keyboard and the insets once** (`PaneContext` in
+  ui.js: a `Screen` in a half pads for neither). With the keyboard up the
+  half last touched takes the larger share.
+- **Hardware Back**: every navigation container listens for Back whether or
+  not it is on screen, a half's included. `SplitRun` registers its own
+  listener after the halves' (re-registered whenever a half restarts) and
+  always answers: the half last touched, else leaving; with something pushed
+  over the split it steps the app back itself.
+- **Flip** is the same two halves with one drawn (`display: none` on the
+  other, so it is kept as it was) and a key on the bar naming the other.
+  The square key turns one layout into the other without restarting either.
+- **With the dictionary in a half, "More" on any word opens there**
+  (`setFullSink` in words.js), and in Flip the dictionary comes forward.
+- Each half's bar reads the options a screen registered
+  (`useOptionsFor(route)`), so a module's options are reachable with no
+  header.
+- A card's **Drills** and **More** are tinted capsules with a mark
+  (`ActionChip tint icon go`): grey boxes in a card of grey text read as
+  labels.
+- Drive's speeds are named by their rate, fastest first (1×, 0.95×, 0.8×).
+
 ## 31. Verification
 
 `node tools/smoke.js` loads the *built* `site/index.html` in jsdom and drives it: boots,

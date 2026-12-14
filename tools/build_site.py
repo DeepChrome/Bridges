@@ -1900,7 +1900,7 @@ def gather(lex_path, corpus_path, topics_path, n_lemmas, n_examples):
     form_freq = {}
     # Not a subject channel's videos (cybersecurity): how a security engineer
     # talks is not how often a learner will meet a form.
-    off_subject = {v["id"] for v in library if v.get("topic")}
+    off_subject = {v["id"] for v in library if v.get("topic") or v.get("offcourse")}
     for vid, lem in heard.items():
         if vid in off_subject:
             continue

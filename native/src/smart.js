@@ -21,6 +21,7 @@
 import { navRef } from "./words";
 import { StackActions } from "@react-navigation/native";
 import { dueCards } from "@core/scheduler";
+import { cardKind, kindsOf } from "@core/queue";
 import { nextStep, stepRoute, isLowPriority } from "./data";
 
 export const SMART_ORDER = ["review", "lesson", "drill"];
@@ -36,7 +37,7 @@ export function nextLeg(st, last, now = Date.now()) {
   const build = {
     review: () => {
       const due = dueCards(st.seen, now, st.learnAhead)
-        .filter((c) => !isLowPriority(st, c.word))
+        .filter((c) => !isLowPriority(st, c.word) && kindsOf(st.cardKinds).includes(cardKind(c.word)))
         .sort((a, b) => a.card.dueAt - b.card.dueAt);
       const words = [];
       for (const c of due) if (!words.includes(c.word) && words.length < SMART_CARDS) words.push(c.word);

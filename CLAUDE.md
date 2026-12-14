@@ -9391,6 +9391,47 @@ instances"*. Practice → Split screen (`screens/Split.js`).
   labels.
 - Drive's speeds are named by their rate, fastest first (1×, 0.95×, 0.8×).
 
+## 30dy. The conversations rewritten, cast in ElevenLabs; Yaroslava (2026-12-14)
+
+The owner: *"I've noticed a lot of nonsense in the scripts… the one I just
+studied was talking about monko not having a sack… use elevenlabs voices for
+the listening exercises for yarik Teddy monka and nezhna… Improve the
+prompts. Improve the voices/pronunciation"*, and *"add yarislava Russian to
+our list of YouTube channel embeds"*.
+
+- **A scene has to be a story, and a model checks it.** `check_scripts.mjs`
+  proved level, length and fair questions, and nothing proved a plot: «Ice at
+  the bus stop» passed every rule with Monka holding a sack that never
+  mattered. `tools/review_scenes.mjs` has Opus 5.5 read each conversation as
+  a listener and answer the plot in two sentences, then every line that does
+  not follow, anything set up and dropped, whether Monka's scheme and its
+  backfire can be heard, unnatural Russian, a wrong English, a question the
+  audio does not answer; `ok` or `rewrite` (data/_work/scene_review.json,
+  cached by the scene's text). Its first read failed all 20. All 20 were
+  rewritten by the scenario-writer (four rounds of review each at most).
+  **A scene ships when the reviewer says ok**; run it after any edit to a
+  script. The brief gained THE STORY TEST and WRITTEN TO BE SPOKEN
+  (docs/scenario-brief.md): the plot first, every object paid off, Monka's
+  want, act and backfire said aloud, punctuation as the actor's direction.
+- **Every character has an ElevenLabs voice** (`eleven` in core/cast.js): a
+  native Russian library voice per part, on eleven_v3 at speed 0.92 —
+  Teddy Garry, Nezha Ekaterina, Yarik Nester Surovy, Monka MDnyash (nudged up
+  and slowed, `eleven.tone`), Belka Viktoriia, Tortila Babushka Valya, Gena
+  Ivan, Lisa Elen Kuragina, Misha Igor. Chosen by description, measured pitch
+  and a speech-recognition read of a sample line each. `build_scenario_audio`
+  buys from ElevenLabs by default (`VOICE_PROVIDER=google` for Chirp3);
+  `build_scene_tracks` applies `eleven.tone` only to ElevenLabs clips and
+  encodes at 48 kbps (32 lost the breath). `voice` and `tone` stay for the
+  phone's device voices (Talk, the tutor).
+- **A teaching channel added after the course was cut is `offcourse`**
+  (channels.json): in the library like any other, out of the frequency ranks,
+  the goal-video choice and the form counts, so nothing re-cuts. Yaroslava
+  Russian, 58 captioned videos at A2.
+- **A list round keeps to the card kinds chosen** (studycards.js, smart.js;
+  a tester: "sentences when I only have vocabulary selected").
+- **A say prompt keeps to its chapter's length** (`SAY_MAX_WORDS`, 4 words in
+  chapter 1 to 8 in chapter 10), longer only where nothing shorter fits.
+
 ## 31. Verification
 
 `node tools/smoke.js` loads the *built* `site/index.html` in jsdom and drives it: boots,
@@ -9417,6 +9458,7 @@ stylesheet's `[hidden] { display:none }`. Layout bugs need the browser.
 ```
 python tools/build_site.py     # or the full pipeline if data changed
 node tools/check_scripts.mjs --strict   # the written passages: level, coverage, no repeats
+node tools/review_scenes.mjs   # after editing a conversation: does it make sense by ear (§30dy); cached, cents a scene
 node tools/audio_qa.mjs        # a track per lesson, its hash current, its length sane
 py tools/audio_intonation.py   # after buying words or forms: which clips rise at the end (§30db); --forms, --flag
 node tools/audit_banks.mjs --pool 150   # how many distinct questions a learner meets (§30ac)

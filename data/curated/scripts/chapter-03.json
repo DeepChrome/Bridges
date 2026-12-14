@@ -3,163 +3,149 @@
  "name": "The Little Words",
  "lessons": {
   "core3:2": {
-   "title": "Dad's missing tie",
+   "title": "Belka's new house",
    "cast": [
     {
      "id": "a",
-     "ru": "Ярик",
-     "en": "Yarik"
+     "ru": "Нежа",
+     "en": "Nezha"
     },
     {
      "id": "b",
      "ru": "Тедди",
      "en": "Teddy"
-    }
-   ],
-   "intro": [
-    {
-     "ru": "галстук",
-     "en": "tie"
     },
     {
-     "ru": "шкаф",
-     "en": "wardrobe"
-    },
-    {
-     "ru": "волосы",
-     "en": "hair"
+     "id": "c",
+     "ru": "Белка",
+     "en": "Belka"
     }
    ],
    "lines": [
     {
      "s": "a",
-     "ru": "Тедди, сегодня мы идём к маме в банк. Где мой галстук?",
-     "en": "Teddy, today we're going to Mom's bank. Where's my tie?"
+     "ru": "Тедди, мы идём к Белке. У неё новый дом!",
+     "en": "Teddy, we're going to Belka's. She has a new house!"
     },
     {
      "s": "b",
-     "ru": "Не знаю, папа. Ты смотрел в шкафу?",
-     "en": "I don't know, Dad. Did you look in the wardrobe?"
+     "ru": "Новый дом? А какой он, мама?",
+     "en": "A new house? What's it like, Mom?"
     },
     {
      "s": "a",
-     "ru": "Конечно, смотрел. В шкафу его нет, и в машине нет.",
-     "en": "Of course I looked. It isn't in the wardrobe, and it isn't in the car."
+     "ru": "Белка говорит, что он большой и очень красивый.",
+     "en": "Belka says it's big and very beautiful."
     },
     {
      "s": "b",
-     "ru": "А какой он? Может, я его видел.",
-     "en": "What does it look like? Maybe I've seen it."
+     "ru": "Мама, смотри! Вот большой красивый дом. Это он?",
+     "en": "Mom, look! Here's a big, beautiful house. Is that it?"
     },
     {
      "s": "a",
-     "ru": "Тот, из Китая. От брата.",
-     "en": "The one from China. From my brother."
+     "ru": "Нет, Тедди. Это не дом. Это банк.",
+     "en": "No, Teddy. That's not a house. That's a bank."
     },
     {
      "s": "b",
-     "ru": "А, этот... Папа, ты только не смотри на меня.",
-     "en": "Oh, that one... Dad, just don't look at me."
+     "ru": "Банк? Ну, а где же дом Белки?",
+     "en": "A bank? Well, where is Belka's house, then?"
+    },
+    {
+     "s": "c",
+     "ru": "Нежа! Тедди! Я здесь! Вот мой дом.",
+     "en": "Nezha! Teddy! I'm here! This is my house."
+    },
+    {
+     "s": "b",
+     "ru": "Белка, это твой дом? Он же маленький и старый!",
+     "en": "Belka, this is your house? But it's small and old!"
     },
     {
      "s": "a",
-     "ru": "Тедди! Мой галстук — в твоих волосах?",
-     "en": "Teddy! My tie is in your hair?"
+     "ru": "Тедди! Ну что ты говоришь?",
+     "en": "Teddy! What are you saying?"
+    },
+    {
+     "s": "c",
+     "ru": "Да, дом старый, конечно. Но для меня он новый!",
+     "en": "Yes, the house is old, of course. But it's new to me!"
     },
     {
      "s": "b",
-     "ru": "Да! Смотри, я в нём как профессор.",
-     "en": "Yes! Look, I'm like a professor in it."
+     "ru": "А почему ты говоришь, что он большой?",
+     "en": "And why do you say it's big?"
+    },
+    {
+     "s": "c",
+     "ru": "Для меня он большой, Тедди. Я же маленькая!",
+     "en": "To me it's big, Teddy. I'm small, after all!"
     },
     {
      "s": "a",
-     "ru": "А я в чём иду в банк? Там все в галстуках.",
-     "en": "And what do I wear to the bank? Everyone there wears a tie."
+     "ru": "Белка, у тебя очень красивый дом!",
+     "en": "Belka, you have a very beautiful house!"
+    },
+    {
+     "s": "c",
+     "ru": "Ну, идём в дом, Нежа! Тедди, ты тоже.",
+     "en": "Well, let's go inside, Nezha! You too, Teddy."
     },
     {
      "s": "b",
-     "ru": "Папа, а у тебя есть другой?",
-     "en": "Dad, don't you have another one?"
-    },
-    {
-     "s": "a",
-     "ru": "Другой — у брата. А брат — в Китае.",
-     "en": "The other one is at my brother's. And my brother is in China."
-    },
-    {
-     "s": "b",
-     "ru": "Ну, вот он, папа. Он твой.",
-     "en": "Well, here it is, Dad. It's yours."
-    },
-    {
-     "s": "a",
-     "ru": "Нет, Тедди. Ты в нём такой молодец!",
-     "en": "No, Teddy. You look so great in it!"
-    },
-    {
-     "s": "b",
-     "ru": "А что ты скажешь маме, папа?",
-     "en": "So what will you tell Mom, Dad?"
-    },
-    {
-     "s": "a",
-     "ru": "Скажу: галстук у нас один, и он на Тедди.",
-     "en": "I'll say: we have one tie, and Teddy is wearing it."
-    },
-    {
-     "s": "b",
-     "ru": "А мама скажет: Ярик, ты молодец!",
-     "en": "And Mom will say: Yarik, you're a star!"
+     "ru": "Мама, я люблю этот дом. Он маленький, как я!",
+     "en": "Mom, I love this house. It's small, like me!"
     }
    ],
    "questions": [
     {
-     "ask": "Where are Yarik and Teddy going?",
+     "ask": "Where are Nezha and Teddy going?",
      "options": [
-      "To Mom's bank",
-      "To Dad's work",
-      "To Grandma's",
-      "To the doctor"
+      "To Belka's new house",
+      "To the bank in town",
+      "To Grandad's big flat",
+      "To the doctor's house"
      ],
      "answer": 0
     },
     {
-     "ask": "What can Yarik not find?",
+     "ask": "What does Teddy first take for Belka's house?",
      "options": [
-      "His tie",
-      "His hat",
-      "His car",
-      "His key"
+      "A big bank",
+      "A small car",
+      "An old bus",
+      "A new office"
      ],
      "answer": 0
     },
     {
-     "ask": "Where is the missing thing?",
+     "ask": "What does Teddy say Belka's house is like?",
      "options": [
-      "In Teddy's hair",
-      "In the wardrobe",
-      "In the car boot",
-      "At Grandad's house"
+      "Small and old",
+      "Big and new",
+      "Tall and new",
+      "Big and blue"
      ],
      "answer": 0
     },
     {
-     "ask": "Where is Yarik's other one?",
+     "ask": "Why does Belka call the house new?",
      "options": [
-      "With his brother",
-      "Under the table",
-      "At the cleaner's",
-      "In Teddy's room"
+      "It is new to her",
+      "It was just built",
+      "She painted it",
+      "Her friend says so"
      ],
      "answer": 0
     },
     {
-     "ask": "What does Yarik decide?",
+     "ask": "Why does Belka say the house is big?",
      "options": [
-      "Teddy keeps it on",
-      "Yarik buys another",
-      "They stay at home",
-      "Mom brings a new one"
+      "She is small herself",
+      "It has five big rooms",
+      "The bank is next door",
+      "Her family is large"
      ],
      "answer": 0
     }
@@ -198,48 +184,48 @@
      "en": "ladder"
     },
     {
-     "ru": "найти",
-     "en": "to find"
-    },
-    {
      "ru": "ресторан",
      "en": "restaurant"
     },
     {
-     "ru": "кот",
-     "en": "cat (tom cat)"
+     "ru": "упасть",
+     "en": "to fall"
+    },
+    {
+     "ru": "холодно",
+     "en": "cold (it is)"
     }
    ],
    "lines": [
     {
      "s": "a",
-     "ru": "Тедди, мы идём в ресторан, уже время. Где твоя шапка?",
-     "en": "Teddy, we are going to the restaurant, it is time already. Where is your hat?"
+     "ru": "Тедди, мы идём в ресторан! Где твоя шапка?",
+     "en": "Teddy, we're going to the restaurant! Where's your hat?"
     },
     {
      "s": "b",
-     "ru": "Не знаю, мама. Её здесь нет, я смотрел.",
-     "en": "I don't know, Mom. It isn't here, I looked."
+     "ru": "Не знаю, мама. Её тут нет.",
+     "en": "I don't know, Mom. It isn't here."
     },
     {
      "s": "a",
-     "ru": "А в машине? Ты там был с котом.",
-     "en": "And in the car? You were in there with the cat."
-    },
-    {
-     "s": "b",
-     "ru": "Смотрел. В машине только наш кот, и всё.",
-     "en": "I looked. There's only our cat in the car, that's all."
-    },
-    {
-     "s": "a",
-     "ru": "Тедди, если шапки нет, ты в ресторан не идёшь.",
-     "en": "Teddy, if there's no hat, you're not going to the restaurant."
+     "ru": "Тедди, сегодня холодно. Если шапки нет, ты не идёшь.",
+     "en": "Teddy, it's cold today. If there's no hat, you're not going."
     },
     {
      "s": "c",
-     "ru": "Нежа! Я здесь, на крыше!",
-     "en": "Nezha! I'm here, on the roof!"
+     "ru": "Шапка Тедди у меня, тут, на крыше. Он не идёт в ресторан!",
+     "en": "Teddy's hat is with me, up here on the roof. He isn't going to the restaurant!"
+    },
+    {
+     "s": "c",
+     "ru": "Как? Лестница упала! А я тут, на крыше!",
+     "en": "What? The ladder has fallen! And I'm up here, on the roof!"
+    },
+    {
+     "s": "b",
+     "ru": "Мама, смотри! Там Монька, на крыше!",
+     "en": "Mom, look! Monka's up there, on the roof!"
     },
     {
      "s": "a",
@@ -248,98 +234,98 @@
     },
     {
      "s": "c",
-     "ru": "Я нашёл шапку Тедди!",
-     "en": "I found Teddy's hat!"
+     "ru": "Я… я просто смотрю. Тут красиво, Нежа.",
+     "en": "I... I'm just looking. It's pretty up here, Nezha."
     },
     {
      "s": "b",
-     "ru": "Моя шапка! Монька, а что она делает на крыше?",
-     "en": "My hat! Monka, what is it doing on the roof?"
-    },
-    {
-     "s": "c",
-     "ru": "Не знаю. Я думаю, это ваш кот.",
-     "en": "I don't know. I think it was your cat."
+     "ru": "Мама! У него моя шапка!",
+     "en": "Mom! He's got my hat!"
     },
     {
      "s": "a",
-     "ru": "Наш кот? Ну, может быть. Монька, а где лестница?",
-     "en": "Our cat? Well, maybe. Monka, where's the ladder?"
+     "ru": "Монька, это шапка Тедди. Почему она у тебя?",
+     "en": "Monka, that's Teddy's hat. Why have you got it?"
     },
     {
      "s": "c",
-     "ru": "Вот она, лестница, там, у машины.",
-     "en": "There it is, the ladder, over there by the car."
+     "ru": "Я не хотел, чтобы Тедди шёл в ресторан…",
+     "en": "I didn't want Teddy to go to the restaurant..."
     },
     {
      "s": "b",
-     "ru": "Мама, Монька нашёл мою шапку! Он молодец!",
-     "en": "Mom, Monka found my hat! Good for him!"
+     "ru": "Мама, у Моньки нет лестницы. Вот она, тут!",
+     "en": "Mom, Monka has no ladder. Here it is!"
     },
     {
      "s": "a",
-     "ru": "Молодец, Монька. Тедди, найди ему лестницу.",
-     "en": "Well done, Monka. Teddy, find him the ladder."
+     "ru": "Монька, вот лестница. А шапку давай Тедди.",
+     "en": "Monka, here's the ladder. And hand the hat back to Teddy."
     },
     {
      "s": "c",
-     "ru": "А можно мне тоже с вами в ресторан?",
-     "en": "Can I come to the restaurant with you too?"
+     "ru": "Вот она, Тедди. Я плохой, да?",
+     "en": "Here it is, Teddy. I'm bad, aren't I?"
     },
     {
-     "s": "a",
-     "ru": "Можно, Монька. Только шапку — Тедди!",
-     "en": "You can, Monka. Just give the hat to Teddy!"
+     "s": "b",
+     "ru": "Нет, Монька. Хочешь с нами в ресторан?",
+     "en": "No, Monka. Do you want to come to the restaurant with us?"
+    },
+    {
+     "s": "c",
+     "ru": "Хочу! Нежа, Тедди, вы такие добрые!",
+     "en": "I do! Nezha, Teddy, you're so kind!"
     }
    ],
    "questions": [
     {
-     "ask": "Where is the family going?",
+     "ask": "Where are Nezha and Teddy going?",
      "options": [
       "To a restaurant",
+      "To the big bank",
       "To the doctor's",
-      "To see a friend",
-      "To a university"
+      "To Belka's house"
      ],
      "answer": 0
     },
     {
-     "ask": "What has gone missing?",
+     "ask": "Why can Teddy not go at first?",
      "options": [
-      "Teddy's hat",
-      "Teddy's bag",
-      "Nezha's key",
-      "Yarik's tie"
+      "His hat is missing",
+      "He is feeling ill",
+      "The car won't start",
+      "He has no ticket"
      ],
      "answer": 0
     },
     {
-     "ask": "Where is Monka when he calls out?",
+     "ask": "Why did Monka take the hat?",
      "options": [
-      "On the roof",
-      "In the car",
-      "At the bar",
-      "In the café"
+      "So Teddy can't go out",
+      "To keep his head warm",
+      "To give it to Belka",
+      "To sell it at a shop"
      ],
      "answer": 0
     },
     {
-     "ask": "Who does Monka blame?",
+     "ask": "What goes wrong for Monka?",
      "options": [
-      "The family cat",
-      "Teddy's father",
-      "A café waiter",
-      "The professor"
+      "His ladder falls",
+      "His hat blows off",
+      "He loses the hat",
+      "The roof breaks"
      ],
      "answer": 0
     },
     {
-     "ask": "What does Monka ask at the end?",
+     "ask": "How does it end?",
      "options": [
-      "To go with them",
-      "To keep what he found",
-      "To borrow a car",
-      "To have some tea"
+      "Monka comes along",
+      "Monka goes home",
+      "Teddy stays home",
+      "They all stay in"
      ],
      "answer": 0
     }

@@ -23,6 +23,14 @@
    ],
    "intro": [
     {
+     "ru": "кафе",
+     "en": "café"
+    },
+    {
+     "ru": "борщ",
+     "en": "borscht"
+    },
+    {
      "ru": "соль",
      "en": "salt"
     },
@@ -35,155 +43,147 @@
      "en": "sweet"
     },
     {
-     "ru": "кафе",
-     "en": "café"
-    },
-    {
-     "ru": "борщ",
-     "en": "borscht"
-    },
-    {
-     "ru": "пицца",
-     "en": "Pizza"
+     "ru": "тихо",
+     "en": "quietly"
     }
    ],
    "lines": [
     {
-     "s": "a",
-     "ru": "Мама, я хочу борщ!",
-     "en": "Mom, I want borscht!"
+     "s": "b",
+     "ru": "Тедди, мы в кафе! Вот мой борщ, и вот твой.",
+     "en": "Teddy, we're at the café! Here's my borscht, and here's yours."
     },
     {
-     "s": "b",
-     "ru": "Да, Тедди. Тебе борщ, а мне пиццу.",
-     "en": "Yes, Teddy. Borscht for you, and pizza for me."
+     "s": "a",
+     "ru": "Мама, я очень хочу борщ! А где соль?",
+     "en": "Mom, I really want borscht! But where's the salt?"
     },
     {
      "s": "c",
-     "ru": "Они хотят соль? Тут уже сахар!",
-     "en": "They want salt? It's sugar in there now!"
+     "ru": "Тихо, тихо… Их соль у меня. А у них сахар! Сладкий борщ для Тедди!",
+     "en": "Quietly, quietly… I've got their salt. And they've got sugar! Sweet borscht for Teddy!"
     },
     {
      "s": "a",
-     "ru": "Монька? Привет, Монька! Ты тоже тут?",
-     "en": "Monka? Hi, Monka! You're here too?"
+     "ru": "Мама, вот соль! Монька? Привет, Монька!",
+     "en": "Mom, here's the salt! Monka? Hi, Monka!"
     },
     {
      "s": "c",
-     "ru": "Я? Да… Я тоже хочу борщ.",
-     "en": "Me? Yes… I want borscht too."
-    },
-    {
-     "s": "b",
-     "ru": "Вот и борщ! Монька, это твой борщ.",
-     "en": "Here's the borscht! Monka, this one is yours."
+     "ru": "Привет, Тедди. Вот мой борщ. Я с вами, хорошо?",
+     "en": "Hi, Teddy. Here's my borscht. I'll join you, okay?"
     },
     {
      "s": "a",
-     "ru": "Монька, ты хочешь соль? Вот наша соль.",
-     "en": "Monka, do you want salt? Here's our salt."
+     "ru": "Да! Монька, хочешь соли? Вот, в твой борщ!",
+     "en": "Yes! Monka, want some salt? Here, into your borscht!"
     },
     {
      "s": "c",
-     "ru": "Нет, нет, я не хочу!",
-     "en": "No, no, I don't want it!"
+     "ru": "Нет, Тедди, нет! Это не…",
+     "en": "No, Teddy, no! That's not…"
     },
     {
-     "s": "a",
-     "ru": "Как не хочешь? Борщ с солью — это борщ!",
-     "en": "What do you mean? Borscht with salt is real borscht!"
+     "s": "b",
+     "ru": "Монька, что такое?",
+     "en": "Monka, what's wrong?"
     },
     {
      "s": "c",
-     "ru": "Тедди… Это не соль. Это сахар!",
-     "en": "Teddy… That's not salt. That's sugar!"
+     "ru": "Этот борщ сладкий! Это не соль, это сахар.",
+     "en": "This borscht is sweet! That's not salt, that's sugar."
     },
     {
      "s": "b",
-     "ru": "Сахар? Тедди, а где наша соль?",
-     "en": "Sugar? Teddy, so where is our salt?"
-    },
-    {
-     "s": "a",
-     "ru": "Вот она, мама! Я знаю, где соль.",
-     "en": "Here it is, Mom! I know where the salt is."
-    },
-    {
-     "s": "b",
-     "ru": "Вот так кафе! Монька, ты хочешь пиццу?",
-     "en": "Some café! Monka, would you like some pizza?"
+     "ru": "Сахар? Монька… а где наша соль?",
+     "en": "Sugar? Monka… so where is our salt?"
     },
     {
      "s": "c",
-     "ru": "Да, спасибо, Нежа. Сладкий борщ я не могу.",
-     "en": "Yes, thank you, Nezha. I can't eat sweet borscht."
-    },
-    {
-     "s": "a",
-     "ru": "Мама, а сладкий борщ — мой?",
-     "en": "Mom, so is the sweet borscht mine?"
+     "ru": "Она у меня. Вот она… Извините, Нежа.",
+     "en": "I've got it. Here it is… I'm sorry, Nezha."
     },
     {
      "s": "b",
-     "ru": "Тедди, ты всё хочешь!",
-     "en": "Teddy, you want everything!"
+     "ru": "Спасибо, Монька. Вот мой борщ, с солью. Это тебе!",
+     "en": "Thank you, Monka. Here's my borscht, with salt. It's for you!"
+    },
+    {
+     "s": "c",
+     "ru": "Мне? Спасибо, Нежа!",
+     "en": "For me? Thank you, Nezha!"
+    },
+    {
+     "s": "a",
+     "ru": "Монька, а сладкий борщ? Я хочу!",
+     "en": "Monka, and the sweet borscht? I want it!"
+    },
+    {
+     "s": "c",
+     "ru": "Сладкий? Вот, Тедди, он твой.",
+     "en": "The sweet one? Here, Teddy, it's yours."
+    },
+    {
+     "s": "b",
+     "ru": "Тедди, ты хочешь сладкий борщ? Хорошо, а твой борщ мне.",
+     "en": "Teddy, you want sweet borscht? All right, then your borscht is for me."
     }
    ],
    "questions": [
     {
-     "ask": "Who is Teddy eating with?",
+     "ask": "Where are Teddy and Nezha?",
      "options": [
-      "His mom",
-      "His dad",
-      "Belka",
-      "His grandad"
+      "At a café",
+      "At a shop",
+      "At a bank",
+      "At school"
      ],
      "answer": 0
     },
     {
-     "ask": "What does Monka do to the family's salt?",
+     "ask": "What do Teddy and Nezha have instead of salt?",
      "options": [
-      "Swaps it for sugar",
-      "Hides it in his bag",
-      "Pours it on the floor",
-      "Takes it for himself"
+      "Sugar",
+      "Pepper",
+      "Water",
+      "Flour"
      ],
      "answer": 0
     },
     {
-     "ask": "What does Teddy kindly offer Monka?",
+     "ask": "Who has the family's real salt?",
      "options": [
-      "Their salt pot",
-      "Half his bread",
-      "A cup of tea",
-      "His own spoon"
+      "Monka",
+      "Teddy",
+      "Nezha",
+      "Belka"
      ],
      "answer": 0
     },
     {
-     "ask": "What goes wrong for Monka?",
+     "ask": "Whose borscht does Teddy put the sugar in?",
      "options": [
-      "His borscht turns sweet",
-      "His bread arrives late",
-      "His chair is too small",
-      "His tea has gone cold"
+      "Monka's",
+      "Teddy's",
+      "Nezha's",
+      "Belka's"
      ],
      "answer": 0
     },
     {
-     "ask": "What does Nezha offer Monka at the end?",
+     "ask": "What does Nezha give Monka in the end?",
      "options": [
-      "Pizza",
-      "Salad",
-      "Cake",
-      "Soup"
+      "Her own borscht",
+      "Her cup of tea",
+      "Her bowl of salad",
+      "Her slice of cake"
      ],
      "answer": 0
     }
    ]
   },
   "core1:3": {
-   "title": "Waiting at the wrong place",
+   "title": "A present for Mom",
    "cast": [
     {
      "id": "a",
@@ -203,156 +203,160 @@
    ],
    "intro": [
     {
-     "ru": "кафе",
-     "en": "café"
+     "ru": "магазин",
+     "en": "shop"
     },
     {
-     "ru": "колбаса",
-     "en": "sausage"
+     "ru": "подарок",
+     "en": "present"
     },
     {
-     "ru": "пицца",
-     "en": "Pizza"
+     "ru": "шоколад",
+     "en": "chocolate"
     },
     {
-     "ru": "ресторан",
-     "en": "restaurant"
+     "ru": "цветы",
+     "en": "flowers"
     },
     {
-     "ru": "борщ",
-     "en": "borscht"
+     "ru": "нужен",
+     "en": "needed"
+    },
+    {
+     "ru": "ура",
+     "en": "hooray"
     }
    ],
    "lines": [
     {
-     "s": "a",
-     "ru": "Папа, где мама? Я хочу пиццу!",
-     "en": "Dad, where's Mom? I want pizza!"
-    },
-    {
      "s": "b",
-     "ru": "Не знаю, Тедди. Мама говорит, мы тут, в ресторане.",
-     "en": "I don't know, Teddy. Mom says we meet here, at the restaurant."
+     "ru": "Тедди, вот магазин. Нам нужен подарок для мамы.",
+     "en": "Teddy, here's the shop. We need a present for Mom."
     },
     {
      "s": "a",
-     "ru": "А её тут нет, папа! Мама не в ресторане?",
-     "en": "But she isn't here, Dad! Isn't Mom at the restaurant?"
-    },
-    {
-     "s": "c",
-     "ru": "Ярик! Тедди! Вот вы где!",
-     "en": "Yarik! Teddy! So that's where you are!"
+     "ru": "Папа, вот шоколад! Это подарок для мамы, да?",
+     "en": "Dad, here's chocolate! That's a present for Mom, right?"
     },
     {
      "s": "b",
-     "ru": "Белка, привет! Ты знаешь, где Нежа?",
-     "en": "Belka, hi! Do you know where Nezha is?"
-    },
-    {
-     "s": "c",
-     "ru": "Знаю! Нежа в кафе, не в ресторане.",
-     "en": "I do! Nezha is at the café, not the restaurant."
-    },
-    {
-     "s": "b",
-     "ru": "В кафе? Нет, она говорит «ресторан».",
-     "en": "At the café? No, she says \"restaurant\"."
-    },
-    {
-     "s": "c",
-     "ru": "Нет, Ярик. Она говорит «кафе». Я знаю!",
-     "en": "No, Yarik. She says \"café\". I know!"
+     "ru": "Шоколад? Для мамы или для тебя, Тедди?",
+     "en": "Chocolate? For Mom or for you, Teddy?"
     },
     {
      "s": "a",
-     "ru": "А пицца там? С колбасой?",
-     "en": "And is there pizza there? With sausage?"
-    },
-    {
-     "s": "c",
-     "ru": "Там пицца с колбасой, Тедди. И борщ тоже.",
-     "en": "There's pizza with sausage there, Teddy. And borscht too."
+     "ru": "Для мамы! И… для меня тоже.",
+     "en": "For Mom! And… for me too."
     },
     {
      "s": "b",
-     "ru": "Мы тут, а Нежа там. Молодец, Ярик.",
-     "en": "We're here, and Nezha's there. Well done, Yarik."
+     "ru": "Тедди, Тедди… Нет. А что мама хочет? Я не знаю.",
+     "en": "Teddy, Teddy… No. So what does Mom want? I don't know."
     },
     {
      "s": "c",
-     "ru": "А я знаю, где это кафе. Вот там!",
-     "en": "And I know where that café is. Right over there!"
-    },
-    {
-     "s": "a",
-     "ru": "Спасибо, Белка! Папа, я очень хочу пиццу.",
-     "en": "Thank you, Belka! Dad, I really want pizza."
+     "ru": "Ярик! Тедди! Привет! Вы тоже здесь?",
+     "en": "Yarik! Teddy! Hi! You're here too?"
     },
     {
      "s": "b",
-     "ru": "Да, Тедди, да! Белка, ты с нами?",
-     "en": "Yes, Teddy, yes! Belka, are you coming with us?"
+     "ru": "Белка, привет! Ты знаешь, что хочет Нежа?",
+     "en": "Belka, hi! Do you know what Nezha wants?"
     },
     {
      "s": "c",
-     "ru": "С вами? Да! Я тоже хочу борщ.",
-     "en": "With you? Yes! I want borscht too."
+     "ru": "Знаю, Ярик! Нежа хочет цветы.",
+     "en": "I do, Yarik! Nezha wants flowers."
     },
     {
      "s": "a",
-     "ru": "Папа, и борщ, и пиццу! Я всё могу!",
-     "en": "Dad, borscht and pizza! I can manage it all!"
+     "ru": "Цветы? А шоколад? Мама не хочет шоколада?",
+     "en": "Flowers? What about chocolate? Mom doesn't want chocolate?"
+    },
+    {
+     "s": "c",
+     "ru": "Нет, Тедди. Шоколад хочешь ты!",
+     "en": "No, Teddy. You're the one who wants chocolate!"
+    },
+    {
+     "s": "b",
+     "ru": "Белка знает. Тедди, вот цветы для мамы.",
+     "en": "Belka knows. Teddy, here are flowers for Mom."
+    },
+    {
+     "s": "a",
+     "ru": "Хорошо, папа… А шоколад для меня?",
+     "en": "All right, Dad… And is the chocolate for me?"
+    },
+    {
+     "s": "c",
+     "ru": "Тедди, вот шоколад. Это подарок от меня!",
+     "en": "Teddy, here's some chocolate. It's a present from me!"
+    },
+    {
+     "s": "a",
+     "ru": "Спасибо, Белка! Ура!",
+     "en": "Thank you, Belka! Hooray!"
+    },
+    {
+     "s": "b",
+     "ru": "А папе? Я тоже хочу шоколад!",
+     "en": "And for Dad? I want chocolate too!"
+    },
+    {
+     "s": "c",
+     "ru": "Ярик, ты как Тедди!",
+     "en": "Yarik, you're just like Teddy!"
     }
    ],
    "questions": [
     {
-     "ask": "Who are Teddy and his dad waiting for?",
+     "ask": "Where are Teddy and Yarik?",
+     "options": [
+      "In a shop",
+      "At home",
+      "At a café",
+      "On a bus"
+     ],
+     "answer": 0
+    },
+    {
+     "ask": "Who is the present for?",
      "options": [
       "Teddy's mom",
-      "Teddy's aunt",
-      "Teddy's uncle",
-      "Teddy's nanny"
+      "Teddy's dad",
+      "Belka's mom",
+      "Teddy's aunt"
      ],
      "answer": 0
     },
     {
-     "ask": "What mix-up has happened?",
+     "ask": "What does Teddy pick first?",
      "options": [
-      "They went to the wrong place",
-      "They came on the wrong day",
-      "They forgot to book a table",
-      "They lost the restaurant key"
+      "Chocolate",
+      "A big cake",
+      "Some toys",
+      "A teacup"
      ],
      "answer": 0
     },
     {
-     "ask": "What news does Belka bring?",
+     "ask": "Who knows what Nezha wants?",
      "options": [
-      "Nezha is at the café",
-      "Nezha is running late",
-      "Nezha is stuck at work",
-      "Nezha forgot about it"
+      "Belka",
+      "Teddy",
+      "Yarik",
+      "Monka"
      ],
      "answer": 0
     },
     {
-     "ask": "What does Teddy want to eat?",
+     "ask": "What does Nezha want?",
      "options": [
-      "Pizza with sausage",
-      "Borscht with bread",
-      "Fish with potatoes",
-      "Cake with cherries"
-     ],
-     "answer": 0
-    },
-    {
-     "ask": "Who goes to find Nezha in the end?",
-     "options": [
-      "All three of them",
-      "Just Yarik alone",
-      "Just Belka alone",
-      "Nobody, they stay"
+      "Flowers",
+      "Perfume",
+      "A teapot",
+      "A scarf"
      ],
      "answer": 0
     }

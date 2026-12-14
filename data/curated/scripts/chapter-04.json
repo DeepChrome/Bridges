@@ -24,7 +24,7 @@
    "intro": [
     {
      "ru": "ёлка",
-     "en": "New Year tree"
+     "en": "New Year tree (party)"
     },
     {
      "ru": "лёд",
@@ -33,145 +33,157 @@
     {
      "ru": "упасть",
      "en": "to fall"
+    },
+    {
+     "ru": "ехать",
+     "en": "to go (by transport)"
+    },
+    {
+     "ru": "ой",
+     "en": "oh"
+    },
+    {
+     "ru": "никто",
+     "en": "nobody"
     }
    ],
    "lines": [
     {
      "s": "a",
-     "ru": "Тедди, вот наш автобус. Идём в город, на ёлку!",
-     "en": "Teddy, here's our bus. We're off to town, to see the tree!"
+     "ru": "Тедди, наш автобус будет в пять. Едем в город, на ёлку!",
+     "en": "Teddy, our bus comes at five. We're off to town, to the New Year party!"
     },
     {
      "s": "b",
-     "ru": "Папа, а какая там ёлка? Новая? Как дом?",
-     "en": "Dad, what's the tree like? New? As big as a house?"
+     "ru": "Папа, а там будет Дед Мороз?",
+     "en": "Dad, will Ded Moroz be there?"
     },
     {
      "s": "a",
-     "ru": "Как два дома! И теперь там дед Мороз.",
-     "en": "As big as two houses! And now Ded Moroz is there."
+     "ru": "Да. И подарки для всех!",
+     "en": "Yes. And presents for everyone!"
     },
     {
      "s": "c",
-     "ru": "Ярик! Тедди! Вы тоже в город?",
-     "en": "Yarik! Teddy! Are you going to town too?"
-    },
-    {
-     "s": "a",
-     "ru": "В город, Монька. Ты с нами?",
-     "en": "To town, Monka. Are you coming with us?"
+     "ru": "Так… Подарки не для Тедди! У меня в мешке лёд.",
+     "en": "So... No presents for Teddy! I've got ice in my sack."
     },
     {
      "s": "c",
-     "ru": "Нет, у меня тут мешок. Идите!",
-     "en": "No, I've got a sack here. Off you go!"
+     "ru": "Вот, лёд тут, где автобус. Они упадут и не будут на ёлке!",
+     "en": "There, the ice is here, where the bus stops. They'll fall and miss the party!"
     },
     {
      "s": "b",
-     "ru": "Папа, смотри! Что это? Лёд?",
-     "en": "Dad, look! What's that? Ice?"
+     "ru": "Папа, смотри! Что это тут? Лёд?",
+     "en": "Dad, look! What's this here? Ice?"
     },
     {
      "s": "a",
-     "ru": "Лёд. Хорошо, что ты его видишь.",
-     "en": "Ice. Good thing you spotted it."
+     "ru": "Лёд. Молодец, Тедди! Идём тут, а не там.",
+     "en": "Ice. Well done, Teddy! Let's walk here, not there."
     },
     {
      "s": "c",
-     "ru": "Какой лёд? Мой? Ну... а где он?",
-     "en": "What ice? Mine? Well... where is it, then?"
+     "ru": "Как? Они не упали? Где мой лёд? Ой! Я упал!",
+     "en": "What? They didn't fall? Where's my ice? Oh! I've fallen!"
     },
     {
      "s": "b",
-     "ru": "Монька упал! Ты можешь идти?",
-     "en": "Monka fell! Can you walk?"
+     "ru": "Папа! Монька упал! Монька, ты можешь идти?",
+     "en": "Dad! Monka fell! Monka, can you walk?"
     },
     {
      "s": "c",
-     "ru": "Могу. Это мороз, Тедди.",
-     "en": "I can. It's the frost, Teddy."
+     "ru": "Могу… Это мой лёд, из мешка.",
+     "en": "I can... It's my ice, from the sack."
     },
     {
      "s": "a",
-     "ru": "А кто обычно оставляет лёд перед автобусом?",
-     "en": "And who usually leaves ice in front of a bus?"
+     "ru": "Твой лёд? Ты хотел, чтобы мы упали?",
+     "en": "Your ice? You wanted us to fall?"
     },
     {
      "s": "c",
-     "ru": "Может, это подарок деду Морозу?",
-     "en": "Maybe it's a present for Ded Moroz?"
+     "ru": "Хотел. А упал я сам…",
+     "en": "I did. And I'm the one who fell..."
     },
     {
      "s": "b",
-     "ru": "Я скажу деду Морозу, что ты тут!",
-     "en": "I'll tell Ded Moroz that you're here!"
+     "ru": "Монька, едем с нами! Там Дед Мороз!",
+     "en": "Monka, come with us! Ded Moroz is there!"
     },
     {
      "s": "c",
-     "ru": "Скажи ему, что Монька очень добрый.",
-     "en": "Tell him that Monka is very kind."
+     "ru": "Я? Но мне никто не даёт подарки…",
+     "en": "Me? But nobody gives me presents..."
     },
     {
      "s": "a",
-     "ru": "Скажем. Тедди, время идти!",
-     "en": "We will. Teddy, time to go!"
+     "ru": "Подарки там для всех, Монька. И для тебя тоже.",
+     "en": "The presents there are for everyone, Monka. For you too."
+    },
+    {
+     "s": "c",
+     "ru": "Ярик, вот автобус! Едем!",
+     "en": "Yarik, here's the bus! Let's go!"
     }
    ],
    "questions": [
     {
      "ask": "Where are Yarik and Teddy going?",
      "options": [
-      "To see the big tree",
-      "To meet Mom at work",
-      "To a football match",
-      "To visit Belka's shop"
+      "To the New Year party",
+      "To Grandad's old house",
+      "To the bank in town",
+      "To a football match"
      ],
      "answer": 0
     },
     {
-     "ask": "How big does Yarik say it is?",
+     "ask": "What is in Monka's sack?",
      "options": [
-      "Like two houses",
-      "Like a big bus",
-      "Like three cars",
-      "Like the bank"
+      "Ice",
+      "Snow",
+      "Nuts",
+      "Toys"
      ],
      "answer": 0
     },
     {
-     "ask": "What does Teddy notice at the stop?",
+     "ask": "Why does Monka put the ice there?",
      "options": [
-      "Some ice",
-      "A red sack",
-      "A lost hat",
-      "A lost key"
+      "So they will fall",
+      "To keep it cold",
+      "To make a slide",
+      "To cool the drinks"
      ],
      "answer": 0
     },
     {
-     "ask": "What happens to Monka?",
+     "ask": "Who falls on the ice?",
      "options": [
-      "He slips and falls",
-      "He drops his helmet",
-      "He gets on the bus",
-      "He sees Ded Moroz"
+      "Monka",
+      "Teddy",
+      "Yarik",
+      "Belka"
      ],
      "answer": 0
     },
     {
-     "ask": "What does Monka want Ded Moroz to hear?",
+     "ask": "What does Yarik say about the presents?",
      "options": [
-      "That he is very kind",
-      "That he wants a sled",
-      "That he is very cold",
-      "That he has a ticket"
+      "They are for everyone",
+      "They are for Teddy only",
+      "They cost far too much",
+      "Monka must buy his own"
      ],
      "answer": 0
     }
    ]
   },
   "core4:4": {
-   "title": "The bus to Grandad's",
+   "title": "The sack left at home",
    "cast": [
     {
      "id": "a",
@@ -182,100 +194,106 @@
      "id": "b",
      "ru": "Белка",
      "en": "Belka"
+    },
+    {
+     "id": "c",
+     "ru": "Нежа",
+     "en": "Nezha"
     }
    ],
    "intro": [
     {
-     "ru": "билет",
-     "en": "ticket"
-    },
-    {
-     "ru": "орех",
-     "en": "nut"
-    },
-    {
-     "ru": "декабрь",
-     "en": "December"
-    },
-    {
-     "ru": "ездить",
+     "ru": "ехать",
      "en": "to go (by transport)"
     },
     {
-     "ru": "носить",
-     "en": "to carry (habitually)"
+     "ru": "шапка",
+     "en": "hat"
+    },
+    {
+     "ru": "домой",
+     "en": "home (to)"
+    },
+    {
+     "ru": "ой",
+     "en": "oh"
     }
    ],
    "lines": [
     {
      "s": "b",
-     "ru": "Тедди, вот наш автобус! Билеты у тебя?",
-     "en": "Teddy, here's our bus! Have you got the tickets?"
+     "ru": "Тедди, какой мороз! Где же наш автобус?",
+     "en": "Teddy, it's freezing! Where's our bus?"
     },
     {
      "s": "a",
-     "ru": "У меня, Белка. Я к деду всегда так езжу.",
-     "en": "I have, Belka. I always go to Grandad's this way."
+     "ru": "Он обычно приходит в пять. А уже пять!",
+     "en": "It usually comes at five. And it's already five!"
     },
     {
      "s": "b",
-     "ru": "Хорошо. А дед приходит к автобусу?",
-     "en": "Good. And does Grandad come to meet the bus?"
+     "ru": "Но его ещё нет. А мешок с подарками для деда у тебя?",
+     "en": "But it's not here yet. And have you got the sack of presents for Grandad?"
     },
     {
      "s": "a",
-     "ru": "Приходит. Он говорит, что у них там мороз.",
-     "en": "He does. He says it's freezing where they are."
+     "ru": "Мешок… Ой, он дома! Белка, что делать?",
+     "en": "The sack... Oh, it's at home! Belka, what do we do?"
     },
     {
      "s": "b",
-     "ru": "Конечно, декабрь! А где мешок с подарками?",
-     "en": "Of course, it's December! And where's the bag of presents?"
+     "ru": "Тедди, домой идти нет времени!",
+     "en": "Teddy, there's no time to go home!"
+    },
+    {
+     "s": "c",
+     "ru": "Тедди! Белка! Вот мешок, он был дома!",
+     "en": "Teddy! Belka! Here's the sack, it was at home!"
     },
     {
      "s": "a",
-     "ru": "Мешок... он дома! Белка, что теперь делать?",
-     "en": "The bag... it's at home! Belka, what do we do now?"
+     "ru": "Мама! Спасибо! Ты всегда всё знаешь!",
+     "en": "Mom! Thank you! You always know everything!"
+    },
+    {
+     "s": "c",
+     "ru": "Ты часто всё оставляешь дома, Тедди.",
+     "en": "You often leave everything at home, Teddy."
     },
     {
      "s": "b",
-     "ru": "Тедди, друг, смотри на меня. Что у меня тут?",
-     "en": "Teddy, my friend, look at me. What have I got here?"
+     "ru": "Да, Нежа! Тедди, а где твоя шапка?",
+     "en": "Yes, Nezha! Teddy, where's your hat?"
     },
     {
      "s": "a",
-     "ru": "Красный мешок... Белка, это наш?",
-     "en": "A red bag... Belka, is that ours?"
+     "ru": "Ой! Тоже дома!",
+     "en": "Oh! At home too!"
+    },
+    {
+     "s": "c",
+     "ru": "И шапка у меня. Вот она, Тедди. Мороз!",
+     "en": "I've got the hat too. Here it is, Teddy. It's freezing!"
+    },
+    {
+     "s": "a",
+     "ru": "Мама, а ты едешь с нами?",
+     "en": "Mom, are you coming with us?"
+    },
+    {
+     "s": "c",
+     "ru": "Нет, у меня дела. Скажите деду, что я его люблю.",
+     "en": "No, I have things to do. Tell Grandad I love him."
     },
     {
      "s": "b",
-     "ru": "Наш. Он был дома, а теперь у меня.",
-     "en": "It's ours. It was at home, and now I have it."
+     "ru": "Скажем! Тедди, вот и автобус. Едем!",
+     "en": "We will! Teddy, here's the bus. Let's go!"
     },
     {
      "s": "a",
-     "ru": "Белка, ты молодец! А что это тут, в мешке? Орехи?",
-     "en": "Belka, you're a star! But what's this in the bag? Nuts?"
-    },
-    {
-     "s": "b",
-     "ru": "Это для меня. Я каждый раз ношу с собой орехи.",
-     "en": "Those are for me. I always carry nuts with me."
-    },
-    {
-     "s": "a",
-     "ru": "Ну, и дед получает подарок от Белки!",
-     "en": "Well, then Grandad gets a present from Belka too!"
-    },
-    {
-     "s": "b",
-     "ru": "Вот! Каждый получает подарок. А теперь — в автобус!",
-     "en": "Exactly! Everyone gets a present. And now, onto the bus!"
-    },
-    {
-     "s": "a",
-     "ru": "Два билета, мешок, орехи... Всё, идём к деду!",
-     "en": "Two tickets, the bag, the nuts... That's everything, off to Grandad's!"
+     "ru": "Едем к деду! И мешок у меня, и шапка.",
+     "en": "Off to Grandad's! And I've got the sack, and the hat."
     }
    ],
    "questions": [
@@ -290,42 +308,42 @@
      "answer": 0
     },
     {
-     "ask": "How are they travelling?",
+     "ask": "When does the bus usually come?",
      "options": [
-      "By bus",
-      "By car",
-      "By train",
-      "On foot"
+      "At five",
+      "At one",
+      "At noon",
+      "At ten"
      ],
      "answer": 0
     },
     {
-     "ask": "What does Teddy think he has forgotten?",
+     "ask": "What does Teddy first find he has left at home?",
      "options": [
-      "The bag of presents",
+      "The sack of presents",
       "The two bus tickets",
-      "His warm red scarf",
-      "The house key"
+      "His big blue umbrella",
+      "The key to the house"
      ],
      "answer": 0
     },
     {
-     "ask": "Who has brought it along?",
+     "ask": "Who brings it to the bus stop?",
      "options": [
-      "Belka",
-      "Gena",
-      "Misha",
-      "Monka"
+      "Nezha",
+      "Yarik",
+      "Monka",
+      "Grandad"
      ],
      "answer": 0
     },
     {
-     "ask": "What does Belka always carry with her?",
+     "ask": "Why does Nezha not go with them?",
      "options": [
-      "Some nuts",
-      "A sausage",
-      "Two tickets",
-      "A warm scarf"
+      "She has things to do",
+      "She has a bad cold",
+      "The bus is too full",
+      "Grandad is not home"
      ],
      "answer": 0
     }

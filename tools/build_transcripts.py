@@ -146,7 +146,9 @@ def main():
     # — eight parts of one film would otherwise move the frequency ranks the
     # curriculum is cut from.
     # ...and a channel on a subject of its own (`topic`: cybersecurity).
-    off_course = [v["id"] for v in catalogue["videos"] if v.get("film") or v.get("topic")]
+    # ...and a teaching channel added after the course was cut (`offcourse`).
+    off_course = [v["id"] for v in catalogue["videos"]
+                  if v.get("film") or v.get("topic") or v.get("offcourse")]
 
     # --new-only: the lexicon moves, and a full re-index re-resolves every
     # video with today's — which shifts the ranks build_topics reads. Adding

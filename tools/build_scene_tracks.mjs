@@ -146,7 +146,10 @@ function toned(src, id, tone) {
    2026-10-01: "weird noises then long pauses before starting"). Measured on
    the cleaned audio, so the level is the level of what is heard. */
 const LEAD_TRIM = TRIM_FILTER;
-const LEVEL_TAG = createHash("sha1").update(JSON.stringify({ LEVEL, LEAD_TRIM, v: "loudnorm-linear-32k" })).digest("hex").slice(0, 6);
+/* 48 kbps since the ElevenLabs voices (2026-12-14): at 32 the studio voices
+   lost the breath and air that make them sound like people. */
+const BITRATE = "48k";
+const LEVEL_TAG = createHash("sha1").update(JSON.stringify({ LEVEL, LEAD_TRIM, v: `loudnorm-linear-${BITRATE}` })).digest("hex").slice(0, 6);
 
 function levelled(bought, id, tone) {
   const key = tone && (tone.pitch !== 1 || tone.tempo !== 1) ? `${id}.p${tone.pitch}-t${tone.tempo}` : id;
@@ -163,7 +166,7 @@ function levelled(bought, id, tone) {
     `${LEAD_TRIM},loudnorm=I=${LEVEL.i}:TP=${LEVEL.tp}:LRA=${LEVEL.lra}`
     + `:measured_I=${m.i}:measured_TP=${m.tp}:measured_LRA=${m.lra}`
     + `:measured_thresh=${m.thresh}:offset=${m.offset}:linear=true`,
-    "-ar", "24000", "-ac", "1", "-b:a", "32k", out]);
+    "-ar", "24000", "-ac", "1", "-b:a", BITRATE, out]);
   return existsSync(out) ? out : bought;
 }
 
@@ -202,7 +205,7 @@ function main() {
      can copy frames rather than re-encode. */
   const gap = join(WORK, "gap.mp3");
   ff("ffmpeg", ["-y", "-f", "lavfi", "-i", "anullsrc=r=24000:cl=mono",
-    "-t", String(GAP_MS / 1000), "-b:a", "32k", gap]);
+    "-t", String(GAP_MS / 1000), "-b:a", BITRATE, gap]);
   const gapMs = durationMs(gap);
 
   const kept = new Set();
@@ -215,10 +218,13 @@ function main() {
     if (!script) { missing++; continue; }
     const bought = entry.lines.map((l) => join(CLIPS, `${l.id}.mp3`));
     if (bought.some((f) => !existsSync(f))) { missing++; continue; }
+    /* A tone belongs to a voice: Chirp3's shifts were chosen for Chirp3,
+       and the ElevenLabs voices were chosen to need none, bar Monka's. */
+    const eleven = manifest.provider === "elevenlabs";
     const toneOf = (s) => {
       const who = (script.cast || []).find((c) => c.id === s);
       const c = who && castByName[who.ru];
-      return c && c.tone;
+      return c && (eleven ? c.eleven && c.eleven.tone : c.tone);
     };
     const files = raw ? bought : entry.lines.map((l, i) => levelled(bought[i], l.id, toneOf(l.s)));
     done++;

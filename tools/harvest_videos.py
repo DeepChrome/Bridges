@@ -234,6 +234,13 @@ def main():
                 row["topic"] = ch["topic"]
                 if ch.get("cefr"):
                     row["cefr"] = ch["cefr"]
+            # A teaching channel added after the course was cut (Yaroslava,
+            # 2026-12-14): an ordinary row in the library, but off the course
+            # like a film, or its words would re-cut every unit.
+            if ch.get("offcourse"):
+                row["offcourse"] = True
+                if ch.get("cefr"):
+                    row["cefr"] = ch["cefr"]
             if row.get("film"):
                 # YouTube's automatic chapters on a film part are lines of its
                 # dialogue, the ending's among them.

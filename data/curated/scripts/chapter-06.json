@@ -3,7 +3,7 @@
  "name": "Before & After",
  "lessons": {
   "core6:1": {
-   "title": "Snacks for the concert",
+   "title": "Nuts before the concert",
    "cast": [
     {
      "id": "a",
@@ -31,149 +31,154 @@
      "en": "hour"
     },
     {
-     "ru": "декабрь",
-     "en": "December"
+     "ru": "пакет",
+     "en": "bag"
     },
     {
-     "ru": "обед",
-     "en": "lunch"
+     "ru": "съесть",
+     "en": "to eat"
     },
     {
-     "ru": "носить",
-     "en": "to carry (habitually)"
+     "ru": "громко",
+     "en": "loudly"
     },
     {
-     "ru": "принцип",
-     "en": "principle"
+     "ru": "тихо",
+     "en": "quietly"
     }
    ],
    "lines": [
     {
-     "s": "a",
-     "ru": "Белка, концерт сегодня, в шесть часов. А что это у тебя?",
-     "en": "Belka, the concert is today, at six o'clock. And what's that you've got?"
-    },
-    {
      "s": "b",
-     "ru": "Мешки, Нежа. На любом концерте Тедди всегда что-то хочет.",
-     "en": "Bags, Nezha. At any concert Teddy always wants something."
-    },
-    {
-     "s": "a",
-     "ru": "Белка, обед на концерт мы не носим. Такой у меня принцип.",
-     "en": "Belka, we don't carry lunch to a concert. That's my principle."
-    },
-    {
-     "s": "b",
-     "ru": "Но это не обед. Это маленькие орехи, всего несколько.",
-     "en": "But it isn't lunch. It's little nuts, only a few."
+     "ru": "Нежа, привет! Концерт через час. Смотри, у меня пакет орехов для Тедди!",
+     "en": "Hi, Nezha! The concert is in an hour. Look, I've got a bag of nuts for Teddy!"
     },
     {
      "s": "c",
-     "ru": "Орехи — это не обед. Это просто орехи!",
-     "en": "Nuts aren't lunch. They're just nuts!"
+     "ru": "Орехи! Спасибо, Белка! Я съем их на концерте.",
+     "en": "Nuts! Thank you, Belka! I'll eat them at the concert."
     },
     {
      "s": "a",
-     "ru": "Тедди, я знаю эти орехи. После них многие смотрят на нас.",
-     "en": "Teddy, I know those nuts. After them, lots of people look at us."
+     "ru": "Нет, Тедди. На концерте никаких орехов! Это громко.",
+     "en": "No, Teddy. No nuts at the concert! It's loud."
     },
     {
      "s": "b",
-     "ru": "Нежа, ты про тот концерт в декабре?",
-     "en": "Nezha, do you mean that concert in December?"
+     "ru": "Громко? Смотри, Нежа, я съем один орех… Ну как, громко?",
+     "en": "Loud? Look, Nezha, I'll eat one nut… Well, was that loud?"
     },
     {
      "s": "a",
-     "ru": "Именно тот. Там все смотрели на нас, не на концерт.",
-     "en": "That very one. Everybody there was looking at us, not at the concert."
+     "ru": "Нет, Белка. А у Тедди это очень громко!",
+     "en": "No, Belka. But with Teddy it's very loud!"
     },
     {
      "s": "c",
-     "ru": "Тогда лучше так: сначала обед, потом концерт!",
-     "en": "Then better like this: lunch first, then the concert!"
-    },
-    {
-     "s": "b",
-     "ru": "Молодец, Тедди! Обед сейчас, а мешки дома.",
-     "en": "Well done, Teddy! Lunch now, and the bags stay at home."
+     "ru": "Мама, это не очень громко…",
+     "en": "Mum, it's not that loud…"
     },
     {
      "s": "a",
-     "ru": "Хорошо. Только все мешки, Белка. Ставь их вот тут.",
-     "en": "All right. But all the bags, Belka. Put them right here."
+     "ru": "Очень громко, Тедди! И весь концерт все смотрят на нас!",
+     "en": "Very loud, Teddy! For the whole concert, everyone looks at us!"
     },
     {
      "s": "b",
-     "ru": "Все, Нежа. Но... один орех можно?",
-     "en": "All of them, Nezha. But... may I keep one nut?"
+     "ru": "Понятно. А я съем ещё орех, и ещё один. Видишь? Не громко!",
+     "en": "I see. And I'll eat another nut, and one more. See? Not loud!"
+    },
+    {
+     "s": "c",
+     "ru": "Мама, я знаю, что делать! Сначала орехи, а потом концерт. Давай съедим их сейчас, вместе!",
+     "en": "Mum, I know what to do! Nuts first, then the concert. Let's eat them now, together!"
     },
     {
      "s": "a",
-     "ru": "Один. Только один, Белка. А этот — для Тедди.",
-     "en": "One. Only one, Belka. And this one is for Teddy."
+     "ru": "Хорошо, Тедди. Именно так и сделаем!",
+     "en": "All right, Teddy. That's exactly what we'll do!"
+    },
+    {
+     "s": "c",
+     "ru": "Белка, дай, пожалуйста, пакет! А где орехи? Тут ничего нет!",
+     "en": "Belka, the bag, please! Where are the nuts? There's nothing in here!"
+    },
+    {
+     "s": "b",
+     "ru": "Ну… Один орех, ещё несколько… Тедди, я их все съела!",
+     "en": "Well… One nut, a few more… Teddy, I ate them all!"
+    },
+    {
+     "s": "a",
+     "ru": "Ну, Белка! Тогда на концерте будет тихо.",
+     "en": "Oh, Belka! Then it will be quiet at the concert."
+    },
+    {
+     "s": "c",
+     "ru": "Тихо и без орехов… Идём на концерт.",
+     "en": "Quiet, and no nuts… Let's go to the concert."
     }
    ],
    "questions": [
     {
-     "ask": "When is the event?",
+     "ask": "When is the concert?",
      "options": [
-      "Today at six",
-      "Tomorrow at six",
-      "Today at nine",
-      "Sunday morning"
+      "In an hour",
+      "At midnight",
+      "Next Sunday",
+      "In a week"
      ],
      "answer": 0
     },
     {
      "ask": "What has Belka brought?",
      "options": [
-      "Several bags of nuts",
-      "Tickets for everybody",
-      "A cake for the family",
-      "Flowers for the singer"
+      "A bag of nuts",
+      "A box of cakes",
+      "Three tickets",
+      "Some flowers"
      ],
      "answer": 0
     },
     {
      "ask": "What is Nezha's rule?",
      "options": [
-      "No food at concerts",
-      "No bags on the bus",
-      "Always arrive early",
-      "Pay for your own seat"
+      "No nuts at concerts",
+      "No bags at concerts",
+      "No hats at concerts",
+      "No coats at concerts"
      ],
      "answer": 0
     },
     {
-     "ask": "What went wrong at the December concert?",
+     "ask": "Why does Nezha object?",
      "options": [
-      "Everyone stared at them",
-      "They lost their tickets",
-      "Teddy fell fast asleep",
-      "The singer never came"
+      "Teddy is too loud with nuts",
+      "Nuts make Teddy feel sick",
+      "The nuts cost too much money",
+      "Teddy drops shells everywhere"
      ],
      "answer": 0
     },
     {
-     "ask": "What do they decide in the end?",
+     "ask": "What happens to the nuts in the end?",
      "options": [
-      "Eat lunch before they go",
-      "Skip the concert entirely",
-      "Take just one bag along",
-      "Eat sweets during it"
+      "Belka eats them all",
+      "Teddy eats them all",
+      "Nezha hides them all",
+      "They stay at home"
      ],
      "answer": 0
     }
    ]
   },
   "core6:5": {
-   "title": "Breakfast before the lesson",
+   "title": "Salt in the sugar sack",
    "cast": [
     {
      "id": "a",
-     "ru": "Белка",
-     "en": "Belka"
+     "ru": "Нежа",
+     "en": "Nezha"
     },
     {
      "id": "b",
@@ -196,137 +201,137 @@
      "en": "sugar"
     },
     {
-     "ru": "чай",
-     "en": "tea"
-    },
-    {
      "ru": "соль",
      "en": "salt"
     },
     {
-     "ru": "завтрак",
-     "en": "breakfast"
-    },
-    {
      "ru": "урок",
      "en": "lesson"
+    },
+    {
+     "ru": "съесть",
+     "en": "to eat"
+    },
+    {
+     "ru": "простить",
+     "en": "to forgive"
     }
    ],
    "lines": [
     {
      "s": "a",
-     "ru": "Тедди, сначала завтрак, а потом урок. Сегодня каша!",
-     "en": "Teddy, breakfast first, and then your lesson. Today it's porridge!"
+     "ru": "Тедди, урок начинается в девять. Но сначала каша!",
+     "en": "Teddy, your lesson starts at nine. But porridge first!"
     },
     {
      "s": "b",
-     "ru": "Каша! А сахар в ней есть?",
-     "en": "Porridge! And is there sugar in it?"
+     "ru": "Мама, а сахар? Он в красном мешке?",
+     "en": "Mum, what about sugar? Is it in the red sack?"
     },
     {
      "s": "a",
-     "ru": "Конечно. Сахар в красном мешке, а соль в другом.",
-     "en": "Of course. The sugar's in the red bag, and the salt's in the other one."
-    },
-    {
-     "s": "c",
-     "ru": "Белка! Тедди! А что это у вас? Каша?",
-     "en": "Belka! Teddy! What is that you have got? Porridge?"
-    },
-    {
-     "s": "a",
-     "ru": "Завтрак, Монька. У Тедди урок, он сейчас начинается.",
-     "en": "Breakfast, Monka. Teddy has a lesson, it's starting now."
+     "ru": "Да, в красном. А соль в белом. Вот тебе сахар.",
+     "en": "Yes, in the red one. And the salt is in the white one. Here's sugar for you."
     },
     {
      "s": "b",
-     "ru": "На уроке мне нужно сказать три предложения о московском метро.",
-     "en": "At the lesson I have to say three sentences about the Moscow metro."
+     "ru": "Спасибо, мама! А где моя книга? В ней упражнение.",
+     "en": "Thank you, Mum! But where's my book? There's an exercise in it."
     },
     {
      "s": "a",
-     "ru": "Монька, смотри за кашей. Я иду за книгой Тедди.",
-     "en": "Monka, keep an eye on the porridge. I'm going to get Teddy's book."
+     "ru": "Не знаю, Тедди. Идём, посмотрим.",
+     "en": "I don't know, Teddy. Come on, let's go and see."
     },
     {
      "s": "c",
-     "ru": "Хорошо... Так. Сахар в этот мешок, а соль в красный.",
-     "en": "All right... Now then. The sugar into this bag, and the salt into the red one."
+     "ru": "Так… Соль в красный мешок, а сахар в белый. Теперь у Тедди каша будет с солью!",
+     "en": "Right… Salt into the red sack, and sugar into the white one. Now Teddy's porridge will be salty!"
     },
     {
      "s": "a",
-     "ru": "Вот книга. Монька, ты с нами? Эта каша — тебе.",
-     "en": "Here's the book. Monka, are you joining us? This porridge is for you."
+     "ru": "Вот и книга. Монька, привет! Ты тоже хочешь каши? Вот тебе каша и сахар из красного мешка.",
+     "en": "Here's the book. Monka, hi! Do you want porridge too? Here's porridge for you, and sugar from the red sack."
     },
     {
      "s": "c",
-     "ru": "Мне? Белка, в этой каше соль!",
-     "en": "For me? Belka, there's salt in this porridge!"
-    },
-    {
-     "s": "a",
-     "ru": "Как соль? Как она появилась? Сахар всегда в красном мешке.",
-     "en": "What do you mean, salt? How did it get there? The sugar's always in the red bag."
+     "ru": "Спасибо, Нежа! Но… В моей каше соль!",
+     "en": "Thank you, Nezha! But… There's salt in my porridge!"
     },
     {
      "s": "b",
-     "ru": "Монька, ты же смотрел за кашей. Что ты заметил?",
-     "en": "Monka, you were watching the porridge. What did you notice?"
+     "ru": "Соль? А в моей каше сахар!",
+     "en": "Salt? But mine has sugar in it!"
+    },
+    {
+     "s": "a",
+     "ru": "Как соль? Сахар в красном мешке… Монька, почему там соль?",
+     "en": "What do you mean, salt? The sugar's in the red sack… Monka, why is there salt in it?"
     },
     {
      "s": "c",
-     "ru": "Я? Ничего не видел. Можно мне просто чай?",
-     "en": "Me? I didn't see anything. Could I just have some tea?"
+     "ru": "Это я, Нежа… Я хотел дать соль Тедди, а съел её сам! Прости.",
+     "en": "It was me, Nezha… I wanted to give the salt to Teddy, but I ate it myself! I'm sorry."
     },
     {
      "s": "b",
-     "ru": "Монька, моя каша и для тебя. Она без соли.",
-     "en": "Monka, my porridge is for you too. It has no salt in it."
+     "ru": "Монька, вот моя каша. Давай съедим её вместе!",
+     "en": "Monka, here's my porridge. Let's eat it together!"
+    },
+    {
+     "s": "c",
+     "ru": "Вместе? Спасибо, Тедди!",
+     "en": "Together? Thank you, Teddy!"
+    },
+    {
+     "s": "a",
+     "ru": "Хорошо, Монька. А потом сахар в красный мешок, а соль в белый! Тедди, а в девять урок!",
+     "en": "All right, Monka. And afterwards, sugar into the red sack and salt into the white! Teddy, and at nine, your lesson!"
     }
    ],
    "questions": [
     {
-     "ask": "Where is the sugar kept?",
+     "ask": "Where is the sugar usually kept?",
      "options": [
-      "In the red bag",
+      "In the red sack",
+      "In the white sack",
       "In a blue tin",
-      "On the top shelf",
-      "In the fridge"
+      "On the top shelf"
      ],
      "answer": 0
     },
     {
-     "ask": "What must Teddy do at his lesson?",
-     "options": [
-      "Say three sentences",
-      "Read a whole book",
-      "Sing a short song",
-      "Write his own name"
-     ],
-     "answer": 0
-    },
-    {
-     "ask": "What does Monka do while Belka is away?",
+     "ask": "What does Monka do while they find the book?",
      "options": [
       "Swaps the sugar and salt",
+      "Washes all of the bowls",
       "Eats Teddy's breakfast",
-      "Hides Teddy's school book",
       "Burns the porridge pot"
      ],
      "answer": 0
     },
     {
-     "ask": "Who ends up with the spoiled porridge?",
+     "ask": "Why is Teddy's porridge still sweet?",
      "options": [
-      "Monka himself",
-      "Teddy's mum",
-      "Belka herself",
-      "The teacher"
+      "It got its sugar earlier",
+      "Nezha made a second bowl",
+      "Monka fixed it in time",
+      "Teddy put honey in it"
      ],
      "answer": 0
     },
     {
-     "ask": "What does Teddy offer Monka at the end?",
+     "ask": "Who ends up with the salty porridge?",
+     "options": [
+      "Monka himself",
+      "Teddy's mum",
+      "Teddy himself",
+      "His teacher"
+     ],
+     "answer": 0
+    },
+    {
+     "ask": "What does Teddy offer Monka?",
      "options": [
       "To share his porridge",
       "A glass of cold water",

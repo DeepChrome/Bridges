@@ -27,117 +27,126 @@
      "en": "puddle"
     },
     {
-     "ru": "брюки",
-     "en": "trousers"
+     "ru": "упасть",
+     "en": "to fall"
     },
     {
-     "ru": "найти",
-     "en": "to find"
+     "ru": "двор",
+     "en": "yard"
     },
     {
-     "ru": "счастье",
-     "en": "happiness"
+     "ru": "открыться",
+     "en": "to open"
     },
     {
-     "ru": "удобный",
-     "en": "comfortable"
+     "ru": "тихо",
+     "en": "quietly"
+    },
+    {
+     "ru": "игра",
+     "en": "game"
     }
    ],
    "lines": [
     {
      "s": "a",
-     "ru": "Тедди, сегодня мы играем! Надевай свою светлую спортивную форму.",
-     "en": "Teddy, we're playing today! Put on your light sports kit."
+     "ru": "Тедди, сегодня игра! Надевай белую спортивную форму.",
+     "en": "Teddy, the game is today! Put on your white sports kit."
     },
     {
      "s": "b",
-     "ru": "Папа, я не могу её найти. Есть только старая, и она грязная.",
-     "en": "Dad, I can't find it. There's only the old one, and it's dirty."
+     "ru": "Папа, её нет! Есть только старая, а она грязная.",
+     "en": "Dad, it's not here! There's only the old one, and it's dirty."
     },
     {
      "s": "a",
-     "ru": "Тедди, надо следить за формой! Где ты её оставил?",
-     "en": "Teddy, you have to look after your kit! Where did you leave it?"
+     "ru": "Как нет? Вчера она была во дворе. Кто её взял?",
+     "en": "What do you mean, not here? Yesterday it was in the yard. Who took it?"
     },
     {
      "s": "b",
-     "ru": "Вчера она была здесь. А сегодня её нет.",
-     "en": "Yesterday it was here. And today it's gone."
+     "ru": "Папа, там Монька. У него большой мешок.",
+     "en": "Dad, there's Monka. He has a big sack."
     },
     {
      "s": "c",
-     "ru": "Ярик! Формы нет? Тедди может взять мои брюки.",
-     "en": "Yarik! No kit? Teddy can take my trousers."
-    },
-    {
-     "s": "b",
-     "ru": "Монька, твои брюки очень широкие. Не мой стиль!",
-     "en": "Monka, your trousers are really wide. Not my style!"
+     "ru": "Тихо… Белая форма у меня в мешке. Сегодня Тедди будет играть в грязной!",
+     "en": "Quiet… The white kit is in my sack. Today Teddy will play in the dirty one!"
     },
     {
      "s": "a",
-     "ru": "Спасибо, Монька, не надо. А что у тебя в мешке?",
-     "en": "Thanks, Monka, no need. And what's in your sack?"
+     "ru": "Монька, привет! Что у тебя в мешке?",
+     "en": "Monka, hi! What's in your sack?"
     },
     {
      "s": "c",
-     "ru": "В мешке? Ничего! Ой!",
-     "en": "In my sack? Nothing! Oops!"
-    },
-    {
-     "s": "b",
-     "ru": "Монька, ты весь в луже! А в мешке моя форма!",
-     "en": "Monka, you're sitting right in a puddle! And my kit is in the sack!"
-    },
-    {
-     "s": "c",
-     "ru": "Да... Я её нашёл. Для тебя, Тедди.",
-     "en": "Yes... I found it. For you, Teddy."
+     "ru": "В мешке? Ничего, Ярик! Пока!",
+     "en": "In my sack? Nothing, Yarik! Bye!"
     },
     {
      "s": "a",
-     "ru": "Монька, какое счастье! Но почему она была у тебя в мешке?",
-     "en": "Monka, what luck! But why was it in your sack?"
+     "ru": "Монька, следи, куда идёшь! Там лужа!",
+     "en": "Monka, watch where you're going! There's a puddle!"
     },
     {
      "s": "c",
-     "ru": "Тедди, можно мне твою старую форму? Я предпочитаю удобную.",
-     "en": "Teddy, can I have your old kit? I prefer comfy ones."
+     "ru": "Ой! Я упал в лужу!",
+     "en": "Oh! I fell in the puddle!"
     },
     {
      "s": "b",
-     "ru": "Конечно, Монька! Надевай. Она грязная, но ты сейчас тоже.",
-     "en": "Of course, Monka! Put it on. It's dirty, but so are you right now."
+     "ru": "Папа, смотри! Мешок открылся, а там моя форма! Она не грязная!",
+     "en": "Dad, look! The sack has opened, and my kit is in it! It isn't dirty!"
+    },
+    {
+     "s": "a",
+     "ru": "Монька, почему форма Тедди была у тебя в мешке?",
+     "en": "Monka, why was Teddy's kit in your sack?"
+    },
+    {
+     "s": "c",
+     "ru": "Я её взял. Хотел, чтобы Тедди был грязным… А теперь грязный я.",
+     "en": "I took it. I wanted Teddy to be dirty… And now I'm the dirty one."
+    },
+    {
+     "s": "b",
+     "ru": "Монька, хочешь играть с нами? Или ты предпочитаешь смотреть?",
+     "en": "Monka, do you want to play with us? Or would you rather watch?"
+    },
+    {
+     "s": "c",
+     "ru": "Играть! Тедди, дай мне свою старую форму!",
+     "en": "Play! Teddy, give me your old kit!"
     }
    ],
    "questions": [
     {
-     "ask": "Why is Yarik in a hurry?",
+     "ask": "What is happening today?",
      "options": [
-      "Teddy has a game soon",
-      "Teddy has a lesson soon",
-      "Teddy has a party soon",
-      "Teddy has a photo soon"
+      "Teddy has a game today",
+      "Teddy has a test today",
+      "Teddy has a party today",
+      "Teddy has a trip today"
      ],
      "answer": 0
     },
     {
-     "ask": "What can Teddy not find?",
+     "ask": "Where was Teddy's white kit?",
      "options": [
-      "His light sports kit",
-      "His old blue scarf",
-      "His father's red bag",
-      "His blue school bag"
+      "In Monka's sack",
+      "Under Teddy's bed",
+      "In Yarik's car",
+      "At Gena's shop"
      ],
      "answer": 0
     },
     {
-     "ask": "What does Monka offer Teddy?",
+     "ask": "Why did Monka take the kit?",
      "options": [
-      "His own wide trousers",
-      "A pair of red shorts",
-      "A lift to the big game",
-      "His lucky space helmet"
+      "So Teddy would look dirty",
+      "So he could wear it himself",
+      "So the game would be off",
+      "So Yarik would buy one"
      ],
      "answer": 0
     },
@@ -152,12 +161,12 @@
      "answer": 0
     },
     {
-     "ask": "What does Monka wear at the end?",
+     "ask": "What will Monka wear to play?",
      "options": [
-      "Teddy's old sports kit",
+      "Teddy's old dirty kit",
+      "Teddy's clean white kit",
       "Yarik's big grey coat",
-      "Yarik's old tracksuit",
-      "Teddy's red trousers"
+      "His own wide trousers"
      ],
      "answer": 0
     }
@@ -188,137 +197,139 @@
      "en": "trousers"
     },
     {
-     "ru": "удобный",
-     "en": "comfortable"
-    },
-    {
-     "ru": "урок",
-     "en": "lesson"
-    },
-    {
      "ru": "лес",
-     "en": "wood"
+     "en": "forest"
     },
     {
-     "ru": "гриб",
-     "en": "mushroom"
+     "ru": "костюм",
+     "en": "suit"
     }
    ],
    "lines": [
     {
      "s": "b",
-     "ru": "Тедди, сегодня праздник у Миши, а ты ещё не одет!",
-     "en": "Teddy, Misha's party is today, and you're still not dressed!"
+     "ru": "Тедди, сегодня праздник у Миши. Ты уже одет?",
+     "en": "Teddy, Misha's party is today. Are you dressed yet?"
     },
     {
      "s": "a",
-     "ru": "Мама, я уже одет! Мои красные брюки очень удобные.",
-     "en": "Mom, I am dressed! My red trousers are very comfortable."
+     "ru": "Да, мама! Смотри, красные спортивные брюки. Модно!",
+     "en": "Yes, Mom! Look, red sports trousers. Fashionable!"
     },
     {
      "s": "b",
-     "ru": "Красные брюки на праздник? Где ты видел такой стиль?",
-     "en": "Red trousers to a party? Where did you ever see that style?"
+     "ru": "Красные брюки на праздник? Они слишком яркие.",
+     "en": "Red trousers to a party? They're too bright."
     },
     {
      "s": "a",
-     "ru": "У тебя, мама. Ты всегда следишь за модой.",
-     "en": "On you, Mom. You always follow fashion."
+     "ru": "Мама, яркий цвет сейчас в моде. Это мой стиль!",
+     "en": "Mom, bright colors are in fashion now. It's my style!"
     },
     {
      "s": "b",
-     "ru": "Слежу. Они слишком яркие. Надевай чёрные.",
-     "en": "I do. They're too bright. Put on the black ones."
+     "ru": "А я предпочитаю классический стиль. Надевай чёрные брюки.",
+     "en": "And I prefer a classic style. Put on the black trousers."
+    },
+    {
+     "s": "a",
+     "ru": "Чёрные? В них я как старый профессор!",
+     "en": "The black ones? In those I look like an old professor!"
     },
     {
      "s": "c",
-     "ru": "Нежа! Я вчера была у Миши. Все будут в спортивных брюках!",
-     "en": "Nezha! I was at Misha's yesterday. Everyone will be in tracksuit trousers!"
+     "ru": "Нежа, привет! Знаешь, праздник у Миши будет в лесу!",
+     "en": "Hi, Nezha! Guess what, Misha's party will be in the forest!"
     },
     {
      "s": "b",
-     "ru": "В спортивных? Белка, это же праздник, а не урок.",
-     "en": "Tracksuit trousers? Belka, it's a party, not a lesson."
+     "ru": "В лесу? Белка, а что надевать в лес?",
+     "en": "In the forest? Belka, what do you wear to the forest?"
     },
     {
      "s": "c",
-     "ru": "Праздник будет в лесу! Грибы и картошка.",
-     "en": "The party is in the woods! Mushrooms and potatoes."
+     "ru": "Только спортивное. Мы будем много играть и двигаться.",
+     "en": "Only sporty things. We'll be playing and moving about a lot."
     },
     {
      "s": "a",
-     "ru": "Вот! В лесу красный — это хорошо. Меня все видят.",
-     "en": "See! In the woods red is good. Everyone can see me."
+     "ru": "Мама, мои красные брюки как раз спортивные!",
+     "en": "Mom, my red trousers are sports ones, just right!"
     },
     {
      "s": "b",
-     "ru": "Может быть. Но почему Миша мне не отвечает?",
-     "en": "Maybe. But why isn't Misha answering me?"
+     "ru": "Ладно, Тедди, надевай красные. Чёрные брюки не для леса.",
+     "en": "All right, Teddy, wear the red ones. Black trousers aren't for the forest."
     },
     {
      "s": "c",
-     "ru": "Он уже в лесу, Нежа. Там никто не отвечает.",
-     "en": "He's already in the woods, Nezha. Nobody answers out there."
+     "ru": "Нежа, а ты сама в чём пойдёшь?",
+     "en": "Nezha, and what will you wear yourself?"
     },
     {
      "s": "b",
-     "ru": "Ладно, красные. Но старые, не праздничные!",
-     "en": "Fine, the red ones. But the old ones, not the party ones!"
+     "ru": "Ой… У меня всё классическое. Ничего спортивного!",
+     "en": "Oh… Everything I have is classic. Nothing sporty!"
     },
     {
-     "s": "a",
-     "ru": "Мама, ты молодец. Вот это вкус!",
-     "en": "Mom, you're the best. Now that's taste!"
+     "s": "c",
+     "ru": "Возьми мой спортивный костюм. Он жёлтый, очень яркий!",
+     "en": "Take my tracksuit. It's yellow, very bright!"
+    },
+    {
+     "s": "b",
+     "ru": "Яркий… Ну ладно. Яркий цвет сегодня в моде!",
+     "en": "Bright… Oh, all right. Bright colors are in fashion today!"
     }
    ],
    "questions": [
     {
-     "ask": "Where is Teddy going?",
+     "ask": "Whose party is it today?",
      "options": [
-      "To a party at Misha's",
-      "To a concert at school",
-      "To a lesson at the bank",
-      "To lunch at grandpa's"
+      "Misha's",
+      "Belka's",
+      "Gena's",
+      "Lisa's"
      ],
      "answer": 0
     },
     {
-     "ask": "What does Nezha think of the red trousers?",
+     "ask": "What does Nezha first want Teddy to wear?",
      "options": [
-      "They are far too bright",
-      "They are much too wide",
-      "They are old and dirty",
-      "They are far too small"
+      "Classic black trousers",
+      "Classic grey trousers",
+      "His white sports kit",
+      "Wide yellow trousers"
      ],
      "answer": 0
     },
     {
-     "ask": "What news does Belka bring?",
+     "ask": "Where will the party be?",
      "options": [
-      "It is in the woods",
-      "It is at the bank",
-      "It is at a school",
-      "It is on the river"
+      "In the forest",
+      "At the bank",
+      "At a school",
+      "On the river"
      ],
      "answer": 0
     },
     {
-     "ask": "What does Belka say everyone will wear?",
+     "ask": "Why does Nezha agree to the red trousers?",
      "options": [
-      "Tracksuit trousers",
-      "Dark formal suits",
-      "Bright red hats",
-      "Long evening dresses"
+      "They are sports trousers",
+      "Misha asked for red ones",
+      "Red is Teddy's lucky color",
+      "Black ones are too small"
      ],
      "answer": 0
     },
     {
-     "ask": "What do they decide Teddy will wear?",
+     "ask": "What will Nezha wear to the party?",
      "options": [
-      "His old red trousers",
-      "His new red trousers",
-      "Classic dark trousers",
-      "Sporty white trousers"
+      "Belka's yellow tracksuit",
+      "Her classic black dress",
+      "Her fashionable red coat",
+      "Misha's warm winter hat"
      ],
      "answer": 0
     }

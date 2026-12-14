@@ -34,8 +34,15 @@ without following *from* each other.
    your keys report **0 errors**. A warning that a word "opens a different
    lemma" is a defect only when the tap would open the wrong word — read what
    it says before deciding (§30af).
-5. Do NOT run `build_scenario_audio.mjs` or anything that spends money; say
-   in your report that the audio is the next step.
+5. Then run `node tools/review_scenes.mjs <key> [<key> …]` for your keys. A
+   model reads each scene as a listener and says `ok` or `rewrite` with the
+   lines that do not follow (a few cents a read). Fix what it lists, re-run the
+   checker, then the reviewer, until each key says ok — at most four rounds; if
+   a point still stands after that and you judge it wrong, say why in the
+   report. When rewriting a scene, read its last review first in
+   `data/_work/scene_review.json`.
+6. Do NOT run `build_scenario_audio.mjs` or anything else that spends money;
+   say in your report that the audio is the next step.
 
 ## Report
 

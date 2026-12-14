@@ -32,7 +32,7 @@ import { SCHEMA_VERSION, MIGRATIONS, migrate, recordAttempt, tagAttempt, speechD
   from "../core/state.js";
 import { compare, words, charDistance } from "../core/compare.js";
 import { ERROR_TAGS, TAG_IDS, isTag, tagInfo } from "../core/errortags.js";
-import { makeQuestions, QUIZ_N, QUIZ_MIN, QUIZ_WORDS, DRILL_TYPES, SPEECH_MIX, FORM_MIX, DRILL_MIX, REVIEW_MIX, GRAMMAR_IN_LESSON, QUIZ_KINDS, PRODUCE_AT,
+import { makeQuestions, SAY_MAX_WORDS, QUIZ_N, QUIZ_MIN, QUIZ_WORDS, DRILL_TYPES, SPEECH_MIX, FORM_MIX, DRILL_MIX, REVIEW_MIX, GRAMMAR_IN_LESSON, QUIZ_KINDS, PRODUCE_AT,
          lessonSize, lessonWordsOf, lessonCountOf, LESSON_RAMP, LESSON_SIZE, FINAL_N, SHADOW_POOL_MIN, CASE_ROWS, ADJ_STEMS, adjStem,
          LESSON_FREE_RANK, WORD_DRILLS, WORD_DRILL_N, WORD_SENTENCE_MIX }
   from "../core/questions.js";
@@ -3191,6 +3191,22 @@ group("speaking");
   }
   ok(says.length === 1 && twice === 0, `${unit.id}: a say step comes round, one spoken step a quiz`,
      `${says.length} / ${twice}`);
+  /* Short where the route has short ones ("Too hard", 2026-12-13): every
+     spine lesson's say prompt is within its chapter's cap, unless nothing the
+     learner can say there is that short. */
+  {
+    const words = (t) => (String(t).match(/[А-Яа-яЁё́-]+/g) || []).length;
+    const over = [];
+    for (const st of STAGES) {
+      const k = Q.stageOf(st.core);
+      if (k < SPEECH_MIX.say.fromStage) continue;
+      for (let i = 0; i < lessonCountOf(st.core, lessonSize(k)); i++) {
+        const p = Q.speechPrompt("say", st.core, i);
+        if (p && words(Array.isArray(p.row) ? p.row[0] : SPEECH.rows[p.row][0]) > SAY_MAX_WORDS[Math.min(k, SAY_MAX_WORDS.length - 1)]) over.push(`${st.core.id}:${i}`);
+      }
+    }
+    ok(over.length <= 2, "a say prompt keeps to its chapter's length where it can", over.join(" "));
+  }
   const s = says[0];
   ok(s.prompt === s.en && !s.cyr, "the prompt is the English");
   ok(!s.autoplay && !s.say, "nothing is played before the attempt — that would be copying");

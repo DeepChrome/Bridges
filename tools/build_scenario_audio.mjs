@@ -105,8 +105,45 @@ function hash32(s) {
 /* The file a line lives in. Keyed on everything that changes the sound, so
    editing the Russian, changing the voice or changing the rate all produce a
    new file and leave the old one alone. */
-const clipId = (voice, text) =>
-  createHash("sha1").update(`google|${voice}|${RATE}|${text}`).digest("hex").slice(0, 16);
+const clipId = (voice, text) => PROVIDER === "elevenlabs"
+  ? createHash("sha1").update(`eleven|${voice}|${EL.model}|${EL.speed}|${text}`).digest("hex").slice(0, 16)
+  : createHash("sha1").update(`google|${voice}|${RATE}|${text}`).digest("hex").slice(0, 16);
+
+/* ------------------------------------------------- ElevenLabs (2026-12-14) */
+
+/* The owner, 2026-12-14: "I'd like to use elevenlabs voices for the listening
+   exercises for yarik Teddy monka and nezhna". Every character has a native
+   Russian library voice chosen for the part (core/cast.js `eleven`), read by
+   eleven_v3, which acts a line rather than reading it. `VOICE_PROVIDER=google`
+   buys from Chirp3-HD as before. A little under natural pace: this is listened
+   to by somebody learning the language. The Creator plan allows five requests
+   at once across every process; three leaves room for another tool. */
+const PROVIDER = process.env.VOICE_PROVIDER || "elevenlabs";
+const EL = { model: "eleven_v3", speed: 0.92, stability: 0.5, jobs: 3 };
+
+async function synthEleven(text, voice) {
+  const key = process.env.ELEVENLABS_API_KEY;
+  if (!key) {
+    console.error("ELEVENLABS_API_KEY is not set (rule 20.11: the environment, never the repo).");
+    process.exit(2);
+  }
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voice}?output_format=mp3_44100_128`, {
+      method: "POST",
+      headers: { "xi-api-key": key, "Content-Type": "application/json" },
+      body: JSON.stringify({ text, model_id: EL.model, language_code: "ru",
+        voice_settings: { stability: EL.stability, similarity_boost: 0.75, speed: EL.speed } }),
+    });
+    if (res.ok) return Buffer.from(await res.arrayBuffer());
+    const body = (await res.text()).slice(0, 200);
+    /* A 429 for concurrency is a busy service, not a spent allowance. */
+    if (res.status === 429 && /concurrent/.test(body) && attempt < 6) {
+      await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
+      continue;
+    }
+    throw new Error(`${res.status} ${body}`);
+  }
+}
 
 /* ------------------------------------------------------------- the provider */
 
@@ -161,6 +198,14 @@ export function castVoices(lesson, pools) {
      (core/cast.js, 2026-09-30) — Teddy is the same dog in chapter 1 and 10.
      Two supporting characters may share a voice; within one scene the second
      falls back to the pool, which keeps the two speakers apart. */
+  if (PROVIDER === "elevenlabs") {
+    for (const c of lesson.cast) {
+      const el = castByName[c.ru] && castByName[c.ru].eleven;
+      if (!el) throw new Error(`${lesson.key}: ${c.ru} has no ElevenLabs voice in core/cast.js`);
+      out[c.id] = el.voice;
+    }
+    return out;
+  }
   lesson.cast.forEach((c) => {
     const own = castByName[c.ru] && castByName[c.ru].voice;
     if (own && !taken.has(own)) { taken.add(own); out[c.id] = own; }
@@ -211,21 +256,28 @@ async function main() {
 
   /* The pools need the account, which a dry run has no key for. Costing does
      not depend on which voice says a line, so a dry run names them itself. */
-  const pools = dry && !process.env.GOOGLE_TTS_API_KEY
+  const eleven = PROVIDER === "elevenlabs";
+  const pools = eleven || (dry && !process.env.GOOGLE_TTS_API_KEY)
     ? { f: ["A"], m: ["B"] }
     : poolsFrom(await listVoices(apiKey()), tier);
-  if (!dry && (!pools.f.length || !pools.m.length)) {
+  if (!dry && !eleven && (!pools.f.length || !pools.m.length)) {
     console.error(`no ${tier} voices for ${LANG} on this account — try --list-voices`);
     process.exit(2);
   }
-  if (!dry) console.log(`voices: women ${pools.f.join(", ")}\n        men   ${pools.m.join(", ")}`);
+  if (!dry && !eleven) console.log(`voices: women ${pools.f.join(", ")}\n        men   ${pools.m.join(", ")}`);
 
   const lessons = loadScenarios(chapter);
   const manifest = existsSync(MANIFEST)
     ? JSON.parse(readFileSync(MANIFEST, "utf8")) : { lessons: {} };
-  manifest.provider = "google";
-  manifest.tier = tier;
-  manifest.rate = RATE;
+  manifest.provider = PROVIDER;
+  if (eleven) {
+    manifest.model = EL.model;
+    manifest.rate = EL.speed;
+    delete manifest.tier;
+  } else {
+    manifest.tier = tier;
+    manifest.rate = RATE;
+  }
   manifest.lessons = manifest.lessons || {};
   if (!dry) mkdirSync(OUT, { recursive: true });
 
@@ -265,9 +317,10 @@ async function main() {
   const list = limit ? todo.slice(0, limit) : todo;
   let made = 0, bytes = 0;
   const failed = [];
-  for (const c of list) {
+  const queue = list.slice();
+  const worker = async () => { for (let c = queue.shift(); c; c = queue.shift()) {
     try {
-      const buf = await synth(c.text, c.voice, apiKey());
+      const buf = eleven ? await synthEleven(c.text, c.voice) : await synth(c.text, c.voice, apiKey());
       writeFileSync(join(OUT, `${c.id}.${EXT}`), buf);
       made++; bytes += buf.length;
       if (made % 25 === 0) console.log(`  ${made}/${list.length}`);
@@ -276,7 +329,8 @@ async function main() {
          forty lines leaves forty silent gaps in a conversation. */
       failed.push(`${c.id} (${c.voice}): ${e.message}`);
     }
-  }
+  } };
+  await Promise.all(Array.from({ length: eleven ? EL.jobs : 1 }, worker));
 
   writeFileSync(MANIFEST, `${JSON.stringify(manifest, null, 1)}\n`, "utf8");
   const total = readdirSync(OUT).filter((f) => f.endsWith(`.${EXT}`));

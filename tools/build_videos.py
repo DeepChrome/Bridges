@@ -305,7 +305,7 @@ def main():
     # A film's part is in the library and is never a unit's video: a unit works
     # towards an episode made to be followed at its level, and the film has a
     # module of its own (data/curated/films.json).
-    films = {v["id"] for v in rows if v.get("film") or v.get("topic")}
+    films = {v["id"] for v in rows if v.get("film") or v.get("topic") or v.get("offcourse")}
     named = sorted(films & (set(goal.values()) | set(lesson.values())))
     if named:
         sys.exit(f"skeleton.json names a film part as a unit's video: {', '.join(named)}")
@@ -366,7 +366,8 @@ def main():
                          "upload": v.get("upload"),
                          "chapters": (v.get("chapters") or [])[:12]},
                         **({"film": v["film"]} if v.get("film") else {}),
-                        **({"topic": v["topic"]} if v.get("topic") else {}))
+                        **({"topic": v["topic"]} if v.get("topic") else {}),
+                        **({"offcourse": True} if v.get("offcourse") else {}))
                    # ...and its details: a video whose metadata never arrived has no
                    # upload date, and often no length, to list it by.
                    for v in rows if heard.get(v["id"]) and v.get("upload")],

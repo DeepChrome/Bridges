@@ -23,97 +23,100 @@
    ],
    "intro": [
     {
-     "ru": "колбаса",
-     "en": "sausage"
+     "ru": "пицца",
+     "en": "pizza"
     },
     {
      "ru": "давать",
      "en": "to give"
     },
     {
-     "ru": "пицца",
-     "en": "Pizza"
+     "ru": "праздник",
+     "en": "party"
     },
     {
      "ru": "добрый",
      "en": "kind"
+    },
+    {
+     "ru": "ой",
+     "en": "oh"
+    },
+    {
+     "ru": "идти",
+     "en": "to go"
     }
    ],
    "lines": [
     {
      "s": "a",
-     "ru": "Папа, в университете дают пиццу. Всем!",
-     "en": "Dad, they're giving out pizza at the university. To everyone!"
+     "ru": "Папа! В университете сейчас дают пиццу. Всем!",
+     "en": "Dad! They're giving out pizza at the university right now. To everyone!"
     },
     {
      "s": "b",
-     "ru": "Пиццу? Кто говорит? Я тоже хочу, Тедди.",
-     "en": "Pizza? Who says so? I want some too, Teddy."
+     "ru": "Пиццу? Тедди, я тоже хочу! Идём в университет!",
+     "en": "Pizza? Teddy, I want some too! Let's go to the university!"
     },
     {
      "s": "c",
-     "ru": "Ярик, Тедди! Пиццу дают не тут. В офисе!",
-     "en": "Yarik, Teddy! The pizza isn't here. It's at the office!"
+     "ru": "Ярик, Тедди! Пиццу дают не в университете, а в банке!",
+     "en": "Yarik, Teddy! They're not giving out pizza at the university, but at the bank!"
+    },
+    {
+     "s": "b",
+     "ru": "В банке? Монька, ты думаешь, в банке есть пицца?",
+     "en": "At the bank? Monka, do you think there's pizza at the bank?"
+    },
+    {
+     "s": "c",
+     "ru": "Да, да! Все так говорят!",
+     "en": "Yes, yes! Everybody says so!"
     },
     {
      "s": "a",
-     "ru": "В офисе? В каком, Монька?",
-     "en": "At the office? Which office, Monka?"
-    },
-    {
-     "s": "c",
-     "ru": "Офис в банке, у бара. Вот там.",
-     "en": "The office is in the bank, by the bar. Over there."
+     "ru": "Папа, Монька знает! Банк вот там.",
+     "en": "Dad, Monka knows! The bank is right over there."
     },
     {
      "s": "b",
-     "ru": "Монька, ты думаешь, в банке дают пиццу?",
-     "en": "Monka, you really think a bank gives out pizza?"
+     "ru": "Хорошо. Спасибо, Монька! Тедди, идём в банк.",
+     "en": "All right. Thanks, Monka! Teddy, let's go to the bank."
     },
     {
      "s": "c",
-     "ru": "Да, да! Я знаю. Все говорят!",
-     "en": "Yes, yes! I know. Everybody says so!"
+     "ru": "Вот так! Они в банк, а я в университет. Вся пицца моя!",
+     "en": "There we go! They go to the bank, and I go to the university. All the pizza is mine!"
     },
     {
      "s": "a",
-     "ru": "Папа, Монька знает. Мы в банк?",
-     "en": "Dad, Monka knows. Shall we go to the bank?"
+     "ru": "Папа, вот банк. Ты видишь пиццу?",
+     "en": "Dad, here's the bank. Can you see any pizza?"
     },
     {
      "s": "b",
-     "ru": "Хорошо, Тедди. Спасибо, Монька!",
-     "en": "All right, Teddy. Thanks, Monka!"
+     "ru": "Вижу! Тедди, тут праздник. Тут пицца для всех!",
+     "en": "I can! Teddy, there's a party here. There's pizza for everyone!"
     },
     {
      "s": "c",
-     "ru": "Вот так! А вся пицца — моя!",
-     "en": "There! Now all the pizza is mine!"
+     "ru": "Вот университет… Ой! Пиццы уже нет! Я в банк, к Тедди.",
+     "en": "Here's the university… Oh! The pizza's all gone! I'm off to the bank, to Teddy."
     },
     {
      "s": "a",
-     "ru": "Папа, это банк. Ты видишь пиццу?",
-     "en": "Dad, this is the bank. Can you see any pizza?"
-    },
-    {
-     "s": "b",
-     "ru": "Вижу, Тедди! Тут пицца с колбасой.",
-     "en": "I can, Teddy! There's pizza with sausage here."
+     "ru": "Монька? Спасибо! Тут праздник! Но пиццы уже нет.",
+     "en": "Monka? Thank you! There's a party here! But the pizza's all gone."
     },
     {
      "s": "c",
-     "ru": "Ярик? Тедди? А в университете пиццы нет…",
-     "en": "Yarik? Teddy? There's no pizza left at the university…"
-    },
-    {
-     "s": "a",
-     "ru": "Монька, что ты делаешь? Пицца тут, как ты говоришь!",
-     "en": "Monka, what are you doing? The pizza is here, just like you said!"
+     "ru": "Нет? И там нет, и тут нет…",
+     "en": "None? None there, and none here…"
     },
     {
      "s": "b",
-     "ru": "Вот, Монька, это тебе. Пицца от нас.",
-     "en": "Here, Monka, this is for you. Pizza from us."
+     "ru": "Монька, вот наша пицца. Это тебе.",
+     "en": "Monka, here's our pizza. It's for you."
     },
     {
      "s": "c",
@@ -123,22 +126,22 @@
    ],
    "questions": [
     {
-     "ask": "Where is the free pizza at first?",
+     "ask": "Where does Teddy say there is free pizza?",
      "options": [
       "At the university",
-      "At the train station",
-      "At the big café",
-      "At the sports club"
+      "At the big museum",
+      "At the city school",
+      "At the main library"
      ],
      "answer": 0
     },
     {
      "ask": "Where does Monka send Teddy and Yarik?",
      "options": [
-      "To an office at the bank",
-      "To a café near the park",
-      "To a shop by the bus stop",
-      "To a bar near the school"
+      "To the bank",
+      "To the park",
+      "To the shop",
+      "To the zoo"
      ],
      "answer": 0
     },
@@ -146,19 +149,19 @@
      "ask": "Why does Monka send them away?",
      "options": [
       "He wants all the pizza",
-      "He wants their car keys",
-      "He wants to be alone",
-      "He wants to find a cat"
+      "He wants to see a film",
+      "He wants to sit alone",
+      "He wants a ride home"
      ],
      "answer": 0
     },
     {
-     "ask": "What do Teddy and Yarik find there?",
+     "ask": "Why is there pizza at the bank?",
      "options": [
-      "Pizza with sausage",
-      "A room full of cats",
-      "A queue out the door",
-      "Only coffee and tea"
+      "The bank is having a party",
+      "A pizza shop is next door",
+      "Yarik ordered it for them",
+      "Monka left some for them"
      ],
      "answer": 0
     },
@@ -168,7 +171,7 @@
       "They give him some pizza",
       "He finds pizza on his own",
       "He goes home with nothing",
-      "He buys a pizza at the bar"
+      "He buys pizza at the bank"
      ],
      "answer": 0
     }
@@ -195,83 +198,75 @@
    ],
    "intro": [
     {
+     "ru": "английский",
+     "en": "English"
+    },
+    {
      "ru": "китайский",
      "en": "Chinese"
     },
     {
-     "ru": "учитель",
-     "en": "teacher"
+     "ru": "учить",
+     "en": "to learn"
     },
     {
-     "ru": "английский",
-     "en": "English"
+     "ru": "трудно",
+     "en": "hard"
+    },
+    {
+     "ru": "вместе",
+     "en": "together"
+    },
+    {
+     "ru": "ура",
+     "en": "hooray"
     }
    ],
    "lines": [
     {
      "s": "b",
-     "ru": "Тедди, в университете курс английского. Ты хочешь?",
-     "en": "Teddy, there's an English course at the university. Do you want to go?"
+     "ru": "Тедди, Белка, в университете есть курсы английского. Я хочу на курсы! А ты, Тедди?",
+     "en": "Teddy, Belka, there are English classes at the university. I want to go! What about you, Teddy?"
     },
     {
      "s": "a",
-     "ru": "Не хочу, мама. Я хочу китайский!",
-     "en": "I don't, Mom. I want Chinese!"
-    },
-    {
-     "s": "b",
-     "ru": "Китайский? Белка, что ты думаешь?",
-     "en": "Chinese? Belka, what do you think?"
+     "ru": "Английский? Нет, мама. Я хочу на китайский, как брат Белки!",
+     "en": "English? No, Mom. I want to do Chinese, like Belka's brother!"
     },
     {
      "s": "c",
-     "ru": "Тедди молодец! Мой брат на курсе китайского.",
-     "en": "Teddy's got it right! My brother is on a Chinese course."
+     "ru": "На китайский? Тедди молодец!",
+     "en": "Chinese? Good for Teddy!"
+    },
+    {
+     "s": "b",
+     "ru": "Но, Белка, это же очень трудно! Что ты думаешь?",
+     "en": "Belka, but that's very hard! What do you think?"
+    },
+    {
+     "s": "c",
+     "ru": "Мой брат учит китайский. Он говорит, что это не трудно.",
+     "en": "My brother is learning Chinese. He says that it's not hard."
     },
     {
      "s": "a",
-     "ru": "Твой брат, Белка? И как там?",
-     "en": "Your brother, Belka? And what's it like?"
-    },
-    {
-     "s": "c",
-     "ru": "Брат говорит, там только китайский!",
-     "en": "My brother says it's only Chinese there!"
+     "ru": "Вот видишь, мама!",
+     "en": "See, Mom!"
     },
     {
      "s": "b",
-     "ru": "Только китайский? А кто там учитель?",
-     "en": "Only Chinese? And who's the teacher?"
+     "ru": "Не трудно? Хорошо. Но я хочу на курсы с тобой, Тедди.",
+     "en": "Not hard? All right. But I want to go to classes with you, Teddy."
     },
     {
      "s": "c",
-     "ru": "Учитель — американец. Курс в офисе, у бара.",
-     "en": "The teacher is an American. The course is in an office, by the bar."
-    },
-    {
-     "s": "a",
-     "ru": "Мама, я хочу, как он!",
-     "en": "Mom, I want to be like him!"
+     "ru": "Нежа, в университете есть и курсы китайского. Там же!",
+     "en": "Nezha, there are Chinese classes at the university too. In the same place!"
     },
     {
      "s": "b",
-     "ru": "Тедди, ты ещё не знаешь английский.",
-     "en": "Teddy, you don't even know English yet."
-    },
-    {
-     "s": "a",
-     "ru": "Мама, а китайский я тоже не знаю!",
-     "en": "Mom, but I don't know Chinese either!"
-    },
-    {
-     "s": "c",
-     "ru": "Нежа, курс английского и курс китайского — там же!",
-     "en": "Nezha, the English course and the Chinese course are in the same place!"
-    },
-    {
-     "s": "b",
-     "ru": "Там же? Тедди, я знаю, что делать.",
-     "en": "The same place? Teddy, I know what to do."
+     "ru": "Там же? Так… Я знаю, что делать!",
+     "en": "The same place? So… I know what to do!"
     },
     {
      "s": "a",
@@ -280,63 +275,78 @@
     },
     {
      "s": "b",
-     "ru": "Ты на курсе английского, а я — на китайском!",
-     "en": "You go on the English course, and I'll take Chinese!"
+     "ru": "Ты на китайский, а я на английский. И в университете мы вместе!",
+     "en": "You take Chinese, and I take English. And at the university we're together!"
+    },
+    {
+     "s": "a",
+     "ru": "Вместе, в университете? Мама, ты молодец!",
+     "en": "Together, at the university? Well done, Mom!"
     },
     {
      "s": "c",
-     "ru": "Нежа, ты? Китайский? Вот это да!",
-     "en": "Nezha, you? Chinese? Well, how about that!"
+     "ru": "А я? Я тоже хочу на китайский, как мой брат!",
+     "en": "What about me? I want to do Chinese too, like my brother!"
+    },
+    {
+     "s": "a",
+     "ru": "Белка, со мной? Ура!",
+     "en": "Belka, with me? Hooray!"
+    },
+    {
+     "s": "b",
+     "ru": "Вот и хорошо! Все в университет!",
+     "en": "That's settled! Everyone to the university!"
     }
    ],
    "questions": [
     {
-     "ask": "Which course does Nezha suggest for Teddy?",
+     "ask": "Which course does Nezha want for herself?",
      "options": [
-      "An English course",
-      "A Chinese course",
-      "A French course",
-      "A cooking course"
+      "English",
+      "Chinese",
+      "French",
+      "German"
      ],
      "answer": 0
     },
     {
-     "ask": "How does Belka know about the course Teddy wants?",
+     "ask": "What worries Nezha about Chinese?",
      "options": [
-      "Her brother takes it",
-      "She takes it herself",
-      "Her mother teaches it",
-      "Her aunt runs it there"
+      "That it is very hard",
+      "That it is too far",
+      "That it costs a lot",
+      "That it starts late"
      ],
      "answer": 0
     },
     {
-     "ask": "Who teaches the Chinese course?",
+     "ask": "Who says Chinese is not hard?",
      "options": [
-      "An American",
-      "A Chinese man",
-      "Belka's aunt",
-      "An old turtle"
+      "Belka's brother",
+      "Teddy's father",
+      "Teddy's teacher",
+      "Nezha's sister"
      ],
      "answer": 0
     },
     {
-     "ask": "What does Belka point out that helps?",
+     "ask": "What does Belka say about the Chinese course?",
      "options": [
-      "Both courses are in one place",
-      "Both courses start next week",
-      "Both courses have one teacher",
-      "Both courses are for children"
+      "It's at the same university",
+      "It's taught by her brother",
+      "It's only for older kids",
+      "It's full until next year"
      ],
      "answer": 0
     },
     {
-     "ask": "What does Nezha decide in the end?",
+     "ask": "Who will take Chinese with Teddy?",
      "options": [
-      "She will take Chinese herself",
-      "Teddy will take both courses",
-      "Teddy will stay home with her",
-      "Belka will take Teddy's place"
+      "Belka",
+      "Nezha",
+      "Yarik",
+      "Monka"
      ],
      "answer": 0
     }

@@ -3,7 +3,7 @@
  "name": "Feelings & Fears",
  "lessons": {
   "core7:5": {
-   "title": "A present on three hundred roubles",
+   "title": "Three flowers for Mum",
    "cast": [
     {
      "id": "a",
@@ -26,154 +26,149 @@
      "en": "flower"
     },
     {
+     "ru": "магазин",
+     "en": "shop"
+    },
+    {
+     "ru": "сто",
+     "en": "hundred"
+    },
+    {
+     "ru": "двести",
+     "en": "two hundred"
+    },
+    {
      "ru": "триста",
      "en": "three hundred"
-    },
-    {
-     "ru": "дорого",
-     "en": "expensive, dear"
-    },
-    {
-     "ru": "пицца",
-     "en": "Pizza"
-    },
-    {
-     "ru": "лес",
-     "en": "wood"
     }
    ],
    "lines": [
     {
      "s": "a",
-     "ru": "Белка, я хочу купить маме подарок, а денег только немножко.",
-     "en": "Belka, I want to buy Mum a present, but I only have a little money."
+     "ru": "Белка, какие красные цветы в магазине! Хочу купить их маме на праздник.",
+     "en": "Belka, what red flowers they have in the shop! I want to buy them for Mum for the holiday."
     },
     {
      "s": "b",
-     "ru": "А сколько у тебя есть, Тедди?",
-     "en": "And how much do you have, Teddy?"
+     "ru": "Очень красивые! А сколько стоит один цветок, Тедди?",
+     "en": "Very pretty! And how much does one flower cost, Teddy?"
     },
     {
      "s": "a",
-     "ru": "Триста рублей. Я много тратил на пиццу.",
-     "en": "Three hundred roubles. I've been spending a lot on pizza."
+     "ru": "Сто рублей. А я хочу пять цветов.",
+     "en": "A hundred roubles. And I want five flowers."
     },
     {
      "s": "b",
-     "ru": "На пиццу! Ну, а какой подарок ты хочешь?",
-     "en": "On pizza! Well, and what present do you want?"
+     "ru": "А сколько у тебя денег?",
+     "en": "And how much money do you have?"
     },
     {
      "s": "a",
-     "ru": "Красные цветы. Но здесь они стоят очень дорого.",
-     "en": "Red flowers. But here they're very expensive."
+     "ru": "Сейчас… Сто, двести, триста. Всего триста рублей.",
+     "en": "Just a moment… One hundred, two hundred, three hundred. Three hundred roubles in all."
     },
     {
      "s": "b",
-     "ru": "Я могу заплатить за тебя, если хочешь.",
-     "en": "I can pay for you, if you want."
+     "ru": "Тогда только три. Хочешь, я заплачу за два цветка?",
+     "en": "Then only three. Do you want me to pay for two flowers?"
     },
     {
      "s": "a",
-     "ru": "Нет, спасибо. Подарок от меня, поэтому и деньги мои.",
-     "en": "No, thanks. The present is from me, so the money has to be mine."
+     "ru": "Нет, спасибо, Белка. Подарок от меня, и деньги тоже мои.",
+     "en": "No, thanks, Belka. The present is from me, and the money is mine too."
     },
     {
      "s": "b",
-     "ru": "Тогда я знаю, где такие цветы бывают. В лесу, за городом.",
-     "en": "Then I know where flowers like that grow. In the wood, outside town."
+     "ru": "Хорошо. Тогда бери три. Это тоже подарок.",
+     "en": "All right. Then take three. That's a present too."
     },
     {
      "s": "a",
-     "ru": "В лесу? Интересно. И их можно просто взять?",
-     "en": "In the wood? Interesting. And you can just take them?"
+     "ru": "Но три цветка… Это же такой маленький подарок.",
+     "en": "But three flowers… That's such a small present."
     },
     {
      "s": "b",
-     "ru": "Можно. Там очень красиво, и цветы ничего не стоят.",
-     "en": "You can. It's very beautiful there, and the flowers cost nothing."
+     "ru": "Тедди, мама не будет считать цветы. Ей важно, что они от тебя.",
+     "en": "Teddy, Mum won't count the flowers. What matters to her is that they're from you."
     },
     {
      "s": "a",
-     "ru": "А мои триста рублей? Что с ними делать?",
-     "en": "And my three hundred roubles? What do I do with them?"
+     "ru": "Ты так думаешь? Ладно, беру три!",
+     "en": "You think so? All right, I'll take three!"
     },
     {
      "s": "b",
-     "ru": "Их можно хранить. Или положить в банк.",
-     "en": "You can keep them. Or put them in the bank."
+     "ru": "А я возьму один цветок себе. Я очень люблю красный цвет!",
+     "en": "And I'll take one flower for myself. I really love red!"
     },
     {
      "s": "a",
-     "ru": "В банк? Белка, это же только триста рублей!",
-     "en": "In the bank? Belka, it's only three hundred roubles!"
+     "ru": "Три цветка для мамы и один для тебя. Как хорошо!",
+     "en": "Three flowers for Mum and one for you. How nice!"
     },
     {
      "s": "b",
-     "ru": "Вот так всё и начинается, Тедди. Мой дед тоже так делал.",
-     "en": "That's how it all starts, Teddy. My grandad did that too."
-    },
-    {
-     "s": "a",
-     "ru": "Ладно. Цветы из леса, а деньги в банк. Идём!",
-     "en": "Okay. Flowers from the wood, and the money in the bank. Let's go!"
+     "ru": "Идём к маме, Тедди! Будет хороший праздник!",
+     "en": "Let's go to your mum, Teddy! It's going to be a lovely holiday!"
     }
    ],
    "questions": [
     {
-     "ask": "Who is the present for?",
+     "ask": "Who are the flowers for?",
      "options": [
       "Teddy's mother",
       "Teddy's father",
-      "Belka's friend",
-      "Belka's grandad"
+      "Belka's mother",
+      "Teddy's sister"
      ],
      "answer": 0
     },
     {
-     "ask": "Why can't Teddy buy the red flowers?",
+     "ask": "How much money does Teddy have?",
      "options": [
-      "He has too little money",
-      "The shop is closed now",
-      "The flowers are all sold",
-      "He left his bag at home"
+      "Three hundred roubles",
+      "Five hundred roubles",
+      "Four hundred roubles",
+      "Two hundred roubles"
      ],
      "answer": 0
     },
     {
-     "ask": "Why does Teddy say no to Belka's offer?",
+     "ask": "Why does Teddy say no to Belka's money?",
      "options": [
-      "The gift must be from him",
-      "He does not trust Belka",
-      "She has no money either",
-      "He wants to save his cash"
+      "The present must be from him",
+      "He doesn't like Belka's taste",
+      "Belka needs her money today",
+      "He found more money at home"
      ],
      "answer": 0
     },
     {
-     "ask": "Where will Teddy get the flowers?",
+     "ask": "What does Teddy buy in the end?",
      "options": [
-      "In the wood outside town",
-      "In the shop near the café",
-      "From Belka's own garden",
-      "At a market in the town"
+      "Three red flowers",
+      "Five pink flowers",
+      "Four blue flowers",
+      "Two white flowers"
      ],
      "answer": 0
     },
     {
-     "ask": "What does Belka suggest doing with the money?",
+     "ask": "What does Belka buy?",
      "options": [
-      "Putting it in the bank",
-      "Buying a pizza with it",
-      "Giving it to her grandad",
-      "Spending it on a book"
+      "One flower for herself",
+      "Two flowers for Teddy",
+      "A small book for Mum",
+      "A white flower for Mum"
      ],
      "answer": 0
     }
    ]
   },
   "core7:7": {
-   "title": "The most beautiful song",
+   "title": "Monka's song at the concert",
    "cast": [
     {
      "id": "a",
@@ -197,134 +192,156 @@
      "en": "to sing"
     },
     {
+     "ru": "собака",
+     "en": "dog"
+    },
+    {
      "ru": "обезьяна",
      "en": "monkey"
     },
     {
+     "ru": "смеяться",
+     "en": "to laugh"
+    },
+    {
      "ru": "слушать",
      "en": "to listen"
+    },
+    {
+     "ru": "бояться",
+     "en": "to be afraid"
     }
    ],
    "lines": [
     {
+     "s": "c",
+     "ru": "Слова песни Тедди у меня! Собака будет петь про обезьяну, и все будут смеяться!",
+     "en": "I've got the words of Teddy's song! A dog will sing about a monkey, and everyone will laugh!"
+    },
+    {
      "s": "b",
-     "ru": "Тедди, праздник уже начинается. Ты поёшь свою песню?",
-     "en": "Teddy, the party is starting. Are you singing your song?"
+     "ru": "Тедди, концерт начинается. Ты будешь петь?",
+     "en": "Teddy, the concert is starting. Are you going to sing?"
     },
     {
      "s": "a",
-     "ru": "Да, мама! Но где слова? Они были здесь…",
-     "en": "Yes, Mum! But where are the words? They were right here…"
-    },
-    {
-     "s": "c",
-     "ru": "Тедди, вот твои слова. Я их видел там.",
-     "en": "Teddy, here are your words. I saw them over there."
+     "ru": "Да, мама! Но где слова моей песни?",
+     "en": "Yes, Mum! But where are the words of my song?"
     },
     {
      "s": "b",
-     "ru": "Монька? Спасибо. Иди, Тедди, все тебя слушают.",
-     "en": "Monka? Thank you. Go on, Teddy, everyone is listening to you."
+     "ru": "Монька, ты не видел слов Тедди?",
+     "en": "Monka, have you seen Teddy's words?"
+    },
+    {
+     "s": "c",
+     "ru": "Видел! Вот слова, Тедди. Пой!",
+     "en": "I have! Here are the words, Teddy. Sing!"
     },
     {
      "s": "a",
-     "ru": "Мама, это не моя песня! Это песня про самую красивую обезьяну в мире!",
-     "en": "Mum, this isn't my song! It's a song about the most beautiful monkey in the world!"
-    },
-    {
-     "s": "c",
-     "ru": "Да? Какое удивление! Но все уже слушают, Тедди. Пой!",
-     "en": "Really? What a surprise! But everyone's already listening, Teddy. Sing!"
+     "ru": "Мама, это не моя песня! Она про Моньку, самую красивую обезьяну в мире!",
+     "en": "Mum, this isn't my song! It's about Monka, the most beautiful monkey in the world!"
     },
     {
      "s": "b",
-     "ru": "Пой, Тедди. Главное — петь красиво.",
-     "en": "Sing, Teddy. The main thing is to sing beautifully."
+     "ru": "Времени нет, Тедди. Пой эту, и пой красиво!",
+     "en": "There's no time, Teddy. Sing this one, and sing it beautifully!"
     },
     {
      "s": "a",
-     "ru": "Мама, ты видела? Все слушали, а в конце хотели ещё!",
-     "en": "Mum, did you see? Everyone listened, and at the end they wanted more!"
+     "ru": "Хорошо, мама. Буду петь!",
+     "en": "All right, Mum. I'll sing!"
+    },
+    {
+     "s": "c",
+     "ru": "Как? Никто не смеётся? Все слушают!",
+     "en": "What? Nobody's laughing? Everyone's listening!"
     },
     {
      "s": "b",
-     "ru": "Какая красота! И как интересно! Тедди, чьи это слова?",
-     "en": "How beautiful! And how interesting! Teddy, whose words are these?"
+     "ru": "Какая красота! Все хотят ещё! Монька, это твоя песня?",
+     "en": "How beautiful! Everyone wants more! Monka, is this your song?"
+    },
+    {
+     "s": "c",
+     "ru": "Да… моя.",
+     "en": "Yes… mine."
+    },
+    {
+     "s": "b",
+     "ru": "Тогда иди сюда и пой её сам!",
+     "en": "Then come up here and sing it yourself!"
+    },
+    {
+     "s": "c",
+     "ru": "Мне петь, Нежа? Там все слушают… Я очень боюсь!",
+     "en": "Me sing, Nezha? Everyone's listening out there… I'm really scared!"
     },
     {
      "s": "a",
-     "ru": "Это слова Моньки, мама. Не мои.",
-     "en": "They're Monka's words, Mum. Not mine."
-    },
-    {
-     "s": "b",
-     "ru": "Монька! У тебя хороший вкус. Иди к нам, пой свою песню сам!",
-     "en": "Monka! You have good taste. Come up here, sing your song yourself!"
+     "ru": "Не бойся, Монька. Давай петь вместе!",
+     "en": "Don't be afraid, Monka. Let's sing together!"
     },
     {
      "s": "c",
-     "ru": "Я? Петь? Нежа, от волнения я уже забываю слова!",
-     "en": "Me? Sing? Nezha, I'm already forgetting the words from nerves!"
+     "ru": "Спасибо, Тедди. Вот твои слова. Давай петь твою песню!",
+     "en": "Thank you, Teddy. Here are your words. Let's sing your song!"
     },
     {
      "s": "b",
-     "ru": "Тедди тебе поможет. Вместе петь не так сложно.",
-     "en": "Teddy will help you. Singing together isn't so hard."
-    },
-    {
-     "s": "c",
-     "ru": "Хорошо… Но в другой раз я свои слова оставляю себе!",
-     "en": "All right… But next time I'm keeping my words to myself!"
+     "ru": "Как красиво! Тедди и Монька поют вместе!",
+     "en": "How beautiful! Teddy and Monka are singing together!"
     }
    ],
    "questions": [
     {
-     "ask": "What is Teddy about to do at the party?",
+     "ask": "What is Teddy about to do?",
      "options": [
-      "Sing a song for his mother",
+      "Sing a song at the concert",
       "Play a tune on the piano",
-      "Read a poem he has written",
-      "Dance with Belka and Monka"
+      "Read a poem to his mother",
+      "Dance with Belka on stage"
      ],
      "answer": 0
     },
     {
-     "ask": "What did Monka do to the song?",
+     "ask": "What does Monka give Teddy instead of his words?",
      "options": [
-      "He swapped in his own words",
-      "He hid the sheet of music",
-      "He sang it first, too loud",
-      "He turned the lights down"
+      "A song about a monkey",
+      "A song about a rabbit",
+      "A poem about the city",
+      "A list of party games"
      ],
      "answer": 0
     },
     {
-     "ask": "What is the new song about?",
+     "ask": "What did Monka hope would happen?",
      "options": [
-      "The most beautiful monkey in the world",
-      "The bravest little dog in all the world",
-      "The kindest grandmother in the world",
-      "The fastest train in the whole country"
+      "People would laugh as Teddy sang",
+      "People would go home very early",
+      "Nezha would sing the song herself",
+      "Teddy would win the big prize too"
      ],
      "answer": 0
     },
     {
-     "ask": "Why does Monka not want to sing?",
+     "ask": "How do people react to Teddy's singing?",
      "options": [
-      "Nerves make him forget the words",
-      "He thinks his voice is too quiet",
-      "He has never heard the song before",
-      "He wants to go home for supper"
+      "They love it and want more",
+      "They laugh at it out loud",
+      "They leave before the end",
+      "They talk all through it"
      ],
      "answer": 0
     },
     {
      "ask": "How does it end for Monka?",
      "options": [
-      "He has to sing the song himself",
-      "He runs off before the song ends",
-      "He eats the whole holiday cake",
-      "He is sent home without supper"
+      "He sings together with Teddy",
+      "He runs off before the song",
+      "He eats the whole party cake",
+      "He is sent home from the hall"
      ],
      "answer": 0
     }

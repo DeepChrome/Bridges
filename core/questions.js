@@ -58,6 +58,9 @@ export const SPEECH_MIX = {
   hear: { fromStage: 0, fromLesson: 2, perQuiz: 1 },
   say: { fromStage: 2, perQuiz: 1 },
 };
+/* The longest sentence a quiz asks to be said from memory, by chapter (index
+   0 is chapter 1); a longer one only where the route offers nothing shorter. */
+export const SAY_MAX_WORDS = [4, 4, 5, 5, 5, 6, 6, 7, 8, 8];
 export const speechFrom = (kind, stage, lesson) => {
   const mix = SPEECH_MIX[kind];
   return stage > mix.fromStage || (stage === mix.fromStage && lesson >= (mix.fromLesson || 0));
@@ -2538,18 +2541,30 @@ export function makeQuestions(env) {
     // A common word is not free either when it is this unit's own, taught in a
     // later lesson («спать» in the home quest's second lesson, taught in its third).
     const later = new Set(unit.w.filter((l) => !met.has(l)));
-    const sayable = (i) => sentenceLemmas(SPEECH.rows[i][0], IX)
-      .every((l) => met.has(l) || (l < FREE_RANK && !beside.has(l) && !later.has(l)));
-    const own = (pool[unit.id] || []).concat(fallback && !(pool[unit.id] || []).length ? (fallback[unit.id] || []) : [])
-      .filter(sayable);
-    const all = route.flatMap((u) => pool[u.id] || []).filter(sayable);
+    /* Saying a sentence from memory is the hardest step in a quiz, and a long
+       one early is a wall (a tester, 2026-12-13, chapter 4, «Русские дети
+       получают подарки от Деда Мороза.»: "Too hard"). A short one is wanted
+       where there is one; a longer one only where the route has none. */
+    const short = kind === "say" ? SAY_MAX_WORDS[Math.min(k, SAY_MAX_WORDS.length - 1)] : Infinity;
+    const words = (i) => (String(SPEECH.rows[i][0]).match(/[А-Яа-яЁё́-]+/g) || []).length;
+    const sayable = (i) => (short === Infinity || words(i) <= short || !shortOnly)
+      && sentenceLemmas(SPEECH.rows[i][0], IX)
+        .every((l) => met.has(l) || (l < FREE_RANK && !beside.has(l) && !later.has(l)));
+    let shortOnly = true;
     const want = new Set(lessonWords(unit, index));
-    const row = pickPrompt(SPEECH.rows, own, want, IX, null, true)
-      || pickPrompt(SPEECH.rows, all, want, IX, null, true)
-      || pickPrompt(SPEECH.rows, own, null, IX)
-      || pickPrompt(SPEECH.rows, all, null, IX)
-      || (fallback ? pickPrompt(SPEECH.rows, route.flatMap((u) => fallback[u.id] || []).filter(sayable), null, IX) : null);
-    return row ? { t: kind, row, unit: unit.id } : null;
+    const pick = () => {
+      const own = (pool[unit.id] || []).concat(fallback && !(pool[unit.id] || []).length ? (fallback[unit.id] || []) : [])
+        .filter(sayable);
+      const all = route.flatMap((u) => pool[u.id] || []).filter(sayable);
+      return pickPrompt(SPEECH.rows, own, want, IX, null, true)
+        || pickPrompt(SPEECH.rows, all, want, IX, null, true)
+        || pickPrompt(SPEECH.rows, own, null, IX)
+        || pickPrompt(SPEECH.rows, all, null, IX)
+        || (fallback ? pickPrompt(SPEECH.rows, route.flatMap((u) => fallback[u.id] || []).filter(sayable), null, IX) : null);
+    };
+    let row = pick();
+    if (row == null && short !== Infinity) { shortOnly = false; row = pick(); }
+    return row != null ? { t: kind, row, unit: unit.id } : null;
   }
 
   /* No two consecutive questions about the same word: a repeat straight after

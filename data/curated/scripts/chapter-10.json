@@ -49,74 +49,79 @@
    ],
    "lines": [
     {
-     "s": "a",
-     "ru": "Папа, смотри, какой огромный гриб! Можно его на обед?",
-     "en": "Dad, look what a huge mushroom! Can I have it for lunch?"
-    },
-    {
      "s": "b",
-     "ru": "Сырым? Тедди, нет. Это решает Белка, не мы.",
-     "en": "Raw? Teddy, no. Belka decides that, not us."
-    },
-    {
-     "s": "c",
-     "ru": "Где он? Ой, Тедди, этот гриб лучше оставить.",
-     "en": "Where is it? Oh, Teddy, you'd better leave that one."
+     "ru": "Тедди, Белка, собираем грибы! Наберём мешок, потом обед.",
+     "en": "Teddy, Belka, let's pick mushrooms! We'll fill a sack, then lunch."
     },
     {
      "s": "a",
-     "ru": "Почему? Он почти как тот, что собрал папа.",
-     "en": "Why? It's almost like the one Dad picked."
-    },
-    {
-     "s": "c",
-     "ru": "Почти. Но он отличается: он красный, а красный гриб не для обеда.",
-     "en": "Almost. But it's different: it's red, and a red mushroom is not for lunch."
+     "ru": "Папа, смотри, какой огромный гриб! Его можно взять на обед?",
+     "en": "Dad, look what a huge mushroom! Can we take it for lunch?"
     },
     {
      "s": "b",
-     "ru": "Белка, откуда ты знаешь название каждого гриба?",
-     "en": "Belka, how do you know the name of every mushroom?"
+     "ru": "Спокойно, Тедди! Белка, иди сюда, этот гриб хороший?",
+     "en": "Easy, Teddy! Belka, come here, is this mushroom a good one?"
     },
     {
      "s": "c",
-     "ru": "Ярик, я каждый октябрь в этом лесу, когда тут появляется множество грибов.",
-     "en": "Yarik, I'm in this forest every October, when loads of mushrooms appear here."
+     "ru": "Ой, Тедди, нет! Этот красный гриб плохой, его брать нельзя.",
+     "en": "Oh, Teddy, no! This red mushroom is bad, you mustn't take it."
     },
     {
      "s": "a",
-     "ru": "Хорошо. Но я уже хочу обед. Когда он будет?",
-     "en": "All right. But I want lunch already. When will it be?"
-    },
-    {
-     "s": "b",
-     "ru": "Сначала надо набрать мешок грибов.",
-     "en": "First we have to fill a sack with mushrooms."
+     "ru": "Почему? Он такой большой и красивый. Жалко!",
+     "en": "Why? It's so big and beautiful. What a shame!"
     },
     {
      "s": "c",
-     "ru": "Тедди, вот тебе орехи. У меня в кармане они есть всегда.",
+     "ru": "Красивый, но плохой. Хорошие грибы коричневые.",
+     "en": "Beautiful, but bad. The good mushrooms are brown."
+    },
+    {
+     "s": "b",
+     "ru": "Белка, откуда ты так хорошо знаешь грибы?",
+     "en": "Belka, how do you know mushrooms so well?"
+    },
+    {
+     "s": "c",
+     "ru": "Я живу в этом лесу, Ярик. В октябре тут много грибов.",
+     "en": "I live in this forest, Yarik. In October there are lots of mushrooms here."
+    },
+    {
+     "s": "a",
+     "ru": "Папа, а когда обед? Ещё долго?",
+     "en": "Dad, when is lunch? Is it still a long way off?"
+    },
+    {
+     "s": "b",
+     "ru": "Сначала наберём мешок, Тедди. Потом обед.",
+     "en": "First we'll fill the sack, Teddy. Then lunch."
+    },
+    {
+     "s": "c",
+     "ru": "Тедди, вот тебе орехи. Они всегда у меня в кармане.",
      "en": "Teddy, here are some nuts for you. I always have them in my pocket."
     },
     {
      "s": "a",
-     "ru": "Спасибо, Белка! Орехи лучше, чем сырой гриб.",
-     "en": "Thanks, Belka! Nuts are better than a raw mushroom."
+     "ru": "Спасибо, Белка! Ой, а тут коричневый гриб!",
+     "en": "Thanks, Belka! Oh, and here's a brown mushroom!"
     },
     {
      "s": "b",
-     "ru": "Так и решаем: орехи тебе, а мы с Белкой быстро соберём грибы.",
-     "en": "That's settled: the nuts are yours, and Belka and I will quickly gather the mushrooms."
+     "ru": "Молодец, Тедди! Этот хороший. Положи его в мешок.",
+     "en": "Well done, Teddy! That's a good one. Put it in the sack."
     },
     {
      "s": "c",
-     "ru": "А красный гриб, Ярик? Оставим его здесь?",
-     "en": "And the red mushroom, Yarik? Shall we leave it here?"
+     "ru": "А красный гриб оставим в лесу. Ярик, смотри, в мешке уже много грибов!",
+     "en": "And we'll leave the red mushroom in the forest. Yarik, look, there are lots of mushrooms in the sack already!"
     },
     {
      "s": "b",
-     "ru": "Конечно. Великий гриб, но не для нас.",
-     "en": "Of course. A great mushroom, but not for us."
+     "ru": "Да! Ещё чуть-чуть, Тедди, и обед!",
+     "en": "Yes! Just a little more, Teddy, and then lunch!"
     }
    ],
    "questions": [
@@ -131,22 +136,22 @@
      "answer": 0
     },
     {
-     "ask": "What is wrong with Teddy's mushroom?",
+     "ask": "Why can't Teddy take the big mushroom?",
      "options": [
-      "It is not safe to eat",
-      "It is far too old now",
-      "It is much too small",
-      "It is someone else's"
+      "That mushroom is a bad one",
+      "It is far too heavy to lift",
+      "It belongs to someone else",
+      "It is already old and dry"
      ],
      "answer": 0
     },
     {
      "ask": "How does Belka know so much?",
      "options": [
-      "She comes here every October",
-      "She studied it at university",
-      "She read it in a thick book",
-      "Her grandfather taught her"
+      "She lives in this forest",
+      "She studied at university",
+      "She read it in a big book",
+      "Her grandfather told her"
      ],
      "answer": 0
     },
@@ -161,19 +166,19 @@
      "answer": 0
     },
     {
-     "ask": "What do they do with the red mushroom?",
+     "ask": "What does Teddy find after the nuts?",
      "options": [
-      "Leave it by the stone",
-      "Take it home to cook",
-      "Give it to Teddy raw",
-      "Show it to a doctor"
+      "A good brown mushroom",
+      "A second red mushroom",
+      "A small yellow berry",
+      "A sack full of apples"
      ],
      "answer": 0
     }
    ]
   },
   "core10:5": {
-   "title": "A picnic by the swamp",
+   "title": "Berries by the swamp",
    "cast": [
     {
      "id": "a",
@@ -199,128 +204,136 @@
     {
      "ru": "палка",
      "en": "stick"
+    },
+    {
+     "ru": "упасть",
+     "en": "to fall"
+    },
+    {
+     "ru": "день",
+     "en": "day"
     }
    ],
    "lines": [
     {
-     "s": "a",
-     "ru": "Тедди, мы будем здесь. На краю болота сухо, и ягод много.",
-     "en": "Teddy, we'll stay here. At the edge of the swamp it's dry, and there are lots of berries."
-    },
-    {
-     "s": "b",
-     "ru": "А у меня карта от Моньки. Ягоды там, в болоте.",
-     "en": "But I've got a map from Monka. The berries are over there, in the swamp."
-    },
-    {
      "s": "c",
-     "ru": "Ой! Я не могу выйти!",
-     "en": "Oh! I can't get out!"
-    },
-    {
-     "s": "b",
-     "ru": "Мама, это Монька! Он в болоте!",
-     "en": "Mom, it's Monka! He's in the swamp!"
+     "ru": "Так… Я дал Тедди свою карту. Сейчас они пойдут в болото и будут грязными!",
+     "en": "Right… I gave Teddy my map. Now they'll go into the swamp and get dirty!"
     },
     {
      "s": "a",
-     "ru": "Монька, мы тут! Тедди, возьми палку!",
-     "en": "Monka, we're here! Teddy, grab a stick!"
-    },
-    {
-     "s": "c",
-     "ru": "Я хотел, чтобы в болоте были вы.",
-     "en": "I wanted you to be the ones in the swamp."
+     "ru": "Тедди, вот край болота. Тут сухо, будем собирать ягоды!",
+     "en": "Teddy, here's the edge of the swamp. It's dry here, let's pick berries!"
     },
     {
      "s": "b",
-     "ru": "Монька, но почему? Мы же тебе ничего не делали.",
-     "en": "Monka, but why? We never did anything to you."
-    },
-    {
-     "s": "c",
-     "ru": "У Тедди есть мама и папа. А я один.",
-     "en": "Teddy has a mom and a dad. And I'm alone."
+     "ru": "Мама, Монька дал мне карту, а на ней ягоды в болоте! Пойдём туда!",
+     "en": "Mom, Monka gave me a map, and on it the berries are in the swamp! Let's go there!"
     },
     {
      "s": "a",
-     "ru": "Почему ты нам ничего не сказал раньше?",
-     "en": "Why didn't you tell us anything before?"
+     "ru": "Нет, Тедди, в болоте сыро. А ягоды есть и тут!",
+     "en": "No, Teddy, it's wet in the swamp. And there are berries here too!"
     },
     {
      "s": "c",
-     "ru": "Думал, вы не хотите меня видеть, Нежа. Вот, это вам. Я собрал их вчера.",
-     "en": "I thought you didn't want to see me, Nezha. Here, this is for you. I picked them yesterday."
+     "ru": "Не идут? Подойду посмотрю… Ой! Помогите! Я упал в болото!",
+     "en": "They're not going? I'll go and have a look… Oh! Help! I fell into the swamp!"
     },
     {
      "s": "b",
-     "ru": "Мама, смотри! Он набрал нам ягод!",
-     "en": "Mom, look! He picked berries for us!"
+     "ru": "Мама, это Монька! Он в болоте, ему надо помочь!",
+     "en": "Mom, it's Monka! He's in the swamp, we have to help him!"
     },
     {
      "s": "a",
-     "ru": "Иди к нам, здесь сухо. Ты же наш друг, Монька. И завтра приходи!",
-     "en": "Come over to us, it's dry here. You're our friend, Monka. And come tomorrow too!"
-    },
-    {
-     "s": "b",
-     "ru": "Я наберу папу. Скажу, что Монька с нами!",
-     "en": "I'll call Dad. I'll tell him Monka is with us!"
+     "ru": "Монька, вот палка, держи! Тедди, помоги мне!",
+     "en": "Monka, here's a stick, grab it! Teddy, help me!"
     },
     {
      "s": "c",
-     "ru": "С вами? Такого праздника у меня ещё не было.",
-     "en": "With you? I've never had a day like this."
+     "ru": "Всё, я не в болоте! Только весь грязный… Спасибо, Нежа!",
+     "en": "That's it, I'm out of the swamp! Just all dirty… Thank you, Nezha!"
+    },
+    {
+     "s": "a",
+     "ru": "Монька, а почему на твоей карте ягоды в болоте?",
+     "en": "Monka, so why are the berries in the swamp on your map?"
+    },
+    {
+     "s": "c",
+     "ru": "Я хотел, чтобы грязными были вы. А в болото упал я…",
+     "en": "I wanted you to be the dirty ones. But I'm the one who fell into the swamp…"
+    },
+    {
+     "s": "b",
+     "ru": "Но почему, Монька? Мы же тебе ничего плохого не сделали.",
+     "en": "But why, Monka? We never did anything bad to you."
+    },
+    {
+     "s": "c",
+     "ru": "У тебя есть мама и папа, Тедди. А я всегда один.",
+     "en": "You have a mom and a dad, Teddy. And I'm always alone."
+    },
+    {
+     "s": "a",
+     "ru": "Монька, иди к нам, бери ягоды!",
+     "en": "Monka, come over to us, have some berries!"
+    },
+    {
+     "s": "c",
+     "ru": "С вами? Спасибо! Это лучший день в моей жизни.",
+     "en": "With you? Thank you! This is the best day of my life."
     }
    ],
    "questions": [
     {
-     "ask": "Where does Nezha want to stay?",
+     "ask": "Where does Nezha want to pick berries?",
      "options": [
       "At the dry edge of the swamp",
       "In the wet middle of the swamp",
-      "On a dry hill in the forest",
+      "Under a big tree in the forest",
       "By the river near the house"
      ],
      "answer": 0
     },
     {
-     "ask": "Whose map does Teddy have?",
+     "ask": "What does Monka's map show?",
      "options": [
-      "Monka's",
-      "Belka's",
-      "Misha's",
-      "Yarik's"
+      "Berries in the swamp",
+      "A shop by the river",
+      "A path to the house",
+      "Nuts under a big tree"
      ],
      "answer": 0
     },
     {
-     "ask": "What happens to Monka?",
+     "ask": "What did Monka want to happen?",
      "options": [
-      "He gets stuck in the swamp",
-      "He gets lost in the forest",
-      "He falls asleep on a stone",
-      "He loses his map in water"
+      "The family to get dirty",
+      "The family to get lost",
+      "The family to go home",
+      "The family to buy a map"
      ],
      "answer": 0
     },
     {
-     "ask": "Why did Monka play the trick?",
+     "ask": "How do they get Monka out?",
      "options": [
-      "He has nobody to be with",
-      "He wanted all the berries",
-      "He wanted the dry place",
-      "He was angry with Teddy"
+      "With a stick",
+      "With a rope",
+      "With a ladder",
+      "With a boat"
      ],
      "answer": 0
     },
     {
      "ask": "How does the day end?",
      "options": [
-      "Monka joins the family picnic",
-      "Monka goes home in wet boots",
+      "Monka stays with the family",
+      "Monka goes home on his own",
       "The family goes home early",
-      "Yarik takes Monka to a doctor"
+      "Teddy runs off to find Yarik"
      ],
      "answer": 0
     }

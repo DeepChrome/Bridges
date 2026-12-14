@@ -2,1355 +2,1377 @@
  "lessons": {
   "core1:2": {
    "voices": {
-    "a": "ru-RU-Chirp3-HD-Puck",
-    "b": "ru-RU-Chirp3-HD-Aoede",
-    "c": "ru-RU-Chirp3-HD-Fenrir"
-   },
-   "lines": [
-    {
-     "s": "a",
-     "id": "7b1f76d96528b00a"
-    },
-    {
-     "s": "b",
-     "id": "4bac89a87878e1ff"
-    },
-    {
-     "s": "c",
-     "id": "a82b95c43e71b31b"
-    },
-    {
-     "s": "a",
-     "id": "cd8c4ab0e5c91b92"
-    },
-    {
-     "s": "c",
-     "id": "15ac4c959a5cc783"
-    },
-    {
-     "s": "b",
-     "id": "065afe2b302c6204"
-    },
-    {
-     "s": "a",
-     "id": "0d0eb532d39a1f40"
-    },
-    {
-     "s": "c",
-     "id": "82f1a4cb1c19bfec"
-    },
-    {
-     "s": "a",
-     "id": "dbdb2540fe659982"
-    },
-    {
-     "s": "c",
-     "id": "aa0f55a45b14041d"
-    },
-    {
-     "s": "b",
-     "id": "ce48cc23db5f4d64"
-    },
-    {
-     "s": "a",
-     "id": "b4214b950fd672fc"
-    },
-    {
-     "s": "b",
-     "id": "ccd40235ed23d833"
-    },
-    {
-     "s": "c",
-     "id": "a16f366eba85df0a"
-    },
-    {
-     "s": "a",
-     "id": "5105b289f39540ec"
-    },
-    {
-     "s": "b",
-     "id": "5436562e28794cce"
-    }
-   ]
-  },
-  "core2:1": {
-   "voices": {
-    "a": "ru-RU-Chirp3-HD-Puck",
-    "b": "ru-RU-Chirp3-HD-Charon",
-    "c": "ru-RU-Chirp3-HD-Fenrir"
-   },
-   "lines": [
-    {
-     "s": "a",
-     "id": "0ceed9eeff8d0ec3"
-    },
-    {
-     "s": "b",
-     "id": "c853b91ebb20f393"
-    },
-    {
-     "s": "c",
-     "id": "b596c67285af7ba0"
-    },
-    {
-     "s": "a",
-     "id": "16a5175c7a15810f"
-    },
-    {
-     "s": "c",
-     "id": "11c87e253e2417b6"
-    },
-    {
-     "s": "b",
-     "id": "17c668f66931143e"
-    },
-    {
-     "s": "c",
-     "id": "d6abede2e1233270"
-    },
-    {
-     "s": "a",
-     "id": "9347a066f816757c"
-    },
-    {
-     "s": "b",
-     "id": "52e185e4432e5192"
-    },
-    {
-     "s": "c",
-     "id": "02b64094010e7757"
-    },
-    {
-     "s": "a",
-     "id": "354f7e6c4288c5bf"
-    },
-    {
-     "s": "b",
-     "id": "cd593d38f5ee1964"
-    },
-    {
-     "s": "c",
-     "id": "21cdec83368e9e40"
-    },
-    {
-     "s": "a",
-     "id": "59f08efa30fa3e49"
-    },
-    {
-     "s": "b",
-     "id": "7b2f13d94f413f39"
-    },
-    {
-     "s": "c",
-     "id": "c861c80e30637929"
-    }
-   ]
-  },
-  "core4:4": {
-   "voices": {
-    "a": "ru-RU-Chirp3-HD-Puck",
-    "b": "ru-RU-Chirp3-HD-Zephyr"
+    "a": "zvm1P65eFt40xSwMli2k",
+    "b": "GN4wbsbejSnGSa1AzjH5",
+    "c": "jV9EjjrU7nfMgjJl6Mva"
    },
    "lines": [
     {
      "s": "b",
-     "id": "cdc2550b816cb006"
+     "id": "36fa3b6644d42b39"
     },
     {
      "s": "a",
-     "id": "26d93f840cf04cd7"
-    },
-    {
-     "s": "b",
-     "id": "fc4a99315ffcf56e"
-    },
-    {
-     "s": "a",
-     "id": "4d94734546ba95db"
-    },
-    {
-     "s": "b",
-     "id": "3388bf67feeb34e9"
-    },
-    {
-     "s": "a",
-     "id": "37de14f498b8afb7"
-    },
-    {
-     "s": "b",
-     "id": "725f477d33cdcd19"
-    },
-    {
-     "s": "a",
-     "id": "44882b0ed59f5d04"
-    },
-    {
-     "s": "b",
-     "id": "772c392708697120"
-    },
-    {
-     "s": "a",
-     "id": "d2a3c4724c2d7dba"
-    },
-    {
-     "s": "b",
-     "id": "995fefc4e480b1e9"
-    },
-    {
-     "s": "a",
-     "id": "56aeb052e10397f8"
-    },
-    {
-     "s": "b",
-     "id": "d1fa3fba426c10f3"
-    },
-    {
-     "s": "a",
-     "id": "f27469bf44c74f49"
-    }
-   ]
-  },
-  "core8:1": {
-   "voices": {
-    "a": "ru-RU-Chirp3-HD-Puck",
-    "b": "ru-RU-Chirp3-HD-Aoede",
-    "c": "ru-RU-Chirp3-HD-Charon"
-   },
-   "lines": [
-    {
-     "s": "a",
-     "id": "a0e7c27a53773e5a"
-    },
-    {
-     "s": "b",
-     "id": "149f494e257d9e55"
-    },
-    {
-     "s": "a",
-     "id": "ce9eed330608c470"
-    },
-    {
-     "s": "b",
-     "id": "e80e5b2d6382a04b"
-    },
-    {
-     "s": "a",
-     "id": "94edc9e662811400"
-    },
-    {
-     "s": "b",
-     "id": "27868ea6eac7f3c6"
+     "id": "59ad41cdb28b5742"
     },
     {
      "s": "c",
-     "id": "3d096a3590c50364"
+     "id": "c64dcfb510e4ee9f"
     },
     {
      "s": "a",
-     "id": "1b4fc0aec36244bd"
+     "id": "c8318c746d4fbba1"
     },
     {
      "s": "c",
-     "id": "a656f5b8869d7d04"
+     "id": "7e1dc91aa255b02d"
     },
     {
      "s": "a",
-     "id": "55521bbeb468adbe"
+     "id": "9c2c65b3416beb70"
     },
     {
      "s": "c",
-     "id": "524eb3cf780819dd"
+     "id": "acddb5d091d96d8f"
     },
     {
      "s": "b",
-     "id": "2f8d23950e42bdaf"
-    },
-    {
-     "s": "a",
-     "id": "cfa7209e9135befc"
-    },
-    {
-     "s": "b",
-     "id": "81aa10191601a2ae"
-    }
-   ]
-  },
-  "core3:4": {
-   "voices": {
-    "a": "ru-RU-Chirp3-HD-Aoede",
-    "b": "ru-RU-Chirp3-HD-Puck",
-    "c": "ru-RU-Chirp3-HD-Fenrir"
-   },
-   "lines": [
-    {
-     "s": "a",
-     "id": "a185a19a1c622532"
-    },
-    {
-     "s": "b",
-     "id": "f9f458e303b25e2d"
-    },
-    {
-     "s": "a",
-     "id": "af5678417b246689"
-    },
-    {
-     "s": "b",
-     "id": "33c307009f657962"
-    },
-    {
-     "s": "a",
-     "id": "b86df9bb1061472a"
+     "id": "a9c506f8af7fd1f6"
     },
     {
      "s": "c",
-     "id": "dcf17250e570f131"
+     "id": "38b920545606229a"
     },
     {
-     "s": "a",
-     "id": "d8a93412e5f1bc69"
+     "s": "b",
+     "id": "4513f1423d9b14da"
     },
     {
      "s": "c",
-     "id": "9c71b424f2d10d80"
+     "id": "7e9a0272e8db8854"
     },
     {
      "s": "b",
-     "id": "ad28770f4d5db6ca"
+     "id": "6d78b67c3960eea8"
     },
     {
      "s": "c",
-     "id": "721ed433ef5cbbc4"
+     "id": "27997348a4a8721c"
     },
     {
      "s": "a",
-     "id": "359b1b036735d27c"
+     "id": "1e6f85de12b32e30"
     },
     {
      "s": "c",
-     "id": "61df945816b7f809"
+     "id": "bf674cb5277e2e44"
     },
     {
      "s": "b",
-     "id": "449ea6e4d3ac30b3"
-    },
-    {
-     "s": "a",
-     "id": "2fcec05ce32966c3"
-    },
-    {
-     "s": "c",
-     "id": "2398e8b1a9541125"
-    },
-    {
-     "s": "a",
-     "id": "02d9bffedcd77e9d"
-    }
-   ]
-  },
-  "core10:1": {
-   "voices": {
-    "a": "ru-RU-Chirp3-HD-Puck",
-    "b": "ru-RU-Chirp3-HD-Charon",
-    "c": "ru-RU-Chirp3-HD-Zephyr"
-   },
-   "lines": [
-    {
-     "s": "a",
-     "id": "21f2a1c03ab86349"
-    },
-    {
-     "s": "b",
-     "id": "abd3f7fdcef9592f"
-    },
-    {
-     "s": "c",
-     "id": "dfb6179218aa69f6"
-    },
-    {
-     "s": "a",
-     "id": "eb5fb8c920436b20"
-    },
-    {
-     "s": "c",
-     "id": "672fee534de53297"
-    },
-    {
-     "s": "b",
-     "id": "019ff8325c628ca5"
-    },
-    {
-     "s": "c",
-     "id": "63c546360e7af470"
-    },
-    {
-     "s": "a",
-     "id": "5fde2af5d905f56b"
-    },
-    {
-     "s": "b",
-     "id": "d1121b13ae464c39"
-    },
-    {
-     "s": "c",
-     "id": "476dd5f1bcbdb6c2"
-    },
-    {
-     "s": "a",
-     "id": "581572879196ff78"
-    },
-    {
-     "s": "b",
-     "id": "500769ee79454638"
-    },
-    {
-     "s": "c",
-     "id": "4f9d6adfb8f15bfd"
-    },
-    {
-     "s": "b",
-     "id": "d100b1db6d2a828c"
-    }
-   ]
-  },
-  "core10:5": {
-   "voices": {
-    "a": "ru-RU-Chirp3-HD-Aoede",
-    "b": "ru-RU-Chirp3-HD-Puck",
-    "c": "ru-RU-Chirp3-HD-Fenrir"
-   },
-   "lines": [
-    {
-     "s": "a",
-     "id": "5930ba50d341a0a1"
-    },
-    {
-     "s": "b",
-     "id": "40a3b9f3f9f97afb"
-    },
-    {
-     "s": "c",
-     "id": "f52dd88a19425830"
-    },
-    {
-     "s": "b",
-     "id": "0f8dc28dbc46039a"
-    },
-    {
-     "s": "a",
-     "id": "9a0afab1227e01ff"
-    },
-    {
-     "s": "c",
-     "id": "03f7264e35ff1a63"
-    },
-    {
-     "s": "b",
-     "id": "bcd2ca91c3c6197e"
-    },
-    {
-     "s": "c",
-     "id": "559e7e71c17bcee9"
-    },
-    {
-     "s": "a",
-     "id": "77b606dae6453801"
-    },
-    {
-     "s": "c",
-     "id": "ab7f8da355c07fe0"
-    },
-    {
-     "s": "b",
-     "id": "9f40215f67191139"
-    },
-    {
-     "s": "a",
-     "id": "90c65530a43ea252"
-    },
-    {
-     "s": "b",
-     "id": "6e6276ed5f1c528d"
-    },
-    {
-     "s": "c",
-     "id": "7f3833d381039b0a"
-    }
-   ]
-  },
-  "core3:2": {
-   "voices": {
-    "a": "ru-RU-Chirp3-HD-Charon",
-    "b": "ru-RU-Chirp3-HD-Puck"
-   },
-   "lines": [
-    {
-     "s": "a",
-     "id": "cb04a487e71afbd6"
-    },
-    {
-     "s": "b",
-     "id": "42a7e9cfab9316a2"
-    },
-    {
-     "s": "a",
-     "id": "fee29b23c7bc36d7"
-    },
-    {
-     "s": "b",
-     "id": "ff24b4ee4d284547"
-    },
-    {
-     "s": "a",
-     "id": "fc214fb04da63d78"
-    },
-    {
-     "s": "b",
-     "id": "501bfff978514ec9"
-    },
-    {
-     "s": "a",
-     "id": "f09ad32cc2f668c5"
-    },
-    {
-     "s": "b",
-     "id": "c8e1efce3291c000"
-    },
-    {
-     "s": "a",
-     "id": "eae65804f7de3105"
-    },
-    {
-     "s": "b",
-     "id": "db70d3e42b40e14d"
-    },
-    {
-     "s": "a",
-     "id": "de246c0f3f76eff7"
-    },
-    {
-     "s": "b",
-     "id": "8cc19de7d3756820"
-    },
-    {
-     "s": "a",
-     "id": "923e04c0d24c85c1"
-    },
-    {
-     "s": "b",
-     "id": "359e6f78132d4a4c"
-    },
-    {
-     "s": "a",
-     "id": "5916d4029353677d"
-    },
-    {
-     "s": "b",
-     "id": "26e4128f8397050b"
-    }
-   ]
-  },
-  "core8:7": {
-   "voices": {
-    "a": "ru-RU-Chirp3-HD-Fenrir",
-    "b": "ru-RU-Chirp3-HD-Zephyr",
-    "c": "ru-RU-Chirp3-HD-Puck"
-   },
-   "lines": [
-    {
-     "s": "a",
-     "id": "da034d75f58b6872"
-    },
-    {
-     "s": "b",
-     "id": "9b69dd2da2c6e9ad"
-    },
-    {
-     "s": "a",
-     "id": "93d86620e7ded1e8"
-    },
-    {
-     "s": "b",
-     "id": "b63131c07b275ad6"
-    },
-    {
-     "s": "a",
-     "id": "b84ef560aabeb9fb"
-    },
-    {
-     "s": "b",
-     "id": "e7498c07256d8f8d"
-    },
-    {
-     "s": "a",
-     "id": "4062106e807709b0"
-    },
-    {
-     "s": "c",
-     "id": "38288278f71122eb"
-    },
-    {
-     "s": "a",
-     "id": "fad107fddd3c6683"
-    },
-    {
-     "s": "c",
-     "id": "a5891f2220055a4a"
-    },
-    {
-     "s": "b",
-     "id": "e2a432a69f828d11"
-    },
-    {
-     "s": "a",
-     "id": "763e8b51ec043471"
-    },
-    {
-     "s": "b",
-     "id": "a6ccd41d33fbe072"
-    }
-   ]
-  },
-  "core9:5": {
-   "voices": {
-    "a": "ru-RU-Chirp3-HD-Puck",
-    "b": "ru-RU-Chirp3-HD-Aoede",
-    "c": "ru-RU-Chirp3-HD-Zephyr"
-   },
-   "lines": [
-    {
-     "s": "b",
-     "id": "0493328d1f5d3c05"
-    },
-    {
-     "s": "a",
-     "id": "ca54b35a510c8a78"
-    },
-    {
-     "s": "b",
-     "id": "f3e2136594672c46"
-    },
-    {
-     "s": "a",
-     "id": "94963f1d6ad156a0"
-    },
-    {
-     "s": "b",
-     "id": "e2b19cd185951d1b"
-    },
-    {
-     "s": "c",
-     "id": "bb1e950de4a84caf"
-    },
-    {
-     "s": "b",
-     "id": "77985e3226c3cb37"
-    },
-    {
-     "s": "c",
-     "id": "07f642bfb6786969"
-    },
-    {
-     "s": "a",
-     "id": "e1938e91f627d399"
-    },
-    {
-     "s": "b",
-     "id": "be1f3bb7e2183d5f"
-    },
-    {
-     "s": "c",
-     "id": "52f5c7ff62d67072"
-    },
-    {
-     "s": "b",
-     "id": "3b09af3aa1a942e6"
-    },
-    {
-     "s": "a",
-     "id": "2f1cc14b8df1a1b5"
+     "id": "f65555df42edea21"
     }
    ]
   },
   "core1:3": {
    "voices": {
-    "a": "ru-RU-Chirp3-HD-Puck",
-    "b": "ru-RU-Chirp3-HD-Charon",
-    "c": "ru-RU-Chirp3-HD-Zephyr"
+    "a": "zvm1P65eFt40xSwMli2k",
+    "b": "pM78bgjPVk0JXtaEnFoj",
+    "c": "8M81RK3MD7u4DOJpu2G5"
    },
    "lines": [
     {
-     "s": "a",
-     "id": "ddf32693df506cf1"
-    },
-    {
      "s": "b",
-     "id": "1efdbf21804c62f1"
+     "id": "fe2bbead2f3f4644"
     },
     {
      "s": "a",
-     "id": "db50566d90a9c495"
-    },
-    {
-     "s": "c",
-     "id": "4cece9f67761365a"
+     "id": "5ebb45e3432ac200"
     },
     {
      "s": "b",
-     "id": "601514e3dea78b8f"
-    },
-    {
-     "s": "c",
-     "id": "24ff9df802c21888"
-    },
-    {
-     "s": "b",
-     "id": "536b800fa8c69f90"
-    },
-    {
-     "s": "c",
-     "id": "efc29fd2df7322d7"
+     "id": "0514233a4535f858"
     },
     {
      "s": "a",
-     "id": "3eb890d9ed985373"
-    },
-    {
-     "s": "c",
-     "id": "5464e3b0fcf76bbd"
+     "id": "ad820aaefc96ad17"
     },
     {
      "s": "b",
-     "id": "b8ec8d4f8875b0d5"
+     "id": "799fe27adae139f5"
     },
     {
      "s": "c",
-     "id": "a8a0bb9106debc3a"
-    },
-    {
-     "s": "a",
-     "id": "c92cad53e85f7a9f"
+     "id": "07a6847cf0594185"
     },
     {
      "s": "b",
-     "id": "b2930aeba4a05bd7"
+     "id": "90627e7e51f2af4a"
     },
     {
      "s": "c",
-     "id": "4da7ecf109aa10a2"
+     "id": "42b41685644d2ca9"
     },
     {
      "s": "a",
-     "id": "542dc32a9eea0e34"
+     "id": "6f57cb456867be25"
+    },
+    {
+     "s": "c",
+     "id": "595159895f8ba45d"
+    },
+    {
+     "s": "b",
+     "id": "9fa7956b69fa4710"
+    },
+    {
+     "s": "a",
+     "id": "d97f7092682db631"
+    },
+    {
+     "s": "c",
+     "id": "0739e75360e63f8c"
+    },
+    {
+     "s": "a",
+     "id": "2b07518008bf23aa"
+    },
+    {
+     "s": "b",
+     "id": "30b9eff869c86713"
+    },
+    {
+     "s": "c",
+     "id": "d601f6a7bed5462f"
     }
    ]
   },
-  "core7:7": {
+  "core2:1": {
    "voices": {
-    "a": "ru-RU-Chirp3-HD-Puck",
-    "b": "ru-RU-Chirp3-HD-Aoede",
-    "c": "ru-RU-Chirp3-HD-Fenrir"
+    "a": "zvm1P65eFt40xSwMli2k",
+    "b": "pM78bgjPVk0JXtaEnFoj",
+    "c": "jV9EjjrU7nfMgjJl6Mva"
    },
    "lines": [
     {
-     "s": "b",
-     "id": "6692de8fa147887f"
+     "s": "a",
+     "id": "2587b41024d08ef8"
     },
     {
-     "s": "a",
-     "id": "5fa91cfcbe0a5f3f"
+     "s": "b",
+     "id": "250aaf137cb5488f"
     },
     {
      "s": "c",
-     "id": "ecd239c2092feb15"
+     "id": "b795d86bfe7fa241"
     },
     {
      "s": "b",
-     "id": "12dfc7cfc6d0624c"
-    },
-    {
-     "s": "a",
-     "id": "8981a490fc9a3249"
+     "id": "18c70f3ad7103735"
     },
     {
      "s": "c",
-     "id": "689dd66a1580d5f5"
-    },
-    {
-     "s": "b",
-     "id": "fd469afcc8059c46"
+     "id": "55638a0474c7a413"
     },
     {
      "s": "a",
-     "id": "bd93a0b9ab37d05f"
+     "id": "372347fffa93ec03"
     },
     {
      "s": "b",
-     "id": "6ae7c368530aea6a"
+     "id": "fea7d89c95f47835"
+    },
+    {
+     "s": "c",
+     "id": "fcd6a95508ccf46a"
     },
     {
      "s": "a",
-     "id": "6315570d242fdacf"
+     "id": "07e86db680cfbee2"
     },
     {
      "s": "b",
-     "id": "e342fac8914e8a4a"
+     "id": "44f3e9c9076d4b8a"
     },
     {
      "s": "c",
-     "id": "8997b7738d92852d"
+     "id": "a3ed46b1fdfcd377"
+    },
+    {
+     "s": "a",
+     "id": "80b8d8fdda9c273e"
+    },
+    {
+     "s": "c",
+     "id": "6705eb078e16e16f"
     },
     {
      "s": "b",
-     "id": "4c2e44e56f7a0c4e"
+     "id": "25ee4e467e738de8"
     },
     {
      "s": "c",
-     "id": "c28546fc09d7219e"
+     "id": "d911f5f7be410ad8"
     }
    ]
   },
   "core2:3": {
    "voices": {
-    "a": "ru-RU-Chirp3-HD-Puck",
-    "b": "ru-RU-Chirp3-HD-Aoede",
-    "c": "ru-RU-Chirp3-HD-Zephyr"
+    "a": "zvm1P65eFt40xSwMli2k",
+    "b": "GN4wbsbejSnGSa1AzjH5",
+    "c": "8M81RK3MD7u4DOJpu2G5"
    },
    "lines": [
     {
      "s": "b",
-     "id": "da033c7ef7a189b2"
+     "id": "bd41129f86ed36f5"
     },
     {
      "s": "a",
-     "id": "52f1f2697a796b67"
-    },
-    {
-     "s": "b",
-     "id": "d1b79dfbe9d39e8c"
+     "id": "70ebe19e5e0ffe49"
     },
     {
      "s": "c",
-     "id": "7a08a73f01663245"
+     "id": "ce13589371aa8c10"
+    },
+    {
+     "s": "b",
+     "id": "d5fea8269ead4a65"
+    },
+    {
+     "s": "c",
+     "id": "8552bff8f8d8c472"
     },
     {
      "s": "a",
-     "id": "4edb36c65cf27fe6"
-    },
-    {
-     "s": "c",
-     "id": "b53bcbb569cf8cd6"
+     "id": "7ed47ee3a52e6832"
     },
     {
      "s": "b",
-     "id": "fad95fed3cb512f6"
+     "id": "e083d8872ae9de60"
     },
     {
      "s": "c",
-     "id": "0d667050fc405e6a"
+     "id": "dfeb20953bcdd1d9"
+    },
+    {
+     "s": "b",
+     "id": "2c34706f07726836"
     },
     {
      "s": "a",
-     "id": "e45aae4e01ef542f"
+     "id": "8c2fb487f9c5ed8f"
     },
     {
      "s": "b",
-     "id": "5b741379c8690fd0"
+     "id": "bfefa788ef9230d5"
     },
     {
      "s": "a",
-     "id": "e3c525bddf6e70ac"
+     "id": "5a96a0ecddebf8ee"
     },
     {
      "s": "c",
-     "id": "500e66f08b799c7c"
-    },
-    {
-     "s": "b",
-     "id": "74dbae4e02577a08"
+     "id": "9b5376ca2eea9f2d"
     },
     {
      "s": "a",
-     "id": "c83c028295590f6b"
+     "id": "4bbbff1ee5b244ab"
     },
     {
      "s": "b",
-     "id": "44795727ed99818d"
+     "id": "10c70b26fbc06c71"
+    }
+   ]
+  },
+  "core3:2": {
+   "voices": {
+    "a": "GN4wbsbejSnGSa1AzjH5",
+    "b": "zvm1P65eFt40xSwMli2k",
+    "c": "8M81RK3MD7u4DOJpu2G5"
+   },
+   "lines": [
+    {
+     "s": "a",
+     "id": "1195221436895c8a"
+    },
+    {
+     "s": "b",
+     "id": "f44d06d60f009d77"
+    },
+    {
+     "s": "a",
+     "id": "4758e5d3fd982c43"
+    },
+    {
+     "s": "b",
+     "id": "9f2e68885a1cdc19"
+    },
+    {
+     "s": "a",
+     "id": "ce610eba493d8dea"
+    },
+    {
+     "s": "b",
+     "id": "b9fc4934250693a5"
     },
     {
      "s": "c",
-     "id": "b8bf56dc9288691a"
+     "id": "b41601d06c2e0c95"
+    },
+    {
+     "s": "b",
+     "id": "b8e5f165b6f5bcbd"
+    },
+    {
+     "s": "a",
+     "id": "8219a248342d79e9"
+    },
+    {
+     "s": "c",
+     "id": "6256296a242b1b33"
+    },
+    {
+     "s": "b",
+     "id": "46ea7c2ef846484e"
+    },
+    {
+     "s": "c",
+     "id": "1af45d9471e32807"
+    },
+    {
+     "s": "a",
+     "id": "8204878ba20a10e8"
+    },
+    {
+     "s": "c",
+     "id": "9297342fb949f531"
+    },
+    {
+     "s": "b",
+     "id": "97fc6037b40073c5"
+    }
+   ]
+  },
+  "core3:4": {
+   "voices": {
+    "a": "GN4wbsbejSnGSa1AzjH5",
+    "b": "zvm1P65eFt40xSwMli2k",
+    "c": "jV9EjjrU7nfMgjJl6Mva"
+   },
+   "lines": [
+    {
+     "s": "a",
+     "id": "0ee7d58558bc8b8e"
+    },
+    {
+     "s": "b",
+     "id": "f3fcc7fc064a3d93"
+    },
+    {
+     "s": "a",
+     "id": "795ef08901cc38af"
+    },
+    {
+     "s": "c",
+     "id": "6855aaff816caeb8"
+    },
+    {
+     "s": "c",
+     "id": "c7293ee9e569bfd4"
+    },
+    {
+     "s": "b",
+     "id": "73809ab1f0ef82d2"
+    },
+    {
+     "s": "a",
+     "id": "16d99429060612aa"
+    },
+    {
+     "s": "c",
+     "id": "065762a3442330f9"
+    },
+    {
+     "s": "b",
+     "id": "c70e5dc56b69e792"
+    },
+    {
+     "s": "a",
+     "id": "ac9d8a179a0ed646"
+    },
+    {
+     "s": "c",
+     "id": "497f29e2af8751aa"
+    },
+    {
+     "s": "b",
+     "id": "86a98915b32cee2c"
+    },
+    {
+     "s": "a",
+     "id": "4e14513e9ca234ea"
+    },
+    {
+     "s": "c",
+     "id": "f0ebe02b1116d4a3"
+    },
+    {
+     "s": "b",
+     "id": "098925a4e6c71236"
+    },
+    {
+     "s": "c",
+     "id": "999497b4f7f3a4b0"
     }
    ]
   },
   "core4:0": {
    "voices": {
-    "a": "ru-RU-Chirp3-HD-Charon",
-    "b": "ru-RU-Chirp3-HD-Puck",
-    "c": "ru-RU-Chirp3-HD-Fenrir"
+    "a": "pM78bgjPVk0JXtaEnFoj",
+    "b": "zvm1P65eFt40xSwMli2k",
+    "c": "jV9EjjrU7nfMgjJl6Mva"
    },
    "lines": [
     {
      "s": "a",
-     "id": "6ddb2a33b68f5d61"
+     "id": "3f6e8bc046fced79"
     },
     {
      "s": "b",
-     "id": "d7595ef407d46400"
+     "id": "fdadd66a41a074e9"
     },
     {
      "s": "a",
-     "id": "5fb001f992677053"
+     "id": "e401459561346ad6"
     },
     {
      "s": "c",
-     "id": "cee2cf63b3f54bb0"
-    },
-    {
-     "s": "a",
-     "id": "32d252b51842f94c"
+     "id": "af31f942f00d001a"
     },
     {
      "s": "c",
-     "id": "9bc39b812291d266"
+     "id": "a6cdf0146cc15fd6"
     },
     {
      "s": "b",
-     "id": "b24f4ca3f3beb291"
+     "id": "1625e0fae26f02ad"
     },
     {
      "s": "a",
-     "id": "0277762793ed8f76"
+     "id": "55aa4c087199b1d2"
     },
     {
      "s": "c",
-     "id": "abcae673b665e15f"
+     "id": "c3b4945a3c26dfc4"
     },
     {
      "s": "b",
-     "id": "048b57e9aa556307"
+     "id": "ed3efd121ebbbd00"
     },
     {
      "s": "c",
-     "id": "5b5abafbe43994c1"
+     "id": "a3dca14d40ad3bfe"
     },
     {
      "s": "a",
-     "id": "5729fa40430da9b0"
+     "id": "5f9d6b31dea5c0eb"
     },
     {
      "s": "c",
-     "id": "58f45ccf39ac4143"
+     "id": "e11673ac44b8467f"
     },
     {
      "s": "b",
-     "id": "a88b795e77c99338"
+     "id": "3b725ecc7ed336aa"
     },
     {
      "s": "c",
-     "id": "f5ad837b48802bb2"
+     "id": "e50a743c61e28f4b"
     },
     {
      "s": "a",
-     "id": "0730105a91406075"
+     "id": "3b1e88c0644e6767"
+    },
+    {
+     "s": "c",
+     "id": "c5a76dabb59ec943"
+    }
+   ]
+  },
+  "core4:4": {
+   "voices": {
+    "a": "zvm1P65eFt40xSwMli2k",
+    "b": "8M81RK3MD7u4DOJpu2G5",
+    "c": "GN4wbsbejSnGSa1AzjH5"
+   },
+   "lines": [
+    {
+     "s": "b",
+     "id": "01648fb4ec677f54"
+    },
+    {
+     "s": "a",
+     "id": "a5a77e02bd64fb65"
+    },
+    {
+     "s": "b",
+     "id": "82693c242f6584d9"
+    },
+    {
+     "s": "a",
+     "id": "25525befab429246"
+    },
+    {
+     "s": "b",
+     "id": "05ca2421cd411744"
+    },
+    {
+     "s": "c",
+     "id": "da9e7f59020ed473"
+    },
+    {
+     "s": "a",
+     "id": "5f25925847fe3eb6"
+    },
+    {
+     "s": "c",
+     "id": "b28874bfd4496adc"
+    },
+    {
+     "s": "b",
+     "id": "13935467fdea5234"
+    },
+    {
+     "s": "a",
+     "id": "2118c244fe41dd3a"
+    },
+    {
+     "s": "c",
+     "id": "768feadf65e06ab1"
+    },
+    {
+     "s": "a",
+     "id": "435487bb1eef5406"
+    },
+    {
+     "s": "c",
+     "id": "693de056132879bb"
+    },
+    {
+     "s": "b",
+     "id": "6f76af858519fbde"
+    },
+    {
+     "s": "a",
+     "id": "fff5958bc238c299"
     }
    ]
   },
   "core5:0": {
    "voices": {
-    "a": "ru-RU-Chirp3-HD-Aoede",
-    "b": "ru-RU-Chirp3-HD-Orus",
-    "c": "ru-RU-Chirp3-HD-Puck"
+    "a": "GN4wbsbejSnGSa1AzjH5",
+    "b": "rUOpAdbAl56KxO00wR5D",
+    "c": "zvm1P65eFt40xSwMli2k"
    },
    "lines": [
     {
      "s": "a",
-     "id": "84d03d245f49238b"
+     "id": "8d37ef33b7adc03a"
     },
     {
      "s": "b",
-     "id": "940e6ee5d229de4d"
+     "id": "3ab56af234691309"
     },
     {
      "s": "c",
-     "id": "38e8931bab8860c0"
+     "id": "a9c30da86819a30a"
     },
     {
      "s": "b",
-     "id": "9aae9c4d3fa7eaf8"
+     "id": "9b26e0b64c1ee869"
     },
     {
      "s": "c",
-     "id": "c2bde9e0fb1616da"
+     "id": "a10dd017bb7ae1a0"
     },
     {
      "s": "a",
-     "id": "efc5a115b0b7b53d"
+     "id": "e0312bc988aca38d"
     },
     {
      "s": "c",
-     "id": "306944ea1f685621"
+     "id": "1b7b941b73112a64"
     },
     {
      "s": "b",
-     "id": "2f3c552e35dc980b"
+     "id": "5a2ee9af4f070006"
     },
     {
      "s": "c",
-     "id": "98f84a0982e6e8a6"
+     "id": "dc7fb371d274f73b"
     },
     {
      "s": "b",
-     "id": "3b24da75bbae125c"
+     "id": "f008d0c9bee44196"
     },
     {
      "s": "a",
-     "id": "64b2693229cea031"
-    },
-    {
-     "s": "b",
-     "id": "de15889a1739898a"
+     "id": "ff1fdbfb3e7018e3"
     },
     {
      "s": "c",
-     "id": "edefe3f3a1f33a8d"
+     "id": "f8cfe058cb9d0d28"
     },
     {
-     "s": "a",
-     "id": "f709f25f1b075580"
+     "s": "b",
+     "id": "ed9d597eea2bd288"
+    },
+    {
+     "s": "c",
+     "id": "898299ef8d92977a"
     }
    ]
   },
   "core5:6": {
    "voices": {
-    "a": "ru-RU-Chirp3-HD-Charon",
-    "b": "ru-RU-Chirp3-HD-Puck",
-    "c": "ru-RU-Chirp3-HD-Fenrir"
+    "a": "pM78bgjPVk0JXtaEnFoj",
+    "b": "zvm1P65eFt40xSwMli2k",
+    "c": "jV9EjjrU7nfMgjJl6Mva"
    },
    "lines": [
     {
      "s": "a",
-     "id": "f54273423545b2dc"
+     "id": "58f43e84b52cc97e"
     },
     {
      "s": "b",
-     "id": "79ab8a94503fd992"
-    },
-    {
-     "s": "a",
-     "id": "1f907df0bbb684c4"
+     "id": "d3ae680fb6fa227c"
     },
     {
      "s": "c",
-     "id": "e43b3a4cfe704cbf"
-    },
-    {
-     "s": "a",
-     "id": "b90e0adf3f5178eb"
-    },
-    {
-     "s": "c",
-     "id": "5be870c9dd2cd79c"
+     "id": "2656a04f4d337fd5"
     },
     {
      "s": "b",
-     "id": "632b253d42c10161"
+     "id": "5ed4e12b4a4d6652"
     },
     {
      "s": "c",
-     "id": "af208f9e3c68ee22"
+     "id": "1b7a79d299102289"
     },
     {
      "s": "b",
-     "id": "b4a7156b0817e76f"
-    },
-    {
-     "s": "a",
-     "id": "a32fe1409748333a"
+     "id": "30f77a7cfb8b49a6"
     },
     {
      "s": "c",
-     "id": "fdfee3150b8f1cae"
+     "id": "e8e5a98bb9a42187"
     },
     {
      "s": "a",
-     "id": "75fd57d488e731d2"
-    },
-    {
-     "s": "c",
-     "id": "b70833a22df7efab"
+     "id": "07f7a0ec9301f28e"
     },
     {
      "s": "b",
-     "id": "28ef225f2129847c"
-    },
-    {
-     "s": "c",
-     "id": "e89e94c6850561dd"
+     "id": "85e99fbfe44464a2"
     },
     {
      "s": "a",
-     "id": "a5cbceed6f2e7a6d"
+     "id": "e3386288dda7635c"
+    },
+    {
+     "s": "c",
+     "id": "6b0148731907b4a1"
+    },
+    {
+     "s": "b",
+     "id": "b12524e5a81eee07"
+    },
+    {
+     "s": "c",
+     "id": "ec638601aaccea7a"
+    },
+    {
+     "s": "a",
+     "id": "6c917b3ca7b7c855"
     }
    ]
   },
   "core6:1": {
    "voices": {
-    "a": "ru-RU-Chirp3-HD-Aoede",
-    "b": "ru-RU-Chirp3-HD-Zephyr",
-    "c": "ru-RU-Chirp3-HD-Puck"
+    "a": "GN4wbsbejSnGSa1AzjH5",
+    "b": "8M81RK3MD7u4DOJpu2G5",
+    "c": "zvm1P65eFt40xSwMli2k"
    },
    "lines": [
     {
-     "s": "a",
-     "id": "113075711f0d2a3c"
-    },
-    {
      "s": "b",
-     "id": "ff4f3d161f9f501e"
-    },
-    {
-     "s": "a",
-     "id": "9ecb6f11d1b0ff70"
-    },
-    {
-     "s": "b",
-     "id": "9ad255ae8ff26222"
+     "id": "8a8a8498a6cc9bb0"
     },
     {
      "s": "c",
-     "id": "c9f297ba38fb4351"
+     "id": "2abcc3f9dc1b56d6"
     },
     {
      "s": "a",
-     "id": "81d4312729aba434"
+     "id": "e7dad8bd4d42bf4b"
     },
     {
      "s": "b",
-     "id": "7063525ea2fbe4a2"
+     "id": "83a794a5dd21cc39"
     },
     {
      "s": "a",
-     "id": "c3b437f6ebc9af85"
+     "id": "c49deed0dc52f026"
     },
     {
      "s": "c",
-     "id": "49497ea3c88050aa"
-    },
-    {
-     "s": "b",
-     "id": "ea7544ab850f529f"
+     "id": "9e6e624c3492b399"
     },
     {
      "s": "a",
-     "id": "52ead3e028be53db"
+     "id": "8e588d900dc470cd"
     },
     {
      "s": "b",
-     "id": "7becd5704ee1a69e"
+     "id": "210a20055717b6b4"
+    },
+    {
+     "s": "c",
+     "id": "1a7f9fa7abff799c"
     },
     {
      "s": "a",
-     "id": "40043b2b716740d4"
+     "id": "00b94cb3f6b5e3a8"
+    },
+    {
+     "s": "c",
+     "id": "38409672f4b62770"
+    },
+    {
+     "s": "b",
+     "id": "82aff24c647a522d"
+    },
+    {
+     "s": "a",
+     "id": "736922688eb83e05"
+    },
+    {
+     "s": "c",
+     "id": "0401eea5dfae48c8"
     }
    ]
   },
   "core6:5": {
    "voices": {
-    "a": "ru-RU-Chirp3-HD-Zephyr",
-    "b": "ru-RU-Chirp3-HD-Puck",
-    "c": "ru-RU-Chirp3-HD-Fenrir"
+    "a": "GN4wbsbejSnGSa1AzjH5",
+    "b": "zvm1P65eFt40xSwMli2k",
+    "c": "jV9EjjrU7nfMgjJl6Mva"
    },
    "lines": [
     {
      "s": "a",
-     "id": "498bf621bacf1a43"
+     "id": "d5ad12644a369eac"
     },
     {
      "s": "b",
-     "id": "0aa11a4231f1c512"
+     "id": "eb69dd7089fca4c7"
     },
     {
      "s": "a",
-     "id": "cd97cc680db4ad80"
-    },
-    {
-     "s": "c",
-     "id": "d0af7da21024debb"
-    },
-    {
-     "s": "a",
-     "id": "ee8f291f7d53a8a3"
+     "id": "1968e60601f6d8ce"
     },
     {
      "s": "b",
-     "id": "88c83b1ef2e0c2a3"
+     "id": "3925459cc0d17284"
     },
     {
      "s": "a",
-     "id": "93d5d862b3cac10c"
+     "id": "112ccf9a284b805e"
     },
     {
      "s": "c",
-     "id": "aa394f6be07ad06f"
+     "id": "a454594c6405ffef"
     },
     {
      "s": "a",
-     "id": "0879f4073f726817"
+     "id": "8a7860c65426af8b"
     },
     {
      "s": "c",
-     "id": "ab4e3f4863d4acdb"
-    },
-    {
-     "s": "a",
-     "id": "c8395dd3dfeb20ab"
+     "id": "417bc09545e7a0a8"
     },
     {
      "s": "b",
-     "id": "87c32bd6dc54021e"
+     "id": "3df1c69cbbbb9b6e"
+    },
+    {
+     "s": "a",
+     "id": "b7e6e42741dfaa18"
     },
     {
      "s": "c",
-     "id": "0973637da8f98ff1"
+     "id": "f0cefbf8e094352f"
     },
     {
      "s": "b",
-     "id": "6ba0ede1a51c4352"
+     "id": "2bad4839ffba6c83"
+    },
+    {
+     "s": "c",
+     "id": "cb7b50787ebd5726"
+    },
+    {
+     "s": "a",
+     "id": "83d07c5a2851590b"
     }
    ]
   },
   "core7:5": {
    "voices": {
-    "a": "ru-RU-Chirp3-HD-Puck",
-    "b": "ru-RU-Chirp3-HD-Zephyr"
+    "a": "zvm1P65eFt40xSwMli2k",
+    "b": "8M81RK3MD7u4DOJpu2G5"
    },
    "lines": [
     {
      "s": "a",
-     "id": "ace15b85699af8d7"
+     "id": "3d47d23355455f10"
     },
     {
      "s": "b",
-     "id": "955617458f989d6c"
+     "id": "8104ea7c51b32651"
     },
     {
      "s": "a",
-     "id": "e5bbc7378267d492"
+     "id": "3412e41789272e7a"
     },
     {
      "s": "b",
-     "id": "74d0149d6191906f"
+     "id": "87514827bbe20bdc"
     },
     {
      "s": "a",
-     "id": "d497ce754d6b8057"
+     "id": "80081f50ca1502b6"
     },
     {
      "s": "b",
-     "id": "0e2bcb81a9a2cf1f"
+     "id": "a07d1f5dd89a0aeb"
     },
     {
      "s": "a",
-     "id": "936759543bdfa937"
+     "id": "ebab0899e15ade62"
     },
     {
      "s": "b",
-     "id": "f5048756e26dd16a"
+     "id": "12976d0563685957"
     },
     {
      "s": "a",
-     "id": "587fa386d2fad6dc"
+     "id": "5e5fd6e7ad09e1c5"
     },
     {
      "s": "b",
-     "id": "0c796072e10fab43"
+     "id": "e8ee5c33105375dd"
     },
     {
      "s": "a",
-     "id": "707e752e42a53536"
+     "id": "fa4742c6049ffd51"
     },
     {
      "s": "b",
-     "id": "2b9a36f7ec50d689"
+     "id": "9865536d588ef69d"
     },
     {
      "s": "a",
-     "id": "c17a38b1c76508f6"
+     "id": "ba574fadcff07dcc"
     },
     {
      "s": "b",
-     "id": "2eeb019c2fcde58b"
+     "id": "a3073fff6da10ef1"
+    }
+   ]
+  },
+  "core7:7": {
+   "voices": {
+    "a": "zvm1P65eFt40xSwMli2k",
+    "b": "GN4wbsbejSnGSa1AzjH5",
+    "c": "jV9EjjrU7nfMgjJl6Mva"
+   },
+   "lines": [
+    {
+     "s": "c",
+     "id": "d5f1827389a849e1"
+    },
+    {
+     "s": "b",
+     "id": "6a5ea53a44834619"
     },
     {
      "s": "a",
-     "id": "f7709a7ad016795f"
+     "id": "df2d1923969f96e8"
+    },
+    {
+     "s": "b",
+     "id": "f4a5a78a0e426433"
+    },
+    {
+     "s": "c",
+     "id": "cb05bff65ed37b79"
+    },
+    {
+     "s": "a",
+     "id": "1535a5cfccfaae65"
+    },
+    {
+     "s": "b",
+     "id": "e6d9d3f48a3259fb"
+    },
+    {
+     "s": "a",
+     "id": "977f060cf70f4fd7"
+    },
+    {
+     "s": "c",
+     "id": "32f4a737bfd87b5f"
+    },
+    {
+     "s": "b",
+     "id": "8829acedb7f652d8"
+    },
+    {
+     "s": "c",
+     "id": "5e0a55ba98b7d41d"
+    },
+    {
+     "s": "b",
+     "id": "00a275a30aaeab5d"
+    },
+    {
+     "s": "c",
+     "id": "1f2715bfc396836c"
+    },
+    {
+     "s": "a",
+     "id": "f36d8257336d6046"
+    },
+    {
+     "s": "c",
+     "id": "30168d050f726529"
+    },
+    {
+     "s": "b",
+     "id": "864238abcb09e50b"
+    }
+   ]
+  },
+  "core8:1": {
+   "voices": {
+    "a": "zvm1P65eFt40xSwMli2k",
+    "b": "GN4wbsbejSnGSa1AzjH5",
+    "c": "pM78bgjPVk0JXtaEnFoj"
+   },
+   "lines": [
+    {
+     "s": "a",
+     "id": "a18ebbe6ef249a49"
+    },
+    {
+     "s": "b",
+     "id": "a1e6a577798ad7e9"
+    },
+    {
+     "s": "a",
+     "id": "dd40dae237ee8e21"
+    },
+    {
+     "s": "b",
+     "id": "de173772af5d16f6"
+    },
+    {
+     "s": "a",
+     "id": "a828bdf306bc4474"
+    },
+    {
+     "s": "b",
+     "id": "df4d5de4b68c4160"
+    },
+    {
+     "s": "c",
+     "id": "86756ccec91a75a6"
+    },
+    {
+     "s": "a",
+     "id": "a1d437c850a6fa7e"
+    },
+    {
+     "s": "c",
+     "id": "671b8c2c48c4b482"
+    },
+    {
+     "s": "a",
+     "id": "c9d7f65e321f2e54"
+    },
+    {
+     "s": "c",
+     "id": "36eceafa3be708a7"
+    },
+    {
+     "s": "b",
+     "id": "4f4bf5d4febd391a"
+    },
+    {
+     "s": "a",
+     "id": "5a7b753b15592c24"
+    },
+    {
+     "s": "b",
+     "id": "a40411aaa47593ff"
+    },
+    {
+     "s": "c",
+     "id": "941cc91e46468f86"
+    }
+   ]
+  },
+  "core8:7": {
+   "voices": {
+    "a": "zvm1P65eFt40xSwMli2k",
+    "b": "8M81RK3MD7u4DOJpu2G5",
+    "c": "jV9EjjrU7nfMgjJl6Mva"
+   },
+   "lines": [
+    {
+     "s": "c",
+     "id": "2f83729214b0898f"
+    },
+    {
+     "s": "b",
+     "id": "f90c4fa602f5f0ad"
+    },
+    {
+     "s": "c",
+     "id": "a13180481112acf4"
+    },
+    {
+     "s": "b",
+     "id": "0e9be2f9053cfc0d"
+    },
+    {
+     "s": "c",
+     "id": "88f3a9f2121b0506"
+    },
+    {
+     "s": "b",
+     "id": "0fd2dcdea81a9481"
+    },
+    {
+     "s": "a",
+     "id": "fd668dee3964bd3b"
+    },
+    {
+     "s": "c",
+     "id": "35688a3b64b801a6"
+    },
+    {
+     "s": "a",
+     "id": "620d200c83efbdaa"
+    },
+    {
+     "s": "b",
+     "id": "dc530b83784d9516"
+    },
+    {
+     "s": "c",
+     "id": "77a9769bbb14a706"
+    },
+    {
+     "s": "a",
+     "id": "4af85d2b9409d476"
+    },
+    {
+     "s": "b",
+     "id": "67f8224780ad7e28"
+    },
+    {
+     "s": "c",
+     "id": "6fde2261eb2ab316"
+    },
+    {
+     "s": "a",
+     "id": "a7aa6fc3943cb460"
     }
    ]
   },
   "core9:3": {
    "voices": {
-    "a": "ru-RU-Chirp3-HD-Charon",
-    "b": "ru-RU-Chirp3-HD-Puck",
-    "c": "ru-RU-Chirp3-HD-Fenrir"
+    "a": "pM78bgjPVk0JXtaEnFoj",
+    "b": "zvm1P65eFt40xSwMli2k",
+    "c": "jV9EjjrU7nfMgjJl6Mva"
    },
    "lines": [
     {
      "s": "a",
-     "id": "2aaa462399e94640"
+     "id": "68af3f1b7288d1bd"
     },
     {
      "s": "b",
-     "id": "8e353316f54b02af"
+     "id": "c551813b938c3162"
     },
     {
      "s": "a",
-     "id": "aee05a3ec358e8a1"
+     "id": "04aa0f644264deea"
     },
     {
      "s": "b",
-     "id": "ecf9563300d6667f"
+     "id": "dbfe2112313eb437"
     },
     {
      "s": "c",
-     "id": "28f77b19b6baa8f4"
-    },
-    {
-     "s": "b",
-     "id": "28d838baee2f66af"
+     "id": "83072d8fa3a94488"
     },
     {
      "s": "a",
-     "id": "ba0d97f85becf149"
+     "id": "352e48969a63dd6b"
     },
     {
      "s": "c",
-     "id": "a19a726cf16beea9"
-    },
-    {
-     "s": "b",
-     "id": "310d049fdef2fd6c"
-    },
-    {
-     "s": "c",
-     "id": "4bc828e18a37a317"
+     "id": "918576bb762e33c5"
     },
     {
      "s": "a",
-     "id": "e20db042a0c895f3"
+     "id": "7013c50a08ae0cff"
     },
     {
      "s": "c",
-     "id": "6adbf05234264281"
+     "id": "e6ce66f07564297b"
     },
     {
      "s": "b",
-     "id": "e137f6751457b23f"
+     "id": "091526b2d561e696"
+    },
+    {
+     "s": "a",
+     "id": "f0d4df1d1d6abbd5"
+    },
+    {
+     "s": "c",
+     "id": "ba1e6ea01a0c87e7"
+    },
+    {
+     "s": "b",
+     "id": "7f9c74abc99cfcb4"
+    },
+    {
+     "s": "c",
+     "id": "e80b156b5eb77916"
+    }
+   ]
+  },
+  "core9:5": {
+   "voices": {
+    "a": "zvm1P65eFt40xSwMli2k",
+    "b": "GN4wbsbejSnGSa1AzjH5",
+    "c": "8M81RK3MD7u4DOJpu2G5"
+   },
+   "lines": [
+    {
+     "s": "b",
+     "id": "4ff7c4ecfec40eab"
+    },
+    {
+     "s": "a",
+     "id": "8cccfc6ceae50fcb"
+    },
+    {
+     "s": "b",
+     "id": "cf0288f922c986c2"
+    },
+    {
+     "s": "a",
+     "id": "be236f452ff86f1c"
+    },
+    {
+     "s": "b",
+     "id": "997c1664bde2f050"
+    },
+    {
+     "s": "a",
+     "id": "28ee5d876bd3dc23"
+    },
+    {
+     "s": "c",
+     "id": "d7b81191ebb8cb4a"
+    },
+    {
+     "s": "b",
+     "id": "1b12ef11b2638bda"
+    },
+    {
+     "s": "c",
+     "id": "6857b4f3b22b91e4"
+    },
+    {
+     "s": "a",
+     "id": "bf26d44a715d018b"
+    },
+    {
+     "s": "b",
+     "id": "84cd919eee88eae9"
+    },
+    {
+     "s": "c",
+     "id": "281a0a3c6fcba70e"
+    },
+    {
+     "s": "b",
+     "id": "84a1e8399df2bf9a"
+    },
+    {
+     "s": "c",
+     "id": "e1193ec8d64d79da"
+    },
+    {
+     "s": "b",
+     "id": "8f885160d5a0913a"
+    }
+   ]
+  },
+  "core10:1": {
+   "voices": {
+    "a": "zvm1P65eFt40xSwMli2k",
+    "b": "pM78bgjPVk0JXtaEnFoj",
+    "c": "8M81RK3MD7u4DOJpu2G5"
+   },
+   "lines": [
+    {
+     "s": "b",
+     "id": "c302728155e442d8"
+    },
+    {
+     "s": "a",
+     "id": "76ea0fbfab0f31ab"
+    },
+    {
+     "s": "b",
+     "id": "f3cfaa1008637e33"
+    },
+    {
+     "s": "c",
+     "id": "410bda3986a1a9a1"
+    },
+    {
+     "s": "a",
+     "id": "feae5df47fc21da3"
+    },
+    {
+     "s": "c",
+     "id": "a117e1145b9dfbad"
+    },
+    {
+     "s": "b",
+     "id": "07db39b8c3a1c3a6"
+    },
+    {
+     "s": "c",
+     "id": "dd24339984f360d6"
+    },
+    {
+     "s": "a",
+     "id": "2471123918cbc445"
+    },
+    {
+     "s": "b",
+     "id": "4720f280207753a4"
+    },
+    {
+     "s": "c",
+     "id": "6d1879551d2dc7fb"
+    },
+    {
+     "s": "a",
+     "id": "3ebc43395259c218"
+    },
+    {
+     "s": "b",
+     "id": "3fbc17bb6b5094ea"
+    },
+    {
+     "s": "c",
+     "id": "cf932a5d431fb9ce"
+    },
+    {
+     "s": "b",
+     "id": "57c166dc0cb4174a"
+    }
+   ]
+  },
+  "core10:5": {
+   "voices": {
+    "a": "GN4wbsbejSnGSa1AzjH5",
+    "b": "zvm1P65eFt40xSwMli2k",
+    "c": "jV9EjjrU7nfMgjJl6Mva"
+   },
+   "lines": [
+    {
+     "s": "c",
+     "id": "edc719e708819ccb"
+    },
+    {
+     "s": "a",
+     "id": "1255e6583d35f475"
+    },
+    {
+     "s": "b",
+     "id": "8da921f805962f4e"
+    },
+    {
+     "s": "a",
+     "id": "eddb4f023ddb53d1"
+    },
+    {
+     "s": "c",
+     "id": "2060c7a75ef90b95"
+    },
+    {
+     "s": "b",
+     "id": "50d95a6f522b0b8e"
+    },
+    {
+     "s": "a",
+     "id": "91330c373a91905d"
+    },
+    {
+     "s": "c",
+     "id": "35f998cbe2a3e3e1"
+    },
+    {
+     "s": "a",
+     "id": "f5ae862428215656"
+    },
+    {
+     "s": "c",
+     "id": "c28b37e2a47ce9b0"
+    },
+    {
+     "s": "b",
+     "id": "5c3ad7351b8d770e"
+    },
+    {
+     "s": "c",
+     "id": "b65b058a2ac64ab5"
+    },
+    {
+     "s": "a",
+     "id": "70834998262e4522"
+    },
+    {
+     "s": "c",
+     "id": "632a837f2115fe36"
     }
    ]
   }
  },
- "provider": "google",
- "tier": "Chirp3-HD",
- "rate": 0.94
+ "provider": "elevenlabs",
+ "rate": 0.92,
+ "model": "eleven_v3"
 }

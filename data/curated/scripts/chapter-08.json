@@ -23,14 +23,6 @@
    ],
    "intro": [
     {
-     "ru": "огонь",
-     "en": "fire, heat"
-    },
-    {
-     "ru": "запах",
-     "en": "smell"
-    },
-    {
      "ru": "готовить",
      "en": "to cook"
     },
@@ -40,113 +32,126 @@
     },
     {
      "ru": "час",
-     "en": "hour"
+     "en": "hour, one o'clock"
+    },
+    {
+     "ru": "огонь",
+     "en": "fire, heat"
+    },
+    {
+     "ru": "запах",
+     "en": "smell"
     },
     {
      "ru": "вернуться",
-     "en": "to return"
+     "en": "to come back"
     }
    ],
    "lines": [
     {
      "s": "a",
-     "ru": "Мама, сегодня я хочу сам готовить курицу на обед.",
-     "en": "Mum, today I want to cook the chicken for lunch myself."
+     "ru": "Мама, я сам буду готовить курицу на обед!",
+     "en": "Mum, I'm going to cook the chicken for lunch myself!"
     },
     {
      "s": "b",
-     "ru": "Сам? Тедди, ты ещё не умеешь готовить курицу.",
-     "en": "Yourself? Teddy, you don't know how to cook chicken yet."
+     "ru": "Хорошо, Тедди. Но в час обед с Тортилой, времени мало.",
+     "en": "All right, Teddy. But lunch with Tortila is at one, there's not much time."
     },
     {
      "s": "a",
-     "ru": "Во-первых, у меня есть рецепт. Там всё совершенно просто.",
-     "en": "First of all, I've got a recipe. It's all completely simple."
+     "ru": "Тогда я сделаю большой огонь, так будет скорее.",
+     "en": "Then I'll turn the heat up high, that way it'll be quicker."
     },
     {
      "s": "b",
-     "ru": "Хорошо. Но обед в час, и Тортила к нам приходит.",
-     "en": "All right. But lunch is at one, and Tortila is coming to us."
+     "ru": "Нет, на большом огне курица станет чёрной. Её готовят долго, примерно час.",
+     "en": "No, on high heat the chicken will go black. It takes a long time to cook, about an hour."
     },
     {
      "s": "a",
-     "ru": "Час? Это долго. Огонь у меня будет особенно большой.",
-     "en": "An hour? That's ages. My heat is going to be especially high."
+     "ru": "Мама, я всё знаю! Будет вкусно!",
+     "en": "Mum, I know everything! It'll be tasty!"
     },
     {
      "s": "b",
-     "ru": "Тедди, большой огонь — это скорее плохо, чем хорошо.",
-     "en": "Teddy, high heat is more bad than good."
+     "ru": "Ну ладно. Я иду к Белке, вернусь к обеду.",
+     "en": "Oh, all right. I'm going to Belka's, I'll be back for lunch."
     },
     {
      "s": "c",
-     "ru": "Нежа, я вернулся, а тут такой запах! Курица практически чёрная!",
-     "en": "Nezha, I'm back, and there's such a smell! The chicken is practically black!"
+     "ru": "Я дома! Тедди, какой запах! Снимай курицу с огня, она совершенно чёрная!",
+     "en": "I'm home! Teddy, what a smell! Take the chicken off the heat, it's completely black!"
     },
     {
      "s": "a",
-     "ru": "Папа, у меня не получается! Что теперь делать?",
-     "en": "Dad, it isn't working! What do we do now?"
+     "ru": "Папа, я сделал большой огонь… Что теперь делать?",
+     "en": "Dad, I turned the heat up high… What do we do now?"
     },
     {
      "s": "c",
-     "ru": "Снимай её с огня, Тедди. Такое у нас дома бывает.",
-     "en": "Take it off the heat, Teddy. That happens in our house."
+     "ru": "Ничего, Тедди, такое бывает.",
+     "en": "Never mind, Teddy, it happens."
     },
     {
      "s": "a",
-     "ru": "А Тортила? Что она скажет про совершенно чёрную курицу?",
-     "en": "And Tortila? What will she say about a completely black chicken?"
+     "ru": "Но мама мне говорила, что так будет.",
+     "en": "But Mum told me this would happen."
     },
     {
      "s": "c",
-     "ru": "А знаешь, Тедди, один раз у мамы курица тоже стала чёрной. Примерно такой же.",
-     "en": "You know what, Teddy? Mum's chicken turned black once too. Just about like this one."
+     "ru": "Знаешь, у мамы курица тоже один раз стала чёрной!",
+     "en": "You know, Mum's chicken went black once too!"
     },
     {
      "s": "b",
-     "ru": "Ярик! Это был секрет.",
-     "en": "Yarik! That was a secret."
+     "ru": "Я вернулась! Ярик, что ты говоришь? Это был секрет!",
+     "en": "I'm back! Yarik, what are you saying? That was a secret!"
     },
     {
      "s": "a",
-     "ru": "Мама тоже? Тогда это не проблема, а опыт! Ещё раз!",
-     "en": "Mum too? Then it's not a problem, it's experience! Once more!"
+     "ru": "Мама, у тебя тоже? Тогда это не проблема, а опыт! Можно ещё раз?",
+     "en": "Mum, you too? Then it's not a problem, it's experience! Can I try again?"
     },
     {
      "s": "b",
-     "ru": "У нас есть ещё одна курица. Но теперь огонь маленький, и соли — чуть.",
-     "en": "We have one more chicken. But this time the heat is low, and the salt — just a touch."
+     "ru": "Можно, есть ещё одна курица. Но только на маленьком огне, а обед в час…",
+     "en": "You can, there's one more chicken. But only on low heat, and lunch is at one…"
+    },
+    {
+     "s": "c",
+     "ru": "Нежа, Тортила всегда долго идёт к нам. Она будет только в два!",
+     "en": "Nezha, Tortila always takes ages to walk to us. She won't be here till two!"
     }
    ],
    "questions": [
     {
-     "ask": "Who is coming to lunch?",
+     "ask": "Why does Teddy want high heat?",
      "options": [
-      "Tortila, a neighbour",
-      "Belka, Mum's friend",
-      "Misha from next door",
-      "Gena from the shop"
+      "He wants it to cook faster",
+      "His father always does that",
+      "He likes the chicken black",
+      "Mum told him that it's best"
      ],
      "answer": 0
     },
     {
-     "ask": "What is Teddy cooking?",
+     "ask": "Where does Nezha go while Teddy cooks?",
      "options": [
-      "Chicken",
-      "Borscht",
-      "Pizzas",
-      "Potatoes"
+      "To see her friend Belka",
+      "To the shop for more salt",
+      "To meet Tortila at the bus",
+      "To work at the office"
      ],
      "answer": 0
     },
     {
-     "ask": "What goes wrong?",
+     "ask": "What does Yarik find when he gets home?",
      "options": [
-      "The heat is too high",
-      "The oven will not open",
-      "The recipe is missing",
-      "They have no salt left"
+      "A black, burnt chicken",
+      "A chicken still raw inside",
+      "An empty, cold kitchen",
+      "A lunch already eaten"
      ],
      "answer": 0
     },
@@ -161,24 +166,24 @@
      "answer": 0
     },
     {
-     "ask": "How does Teddy take the mistake?",
+     "ask": "Why is Yarik not worried about Tortila?",
      "options": [
-      "As a chance to try again",
-      "He blames the recipe book",
-      "He gives up on cooking",
-      "He wants to order pizza"
+      "She always walks very slowly",
+      "She never eats any chicken",
+      "She is coming the next day",
+      "She will bring her own lunch"
      ],
      "answer": 0
     }
    ]
   },
   "core8:7": {
-   "title": "Salt in the holiday dish",
+   "title": "Salt in the holiday potatoes",
    "cast": [
     {
      "id": "a",
-     "ru": "Монька",
-     "en": "Monka"
+     "ru": "Тедди",
+     "en": "Teddy"
     },
     {
      "id": "b",
@@ -187,14 +192,14 @@
     },
     {
      "id": "c",
-     "ru": "Тедди",
-     "en": "Teddy"
+     "ru": "Монька",
+     "en": "Monka"
     }
    ],
    "intro": [
     {
-     "ru": "мёд",
-     "en": "honey"
+     "ru": "готовить",
+     "en": "to cook, to make"
     },
     {
      "ru": "дверь",
@@ -205,133 +210,143 @@
      "en": "hand"
     },
     {
+     "ru": "попробовать",
+     "en": "to taste, to try"
+    },
+    {
      "ru": "чистить",
-     "en": "to peel, to clean"
+     "en": "to peel"
     },
     {
-     "ru": "зима",
-     "en": "winter"
-    },
-    {
-     "ru": "обед",
-     "en": "lunch"
+     "ru": "простите",
+     "en": "sorry, forgive me"
     }
    ],
    "lines": [
     {
-     "s": "a",
-     "ru": "Белка! А что это у вас за блюдо?",
-     "en": "Belka! And what's this dish you've got?"
+     "s": "c",
+     "ru": "Белка, что это у тебя за праздничное блюдо?",
+     "en": "Belka, what's this holiday dish you've got?"
     },
     {
      "s": "b",
-     "ru": "Московская картошка. Нежа её делает только на праздник.",
-     "en": "Moscow potatoes. Nezha only makes them for a celebration."
-    },
-    {
-     "s": "a",
-     "ru": "А какой у неё рецепт? Что она туда добавляет?",
-     "en": "And what's her recipe? What does she add to it?"
-    },
-    {
-     "s": "b",
-     "ru": "Мёд. Так её дед делал зимой.",
-     "en": "Honey. Her grandad made it that way in winter."
-    },
-    {
-     "s": "a",
-     "ru": "Мёд… А соль? Без соли картошка не картошка.",
-     "en": "Honey... And salt? Potatoes without salt aren't potatoes."
-    },
-    {
-     "s": "b",
-     "ru": "Соль там уже есть. Кто-то у двери!",
-     "en": "There's salt in it already. Someone's at the door!"
-    },
-    {
-     "s": "a",
-     "ru": "А вот мой секрет: много соли — и праздника нет!",
-     "en": "And here's my secret: lots of salt, and no celebration!"
+     "ru": "Картошка с луком и маслом. Я готовлю её для праздника у Нежи.",
+     "en": "Potatoes with onion and butter. I'm making them for the holiday at Nezha's."
     },
     {
      "s": "c",
-     "ru": "Монька! А мы хотели видеть тебя у нас на обеде.",
-     "en": "Monka! We wanted to have you over for lunch."
+     "ru": "Белка, кто-то стоит у двери!",
+     "en": "Belka, someone's standing at the door!"
     },
     {
-     "s": "a",
-     "ru": "Меня? На обед? А какой повод, Тедди?",
-     "en": "Me? To lunch? And what's the occasion, Teddy?"
+     "s": "b",
+     "ru": "Да? Сейчас посмотрю.",
+     "en": "Is there? I'll go and look."
     },
     {
      "s": "c",
-     "ru": "Мама говорит, ты всегда один на праздник. Это блюдо для тебя!",
-     "en": "Mum says you're always alone on holidays. This dish is for you!"
+     "ru": "Там никого нет! Сейчас положу много соли, и праздника у Нежи не будет!",
+     "en": "There's nobody there! Now I'll put in lots of salt, and Nezha won't have her holiday!"
     },
     {
      "s": "b",
-     "ru": "Никто к двери не приходил… Монька, почему у тебя в руке соль?",
-     "en": "Nobody came to the door... Monka, why do you have salt in your hand?"
+     "ru": "Монька, у двери Тедди! Иди сюда, Тедди.",
+     "en": "Monka, Teddy's at the door! Come here, Teddy."
     },
     {
      "s": "a",
-     "ru": "Я… ничего. Белка, а если положить больше картошки?",
-     "en": "I... nothing. Belka, what if we put in more potatoes?"
+     "ru": "Монька, и ты здесь? Мама хочет, чтобы ты был у нас на празднике!",
+     "en": "Monka, you're here too? Mum wants you to come to our holiday!"
+    },
+    {
+     "s": "c",
+     "ru": "Меня? А почему?",
+     "en": "Me? Why?"
+    },
+    {
+     "s": "a",
+     "ru": "Мама говорит, ты в праздники всегда один.",
+     "en": "Mum says you're always on your own on holidays."
     },
     {
      "s": "b",
-     "ru": "Можно. Картошки у нас много. Но чистить её будешь ты, Монька.",
-     "en": "We can. We have plenty of potatoes. But you'll be the one peeling them, Monka."
+     "ru": "Да, Монька! Картошка для праздника, и для тебя тоже. Попробуй!",
+     "en": "Yes, Monka! The potatoes are for the holiday, and for you too. Have a taste!"
+    },
+    {
+     "s": "c",
+     "ru": "Сколько здесь соли! А картошка для меня…",
+     "en": "There's so much salt! And the potatoes are for me…"
+    },
+    {
+     "s": "a",
+     "ru": "Соли? Белка, ты положила много соли?",
+     "en": "Salt? Belka, did you put in a lot of salt?"
+    },
+    {
+     "s": "b",
+     "ru": "Нет, Тедди. Монька, а почему у тебя в руке соль?",
+     "en": "No, Teddy. Monka, why have you got salt in your hand?"
+    },
+    {
+     "s": "c",
+     "ru": "Это я положил соль… Простите! Я сам буду чистить картошку, и мы будем готовить её ещё раз.",
+     "en": "It was me who put the salt in… Sorry! I'll peel the potatoes myself, and we'll cook them again."
+    },
+    {
+     "s": "a",
+     "ru": "А я тебе помогу, Монька!",
+     "en": "And I'll help you, Monka!"
     }
    ],
    "questions": [
     {
-     "ask": "When does Nezha make this dish?",
+     "ask": "What is Belka cooking?",
      "options": [
-      "Only for celebrations",
-      "Every single Sunday",
-      "Always for breakfast",
-      "When Grandad visits"
+      "Potatoes for the holiday",
+      "Chicken and rice for Nezha",
+      "Carrot soup for her family",
+      "A cake for Teddy's party"
      ],
      "answer": 0
     },
     {
-     "ask": "What is Nezha's secret ingredient?",
+     "ask": "How does Monka get Belka away?",
      "options": [
-      "A little honey",
-      "A little sugar",
-      "A pinch of salt",
-      "A little wine"
+      "He says someone is at the door",
+      "He says Nezha is calling her",
+      "He asks her to fetch some sugar",
+      "He says the milk is boiling over"
      ],
      "answer": 0
     },
     {
-     "ask": "What is Monka's plan?",
+     "ask": "What does Monka want to spoil?",
      "options": [
-      "Ruin the dish with salt",
-      "Eat all the meat alone",
-      "Hide all the potatoes",
-      "Steal the secret recipe"
+      "Nezha's holiday",
+      "Teddy's birthday",
+      "Belka's big party",
+      "Yarik's day off"
      ],
      "answer": 0
     },
     {
-     "ask": "Who was the dish really for?",
+     "ask": "Who does Nezha invite to the holiday?",
      "options": [
-      "Monka himself",
-      "Old Tortila",
-      "Belka's aunt",
-      "Yarik's boss"
+      "Monka",
+      "Gena",
+      "Misha",
+      "Lisa"
      ],
      "answer": 0
     },
     {
-     "ask": "How does Monka try to fix the dish?",
+     "ask": "What does Monka offer to do?",
      "options": [
-      "More potatoes in it",
-      "More butter on top",
-      "A new dish from Gena",
-      "Throwing it away"
+      "Peel and cook new potatoes",
+      "Buy a big cake for everyone",
+      "Run to Gena's shop for salt",
+      "Add a lot of sugar to them"
      ],
      "answer": 0
     }

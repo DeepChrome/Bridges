@@ -45,6 +45,37 @@ WHAT A CONVERSATION IS
   Work all day." "Say one word. What do you want?" "Time… I want time."
   Lines that follow each other without following FROM each other.
 
+THE STORY TEST — write the plot first, then the lines
+- Before any Russian, write the plot in two plain sentences: who wants what,
+  what goes wrong, how it ends. If it cannot be told in two sentences, it is
+  not a plot yet. The listener hears it once or twice and cannot see anything:
+  the place, the problem and every turn of it must be SAID.
+- Line 1 or 2 says where they are and what they are trying to do.
+- Every object, plan or claim that is mentioned matters later, and nothing
+  that matters arrives from nowhere. A sack nobody uses, a map nobody follows,
+  a stick nobody holds out: cut it or pay it off. (2026-12-14: «Ice at the bus
+  stop» had Monka refuse a trip because "I've got a sack here", and the sack
+  was never mentioned again.)
+- Each line answers or reacts to the line before it. Read each one and ask:
+  would this person say exactly this, at this moment, to that person?
+- A character who is stuck, absent or busy stays so until something in the
+  dialogue changes it; nobody talks to someone who has not yet arrived.
+- When Monka schemes, the listener must hear three things in plain words:
+  what he wants to spoil, what he does (an aside to himself is the cartoon
+  convention and is fine: «Ха! Сейчас я…»), and how it turns round on HIM
+  (he eats the sweet borscht, he falls in his own puddle). A confession alone
+  is not a backfire. Then a small kindness, so he is never humiliated.
+- Every question's answer is said or plainly shown in the audio.
+- `node tools/review_scenes.mjs <key>` has a model read the scene as a
+  listener and list what does not follow. A scene ships only when it says ok.
+
+WRITTEN TO BE SPOKEN — the punctuation is the actor's direction
+- The voices are ElevenLabs actors reading each line; they take intonation
+  from punctuation. A question ends in «?», a surprise in «!», a trailing
+  thought in «…» (at most once a line). Never a dash or colon in the middle
+  of a short line as a pause; never two sentences run together with a comma.
+- Spell numbers as words, never figures; no abbreviations; no Latin letters.
+
 LENGTH AND LEVEL
 - 12 to 16 turns, about 480 to 620 characters of Russian in total (that is
   50–65 seconds as the cast read it). **Monka speaks slowly**, so a scene he

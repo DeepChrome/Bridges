@@ -338,8 +338,12 @@ export function sessionFor(st, { ahead, beyond, rng, round, words: list, title }
        2026-10-10: «Авто́бусы во́зят пассажи́ров.» with nothing on the back).
        Every source a list draws on carries one now (cardsIn); a sentence the
        payload has no English for is a card with nothing to learn from. */
+    /* …and only of the kinds chosen (a tester, 2026-12-13: "It's giving me
+       sentences when I only have vocabulary selected" — Smart study's review
+       and a lesson's or video's flashcards hand in lists that held both). */
+    const kinds = kindsOf(st.cardKinds);
     const cards = cardsIn(st, [], round === "known" ? knownWords(st).slice(0, QUEUE_DEFAULTS.sessionSize)
-      : round === "again" ? (list || []) : (list || []).filter((w) => !held(w)))
+      : round === "again" ? (list || []) : (list || []).filter((w) => !held(w) && kinds.includes(cardKind(w))))
       .filter((c) => (!c.sentence || String(c.e || "").trim()) && !isLowPriority(st, c.b));
     const faces = {};
     for (const c of cards) faces[c.b] = c;
